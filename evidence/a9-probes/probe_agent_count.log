@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe_agent_count: Godot 4.7.2-stable (official), physics ticks/s 60
+idle   seed 1  WON       peak_alive  8  peak_at_wall  3  spawned 41
+idle   seed 2  LOST@40.6s peak_alive  4  peak_at_wall  2  spawned 15
+idle   seed 3  LOST@46.1s peak_alive  5  peak_at_wall  2  spawned 18
+idle   seed 4  LOST@59.9s peak_alive  6  peak_at_wall  2  spawned 24
+idle   seed 5  LOST@41.9s peak_alive  4  peak_at_wall  2  spawned 16
+idle   seed 6  LOST@36.4s peak_alive  4  peak_at_wall  2  spawned 14
+idle   seed 7  LOST@59.8s peak_alive  4  peak_at_wall  2  spawned 24
+idle   seed 8  LOST@62.3s peak_alive  6  peak_at_wall  2  spawned 25
+chase  seed 1  WON       peak_alive  6  peak_at_wall  0  spawned 41
+chase  seed 2  WON       peak_alive  8  peak_at_wall  0  spawned 41
+chase  seed 3  WON       peak_alive  7  peak_at_wall  0  spawned 41
+chase  seed 4  WON       peak_alive  7  peak_at_wall  0  spawned 41
+chase  seed 5  WON       peak_alive  7  peak_at_wall  0  spawned 41
+chase  seed 6  WON       peak_alive  7  peak_at_wall  0  spawned 41
+chase  seed 7  WON       peak_alive  6  peak_at_wall  0  spawned 41
+chase  seed 8  WON       peak_alive  7  peak_at_wall  0  spawned 41
+nofire seed 1  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 2  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 3  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 4  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 5  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 6  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 7  WON       peak_alive 41  peak_at_wall 34  spawned 41
+nofire seed 8  WON       peak_alive 41  peak_at_wall 34  spawned 41
+PEAK alive over all seeds: idle 8, chase 8, nofire (upper bound) 41
