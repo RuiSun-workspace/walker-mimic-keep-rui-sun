@@ -1,0 +1,27 @@
+A9 baseline, 2026-12-11, source e3ef452 (= tag a8 e619b79 + the A9 run-test.sh; godot/ unchanged since a7 39f3fe8), Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org, headless, Windows 11
+Every earlier suite through the A9 scripts/run-test.sh (GODOT_PROJECT unset = godot) in its pinned mode.
+No log contains SHADER ERROR, SCRIPT ERROR, Failed loading resource or an ERROR line.
+All 21 logs match the committed A7 logs (logs/<test>_<fps>fps.log) line for line, ignoring CR.
+Counts equal the A7 final (TEST-REPORT A7.6 + SUBMISSION a7).
+
+test_rules.gd @60 exit=0 pass_lines=23 fail_lines=0 errlines=0 | test_rules: 23 passed, 0 failed
+test_input.gd @60 exit=0 pass_lines=14 fail_lines=0 errlines=0 | test_input: 14 passed, 0 failed
+test_materials.gd @60 exit=0 pass_lines=132 fail_lines=0 errlines=0 | test_materials: 132 passed, 0 failed
+normal_map_check.gd @60 exit=0 pass_lines=9 fail_lines=0 errlines=0 | normal_map_check: 9 passed, 0 failed
+test_burning_tint.gd @30 exit=0 pass_lines=49 fail_lines=0 errlines=0 | test_burning_tint: 49 passed, 0 failed
+test_burning_tint.gd @60 exit=0 pass_lines=49 fail_lines=0 errlines=0 | test_burning_tint: 49 passed, 0 failed
+test_burning_tint.gd @144 exit=0 pass_lines=49 fail_lines=0 errlines=0 | test_burning_tint: 49 passed, 0 failed
+test_wall_targeting.gd @30 exit=0 pass_lines=10 fail_lines=0 errlines=0 | 10 passed, 0 failed
+test_wall_targeting.gd @60 exit=0 pass_lines=10 fail_lines=0 errlines=0 | 10 passed, 0 failed
+test_wall_targeting.gd @144 exit=0 pass_lines=10 fail_lines=0 errlines=0 | 10 passed, 0 failed
+test_impact_burst_config.gd @60 exit=0 pass_lines=128 fail_lines=0 errlines=0 | test_impact_burst_config: 128 passed, 0 failed
+test_impact_burst_state.gd @60 exit=0 pass_lines=29 fail_lines=0 errlines=0 | test_impact_burst_state: 29 passed, 0 failed
+test_burning_embers_config.gd @60 exit=0 pass_lines=156 fail_lines=0 errlines=0 | test_burning_embers_config: 156 passed, 0 failed
+test_burning_embers_state.gd @60 exit=0 pass_lines=54 fail_lines=0 errlines=0 | test_burning_embers_state: 54 passed, 0 failed
+test_pins_a7.gd @60 exit=0 pass_lines=38 fail_lines=0 errlines=0 | RESULT test_pins_a7: 38 passed, 0 failed
+test_scarecrow_sheet.gd @60 exit=0 pass_lines=36 fail_lines=0 errlines=0 | RESULT PASS (0 failures)
+test_scarecrow_walk_readback.gd @60 exit=0 pass_lines=68 fail_lines=0 errlines=0 | RESULT PASS (0 failures)
+test_archer_parts.gd @60 exit=0 pass_lines=13 fail_lines=0 errlines=0 | RESULT PASS: 13 passed, 0 failed
+test_archer_shot_readback.gd @60 exit=0 pass_lines=166 fail_lines=0 errlines=0 | RESULT PASS: 166 passed, 0 failed
+test_archer_state_machine.gd @60 exit=0 pass_lines=107 fail_lines=0 errlines=0 | RESULT test_archer_state_machine: 107 passed, 0 failed
+test_archer_edges.gd @60 exit=0 pass_lines=325 fail_lines=0 errlines=0 | RESULT test_archer_edges: 325 passed, 0 failed
