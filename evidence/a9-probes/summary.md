@@ -205,3 +205,11 @@ the same layout (§4).
 - **Side note.** The closest x gap between two scarecrows at the wall, once all have landed, is
   9.45–11.43 px with jitter and 17.03 px without. No rule covers it. Scarecrows at the wall overlap,
   as before A9 (§4: 6–11 near-overlaps per run with steering off).
+
+## 8. PROCESS_MODE_ALWAYS under a DISABLED parent (2026-12-12, Step D pre-check) — `probe_process_always.gd` / `.log`
+
+At game over, `main.gd:119` sets `World` to `PROCESS_MODE_DISABLED`. On 4.7.2, a child with
+`PROCESS_MODE_ALWAYS` still ran `_process` on 10 of 10 frames and saw 10 of 10 F3 presses sent through
+`Input.parse_input_event`. That held under a DISABLED parent, under a paused tree, and under both. An
+INHERIT child under a DISABLED parent saw 0 of 10. So `SteeringDebug` with ALWAYS keeps F3 working after
+game over and while paused.

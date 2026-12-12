@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)
+INHERIT child, parent running                _process calls 10 of 10, F3 presses seen 10 of 10
+INHERIT child, parent DISABLED               _process calls  0 of 10, F3 presses seen  0 of 10
+ALWAYS child, parent DISABLED                _process calls 10 of 10, F3 presses seen 10 of 10
+ALWAYS child, tree paused                    _process calls 10 of 10, F3 presses seen 10 of 10
+ALWAYS child, parent DISABLED and tree paused _process calls 10 of 10, F3 presses seen 10 of 10
