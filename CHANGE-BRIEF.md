@@ -475,3 +475,37 @@ idea the tutorial teaches, that every change of velocity goes through the force 
 **Rules.** R4 and R8 keep their wording and numbers. If R4 or R8 still fails with the 45 px zone, the
 measured number is reported and a further revision decides. Nobody widens the zone quietly just to
 make a test pass.
+
+### Revision 2 — 2026-12-12: S2 gets a small seeded jitter; the exact mirror layout stays as a known limit
+
+**Decided by** Rui ("抖动布局并保留对称用例", 2026-12-12), choosing between two options Claude set out. The
+text is Claude's. R3 in §4.1 and S2 in §4.0 are unchanged above; this revision amends them.
+
+**Why.** Step B's `test_steering_scenarios` failed R3 (`e2af44c`). The closest walking pair from 3 s on
+was 21.97 px against 40. A diagnosis (`e036414`, `evidence/a9-probes/summary.md` §7) found that S2's
+4x3 block is exactly mirror-symmetric about x 640. The middle pair stays mirrored: the standers below
+push each one inward with equal force, and their push on each other is purely sideways, so nothing
+breaks the tie. They slide together into the gap between two standers just before landing. With each
+spawn x moved by a seeded amount of up to ±0.5 px, the closest pair was 43.79–44.74 px in 12 of 12
+seeds. Lowering the threshold to 20 px was rejected, because it would let a real regression through.
+
+**S2, amended.** The 12 spawn points are the same 4x3 block, 10 px apart. Each point's x is moved by
+`rng.randf_range(-0.5, 0.5)` from one `RandomNumberGenerator` with a fixed seed, in spawn order. That
+seed is a constant in `crowd_preview.gd`, and the preview and the test use the same function, so the
+test measures what a human watches. R3 is asserted unchanged on this layout: 40 px from 3 s on, all
+at the wall within 16 s, y never decreases.
+
+**S2-mirror, a named known limit.** The exact symmetric layout (no jitter) stays in
+`test_steering_scenarios.gd` as its own case. The test does not hide it. It prints the measured closest
+walking pair (21.97 px today) and asserts:
+
+- every scarecrow reaches the wall within 16 s;
+- y never decreases, and positions stay `is_finite()`;
+- while both members of a pair are above y = `SCARECROW_STOP_Y` − `STEER_RADIUS` (474), they are
+  ≥ 40 px apart (measured 44.71 px).
+
+The last assertion is what still holds: the funnelling happens only within one radius of the wall.
+
+**Where else it goes.** This is a failure that really happened, so it is a candidate for
+`teach/DEBUGGING.md` (symmetric forces cancel and the agents slide together). Nothing in the game
+code changes.
