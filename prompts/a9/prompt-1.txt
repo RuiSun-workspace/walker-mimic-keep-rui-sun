@@ -1,0 +1,49 @@
+You are working in my game repository (Godot 4, GDScript, project in
+godot/). Do not change any file except CLAUDE.md at the repository
+root.
+
+Read CLAUDE.md, AGENTS.md if it exists, README.md, CHANGE-BRIEF.md,
+godot/project.godot, scripts/run-test.sh, scripts/check-session.sh,
+godot/game/scarecrow.gd, godot/game/main.gd, godot/game/main.tscn,
+godot/game/tuning.gd, the test scripts in godot/tests/, and
+evidence/a9-baseline/summary.txt and evidence/a9-probes/summary.md.
+The folders teach/starter/ and teach/solution/ do not exist yet; the
+brief (section 4.5) says what they will be.
+
+Revise CLAUDE.md, keeping it under 120 lines, in this order:
+1. If AGENTS.md exists, the first line stays exactly: @AGENTS.md
+2. "Project context": update it for this change. Give the exact Godot
+   version and renderer, the character this change gives AI (the
+   scarecrows), what decides their movement today, and the nodes and
+   scripts the brief adds. Then give the exact check commands, all
+   through scripts/run-test.sh, for three projects:
+   - the game (godot/): every earlier suite at its pinned rate, as in
+     evidence/a9-baseline/summary.txt;
+   - the solution (GODOT_PROJECT=teach/solution);
+   - the starter (GODOT_PROJECT=teach/starter);
+   with the log file name each run writes. For the teaching projects,
+   say that they do not exist yet and give the command form. Give a
+   file reference for every fact. Do not guess.
+3. Keep the "Headless facts" block. Add the facts the A9 probes
+   established (evidence/a9-probes/summary.md), each with its file.
+4. "Current change": unchanged. A heading followed by exactly this
+   line: @CHANGE-BRIEF.md
+5. "Ownership": keep the existing rule for godot/shaders/. Add: the
+   tutorial's prose (teach/TUTORIAL.md) and the learning objectives
+   (CHANGE-BRIEF.md section 3) are Rui's, and agents do not edit
+   them. The exercise designs (section 5) and the predicted learner
+   challenges (section 6) are Rui's too.
+6. "One authority": exactly one node writes each property. Keep the
+   existing entries. Add the scarecrow's position and the scarecrow's
+   velocity as the brief assigns them. Never add a second writer.
+7. "Godot 4 names": use Godot 4 class, method and property names for
+   the pinned version, never Godot 3 names. Cover the calls this
+   change needs (Vector2 truncation and normalisation, drawing a
+   debug overlay, sending input from a test). If you are unsure a
+   name exists in this version, say so instead of guessing.
+8. "Out of scope": what this change must not touch, in your own words,
+   consistent with the brief's boundaries.
+9. "Unconfirmed": anything you could not confirm from the files.
+
+Do not create teach/, do not edit any script or scene, and do not run
+Godot. Stop after CLAUDE.md.
