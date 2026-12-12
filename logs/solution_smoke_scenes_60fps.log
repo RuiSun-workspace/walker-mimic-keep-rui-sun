@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SMOKE crowd_scene.tscn  agents 12  moved 12  all positions finite: yes
+SMOKE pair_scene.tscn   agents  2  moved  2  all positions finite: yes
+SMOKE seek_scene.tscn   agents  1  moved  1  all positions finite: yes
+SMOKE turn_scene.tscn   agents  1  moved  1  all positions finite: yes
+SMOKE order_scene.tscn  agents  8  moved  8  all positions finite: yes
+SMOKE wall_scene.tscn   agents  8  moved  3  all positions finite: yes
+RESULT smoke_scenes: 6 scenes run for 240 ticks, 0 failed to load
