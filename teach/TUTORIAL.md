@@ -1,5 +1,3 @@
-# Steering behaviours in Godot 4 — tutorial
-
 # Steering Behaviours in Godot 4
 
 ## What you will learn
@@ -9,8 +7,8 @@ This tutorial introduces steering behaviours by building a small crowd simulatio
 After completing the tutorial, you should be able to:
 
 1. Compute a seek desired velocity from a position and a target.
-2. Compute separation from nearby agents, including agents at the same position.
-3. Combine behaviours with weights and limit both steering force and final speed.
+2. Compute separation from nearby agents, handle coincident agents, and combine separation with seek using weights.
+3. Turn gradually by limiting both the steering force and the final speed.
 4. Update a group using the same snapshot before moving any agent.
 5. Use checks and the debug view to identify direction, timing, weighting, and update-order mistakes.
 
@@ -21,6 +19,14 @@ You need:
 - Godot 4.7.2
 - A terminal
 - Git Bash when running the wrapper script on Windows
+
+The `godot` executable must be available from your terminal. Confirm this before continuing:
+
+```bash
+godot --version
+```
+
+If the command is not found on Windows, either add the directory containing the Godot executable to your `PATH`, or replace `godot` in the commands below with the quoted full path to the executable. Using the console version of the Windows executable makes terminal output easier to read.
 
 The teaching projects use the same main values as the game:
 
@@ -106,6 +112,17 @@ steering force = desired velocity − current velocity
 
 This difference describes how the current velocity should change to approach the desired velocity.
 
+The relationship between the three vectors can be read as a vector triangle:
+
+```mermaid
+flowchart LR
+    O((Origin)) -->|Current velocity| C[Current endpoint]
+    O -->|Desired velocity| D[Desired endpoint]
+    C -->|Steering force = desired - current| D
+```
+
+The steering force points from the endpoint of the current velocity to the endpoint of the desired velocity.
+
 ### Two limits
 
 The simulation applies two different limits.
@@ -137,7 +154,9 @@ Forgetting `delta` makes turning roughly 60 times too strong at 60 Hz. Multiplyi
 
 An agent may need to seek a target while also moving away from its neighbours. The behaviours are combined as a weighted sum.
 
-Seek already produces a velocity in px/s. The separation calculation used in this project produces a dimensionless push around the 0–1 range. To combine them meaningfully, separation must be scaled by both its weight and the maximum speed:
+Seek already produces a velocity in px/s. In the separation formula used here, one neighbour contributes a dimensionless push whose magnitude is between 0 and 1. However, the contributions from all nearby neighbours are added together, so the total separation push can exceed 1 in a crowded group.
+
+To combine separation with seek meaningfully, scale it by both its weight and the maximum speed:
 
 ```text
 combined desired =
@@ -145,7 +164,7 @@ combined desired =
     + separation push × separation weight × maximum speed
 ```
 
-The result is then limited to the maximum speed.
+The combined result must then be limited to the maximum speed. This final limit is especially important in a crowd, where several separation contributions may point in similar directions and produce a large total.
 
 Weights express priorities, but they are not independent of units. Adding values with incompatible scales can make one behaviour dominate even when the chosen weight looks reasonable.
 
@@ -161,16 +180,16 @@ A one-pass update causes a hidden ordering problem:
 
 Changing the order of the nodes can then change the simulation.
 
-The solution is a two-phase update:
+The solution is a two-phase update. Each agent completes the whole decision pipeline using the same snapshot. The simulation does not calculate seek for every agent in one loop and separation in another loop.
 
 ```mermaid
 flowchart LR
-    A[Take one world snapshot] --> B[Compute seek for every moving agent]
-    B --> C[Compute separation]
-    C --> D[Combine desired velocities]
-    D --> E[Apply steering limits]
-    E --> F[Store every new velocity]
-    F --> G[Move all agents]
+    A[Take one world snapshot] --> B{Another moving agent?}
+    B -- Yes --> C[Seek, separation, combine, and steer for that agent]
+    C --> D[Store its new velocity]
+    D --> B
+    B -- No --> E[Write all stored velocities]
+    E --> F[Move all agents]
 ```
 
 Every decision uses the same snapshot. Only after all decisions are complete are the results applied.
@@ -398,13 +417,15 @@ The check requires:
 - Velocity change no greater than 2 px/s per 60 Hz tick.
 - Arrival at the target within 6 seconds.
 
+The tick on which the agent stops exactly on the target is excluded from the per-tick velocity-change assertion. On that tick, `agent.gd` sets the velocity to zero as part of the arrival rule. That immediate stop is not produced by `steer()`, so it is not evidence that the steering-force limit was broken.
+
 After Exercises 1 and 2, but before Exercise 3, you should see a failure similar to:
 
 ```text
-FAIL: speed reached 45.0 px/s and velocity changed 90.0 px/s in one tick; limits are 45 and 2. Subtract current velocity, apply max_force * delta, then cap final speed.
+FAIL: speed reached 45.0 px/s and velocity changed 90.0 px/s in one tick (tick 1); limits are 45 and 2. Subtract current velocity, apply max_force * delta, then cap final speed.
 ```
 
-A speed of 45 px/s is not enough to pass. The direction changed by 90 px/s in one tick because the velocity jumped directly from right at 45 to left at 45.
+The agent already satisfies the 45 px/s speed cap. The failure occurs because its direction changes instantly from right at 45 px/s to left at 45 px/s, producing a 90 px/s velocity change in one tick.
 
 ## 7. Exercise 4 — Decide, then move
 
@@ -434,7 +455,7 @@ Open:
 scenes/order_scene.tscn
 ```
 
-This scene uses a test-only behaviour that moves agents toward the average x position of the group. It does not call your seek or separation functions, so Exercise 4 can be tested independently.
+This scene uses a test-only behaviour that moves each agent toward the average x position of the **other agents**. It does not call your seek or separation functions, so Exercise 4 can be tested independently.
 
 Run:
 

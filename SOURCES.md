@@ -127,3 +127,54 @@ Every agent session ran `claude -p` with Claude Opus 5.5; prompts are in `prompt
 unedited, reviewed it, reran the tests, made the mutations and wrote TEST-REPORT.md and FRICTIONAL.md.
 No agent session changed `godot/shaders/`. The sprite sheet and rig parts are written by code; no third-party
 licence applies (`godot/assets/sprites/ATTRIBUTION.md`).
+
+## Assignment 9 — steering behaviours, taught
+
+**Written by Rui.**
+- The learner, the five learning objectives, the four exercise designs, the six predicted learner
+  challenges and Q4 (CHANGE-BRIEF.md §2, §3, §5, §6, §8). The answers were in Chinese, in
+  `prompts/a9/brief-questions-zh.md`; Claude translated them.
+- `teach/TUTORIAL.md`: first draft `e194317`, revised after Claude's review (below).
+- The in-play human checks: `evidence/a9-human/checklist-zh.md`, `ed38852`.
+
+**Claude's review changes that Rui adopted.**
+- **Exercise design.** Round 2 of the questionnaire, adopted with "按建议改". The wording is Claude's,
+  and the brief marks each change *(review change)* (`e54a6a8`).
+- **Tutorial review round 1** (`prompts/a9/tutorial-review-1-zh.md`, `7061285`). Rui wrote the new
+  English text; Claude supplied the points, not the sentences. Rui adopted:
+  - items 1–4: the duplicate title, objectives 2/3 aligned with the brief, the exact exercise 3
+    failure line, "the other agents";
+  - items 5–10: the separation sum can exceed 1, the exercise 3 wording, the excluded arrival tick,
+    the per-agent decision flowchart, the vector diagram, and how to find the `godot` executable.
+
+  Rui did not adopt items 12–14 (reference page numbers, the strength formula, "run them together").
+  Item 11 waits for the fresh-clone walkthrough.
+
+**Written by agent sessions** (`claude -p`, Claude Opus 5.5; prompts in `prompts/a9/`, transcripts in
+`sessions/a9/`). Every result was committed unedited and then reviewed.
+
+| Work | Session | Commit |
+|---|---|---|
+| CLAUDE.md draft | session-1 | `3747eea` (review `28c51eb`) |
+| `godot/tests/test_pins_a9.gd` | session-2a | `11d0076`, re-pin `a8ce57f` |
+| Steering in the game: `steering.gd`, `crowd_steering.gd`, `test_steering_rules.gd` | session-2c, -2d | `7a03c7e`, `0d69c23` |
+| Gate switch, S2/S3 previews, `test_steering_scenarios.gd` | session-2e, -2f | `e2af44c`, `e6ef4d4` |
+| Pack spawner, `test_steering_game.gd` | session-2g | `1eb7e2a` |
+| `steering_debug.gd`, the F3 action, R11 | session-2h | `585ada6` |
+| `godot/tests/cost_steering.gd` | session-2i | `a71661a` |
+| `teach/solution/`, `teach/starter/` | session-3a | `2e33a2c` |
+| The exercise checks in `teach/*/tests/` | session-3b | `0fa0be3` |
+
+**Written by Claude (main session).**
+- The prompts, the brief's specification sections, and the probes and diagnoses in
+  `evidence/a9-probes/`, `evidence/a9-teach-partials/` and `evidence/a9-cost/claude-rerun*.log`.
+- The tutorial outline (`prompts/a9/tutorial-outline-zh.md`) and `teach/DEBUGGING.md` (draft
+  `3966446`).
+- `teach/LICENSE.md`, FRICTIONAL.md, and the brief's revisions. Rui decided each revision.
+
+**Cited works.** C. W. Reynolds, "Flocks, Herds, and Schools: A Distributed Behavioral Model", SIGGRAPH
+1987; C. W. Reynolds, "Steering Behaviors For Autonomous Characters", GDC 1999. No commercial game's AI
+is described in the tutorial.
+
+**Assets and licence.** `teach/` has no third-party assets: everything is drawn with Godot `draw_*`
+calls. Code is under MIT and text under CC BY 4.0 (`teach/LICENSE.md`).
