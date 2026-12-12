@@ -1,0 +1,57 @@
+Step C is committed unedited as 1eb7e2a (test_steering_game 12/0). Rui
+approved Step D ("开始 D 步", 2026-12-12).
+
+The pre-check you asked about is done. Claude probed it on 4.7.2
+(f3a6f12, evidence/a9-probes/summary.md §8): a child with
+PROCESS_MODE_ALWAYS ran _process on 10 of 10 frames and saw 10 of 10 F3
+presses sent through Input.parse_input_event, under a DISABLED parent,
+under a paused tree, and under both. An INHERIT child under a DISABLED
+parent saw 0 of 10. So ALWAYS works for the debug view after game over.
+
+Implement ONLY Step D:
+- godot/project.godot: add the input action `toggle_ai_debug`, physical
+  key F3 (4194334). Leave the four existing actions exactly as they are.
+- godot/game/steering_debug.gd (Node2D): declared in main.tscn as the
+  LAST child of World, `visible = false` by default, PROCESS_MODE_ALWAYS.
+  Its _unhandled_input flips `visible` on toggle_ai_debug (pressed, not
+  echo). It handles no other input. While visible, _process calls
+  queue_redraw(). _draw(), for every live scarecrow:
+  - the velocity as a 1-second line;
+  - the separation circle of radius STEER_RADIUS;
+  - the separation push from CrowdSteering.last_push, scaled to velocity
+    units as combine() scales it (push x STEER_SEP_WEIGHT x
+    SCARECROW_SPEED), as a 1-second line in a different colour.
+  Draw in the debug node's own local space (convert from the
+  scarecrows' global positions), so it stays right if World ever moves.
+  It reads only: it never writes a scarecrow, CrowdSteering, Main or
+  any other node's state. Say in a comment which colour is which, so
+  the README and the film can name them.
+- godot/tests/test_steering_game.gd: ADD an R11 section; change no
+  existing assertion. Through Input.parse_input_event only:
+  - one F3 press flips SteeringDebug.visible to true, a second flips it
+    back;
+  - after the run ends (World DISABLED), F3 still flips it;
+  - a seeded S1 run (same seed and scripted input as run A) with the
+    view on from tick 0 gives identical scarecrow positions on every
+    tick to run A, matched by spawn_index.
+  Headless draws nothing, so the test cannot see the drawing. Say so in
+  the test's header comment.
+
+Do not add the cost script yet. Do not edit any other existing test.
+
+If a new class_name needs it, you may run:
+godot --headless --path godot --import
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops), and paste the real output:
+./scripts/run-test.sh test_steering_game.gd 60
+./scripts/run-test.sh test_steering_scenarios.gd 60
+./scripts/run-test.sh test_steering_rules.gd 30
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_steering_rules.gd 144
+./scripts/run-test.sh test_pins_a9.gd 60
+and all 21 earlier runs at their pinned rates (CLAUDE.md, "Game"),
+including test_input.gd, which pins the existing input actions.
+Then git diff --stat logs/. If R11 fails, stop and report; do not
+weaken it. List exactly what a human must check at a screen with F3 on,
+in each of S1, S2 and S3. Do not commit.
