@@ -115,3 +115,49 @@ again before any of them is adopted.
 The growth is quadratic, because every walking scarecrow checks every other scarecrow:
 41 × 40 = 1640 pair checks per tick. 293 µs is 1.8 % of a 16.7 ms frame. Rendering is not counted,
 because the renderer is a dummy in headless mode.
+
+## 5. Pack spawns (2026-12-12, after Rui chose "加成群刷怪")
+
+The prototype spawner was added to the scratch `main.gd` and is shown in `proto/proto.diff`. From
+`PACK_START` on, every `PACK_EVERY`-th spawn event places `PACK_SIZE` scarecrows `PACK_GAP` px apart at
+y −40, centred at an `rng` x. The next spawn then waits `PACK_MULT` normal intervals. Before
+`PACK_START`, spawning is exactly as before.
+
+**5.1 Difficulty and crowding** (`proto/probe_packs.gd`, `proto/logs/packs_*.log`, summary
+`packs_summary.txt`). Seeds 1–8; packs of 3, 20 px apart, from 30 s, every 3rd spawn event.
+
+| Config | idle wins | chase wins (gate left) | Peak alive: play / nofire | Walking on screen: ticks with a pair < 28 px; min pair |
+|---|---|---|---|---|
+| today (no packs, no steering) | 1/8 | 8/8 (100 ×8) | 8 / 41 | 0 %; 71.6 px |
+| packs ×1, no steering | 0/8 | **0/8** (lost at 64–68 s) | 15 / 61 | 49 %; 20 px |
+| packs ×1, steering | 0/8 | **0/8** | 15 / 61 | 0 %; 44.4 px |
+| packs ×2, no steering | 0/8 | 0/8 (lost at 80–87 s) | 14 / 49 | 55 %; 20 px |
+| packs ×2, steering | 0/8 | 0/8 | 15 / 49 | 0 %; 44.1 px |
+| **packs ×3, no steering** | 0/8 | 8/8 (92–100) | 8 / 41 | **46 %**; 20 px |
+| **packs ×3, steering (hybrid R 56)** | 0/8 | 8/8 (98–100) | 8 / 41 | **0 %**; 47.5 px |
+
+- With ×1 and ×2, packs add scarecrows, and even the chase stand-in loses every seed. With **×3**, a
+  pack replaces three single spawns, so the total stays 41 per wave. The chase stand-in still wins
+  8/8, and the idle stand-in drops from 1/8 to 0/8.
+- With packs ×3 and no steering, some walking pair is under 28 px apart (two threats read as one) on
+  46 % of chase-run ticks. With steering it happens on 0 %.
+- The stand-ins are scripts, not players. These numbers only rank options. Rui's playtest decides.
+
+**5.2 Landing and fan-out, hybrid R 56** (`proto/probe_landing_and_packs.gd`, `proto/logs/landing_R*.log`).
+
+- **A walker dropped onto a scarecrow standing at (640, 530).** At dx 0, 5, 10, 20, 30 and 40 px it lands
+  **38.0**, 39.7, 41.4, 44.0, 46.7 and 49.3 px to the side, 0.03–0.30 s later than alone (12.67 s). It
+  never moves up, and the scarecrow at the wall never moves. At dx 0, the spawn-order tie-break is
+  what pushes it. With steering off, it lands at its own dx.
+- **A pack of 3, 20 px apart, alone.** Every pair is ≥ 28 px apart at tick 23, ≥ 40 px at tick 46
+  (0.77 s), and ≥ 44 px at tick 57. At 3 s the closest pair is 55.6 px. At 10 s the pack sits at x
+  585 / 640 / 695. With steering off it stays 20 px apart.
+
+**5.3 Earlier tests with the final prototype** (hybrid R 56, packs 3 / every 3rd / 20 px / ×3, from
+30 s): all 21 runs exit 0, and every log equals the committed baseline ignoring CR
+(`proto/logs/sweep_final.txt`).
+
+**Limits.** The prototype's coincident-point tie-break uses the child index, not a spawn index.
+Rule R6 (reversed child order must give identical positions) would therefore fail on coincident
+scarecrows until the real build uses a spawn index. The price of steering does not depend on packs,
+because the per-scarecrow work is the same, so §4.3 still applies. With ×3 the peak stays 41.

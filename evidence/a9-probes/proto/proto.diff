@@ -1,8 +1,21 @@
 diff --git a/godot/game/main.gd b/godot/game/main.gd
-index d62c100..bd8ad63 100644
+index d62c100..15cf50c 100644
 --- a/godot/game/main.gd
 +++ b/godot/game/main.gd
-@@ -30,6 +30,11 @@ var rng := RandomNumberGenerator.new()
+@@ -19,6 +19,12 @@ var gate_hp: float = Tuning.GATE_HP
+ var elapsed := 0.0
+ var kills := 0
+ var spawn_timer := 0.0
++var spawn_count := 0   # A9 proto: pack spawns
++var PACK_START := float(OS.get_environment("A9_PACK_START")) if OS.get_environment("A9_PACK_START") != "" else 30.0
++var PACK_EVERY := int(OS.get_environment("A9_PACK_EVERY")) if OS.get_environment("A9_PACK_EVERY") != "" else 3
++var PACK_SIZE := int(OS.get_environment("A9_PACK_SIZE")) if OS.get_environment("A9_PACK_SIZE") != "" else 1
++var PACK_GAP := float(OS.get_environment("A9_PACK_GAP")) if OS.get_environment("A9_PACK_GAP") != "" else 20.0
++var PACK_MULT := float(OS.get_environment("A9_PACK_MULT")) if OS.get_environment("A9_PACK_MULT") != "" else 1.0
+ var rng := RandomNumberGenerator.new()
+ 
+ @onready var world: Node2D = $World
+@@ -30,6 +36,11 @@ var rng := RandomNumberGenerator.new()
  func _ready() -> void:
  	rng.randomize()
  	archer.arrows_parent = arrows
@@ -14,6 +27,33 @@ index d62c100..bd8ad63 100644
  	reset()
  
  
+@@ -42,6 +53,7 @@ func reset() -> void:
+ 	elapsed = 0.0
+ 	kills = 0
+ 	spawn_timer = 1.0
++	spawn_count = 0
+ 	archer.position = ARCHER_START
+ 	archer.fire_cooldown = 0.0
+ 	archer.cancel_shot()
+@@ -75,8 +87,16 @@ func _physics_process(delta: float) -> void:
+ 	if spawning_enabled:
+ 		spawn_timer -= delta
+ 		if spawn_timer <= 0.0:
+-			spawn_timer += spawn_interval()
+-			spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
++			spawn_count += 1
++			if PACK_SIZE > 1 and elapsed >= PACK_START and spawn_count % PACK_EVERY == 0:
++				spawn_timer += spawn_interval() * PACK_MULT
++				var half := PACK_GAP * (PACK_SIZE - 1) / 2.0
++				var cx := rng.randf_range(60.0 + half, Tuning.VIEW.x - 60.0 - half)
++				for k in PACK_SIZE:
++					spawn_scarecrow(Vector2(cx - half + k * PACK_GAP, -40.0))
++			else:
++				spawn_timer += spawn_interval()
++				spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+ 
+ 
+ func _unhandled_input(event: InputEvent) -> void:
 diff --git a/godot/game/scarecrow.gd b/godot/game/scarecrow.gd
 index 0ca4156..bae5604 100644
 --- a/godot/game/scarecrow.gd

@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe_landing_and_packs: R=0 MODE=hybrid
+land dx= 0.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 0.0 px; stander moved 0.000 px; upward ticks 0
+land dx= 5.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 5.0 px; stander moved 0.000 px; upward ticks 0
+land dx=10.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 10.0 px; stander moved 0.000 px; upward ticks 0
+land dx=20.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 20.0 px; stander moved 0.000 px; upward ticks 0
+land dx=30.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 30.0 px; stander moved 0.000 px; upward ticks 0
+land dx=40.0: landed true at tick 760 (12.67 s; alone 12.67 s); final gap 40.0 px; stander moved 0.000 px; upward ticks 0
+pack: all pairs >= 28 px at tick -1, >= 40 px at tick -1, >= 44 px at tick -1; closest pair at 3 s 20.0 px; x at 10 s 620 / 640 / 660

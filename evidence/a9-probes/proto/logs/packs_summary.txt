@@ -1,0 +1,37 @@
+== cfg 1 exit 0
+probe_packs: R=0 MODE=hybrid PACK_SIZE=1 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=1
+idle   wins 1/8 [54, lost@40s, lost@46s, lost@59s, lost@41s, lost@36s, lost@59s, lost@62s]; peak alive 8; walking on screen: min pair 89.1 px, ticks with a pair < 28 px 0 of 26240 (0.0 %)
+chase  wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 8; walking on screen: min pair 71.6 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 41; walking on screen: min pair 71.6 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+== cfg 2 exit 0
+probe_packs: R=0 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=1
+idle   wins 0/8 [lost@57s, lost@40s, lost@46s, lost@55s, lost@41s, lost@36s, lost@57s, lost@52s]; peak alive 12; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 6903 of 23294 (29.6 %)
+chase  wins 0/8 [lost@65s, lost@65s, lost@65s, lost@65s, lost@67s, lost@64s, lost@65s, lost@68s]; peak alive 15; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 15431 of 31758 (48.6 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 61; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 27800 of 43216 (64.3 %)
+== cfg 3 exit 0
+probe_packs: R=56 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=1
+idle   wins 0/8 [lost@57s, lost@40s, lost@46s, lost@55s, lost@42s, lost@36s, lost@57s, lost@52s]; peak alive 11; walking on screen: min pair 47.5 px, ticks with a pair < 28 px 0 of 23325 (0.0 %)
+chase  wins 0/8 [lost@66s, lost@67s, lost@67s, lost@67s, lost@69s, lost@65s, lost@66s, lost@68s]; peak alive 15; walking on screen: min pair 44.4 px, ticks with a pair < 28 px 0 of 32381 (0.0 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 61; walking on screen: min pair 33.0 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+== cfg 4 exit 0
+probe_packs: R=0 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=2
+idle   wins 0/8 [lost@64s, lost@40s, lost@46s, lost@58s, lost@41s, lost@36s, lost@59s, lost@57s]; peak alive 9; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 6099 of 24367 (25.0 %)
+chase  wins 0/8 [lost@80s, lost@83s, lost@87s, lost@82s, lost@85s, lost@84s, lost@85s, lost@86s]; peak alive 14; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 22274 of 40544 (54.9 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 49; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 27800 of 43216 (64.3 %)
+== cfg 5 exit 0
+probe_packs: R=56 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=2
+idle   wins 0/8 [lost@64s, lost@40s, lost@46s, lost@59s, lost@42s, lost@36s, lost@59s, lost@57s]; peak alive 9; walking on screen: min pair 47.5 px, ticks with a pair < 28 px 0 of 24400 (0.0 %)
+chase  wins 0/8 [lost@82s, lost@87s, lost@88s, lost@86s, lost@87s, lost@88s, lost@87s, lost@86s]; peak alive 15; walking on screen: min pair 44.1 px, ticks with a pair < 28 px 0 of 41709 (0.0 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 49; walking on screen: min pair 33.0 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+== cfg 6 exit 0
+probe_packs: R=0 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=3
+idle   wins 0/8 [lost@81s, lost@40s, lost@46s, lost@59s, lost@41s, lost@36s, lost@61s, lost@58s]; peak alive 7; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 5633 of 25596 (22.0 %)
+chase  wins 8/8 [93, 100, 95, 100, 100, 100, 100, 92]; peak alive 8; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 19820 of 43216 (45.9 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 41; walking on screen: min pair 20.0 px, ticks with a pair < 28 px 27632 of 43216 (63.9 %)
+== cfg 7 exit 0
+probe_packs: R=56 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=3
+idle   wins 0/8 [lost@81s, lost@40s, lost@46s, lost@60s, lost@42s, lost@36s, lost@61s, lost@58s]; peak alive 7; walking on screen: min pair 47.5 px, ticks with a pair < 28 px 0 of 25641 (0.0 %)
+chase  wins 8/8 [99, 100, 100, 100, 100, 100, 100, 98]; peak alive 8; walking on screen: min pair 47.5 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 41; walking on screen: min pair 33.0 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
+
+[exited with code 0]

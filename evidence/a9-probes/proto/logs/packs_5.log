@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe_packs: R=56 MODE=hybrid PACK_SIZE=3 PACK_START=30 PACK_EVERY=3 PACK_GAP=20 PACK_MULT=2
+idle   wins 0/8 [lost@64s, lost@40s, lost@46s, lost@59s, lost@42s, lost@36s, lost@59s, lost@57s]; peak alive 9; walking on screen: min pair 47.5 px, ticks with a pair < 28 px 0 of 24400 (0.0 %)
+chase  wins 0/8 [lost@82s, lost@87s, lost@88s, lost@86s, lost@87s, lost@88s, lost@87s, lost@86s]; peak alive 15; walking on screen: min pair 44.1 px, ticks with a pair < 28 px 0 of 41709 (0.0 %)
+nofire wins 8/8 [100, 100, 100, 100, 100, 100, 100, 100]; peak alive 49; walking on screen: min pair 33.0 px, ticks with a pair < 28 px 0 of 43216 (0.0 %)
