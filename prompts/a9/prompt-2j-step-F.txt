@@ -1,0 +1,35 @@
+Step E is committed unedited as a71661a (worst price 7.27 us per
+scarecrow per frame at 41; Claude's three further runs 7.18-7.79). Rui
+approved Step F ("开始 F 步", 2026-12-12).
+
+Implement ONLY Step F: re-pin the CHANGES rows of
+godot/tests/test_pins_a9.gd, as its own header says ("re-pinned in their
+own commit after the change"). Today it is 11 passed, 6 failed at 60, and
+the six failures are exactly the CHANGES rows the brief predicts:
+(b) twice, (c) twice, (d), and (f) from 30 s on.
+
+For each failing CHANGES row:
+- Replace the pinned expectation with the value the game measures now,
+  at the same precision and in the same form as the row pins today (a
+  per-tick x series stays a per-tick series; a gap stays a gap; the (f)
+  event list stays a list of (tick, x, count)). Do not loosen a
+  tolerance and do not turn an exact pin into a range.
+- Keep the old expectation in a comment beside it, with the rule that
+  changed it (R2, R5 or R9) and the commit that made the change
+  (7a03c7e for steering, 1eb7e2a for packs).
+- Rename the row only as far as its old name is now false (for example
+  "x equals the spawn x" no longer describes what it pins).
+Change no INVARIANT row and no row that passes today, including the
+CHANGES row "(f) seed 7 ends at tick 5401, WON, gate 100, 36 kills",
+which still passes. Update the header comment to say when and why the
+CHANGES rows were re-pinned. Do not edit any game file or any other test.
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops), and paste the real output:
+./scripts/run-test.sh test_pins_a9.gd 30
+./scripts/run-test.sh test_pins_a9.gd 60
+./scripts/run-test.sh test_pins_a9.gd 144
+Every row must pass at all three rates, and the three logs must agree.
+Then git diff --stat logs/ and git diff godot/tests/test_pins_a9.gd
+--stat. List each re-pinned row with its old and new value. Do not
+commit.
