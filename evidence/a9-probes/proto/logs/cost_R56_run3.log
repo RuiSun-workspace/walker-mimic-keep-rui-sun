@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe_cost_today: Godot 4.7.2-stable (official), display 'headless', physics ticks/s 60, cpu 'AMD Ryzen 7 5800H with Radeon Graphics', threads 16
+n8: 8 scarecrows alive after timing (expected 8)
+n41: 41 scarecrows alive after timing (expected 41)
+
+case   agents  frame us: mean   median      p95      max | minus empty | per agent us
+empty       0              4.2      4.0      5.0       15 |         0.0 | -
+n8          8             79.2     73.0    104.0      242 |        75.0 | 9.37
+n41        41            526.2    514.0    578.0      792 |       522.0 | 12.73

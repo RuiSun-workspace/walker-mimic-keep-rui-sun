@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+probe_steering_proto: R=56 WSEP=2 FORCE=120
+crowd: all at wall at tick 833 (13.88 s; alone a scarecrow from y 10 needs 11.56 s); still walking 0
+crowd: min distance between walking scarecrows after 3 s 23.8 px; min x gap at the wall 33.0 px; spread x 404..883; upward ticks 0
+wave: s1: 34 at wall, 18 gaps<28, min 0.7 | s2: 34 at wall, 21 gaps<28, min 5.7 | s3: 34 at wall, 16 gaps<28, min 3.5 | s4: 34 at wall, 17 gaps<28, min 2.9 | s5: 34 at wall, 20 gaps<28, min 1.7 | s6: 34 at wall, 15 gaps<28, min 3.3 | s7: 34 at wall, 16 gaps<28, min 0.7 | s8: 34 at wall, 19 gaps<28, min 1.4
+chase: wins 8/8, gate: 100, 100, 100, 100, 100, 100, 100, 100

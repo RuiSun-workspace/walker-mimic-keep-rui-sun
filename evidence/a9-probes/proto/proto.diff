@@ -1,0 +1,38 @@
+diff --git a/godot/game/main.gd b/godot/game/main.gd
+index d62c100..bd8ad63 100644
+--- a/godot/game/main.gd
++++ b/godot/game/main.gd
+@@ -30,6 +30,11 @@ var rng := RandomNumberGenerator.new()
+ func _ready() -> void:
+ 	rng.randomize()
+ 	archer.arrows_parent = arrows
++	var st := SteeringProto.new()
++	st.name = "SteeringProto"
++	st.enemies = enemies
++	world.add_child(st)
++	world.move_child(st, 0)
+ 	reset()
+ 
+ 
+diff --git a/godot/game/scarecrow.gd b/godot/game/scarecrow.gd
+index 0ca4156..bae5604 100644
+--- a/godot/game/scarecrow.gd
++++ b/godot/game/scarecrow.gd
+@@ -16,6 +16,7 @@ const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burn
+ var hp: float = Tuning.SCARECROW_HP
+ var burn_time_left: float = 0.0
+ var at_wall := false
++var velocity := Vector2(0.0, Tuning.SCARECROW_SPEED)   # A9 proto
+ 
+ 
+ func _ready() -> void:
+@@ -65,7 +66,8 @@ func _physics_process(delta: float) -> void:
+ 	if at_wall:
+ 		attacking_gate.emit(Tuning.SCARECROW_GATE_DPS * delta)
+ 	else:
+-		position.y = minf(position.y + Tuning.SCARECROW_SPEED * delta, Tuning.SCARECROW_STOP_Y)
++		position.x += velocity.x * delta
++		position.y = minf(position.y + velocity.y * delta, Tuning.SCARECROW_STOP_Y)
+ 		at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+ 
+ 

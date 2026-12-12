@@ -1,0 +1,51 @@
+class_name SteeringProto
+extends Node
+## A9 PROBE PROTOTYPE (scratch worktree only, never committed to the game): seek-down + separation
+## for scarecrows, decide-then-move. Placed as World's first child, so it runs after Main (spawning)
+## and before every scarecrow moves. Parameters from env A9_R (0 = off), A9_WSEP, A9_FORCE.
+
+var R := float(OS.get_environment("A9_R")) if OS.get_environment("A9_R") != "" else 48.0
+var W_SEP := float(OS.get_environment("A9_WSEP")) if OS.get_environment("A9_WSEP") != "" else 2.0
+var MAX_FORCE := float(OS.get_environment("A9_FORCE")) if OS.get_environment("A9_FORCE") != "" else 120.0
+const MARGIN := 28.0
+var MODE := OS.get_environment("A9_MODE") if OS.get_environment("A9_MODE") != "" else "2d"
+var enemies: Node
+
+
+func _physics_process(delta: float) -> void:
+	if R <= 0.0 or enemies == null:
+		return
+	var crows: Array[Scarecrow] = []
+	for c in enemies.get_children():
+		var s := c as Scarecrow
+		if s and not s.is_dead() and not s.is_queued_for_deletion():
+			crows.append(s)
+	var new_v: Array[Vector2] = []
+	for i in crows.size():
+		var s := crows[i]
+		if s.at_wall:
+			new_v.append(s.velocity)
+			continue
+		var p := s.position
+		var seek := (Vector2(p.x, Tuning.SCARECROW_STOP_Y) - p).normalized() * Tuning.SCARECROW_SPEED
+		var sep := Vector2.ZERO
+		for j in crows.size():
+			if j == i:
+				continue
+			var d := p - crows[j].position
+			var dist := d.length()
+			if dist < R:
+				var dir := d / dist if dist > 0.001 else Vector2(1.0 if i > j else -1.0, 0.0)
+				if MODE == "lateral" or (MODE == "hybrid" and crows[j].at_wall):
+					dir = Vector2(signf(d.x) if absf(d.x) > 0.001 else (1.0 if i > j else -1.0), 0.0)
+				sep += dir * (R - dist) / R
+		var desired := (seek + sep * W_SEP * Tuning.SCARECROW_SPEED).limit_length(Tuning.SCARECROW_SPEED)
+		var steer := (desired - s.velocity).limit_length(MAX_FORCE * delta)
+		var v := (s.velocity + steer).limit_length(Tuning.SCARECROW_SPEED)
+		if (MODE == "noup" or MODE == "hybrid") and v.y < 0.0:
+			v.y = 0.0
+		if (p.x <= MARGIN and v.x < 0.0) or (p.x >= Tuning.VIEW.x - MARGIN and v.x > 0.0):
+			v.x = 0.0
+		new_v.append(v)
+	for i in crows.size():
+		crows[i].velocity = new_v[i]

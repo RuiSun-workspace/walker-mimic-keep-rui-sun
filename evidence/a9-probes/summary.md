@@ -62,3 +62,56 @@ off, the archer was disabled, and no scarecrow reached the wall during the timin
   overlap freely.
 - **Keys in use** (project.godot `[input]`): A, D, Left, Right (move), P and Esc (pause), R and Enter
   (restart). F1–F12 are free for a debug-view toggle action.
+
+## 4. Design probes with a throw-away steering prototype (2026-12-12, after Rui chose steering)
+
+These ran in a scratch git worktree only. Nothing here is in `godot/`. The prototype is
+`proto/steering_proto.gd.txt`, and `proto/proto.diff` holds its 3-line hooks in `scarecrow.gd` and
+`main.gd`. In the prototype, each walking scarecrow seeks the wall point straight below it, and
+separates from scarecrows within R. A decide-then-move node, the first child of `World`, sets every
+velocity before any scarecrow moves. The speed cap is 45 px/s, `W_SEP` 2, `MAX_FORCE` 120 px/s².
+Scarecrows at the wall do not move.
+
+The probe is `proto/probe_steering_proto.gd`, and every log is in `proto/logs/`. The `steer_*` logs
+came from earlier versions of the probe and the prototype (no `MODE` switch, no stacked or chase
+metrics). The `steer2_*` logs came from the final versions, which are the ones saved here.
+
+**4.1 Earlier tests.** For R = 0, 40, 48, 56 and 64 with the first (2-D) prototype, all 21 baseline runs
+exited 0, and every log equals the committed baseline ignoring CR (`proto/logs/sweep_R*.txt`). R = 0
+also shows that moving by a `velocity` of (0, 45) is tick-for-tick identical to today's step.
+**Limit:** this sweep ran before the `noup`, `lateral` and `hybrid` variants existed. They must be swept
+again before any of them is adopted.
+
+**4.2 What each variant did** (R in px).
+
+| Variant | Crowd: 12 spawned 10 px apart | Wave: seeds 1–8, nofire, at 90 s |
+|---|---|---|
+| off (today) | all at wall at 12.0 s; walking min distance stays 10 px; at the wall min x gap 0 px | 34 at wall; 6–11 gaps < 10 px per seed |
+| 2-D separation (Reynolds), R 40–64 | **4 never reach the wall in 60 s**; 146–466 upward ticks | only 24–30 of 34 reach the wall: the rest queue above it |
+| 2-D + never move up (`noup`) | still 2–4 stuck | 24–31 at wall |
+| lateral only, R 56 | all at wall at 13.9 s; walking min 23.8 px; wall gap ≥ 33 px | 34 at wall; 1–5 gaps < 10 |
+| **hybrid** (2-D between walkers, lateral push from wall-standers, never move up), R 56 | all at wall at 14.4 s; **walking min 44.1 px**; wall gap ≥ 11.3 px; 0 upward | 34 at wall; 1–5 gaps < 10 |
+
+- In the pure 2-D variant, a walker directly above a scarecrow at the wall is pushed up by exactly as
+  much as seek pulls it down, so it stops and waits there. That is a real game change, because those
+  scarecrows never attack the gate. The hybrid variant avoids it, because a scarecrow at the wall only
+  pushes sideways.
+- **Real-play finding.** In the chase runs (seeds 1–8, every variant, including off), no two *walking*
+  on-screen scarecrows ever came within **71.6 px** of each other, and no tick had a pair under 28 px.
+  Spawns are at least 1.5 s apart, which at 45 px/s is at least 67 px vertically, and the archer kills
+  them before they bunch. **With today's spawner, separation only acts at the wall**, where scarecrows
+  the archer missed pile up (in the idle runs of §1, 2–3 at the wall at once). For it to work while
+  scarecrows walk in normal play, scarecrows must spawn close together. That would be a spawner change,
+  and it is Rui's decision.
+
+**4.3 CPU price of the hybrid prototype, R 56** (`probe_cost_today.gd`: 60 warm-up and 300 timed frames, 3 fresh processes per row, `--fixed-fps 60`).
+
+| | 8 scarecrows, mean frame µs over empty | 41 scarecrows, mean frame µs over empty |
+|---|---|---|
+| prototype off (R 0) | 54.8 / 51.3 / 52.5 | 245.4 / 232.8 / 227.3 |
+| hybrid R 56 | 72.8 / 75.2 / 75.0 | 539.2 / 523.2 / 522.0 |
+| difference = steering | ≈ +21 µs ≈ **2.6 µs per scarecrow** | ≈ +293 µs ≈ **7.1 µs per scarecrow** |
+
+The growth is quadratic, because every walking scarecrow checks every other scarecrow:
+41 × 40 = 1640 pair checks per tick. 293 µs is 1.8 % of a 16.7 ms frame. Rendering is not counted,
+because the renderer is a dummy in headless mode.
