@@ -1,0 +1,32 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s; seed 7; PACK_START 30.0 s, every 3-th event, 3 members 20 px apart, next wait x3.0
+---- run A (steering on) ----
+MEASURED run A (steering on): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+---- run B (steering on, same seed and input) ----
+MEASURED run B (steering on, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+---- run C (steering off, same seed and input) ----
+MEASURED run C (steering off, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 34; 29 spawn events, 41 scarecrows
+---- R7 ----
+MEASURED R7: run A 5401 ticks (WON, kills 36), run B 5401 ticks (WON, kills 36); 13817 scarecrow-ticks compared; 0 ticks differ
+PASS R7 two seeded runs with the same scripted input end on the same tick in the same state  (A tick 5401 WON kills 36, B tick 5401 WON kills 36)
+PASS R7 identical scarecrow positions on every tick, matched by spawn index, to the end of the run  (0 ticks differ; first: none)
+---- R9 (run A) ----
+PASS R9 before 30 s: every spawn event (tick, x, one scarecrow) equals today's 11 (test_pins_a9.gd:45-48)  (measured 11 events, pinned 11; all equal)
+MEASURED R9: 18 events from 30 s on (numbers 12..29); packs at event numbers [12, 15, 18, 21, 24, 27]
+PASS R9 from 30 s on, exactly the events numbered a multiple of 3 (counted from the start of the run) are packs  (expected [12, 15, 18, 21, 24, 27], got [12, 15, 18, 21, 24, 27]; every other event one scarecrow: true)
+MEASURED R9: pack member x range 87.9870..1172.8312
+PASS R9 every pack is 3 scarecrows 20 px apart (+-0.001) at y -40  (6 packs)
+PASS R9 every pack member spawns inside the single-spawn x range [60, 1220]  (members x 87.9870..1172.8312)
+MEASURED R9: waits after packs [event 12: 7.4500 s, expected 7.4392] [event 15: 6.8333 s, expected 6.8333] [event 18: 6.2833 s, expected 6.2775] [event 21: 5.7667 s, expected 5.7658] [event 24: 5.3000 s, expected 5.2967] [event 27: 4.8667 s, expected 4.8658] 
+PASS R9 after every pack the next spawn waits 3 intervals (+-1 tick)  (0 of 6 off; [event 12: 7.4500 s, expected 7.4392] [event 15: 6.8333 s, expected 6.8333] [event 18: 6.2833 s, expected 6.2775] [event 21: 5.7667 s, expected 5.7658] [event 24: 5.3000 s, expected 5.2967] [event 27: 4.8667 s, expected 4.8658] )
+PASS R9 after every single spawn from 30 s on the next spawn waits one interval (+-1 tick)  (0 of 11 off; largest error 0.011944 s)
+---- R10 run A (steering on) ----
+MEASURED R10 run A (steering on): 6 packs measured, 0 skipped (a member died or the run ended within 1.0 s); [event 12: all pairs >= 40 px from tick +45; closest at +60 45.442 px] [event 15: all pairs >= 40 px from tick +45; closest at +60 45.442 px] [event 18: all pairs >= 40 px from tick +45; closest at +60 45.442 px] [event 21: all pairs >= 40 px from tick +45; closest at +60 45.442 px] [event 24: all pairs >= 40 px from tick +45; closest at +60 45.442 px] [event 27: all pairs >= 40 px from tick +45; closest at +60 45.442 px] 
+PASS R10 run A (steering on): at least one pack measured (all members alive for the whole 1.0 s)  (6 measured, 0 skipped)
+PASS R10 run A (steering on): within 1.0 s of spawning, every pair in every measured pack is >= 40 px apart  (0 of 6 packs never reached it; slowest reached it at tick +45 of 60)
+---- R10 run C (steering off, same seed and input) ----
+MEASURED R10 run C (steering off, same seed and input): 6 packs measured, 0 skipped (a member died or the run ended within 1.0 s); [event 12: closest at +60 20.000 px] [event 15: closest at +60 20.000 px] [event 18: closest at +60 20.000 px] [event 21: closest at +60 20.000 px] [event 24: closest at +60 20.000 px] [event 27: closest at +60 20.000 px] 
+PASS R10 run C (steering off, same seed and input): at least one pack measured (all members alive for the whole 1.0 s)  (6 measured, 0 skipped)
+PASS R10 run C (steering off, same seed and input): neighbours in every measured pack stay 20 px apart for the whole 1.0 s (+-0.001)  (neighbour distance 20.000000..20.000031 px)
+RESULT test_steering_game: 12 passed, 0 failed

@@ -23,6 +23,7 @@ var elapsed := 0.0
 var kills := 0
 var spawn_timer := 0.0
 var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
+var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
 var rng := RandomNumberGenerator.new()
 
 @onready var world: Node2D = $World
@@ -47,6 +48,7 @@ func reset() -> void:
 	kills = 0
 	spawn_timer = 1.0
 	next_spawn_index = 0
+	spawn_events = 0
 	archer.position = ARCHER_START
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
@@ -82,8 +84,22 @@ func _physics_process(delta: float) -> void:
 	if spawning_enabled:
 		spawn_timer -= delta
 		if spawn_timer <= 0.0:
-			spawn_timer += spawn_interval()
-			spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+			spawn_events += 1
+			if elapsed >= Tuning.PACK_START and spawn_events % Tuning.PACK_EVERY == 0:
+				_spawn_pack()
+			else:                                   # today's code path, unchanged (F7)
+				spawn_timer += spawn_interval()
+				spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+
+
+## A9 R9: PACK_SIZE scarecrows PACK_GAP apart at y -40, centred at one rng x drawn so that every member
+## stays inside the x range a single spawn uses; the next spawn waits PACK_TIMER_SCALE intervals.
+func _spawn_pack() -> void:
+	spawn_timer += spawn_interval() * Tuning.PACK_TIMER_SCALE
+	var half := Tuning.PACK_GAP * (Tuning.PACK_SIZE - 1) / 2.0
+	var cx := rng.randf_range(60.0 + half, Tuning.VIEW.x - 60.0 - half)
+	for k in Tuning.PACK_SIZE:
+		spawn_scarecrow(Vector2(cx - half + k * Tuning.PACK_GAP, -40.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -44,3 +44,10 @@ const SURVIVE_TIME := 90.0             # s to win the prototype's single wave, p
 # (the chasing bot lost 8/8 seeds at ~75 s); at 3.0 -> 1.5 it won 8/8 and standing still lost 7/8.
 const SPAWN_INTERVAL_START := 3.0      # s between scarecrows at the start, proto
 const SPAWN_INTERVAL_END := 1.5        # s between scarecrows at SURVIVE_TIME, proto
+
+# A9 pack spawns (CHANGE-BRIEF.md §4.0, R9; Rui's choice, evidence/a9-probes/summary.md §5).
+const PACK_START := 30.0               # s; packs only from this elapsed time on
+const PACK_EVERY := 3                  # every Nth spawn event, counted from the start of the run, is a pack
+const PACK_SIZE := 3                   # scarecrows in a pack
+const PACK_GAP := 20.0                 # px between pack members at spawn
+const PACK_TIMER_SCALE := 3.0          # the next spawn waits this many normal intervals after a pack
