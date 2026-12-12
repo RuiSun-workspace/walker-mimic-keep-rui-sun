@@ -1,0 +1,80 @@
+Read CLAUDE.md first. CHANGE-BRIEF.md §4.5 (the teaching projects) and
+§5 (the exercise plan) are the contract for this step. Read them, and
+read the game's godot/game/steering.gd, crowd_steering.gd and
+steering_debug.gd, which the solution follows. Rui approved Step 3
+("开始 Step 3", 2026-12-12).
+
+This step builds the two projects only. The exercise checks come in the
+next step, with their own prompt. Do not write any exercise check now.
+
+Build teach/solution/ as a standalone Godot 4.7.2 project:
+- project.godot of its own (name "Steering - solution", 1280x720, the
+  physics clock at 60 ticks/s, an input action toggle_ai_debug on
+  physical F3 = 4194334), and a .gitignore for .godot/.
+- Greybox only: agents drawn as circles, the wall as a line. No game
+  art and no res:// path outside the project, so a learner can open it
+  without the rest of the repository.
+- steering.gd (class_name Steering): seek, separation, combine, steer
+  with the game's signatures and behaviour, including the hybrid
+  separation (sideways only from a neighbour standing at the wall) and
+  the spawn-index tie-break. The constants (max speed 45, radius 56,
+  weight 2, max force 120) in one place.
+- An agent scene/script: position, velocity, spawn_index, at_wall, and
+  a goal (a point target, or "walk down to the wall line" as the game's
+  scarecrows do). It does not decide or move itself.
+- The coordinator node (decide, then move): it takes a snapshot of every
+  agent, decides every new velocity from that snapshot only, then
+  writes every velocity and moves every agent. It moves the agents
+  itself. The decision is delegated to a behaviour, so exercise 4's
+  scene can use a test-only behaviour ("move toward the neighbours'
+  average x", §5) that does not use seek or separation. The default
+  behaviour is the steering one: seek + separation, combined, steered.
+- Stopping: an agent with a point target stops on it once within one
+  step; an agent walking to the wall line stops at the line and becomes
+  at_wall, as in the game.
+- The debug drawing (velocity, separation circle, push) on F3, hidden by
+  default, as in the game.
+- One scene per scenario, each with its layout in consts that a check
+  can read:
+  - seek_scene: one agent, targets in at least two directions, set one
+    after another (exercise 1);
+  - pair_scene and crowd_scene: two agents 20 px apart, two coincident
+    agents, twelve agents with no target, and an agent with a target
+    straight below and a neighbour beside it (exercise 2; split as you
+    see fit);
+  - turn_scene: one agent starting at 45 px/s to the right with its
+    target to its left (exercise 3);
+  - order_scene: agents on the test-only behaviour (exercise 4);
+  - wall_scene: agents walking down onto agents standing at the wall
+    (the challenge).
+  The main scene is the crowd scene.
+- tests/smoke_scenes.gd: loads every scene, runs each for 240 physics
+  ticks through the real loop, prints one line per scene (agents, how
+  many moved, all positions finite), and exits 0. It is not an exercise
+  check and asserts nothing about steering.
+
+Then build teach/starter/ as a copy of the solution (name "Steering -
+starter") in which only the parts the learner writes are replaced, as
+the table in §4.5 says:
+- seek() returns Vector2.ZERO;
+- separation() returns Vector2.ZERO;
+- combine() returns the seek velocity unchanged;
+- steer() returns the desired velocity (no limits);
+- the coordinator is a one-pass loop that decides and moves each agent
+  in turn, reading the live positions of agents already moved.
+Each stub keeps its signature and a short comment naming its exercise
+and what the learner writes, without giving the answer. The starter
+must contain none of the solution's code for those parts, in comments
+or anywhere else. Everything else is identical to the solution.
+
+Run, from the repository root, one command per call (no `cd`, no `;`,
+no pipes, no loops):
+godot --headless --path teach/solution --import
+godot --headless --path teach/starter --import
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh smoke_scenes.gd 60
+GODOT_PROJECT=teach/starter ./scripts/run-test.sh smoke_scenes.gd 60
+Both must exit 0 with no SCRIPT ERROR. Paste the real output. Then show
+`git diff --no-index --stat teach/solution teach/starter` and say which
+files differ and why. Do not touch the game (godot/), CHANGE-BRIEF.md,
+teach/TUTORIAL.md or any existing test. Use Godot 4 API for 4.7.2; if
+you are unsure something exists, say so. Do not commit.
