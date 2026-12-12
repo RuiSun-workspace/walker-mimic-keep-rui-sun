@@ -30,10 +30,10 @@ MEASURED R6: 600 ticks compared, largest difference 0.000000000 px; largest side
 PASS R6 S2 in spawn order and in reversed child order: identical positions on every tick, by spawn index
 PASS R6 the crowd really fanned out sideways (some scarecrow moved > 1 px in x)
 ---- R8 left ----
-MEASURED R8 left: x range 28.000000..169.961823 over 910 ticks; 10 of 12 at the wall; state LOST
+MEASURED R8 left: x range 40.000000..198.600372 over 921 ticks; 10 of 12 at the wall; state LOST
 PASS R8 left: every scarecrow's x stays within [28, 1252] on every tick
 ---- R8 right ----
-MEASURED R8 right: x range 1110.038330..1252.000000 over 910 ticks; 10 of 12 at the wall; state LOST
+MEASURED R8 right: x range 1081.398682..1240.000000 over 921 ticks; 9 of 12 at the wall; state LOST
 PASS R8 right: every scarecrow's x stays within [28, 1252] on every tick
 ---- R4 (every tick of every scenario above) ----
 MEASURED R4 R1 lone: 574 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 0.000000000 px/s per tick
@@ -46,8 +46,8 @@ MEASURED R4 R6 S2 spawn order: 8400 scarecrow-ticks, max speed 45.000003815 px/s
 PASS R4 R6 S2 spawn order: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
 MEASURED R4 R6 S2 reversed order: 8400 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001907 px/s per tick
 PASS R4 R6 S2 reversed order: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
-MEASURED R4 R8 left: 10920 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 44.045345306 px/s per tick
-FAIL R4 R8 left: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)  0 speed and 9 change violations: [f=31 #4 dv 44.045345 from (-44.02785, 4.27039) to (0.0, 3.029324)] [f=31 #8 dv 29.452509 from (-29.44822, 34.02649) to (0.0, 34.52924)] [f=36 #8 dv 7.996739 from (-7.9958, 34.76628) to (0.0, 34.88882)] [f=37 #4 dv 9.993223 from (-9.992082, 2.680835) to (0.0, 2.529782)] [f=39 #8 dv 3.996484 from (-3.994547, 35.09715) to (0.0, 35.22157)] [f=42 #0 dv 28.022528 from (-28.02253, 0.0) to (0.0, 0.0)] [f=45 #0 dv 2.725823 from (-2.725823, 0.0) to (0.0, 0.0)] [f=54 #5 dv 32.758820 from (-32.74155, 30.87055) to (0.0, 29.80703)] [f=58 #5 dv 5.999835 from (-5.999522, 29.74117) to (0.0, 29.67991)] 
-MEASURED R4 R8 right: 10920 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 44.045364380 px/s per tick
-FAIL R4 R8 right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)  0 speed and 9 change violations: [f=31 #7 dv 44.045364 from (44.02787, 4.27042) to (0.0, 3.029347)] [f=31 #11 dv 29.452324 from (29.44803, 34.02666) to (0.0, 34.52937)] [f=36 #11 dv 7.996739 from (7.9958, 34.7664) to (0.0, 34.88895)] [f=37 #7 dv 9.993222 from (9.992081, 2.680827) to (0.0, 2.529759)] [f=39 #11 dv 3.996484 from (3.994547, 35.09729) to (0.0, 35.22171)] [f=42 #3 dv 28.022493 from (28.02249, 0.0) to (0.0, 0.0)] [f=45 #3 dv 2.725813 from (2.725813, 0.0) to (0.0, 0.0)] [f=54 #6 dv 32.759300 from (32.74204, 30.87003) to (0.0, 29.80667)] [f=58 #6 dv 5.999835 from (5.999523, 29.74083) to (0.0, 29.67958)] 
-RESULT test_steering_rules: 20 passed, 2 failed
+MEASURED R4 R8 left: 11052 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001431 px/s per tick
+PASS R4 R8 left: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R8 right: 11052 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001669 px/s per tick
+PASS R4 R8 right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+RESULT test_steering_rules: 22 passed, 0 failed

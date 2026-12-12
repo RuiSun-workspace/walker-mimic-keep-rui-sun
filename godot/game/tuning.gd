@@ -29,6 +29,11 @@ const STEER_RADIUS := 56.0             # px; separation acts on scarecrows close
 const STEER_SEP_WEIGHT := 2.0          # separation's weight against seek (weight 1)
 const STEER_MAX_FORCE := 120.0         # px/s^2; the largest change of velocity per second
 const STEER_EDGE_MARGIN := 28.0        # px; steering never pushes x beyond [28, VIEW.x - 28]
+# CHANGE-BRIEF.md Revision 1 (2026-12-12): inside this distance from an edge, the desired velocity's
+# outward x is clipped to 0 before steer(), so the force limit does the braking. Margin plus twice the
+# purely sideways stopping distance SPEED^2 / (2 x MAX_FORCE) = 8.4375 px (doubled because x and y
+# share the force limit): 28 + 16.875 = 44.875 px.
+const STEER_BRAKE_ZONE := STEER_EDGE_MARGIN + 2.0 * SCARECROW_SPEED * SCARECROW_SPEED / (2.0 * STEER_MAX_FORCE)
 
 const BURN_DURATION := 4.0             # s, GDD 6.3 "Burning: 4 dmg/s for 4 s"
 const BURN_DPS := 4.0                  # GDD 6.3

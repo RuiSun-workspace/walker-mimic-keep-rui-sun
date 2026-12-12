@@ -53,11 +53,17 @@ func _physics_process(delta: float) -> void:
 		var seek := Steering.seek(p, Vector2(p.x, Tuning.SCARECROW_STOP_Y), Tuning.SCARECROW_SPEED)
 		var push := Steering.separation(i, pos, idx, walls, Tuning.STEER_RADIUS)
 		var desired := Steering.combine(seek, push, Tuning.STEER_SEP_WEIGHT, Tuning.SCARECROW_SPEED)
+		# Brake zone (CHANGE-BRIEF.md Revision 1): near an edge, never desire to move further out.
+		if p.x < Tuning.STEER_BRAKE_ZONE:
+			desired.x = maxf(desired.x, 0.0)
+		elif p.x > Tuning.VIEW.x - Tuning.STEER_BRAKE_ZONE:
+			desired.x = minf(desired.x, 0.0)
 		var v := Steering.steer(vel[i], desired, Tuning.STEER_MAX_FORCE, Tuning.SCARECROW_SPEED, delta)
 		v.y = maxf(v.y, 0.0)                                  # never walk back up
 		var next_x := p.x + v.x * delta                       # the step scarecrow.gd will take
 		if next_x < Tuning.STEER_EDGE_MARGIN or next_x > Tuning.VIEW.x - Tuning.STEER_EDGE_MARGIN:
-			v.x = 0.0                                         # never pushed past the edge margin
+			# Safety net (Revision 1): should never fire once the brake zone works; R4 reports it if it does.
+			v.x = 0.0
 		new_vel[i] = v
 		last_push[crows[i].get_instance_id()] = push
 
