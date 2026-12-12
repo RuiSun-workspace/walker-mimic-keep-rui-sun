@@ -1,0 +1,51 @@
+Step D is committed unedited as 585ada6. Claude confirmed your
+inference about test_scarecrow_walk_readback: with the old project.godot
+the log is identical again, so the new input action is the cause. The
+log was re-committed with a note. Rui approved Step E ("开始 E 步",
+2026-12-12).
+
+Implement ONLY Step E: godot/tests/cost_steering.gd, the price of the
+steering (brief §4.4). Read evidence/a9-probes/probe_cost_today.gd
+first: it is the phase-0 price of today's scarecrows and shows the
+method on this machine (Time.get_ticks_usec between successive
+process_frame signals). Also read godot/tests/cost_effects.gd, the A6
+cost script.
+
+Method (brief §4.4), all cases in one process, each in a fresh scene:
+- "empty": a bare Node2D, the script's own floor.
+- main.tscn with spawning off, the archer not processing, the gate kept
+  from falling with the existing gate_damage_enabled switch, and
+  SteeringDebug hidden (assert it is hidden and print that it was).
+- For N = 8 and N = 41, and two layouts:
+  - "spread": the probe's layout (11 columns 116 px apart, rows 80 px
+    apart), so no two scarecrows are within STEER_RADIUS. The O(n^2)
+    neighbour loop still runs.
+  - "dense": the same N in a compact block with every scarecrow
+    within STEER_RADIUS of at least one other, so every separation
+    term is computed and added.
+  Each layout runs twice: CrowdSteering.enabled = false, then true,
+  with the same spawn points.
+- 60 warm-up frames, then 300 timed frames. Choose the spawn y so that
+  no scarecrow reaches the wall within the 360 frames in either case.
+  Print the number alive and the number at the wall after timing.
+- Print a table: mean, median, p95, max frame time, minus empty, and
+  the steering price per scarecrow per frame = (on - off) / N, for each
+  N and layout.
+- One PASS/FAIL line: the worst per-scarecrow price at N = 41 against
+  the 10 µs budget. Exit 1 if it is over.
+The script writes nothing but its own runtime instances and the test
+switches named above. It calls no Steering or CrowdSteering function.
+
+Then run it three times, each a fresh process, from the repository
+root, one command per call (no `cd`, no `;`, no pipes, no loops), and
+copy each log before the next run overwrites it:
+./scripts/run-test.sh cost_steering.gd 60 300
+cp logs/godot_cost_steering_60fps.log evidence/a9-cost/run1.log
+./scripts/run-test.sh cost_steering.gd 60 300
+cp logs/godot_cost_steering_60fps.log evidence/a9-cost/run2.log
+./scripts/run-test.sh cost_steering.gd 60 300
+cp logs/godot_cost_steering_60fps.log evidence/a9-cost/run3.log
+(Create evidence/a9-cost/ with the Write tool if cp needs it.)
+Paste the three tables. Do not edit any game file or any other test. If
+the budget line fails, stop and report the numbers; do not change the
+budget, the agent count or the method. Do not commit.
