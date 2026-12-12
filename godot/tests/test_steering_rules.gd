@@ -30,6 +30,12 @@ const R6_PAIR := Vector2(1000, -10)                  # a coincident pair added, 
 const R6_TICKS := 600
 const R8_LEFT_ORIGIN := Vector2(40, -10)             # columns x 40..70, against the left edge
 const R8_RIGHT_ORIGIN := Vector2(1210, -10)          # columns x 1210..1240, the mirror
+# R8 from speed (added in Step B): the crowds above start inside the brake zone (Revision 1,
+# STEER_BRAKE_ZONE 44.875 px), so they never brake from speed. These start just outside it, so
+# separation drives the outer column toward the edge and the zone has to brake it.
+const R8_BRAKE_LEFT_ORIGIN := Vector2(50, -10)       # columns x 50..80
+const R8_BRAKE_RIGHT_ORIGIN := Vector2(1200, -10)    # columns x 1200..1230, the mirror
+const R8_BRAKE_MIN_OUTWARD := 20.0                   # px/s; proves the case braked from speed
 const WALK_CAP_TICKS := 3000
 const STEP_EPS := 1e-4                               # px; position is float32 (ulp 6.1e-5 near 530)
 const LIMIT_EPS := 1e-3                              # px/s; R4's tolerance (CHANGE-BRIEF.md R4)
@@ -80,6 +86,8 @@ func _run() -> void:
 	await _r6()
 	await _r8("R8 left", R8_LEFT_ORIGIN)
 	await _r8("R8 right", R8_RIGHT_ORIGIN)
+	await _r8_brake("R8 brake left", R8_BRAKE_LEFT_ORIGIN, -1.0)
+	await _r8_brake("R8 brake right", R8_BRAKE_RIGHT_ORIGIN, 1.0)
 	_r4_report()
 
 	print("RESULT test_steering_rules: %d passed, %d failed" % [passed, failed])
@@ -390,3 +398,71 @@ func _r8(name: String, origin: Vector2) -> void:
 	print("MEASURED %s: x range %.6f..%.6f over %d ticks; %d of %d at the wall; state %s" % [name, min_x, max_x, f,
 		landed, crows.size(), Game.State.keys()[game.state]])
 	_check("%s: every scarecrow's x stays within [%.0f, %.0f] on every tick" % [name, lo, hi], bad == 0 and f > 0, detail)
+
+
+## R8 from speed (Step B): a crowd just outside the brake zone, driven toward the edge by separation.
+## `side` is -1 for the left edge, +1 for the right. Gate damage is off for this section only, so the
+## run lasts until every scarecrow stands at the wall; it is switched back on at the end.
+func _r8_brake(name: String, origin: Vector2, side: float) -> void:
+	await _fresh()
+	game.gate_damage_enabled = false
+	_begin(name)
+	var crows := _crowd_spawn(origin)
+	var lo := Tuning.STEER_EDGE_MARGIN
+	var hi := Tuning.VIEW.x - Tuning.STEER_EDGE_MARGIN
+	var zone := Tuning.STEER_BRAKE_ZONE
+	var dv_limit := Tuning.STEER_MAX_FORCE * tick
+	var prev_v := {}
+	for s in crows:
+		prev_v[s.spawn_index] = s.velocity
+	var min_x := INF
+	var max_x := -INF
+	var x_bad := 0
+	var dv_bad := 0
+	var max_dv := 0.0
+	var max_out := 0.0
+	var out_detail := ""
+	var detail := ""
+	while f < WALK_CAP_TICKS:
+		var all := true
+		for s in crows:
+			all = all and s.at_wall
+		if all:
+			break
+		await _step()
+		for s in crows:
+			var p := s.position
+			var v := s.velocity
+			min_x = minf(min_x, p.x)
+			max_x = maxf(max_x, p.x)
+			if p.x < lo or p.x > hi:
+				x_bad += 1
+				if detail.length() < 600:
+					detail += "[f=%d #%d x=%.6f] " % [f, s.spawn_index, p.x]
+			var pv: Vector2 = prev_v[s.spawn_index]
+			var dv := (v - pv).length()
+			prev_v[s.spawn_index] = v
+			max_dv = maxf(max_dv, dv)
+			if dv > dv_limit + LIMIT_EPS:
+				dv_bad += 1
+				if detail.length() < 600:
+					detail += "[f=%d #%d dv %.6f] " % [f, s.spawn_index, dv]
+			var in_zone := p.x < zone if side < 0.0 else p.x > Tuning.VIEW.x - zone
+			var outward := v.x * side
+			if in_zone and outward > max_out:
+				max_out = outward
+				out_detail = "#%d at tick %d, x %.6f" % [s.spawn_index, f, p.x]
+	var landed := 0
+	for s in crows:
+		if s.at_wall:
+			landed += 1
+	game.gate_damage_enabled = true
+	print("MEASURED %s: x range %.6f..%.6f over %d ticks; %d of %d at the wall; largest velocity change %.9f px/s per tick; largest outward x speed inside the %.3f px zone %.6f px/s (%s)" % [
+		name, min_x, max_x, f, landed, crows.size(), max_dv, zone, max_out, out_detail])
+	_check("%s: every scarecrow's x stays within [%.0f, %.0f] on every tick" % [name, lo, hi],
+		x_bad == 0 and f > 0, detail)
+	_check("%s: velocity change <= %.6f px/s per tick on every tick (+-%s)" % [name, dv_limit, str(LIMIT_EPS)],
+		dv_bad == 0 and f > 0, "largest %.9f; %s" % [max_dv, detail])
+	_check("%s: some scarecrow entered the brake zone moving outward faster than %.0f px/s (not vacuous)" % [
+		name, R8_BRAKE_MIN_OUTWARD], max_out > R8_BRAKE_MIN_OUTWARD, "largest %.6f px/s (%s)" % [max_out, out_detail])
+	_check("%s: every scarecrow reaches the wall" % name, landed == crows.size(), "%d of %d" % [landed, crows.size()])

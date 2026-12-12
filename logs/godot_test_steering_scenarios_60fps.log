@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s
+---- R3, S2 crowd_preview.tscn ----
+PASS R3 setup: the preview placed its 12-scarecrow layout (crowd_preview.gd ORIGIN (625.0, -10.0), 4x3, 10 px)  (found 12 scarecrows)
+MEASURED R3: all 12 at the wall at tick 862 (14.367 s); closest walking pair from 3 s on 21.974976 px (#1 and #2 at tick 849); 0 upward steps
+FAIL R3 from 3 s on, no two walking scarecrows are under 40 px apart  (closest 21.974976 px, #1 and #2 at tick 849)
+PASS R3 every scarecrow reaches the wall within 16 s  (all at the wall at 14.367 s (tick 862))
+PASS R3 no scarecrow's y ever decreases  (0 upward steps )
+PASS R3 every position and velocity stays finite  (checked every tick to tick 862)
+PASS R3 setup: with gate damage off the gate stays at 100.0 and the run keeps playing  (gate 100.000000, state PLAYING)
+---- R5, S3 wall_arrival_preview.tscn ----
+PASS R5 setup: the preview placed 5 standers at x [400.0, 520.0, 640.0, 760.0, 880.0] and 3 walkers over standers [1, 2, 3] at y -40  (found 8 scarecrows)
+MEASURED R5 walker #5 dropped on the stander at x 520: lands at tick 778 at x 558.042603, 38.042603 px aside
+PASS R5 walker #5 reaches the wall at least 35 px to the side of the stander at x 520  (38.042603 px aside, landed true)
+MEASURED R5 walker #6 dropped on the stander at x 640: lands at tick 778 at x 678.042603, 38.042603 px aside
+PASS R5 walker #6 reaches the wall at least 35 px to the side of the stander at x 640  (38.042603 px aside, landed true)
+MEASURED R5 walker #7 dropped on the stander at x 760: lands at tick 778 at x 798.042603, 38.042603 px aside
+PASS R5 walker #7 reaches the wall at least 35 px to the side of the stander at x 760  (38.042603 px aside, landed true)
+PASS R5 no dropped walker is ever pushed upward (y never decreases, velocity.y never < 0)  (0 upward ticks )
+PASS R5 setup: with gate damage off the gate stays at 100.0 and the run keeps playing  (gate 100.000000, state PLAYING)
+MEASURED R5 gate: 8 at the wall, gate 100.000000000 -> 80.000000000 in 30 ticks; expected 0.666666666667 per tick, largest error 0.000000000000038
+PASS R5 with gate damage on, gate HP falls by (8 at the wall) x SCARECROW_GATE_DPS x tick = 0.666666667 on every tick (30 ticks)  (0 ticks off by more than 0.000000001; largest error 0.000000000000038; state PLAYING)
+PASS R5 a scarecrow at the wall never moves again (868 ticks, standers and landed walkers)  (0 moves )
+RESULT test_steering_scenarios: 13 passed, 1 failed

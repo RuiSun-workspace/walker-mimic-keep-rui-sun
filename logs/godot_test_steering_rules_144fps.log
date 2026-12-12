@@ -35,6 +35,18 @@ PASS R8 left: every scarecrow's x stays within [28, 1252] on every tick
 ---- R8 right ----
 MEASURED R8 right: x range 1081.398682..1240.000000 over 921 ticks; 9 of 12 at the wall; state LOST
 PASS R8 right: every scarecrow's x stays within [28, 1252] on every tick
+---- R8 brake left ----
+MEASURED R8 brake left: x range 38.910904..181.758514 over 1159 ticks; 12 of 12 at the wall; largest velocity change 2.000001907 px/s per tick; largest outward x speed inside the 44.875 px zone 32.940887 px/s (#8 at tick 18, x 44.783527)
+PASS R8 brake left: every scarecrow's x stays within [28, 1252] on every tick
+PASS R8 brake left: velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+PASS R8 brake left: some scarecrow entered the brake zone moving outward faster than 20 px/s (not vacuous)
+PASS R8 brake left: every scarecrow reaches the wall
+---- R8 brake right ----
+MEASURED R8 brake right: x range 1098.241333..1241.089355 over 1159 ticks; 12 of 12 at the wall; largest velocity change 2.000001431 px/s per tick; largest outward x speed inside the 44.875 px zone 32.940903 px/s (#11 at tick 18, x 1235.216431)
+PASS R8 brake right: every scarecrow's x stays within [28, 1252] on every tick
+PASS R8 brake right: velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+PASS R8 brake right: some scarecrow entered the brake zone moving outward faster than 20 px/s (not vacuous)
+PASS R8 brake right: every scarecrow reaches the wall
 ---- R4 (every tick of every scenario above) ----
 MEASURED R4 R1 lone: 574 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 0.000000000 px/s per tick
 PASS R4 R1 lone: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
@@ -50,4 +62,8 @@ MEASURED R4 R8 left: 11052 scarecrow-ticks, max speed 45.000003815 px/s, max vel
 PASS R4 R8 left: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
 MEASURED R4 R8 right: 11052 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001669 px/s per tick
 PASS R4 R8 right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
-RESULT test_steering_rules: 22 passed, 0 failed
+MEASURED R4 R8 brake left: 13908 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 2.000001907 px/s per tick
+PASS R4 R8 brake left: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R8 brake right: 13908 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 2.000001431 px/s per tick
+PASS R4 R8 brake right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+RESULT test_steering_rules: 32 passed, 0 failed

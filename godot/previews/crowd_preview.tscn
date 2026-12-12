@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://previews/crowd_preview.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://game/main.tscn" id="2_main"]
+
+[node name="CrowdPreview" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Main" parent="." instance=ExtResource("2_main")]

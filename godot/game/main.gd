@@ -11,6 +11,9 @@ const SCARECROW_SCENE := preload("res://game/scarecrow.tscn")
 const ARCHER_START := Vector2(640, 572)
 
 @export var spawning_enabled := true
+## Test-only (A9 Step B): false = ignore the gate damage scarecrows report. Set only by the steering
+## previews (S2, S3) and tests; the game keeps true. This script stays the only writer of gate_hp.
+@export var gate_damage_enabled := true
 ## (start, end) spawn interval used instead of Tuning's when non-zero; only tools/balance_sim.gd sets it.
 var spawn_interval_override := Vector2.ZERO
 
@@ -89,7 +92,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_attacking_gate(amount: float) -> void:
-	if state != State.PLAYING:
+	if state != State.PLAYING or not gate_damage_enabled:
 		return
 	gate_hp = maxf(gate_hp - amount, 0.0)
 	if gate_hp <= 0.0:
