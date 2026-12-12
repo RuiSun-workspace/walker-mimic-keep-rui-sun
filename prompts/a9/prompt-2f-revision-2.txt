@@ -1,0 +1,36 @@
+Your Step B work is committed unedited as e2af44c. You were right to stop
+on R3. Claude diagnosed it (e036414, evidence/a9-probes/summary.md §7):
+S2's 4x3 block is exactly mirror-symmetric about x 640, so the middle
+pair stays mirrored and slides together into the gap between two
+standers just before landing. With a seeded spawn-x jitter of up to
++-0.5 px the closest pair was 43.79-44.74 px in 12 of 12 seeds. Rui chose
+Revision 2 ("抖动布局并保留对称用例", 2026-12-12). Read Revision 2 at the
+end of CHANGE-BRIEF.md: it is now the contract for S2 and R3.
+
+Implement only Revision 2:
+- godot/previews/crowd_preview.gd: a const JITTER_SEED := 1 and a const
+  JITTER := 0.5. layout() returns the jittered block: one
+  RandomNumberGenerator seeded with JITTER_SEED, randf_range(-JITTER,
+  JITTER) added to each point's x, in spawn order. Give it a way to
+  return the exact mirror layout too (for example a `mirror: bool`
+  argument), and a way to choose that layout when the test instances
+  the preview, set before it enters the tree. The preview opens on the
+  jittered layout by default.
+- godot/tests/test_steering_scenarios.gd: R3 asserted unchanged (40 px
+  from 3 s on, all at the wall within 16 s, y never decreases, finite)
+  on the jittered layout. Add the S2-mirror case as its own named
+  section, labelled a known limit: print the measured closest walking
+  pair, and assert the three things Revision 2 lists (all at the wall
+  within 16 s; y never decreases and finite; pairs with both above
+  y = SCARECROW_STOP_Y - STEER_RADIUS are >= 40 px apart).
+Do not change R5, any threshold, the game code, or any other test.
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops), and paste the real output:
+./scripts/run-test.sh test_steering_scenarios.gd 60
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_pins_a9.gd 60
+Then git diff --stat logs/. If R3 fails on the jittered layout, or a
+mirror-case assertion fails, stop and report the measured numbers; do
+not change the seed, the jitter or a threshold to make it pass. List
+what still needs a human at a screen. Do not commit.
