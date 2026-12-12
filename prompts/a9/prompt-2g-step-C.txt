@@ -1,0 +1,62 @@
+Revision 2 is committed unedited as e6ef4d4 (test_steering_scenarios
+19/0). Rui approved Step C ("开始 C 步", 2026-12-12).
+
+Implement ONLY Step C of your plan: the pack spawner, and
+godot/tests/test_steering_game.gd for R7, R9 and R10.
+
+The spawner (brief §4.0 constants table, R9, and the answer to your
+question 3: spawn events are counted from the start of the run):
+- Add PACK_START, PACK_EVERY, PACK_SIZE, PACK_GAP and PACK_TIMER_SCALE
+  to godot/game/tuning.gd with the brief's values.
+- In main.gd, count spawn events from the start of the run; reset()
+  zeroes the count. When elapsed >= PACK_START and the event's number
+  is a multiple of PACK_EVERY, the event places PACK_SIZE scarecrows
+  PACK_GAP apart at y -40, centred at one rng x drawn so that every
+  member stays inside the range today's single spawns use, and the
+  next spawn waits PACK_TIMER_SCALE intervals. Every other event is
+  exactly today's code path: same rng draw, same timer.
+- Before PACK_START nothing may change: not the rng draws, not the
+  timer, not the spawn positions (failure case F7).
+
+The tests, at 60 fps, through the real loop on main.tscn (S1), with
+spawning on, game.rng.seed set after reset(), and the archer driven by
+scripted A/D input through Input.parse_input_event (no direct writes to
+the archer):
+- R7: two runs with the same seed and the same scripted input give
+  identical scarecrow positions on every tick, matched by spawn_index,
+  to the end of the run.
+- R9: spawn events before PACK_START equal today's (the same times and
+  x values the INVARIANT rows of test_pins_a9 pin); from PACK_START on,
+  the pack pattern: which events are packs, PACK_SIZE members, PACK_GAP
+  apart, y -40, and the next wait of PACK_TIMER_SCALE intervals.
+- R10: with steering on, within 1.0 s of spawning every pair in a pack
+  is >= 40 px apart; with CrowdSteering.enabled = false and the same
+  seed, they stay 20 px apart. Measure only packs whose members are all
+  alive for the whole 1.0 s window, print how many packs were measured
+  and how many were skipped, and assert that at least one pack was
+  measured in each run, so R10 cannot pass vacuously.
+Print one PASS/FAIL line per assertion with the measured number, and
+exit 1 on any failure. No test calls Steering or CrowdSteering
+functions; the only thing a test may set on CrowdSteering is `enabled`.
+
+Do not add the debug view or the cost script yet. Do not edit any
+existing test, including test_pins_a9.gd: its CHANGES row (f) is
+expected to fail after this step, and Step F re-pins it.
+
+If a new class_name needs it, you may run:
+godot --headless --path godot --import
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops), and paste the real output:
+./scripts/run-test.sh test_steering_game.gd 60
+./scripts/run-test.sh test_steering_scenarios.gd 60
+./scripts/run-test.sh test_steering_rules.gd 30
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_steering_rules.gd 144
+./scripts/run-test.sh test_pins_a9.gd 60
+and all 21 earlier runs at their pinned rates (CLAUDE.md, "Game").
+Then git diff --stat logs/. In test_pins_a9, list every failing row and
+say whether the brief predicts it. If R7, R9 or R10 fails, stop and
+report the measured numbers; do not change a constant, a threshold or
+the window to make it pass. List what still needs a human at a screen.
+Do not commit.
