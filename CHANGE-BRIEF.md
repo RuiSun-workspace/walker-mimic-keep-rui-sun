@@ -445,4 +445,33 @@ be seen by watching a real tryout.
 
 ## Revisions
 
-(none yet)
+### Revision 1 — 2026-12-12: the edge rule brakes instead of stopping
+
+**Decided by** Rui ("改成提前刹车", 2026-12-12), choosing between two options Claude set out. The text is
+Claude's. The original rule in §4.0 is unchanged above, and this revision replaces it.
+
+**Why.** Step A implemented §4.0 literally: "its x set to 0 if it would push past the edge margin". R4
+then failed in the R8 edge scenario. The rule cut a sideways velocity of up to 44.05 px/s to 0 in one
+tick, against R4's limit of `MAX_FORCE × delta` = 2 px/s, and it did so on 9 ticks per side
+(`7a03c7e`, `logs/godot_test_steering_rules_60fps.log`). R8 itself passed. The other option, exempting
+edge ticks from R4, was rejected because it would make R4 untrue on some ticks. It would also break the
+idea the tutorial teaches, that every change of velocity goes through the force limit.
+
+**New rule (replaces the last clause of the decision in §4.0).**
+
+- **Brake zone.** `STEER_BRAKE_ZONE` = 45 px, set by this formula: `STEER_EDGE_MARGIN` +
+  2 × `SCARECROW_SPEED`² / (2 × `STEER_MAX_FORCE`) = 28 + 2 × 8.44 ≈ 45. The stopping distance
+  8.44 px is for braking that is purely sideways. It is doubled because the force limit is shared
+  between x and y, so a scarecrow that is also walking down brakes sideways more slowly.
+- **What changes in the zone.** For a walking scarecrow at x < 45, the desired velocity's x is set to
+  `max(desired.x, 0)`. At x > 1235, it is set to `min(desired.x, 0)`. This happens before `steer()`,
+  so the ordinary force limit does the braking.
+- **What does not change.** A scarecrow whose desired velocity does not point outward is untouched.
+  A lone scarecrow's desired x is 0, so R1 and the earlier tests are unaffected, including
+  `test_burning_tint`'s lone walker at x 1240.
+- **The old clamp becomes a safety net.** The hard `v.x = 0` at the margin stays, and it should
+  never fire. If it does, R4 reports it.
+
+**Rules.** R4 and R8 keep their wording and numbers. If R4 or R8 still fails with the 45 px zone, the
+measured number is reported and a further revision decides. Nobody widens the zone quietly just to
+make a test pass.
