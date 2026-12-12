@@ -173,3 +173,35 @@ The Step 1 agent draft listed five names as unconfirmed on 4.7.2. A probe in thi
 - `CanvasItem.draw_circle(position, radius, color, filled, width, antialiased)`,
   `draw_arc(center, radius, start_angle, end_angle, point_count, color, width, antialiased)`,
   `draw_line(from, to, color, width, antialiased)`, `queue_redraw()`.
+
+## 7. Why R3 fails in S2 (2026-12-12, after Step B) — `r3/`
+
+Step B's `test_steering_scenarios` fails R3: the closest walking pair from 3 s on is **21.97 px**
+(#1 and #2 at tick 849), against the brief's 40 px. The 40 px came from the prototype's 44.1 px on
+the same layout (§4).
+
+- **Same procedure, both builds.** `r3/probe_r3.gd` repeats the prototype probe's crowd procedure
+  unchanged. On the game it gives 21.975 px (`r3/probe_r3_game.log`). `r3/probe_r3_proto.gd` is the
+  same probe without `spawn_index`, run in the prototype worktree with R 56, hybrid; it gives 44.083 px
+  (`r3/probe_r3_proto.log`). The probe's method is not the cause.
+- **Where they part.** Both builds print identical positions at ticks 600 and 700. By then walker #1
+  is directly above wall-stander #9 (x 612.0). By tick 780 the game has pushed #1 right (612.7) and
+  the prototype has pushed it left (611.3). Walker #1 and walker #2 then fall into the gap between
+  standers #9 and #10 in the game, but not in the prototype. The likely cause is the prototype's
+  0.001 px dead zone (`absf(d.x) > 0.001`, else the tie-break, which pushes #1 left). The game uses
+  `d.x != 0.0` instead. This is unverified: no probe isolated it.
+- **The layout is a mirror-symmetric special case.** S2's 4x3 block is symmetric about x 640.
+  In the game, walkers #1 and #2 stay exact mirror images: x 629.0125 and 650.9874, velocity x ±3.19.
+  Each one's push from the nearer stander is equal and opposite to the other's. Their push on each
+  other is purely sideways, so it cannot break the tie, and they slide together into the gap.
+- **Any asymmetry removes it.** `r3/probe_r3_jitter.gd` moves each scarecrow's spawn x by a seeded
+  amount of up to ±0.5 px (seeds 1–12). The closest walking pair from 3 s on is then
+  **43.79–44.74 px** in all 12 runs. With seed 0 (no jitter) it is 21.97 px. Landing stays at tick
+  860–863. Measured only while both are above y 474 (one radius above the wall), the closest pair is
+  44.59–44.90 px in all 13 runs, seed 0 included (`r3/probe_r3_jitter.log`).
+- **Real play.** The real spawner draws x from `randf_range`, so an exactly mirrored pair above two
+  standers is very unlikely but not impossible. The prototype's 0.001 px dead zone did not prevent
+  it either; it only broke this one layout's tie by chance.
+- **Side note.** The closest x gap between two scarecrows at the wall, once all have landed, is
+  9.45–11.43 px with jitter and 17.03 px without. No rule covers it. Scarecrows at the wall overlap,
+  as before A9 (§4: 6–11 near-overlaps per run with steering off).

@@ -1,0 +1,15 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+jitter seed  0 (x +-0.5 px each): landed tick 862; closest walking pair 21.97 px anywhere, 44.71 px above y 474; closest x gap at the wall 17.03 px
+jitter seed  1 (x +-0.5 px each): landed tick 862; closest walking pair 44.02 px anywhere, 44.69 px above y 474; closest x gap at the wall 9.52 px
+jitter seed  2 (x +-0.5 px each): landed tick 861; closest walking pair 43.80 px anywhere, 44.70 px above y 474; closest x gap at the wall 9.48 px
+jitter seed  3 (x +-0.5 px each): landed tick 862; closest walking pair 43.86 px anywhere, 44.72 px above y 474; closest x gap at the wall 9.59 px
+jitter seed  4 (x +-0.5 px each): landed tick 861; closest walking pair 44.05 px anywhere, 44.62 px above y 474; closest x gap at the wall 9.69 px
+jitter seed  5 (x +-0.5 px each): landed tick 863; closest walking pair 43.98 px anywhere, 44.86 px above y 474; closest x gap at the wall 11.32 px
+jitter seed  6 (x +-0.5 px each): landed tick 860; closest walking pair 43.79 px anywhere, 44.64 px above y 474; closest x gap at the wall 9.64 px
+jitter seed  7 (x +-0.5 px each): landed tick 862; closest walking pair 43.80 px anywhere, 44.90 px above y 474; closest x gap at the wall 9.48 px
+jitter seed  8 (x +-0.5 px each): landed tick 862; closest walking pair 44.74 px anywhere, 44.74 px above y 474; closest x gap at the wall 9.45 px
+jitter seed  9 (x +-0.5 px each): landed tick 861; closest walking pair 43.82 px anywhere, 44.66 px above y 474; closest x gap at the wall 9.62 px
+jitter seed 10 (x +-0.5 px each): landed tick 862; closest walking pair 43.97 px anywhere, 44.71 px above y 474; closest x gap at the wall 11.34 px
+jitter seed 11 (x +-0.5 px each): landed tick 862; closest walking pair 43.91 px anywhere, 44.59 px above y 474; closest x gap at the wall 11.43 px
+jitter seed 12 (x +-0.5 px each): landed tick 862; closest walking pair 43.83 px anywhere, 44.63 px above y 474; closest x gap at the wall 9.65 px
