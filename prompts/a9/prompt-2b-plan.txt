@@ -1,0 +1,22 @@
+Read CLAUDE.md first. The implementation specification in
+CHANGE-BRIEF.md is the contract for this change.
+
+Inspect first and change nothing. Tell me, with file and line
+references, where the character or system my technique replaces lives
+now, what decides its behaviour today, and which tests cover it.
+
+Then propose the smallest plan: the nodes and scripts you would add,
+how the AI reads game state without writing it, the debug
+visualization and the input action that toggles it, and one headless
+test per observable rule. The tests drive the game through the real
+loop: input with Input.parse_input_event where the player is involved,
+seeded RandomNumberGenerator instances, and the time step pinned. They
+never call the AI's decision function directly. Say which rule each
+assertion covers and which rules only a human can check. Do not edit
+yet.
+
+After I approve a step, implement only that step, run every check
+through ./scripts/run-test.sh, show the real output, and list what
+still needs a human at a screen. Use Godot 4 API for the version in
+CLAUDE.md; if you are unsure something exists, say so instead of
+guessing. Do not commit.
