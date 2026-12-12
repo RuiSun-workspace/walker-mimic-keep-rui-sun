@@ -1,0 +1,70 @@
+Revision 1 is committed unedited as 0d69c23 (test_steering_rules 22/0 at
+30/60/144, the 21 earlier logs unchanged, test_pins_a9 12/5 with the five
+predicted CHANGES rows). Rui approved Step B ("开始 B 步", 2026-12-12).
+
+Implement ONLY Step B of your plan:
+
+1. main.gd: a test-only `@export var gate_damage_enabled := true`, beside
+   spawning_enabled. When it is false, main.gd ignores the gate damage it
+   receives. main.gd stays the only writer of gate_hp. The default game is
+   unchanged.
+
+2. S2, godot/previews/crowd_preview.tscn (+ .gd): instances main.tscn,
+   spawning off, archer off, gate_damage_enabled off, and spawns 12
+   scarecrows 10 px apart with game.spawn_scarecrow(). S3,
+   godot/previews/wall_arrival_preview.tscn (+ .gd): a row of scarecrows
+   standing at the wall, and walkers dropped onto the exact x of a
+   wall-stander, gate damage off. Each layout is a const in its preview
+   script, and the tests read those consts, so a test measures exactly
+   the layout a human watches. A preview script never writes scarecrow
+   position or velocity; scarecrows move only by the game's own code.
+
+3. godot/tests/test_steering_scenarios.gd, at 60 fps, driving the two
+   previews through the real loop:
+   - R3 (S2): from 3 s on, no two walking scarecrows are under 40 px
+     apart; every scarecrow reaches the wall within 16 s; no scarecrow's
+     y ever decreases; every position stays is_finite().
+   - R5 (S3): wall-standers never move; a dropped walker reaches the
+     wall at least 35 px to the side of the stander it was dropped on
+     and is never pushed upward. "Deals SCARECROW_GATE_DPS as before"
+     must be measured on the real gate path, with gate damage ON, as a
+     gate_hp drop per tick equal to (scarecrows at the wall) x
+     SCARECROW_GATE_DPS / 60, over a window short enough that the gate
+     does not fall. Do not count signal emissions instead.
+   Print one PASS/FAIL line per assertion with the measured number, and
+   exit 1 on any failure.
+
+4. test_steering_rules.gd: ADD one new R8 section only; change no
+   existing assertion. R8's current crowd is spawned at x 40, inside the
+   brake zone (44.875 px), so it never brakes from speed. Add a crowd
+   spawned outside the zone (left and right edges, e.g. a 4x3 block
+   10 px apart starting at x 50 and its mirror at x 1230) that
+   separation drives toward the edge. Assert, on every tick: x in
+   [28, 1252], |dv| <= 2 px/s (tolerance 1e-3), and, so the case
+   cannot pass vacuously, that some scarecrow's outward x speed inside
+   the zone exceeded 20 px/s at least once. A Claude probe of this
+   layout measured 32.9 px/s, x 38.9..1241.1, largest dv 2.000002
+   (evidence/a9-probes/probe_brake_zone.log); your test must measure
+   its own numbers, not copy these.
+
+Do not add the pack spawner, the debug view, or the cost script yet. Do
+not edit any other existing test, including test_pins_a9.gd. No test
+calls Steering or CrowdSteering functions; the only thing a test may set
+on CrowdSteering is `enabled`, and Step B does not need it.
+
+If a new class_name needs it, you may run:
+godot --headless --path godot --import
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops; earlier compound commands were denied), and
+paste the real output:
+./scripts/run-test.sh test_steering_scenarios.gd 60
+./scripts/run-test.sh test_steering_rules.gd 30
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_steering_rules.gd 144
+./scripts/run-test.sh test_pins_a9.gd 60
+and all 21 earlier runs at their pinned rates (CLAUDE.md, "Game").
+Then use git diff --stat logs/ to say which logs changed. If R3 or R5
+fails, stop and report the measured numbers; do not change a threshold
+or the layout to make it pass. List what still needs a human at a
+screen. Do not commit.
