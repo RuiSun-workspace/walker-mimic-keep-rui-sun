@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS target 1 (520.0, 280.0) from (640.0, 400.0): moves toward the target from the first tick  (first step (-0.02356, -0.02356), cos to the target direction 1.0000, need >= 0.99)
+PASS target 1 (520.0, 280.0) from (640.0, 400.0): closer to the target after 60 ticks  (132.77 px from the target, started 169.71 px away)
+PASS target 1 (520.0, 280.0) from (640.0, 400.0): speed never exceeds 45 px/s  (highest speed 45.0000 px/s; positions finite: true)
+PASS target 1 (520.0, 280.0) from (640.0, 400.0): reaches the target within 4.77 s  (arrived after 3.97 s, 0.00 px from the target)
+PASS target 2 (760.0, 280.0) from (520.0, 280.0): moves toward the target from the first tick  (first step (0.033325, 0.0), cos to the target direction 1.0000, need >= 0.99)
+PASS target 2 (760.0, 280.0) from (520.0, 280.0): closer to the target after 60 ticks  (203.07 px from the target, started 240.00 px away)
+PASS target 2 (760.0, 280.0) from (520.0, 280.0): speed never exceeds 45 px/s  (highest speed 45.0000 px/s; positions finite: true)
+PASS target 2 (760.0, 280.0) from (520.0, 280.0): reaches the target within 6.33 s  (arrived after 5.52 s, 0.00 px from the target)
+PASS placed on its target: velocity stays zero and the position stays finite  (over 60 ticks: highest speed 0.0 px/s, largest drift 0.0 px, all finite: true)
+RESULT check_ex1_seek: 9 passed, 0 failed

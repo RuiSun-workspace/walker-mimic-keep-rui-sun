@@ -1,0 +1,9 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS pair 20 px apart: pushed apart sideways (left velocity.x < 0, right > 0)  (after tick 1: left (-45.0, 0.0), right (45.0, 0.0))
+PASS pair 20 px apart: the two sideways speeds are equal within 10 %  (|left.x| 45.0000, |right.x| 45.0000)
+PASS two agents on the same point: every position stays finite  (positions (613.3174, 360.0), (666.3497, 360.0))
+PASS two agents on the same point: at least 10 px apart after 60 ticks  (53.03 px apart)
+PASS crowd of 12, 10 px apart: no pair closer than 40 px from 3.0 s to 5.0 s  (closest pair 50.55 px (spawn #9 and #10 at tick 180); all finite: true)
+PASS seeker with a neighbour beside it: moves down and sideways at once  (after tick 1: velocity (-30.6203, 32.9757))
+RESULT check_ex2_separation: 6 passed, 0 failed

@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS speed never exceeds 45 px/s  (highest 45.0000 px/s at tick 45; all finite: true)
+PASS velocity changes by at most 2 px/s per tick (max_force 120 px/s^2 x delta)  (largest change 2.0000 px/s at tick 1)
+PASS turns around and reaches its target within 6.0 s  (arrived after 4.73 s; went right to x 708.07 before turning)
+RESULT check_ex3_steer: 3 passed, 0 failed

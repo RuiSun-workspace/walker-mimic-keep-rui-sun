@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS agents standing at the wall never move  (largest move 0.0000 px)
+PASS no walker ever moves up; all positions finite  (largest upward step 0.000000 px (spawn #-1); finite: true)
+FAIL walker spawn #5, dropped on the stander at x 520: reaches the wall within 15 s  (still at y 502.00, 28.00 px above the wall, after 15 s)
+     FAIL: walker #5 stopped 28.0 px above the wall, over the agent standing at x 520. Turn on F3 in wall_scene and look at the push it gets from the agent below it, and at its seek.
+FAIL walker spawn #6, dropped on the stander at x 640: reaches the wall within 15 s  (still at y 502.00, 28.00 px above the wall, after 15 s)
+     FAIL: walker #6 stopped 28.0 px above the wall, over the agent standing at x 640. Turn on F3 in wall_scene and look at the push it gets from the agent below it, and at its seek.
+FAIL walker spawn #7, dropped on the stander at x 760: reaches the wall within 15 s  (still at y 502.00, 28.00 px above the wall, after 15 s)
+     FAIL: walker #7 stopped 28.0 px above the wall, over the agent standing at x 760. Turn on F3 in wall_scene and look at the push it gets from the agent below it, and at its seek.
+INFO walkers that never landed are not checked for their landing distance: [5, 6, 7]
+RESULT check_challenge_wall: 2 passed, 3 failed

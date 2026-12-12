@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO ROW spawn order: 8 agents, first child is spawn #0
+INFO ROW reversed child order: 8 agents, first child is spawn #7
+PASS reversed child order gives exactly the same positions on every tick (120 ticks, matched by spawn index)  (identical)
+PASS the agents really moved (each at least 1 px in 120 ticks)  (least 66.22 px, most 90.00 px)
+PASS pair 20 px apart: speeds exactly equal after the first decision  (after tick 1: 20.000000000 and 20.000000000 px/s)
+RESULT check_ex4_order: 3 passed, 0 failed
