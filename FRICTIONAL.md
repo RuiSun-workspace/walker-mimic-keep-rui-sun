@@ -1265,3 +1265,91 @@ Rui watched the final export ("看完了") and uploaded it. What went wrong on t
   the narration and TEST-REPORT stand as recorded.
 Records: `youtube/claude-liam-walker-mimic-keep-a7-gamedev/` (BUILD-PROMPT.md lists every deviation; FACTCHECK.md
 lists every narration claim and its source).
+
+# Assignment 9 — Teach one game-AI technique
+
+Written by Claude Code from the session record. Rui's words are quoted as Rui typed them. Nothing below
+reports a feeling or a thought of Rui's that Rui did not state.
+
+## 2026-12-11 — The plan, the new wrapper, the baseline
+
+Rui asked for a development plan, then wrote: "项目写明能够你做的项目都你做，先进行阶段零" ("whatever the
+assignment says you may do, you do; start with phase 0"). From here on Claude does every part the assignment
+does not reserve for Rui. Rui keeps the learning objectives, the exercise designs, the tutorial's
+explanations and the learner predictions.
+- `e3ef452`: the assignment's `run-test.sh`, verbatim (tab-indented, `GODOT_PROJECT`, logs now
+  `logs/<project>_<test>_<fps>.log`). Committed alone.
+- `f782585`: baseline. All 21 earlier runs exit 0 with the A7 final counts, and every new log equals the
+  committed A7 log ignoring CR (`evidence/a9-baseline/summary.txt`).
+- `c0ac8d2`: two phase-0 probes on the real `main.tscn`. In play, at most 8 scarecrows are alive at once
+  (idle and chase stand-ins, seeds 1–8). The upper bound is 41: archer off, gate refilled, the whole
+  90 s wave alive. Today's scarecrow costs ≈ 5.3 µs per frame (3 fresh processes). The code fixes
+  the tick order: `Main`, then the scarecrows, then the arrows, the archer, the effects.
+
+## 2026-12-12 — Choosing the technique, and two design problems the probes found
+
+Rui chose between Claude's two candidates: "用转向行为" (steering, Claude's recommendation; the other was a
+behaviour tree). Claude built a throw-away prototype in a scratch git worktree, never in `godot/`. Each
+scarecrow seeks the wall point straight below it and separates from the others, and every velocity is
+decided before any scarecrow moves.
+- **Expected:** a lone scarecrow keeps today's path. **Checked:** at separation radii 0–64 px, all 21
+  earlier logs were unchanged. Claude distrusted a result that clean, because a prototype that did
+  nothing would give it too. So Claude ran a behaviour probe, which showed the prototype was active.
+- **Problem 1 (Claude's first design).** Pure 2-D separation, the textbook form, left 4 of 12 crowd
+  scarecrows hovering above the wall for 60 s. A walker directly above a scarecrow at the wall is
+  pushed up exactly as hard as seek pulls it down. In a full wave, only 24–30 of 34 reached the wall,
+  so the game got easier. Claude tried three variants. The *hybrid* (2-D between walkers, sideways only
+  from scarecrows at the wall, never upward) landed all 12, with walkers ≥ 44 px apart (`c3aa380`).
+- **Problem 2 (the game, not the code).** In chase runs, two walking scarecrows never came within
+  71.6 px of each other, even with steering off. The spawner keeps them ≥ 67 px apart vertically, and
+  the archer kills them. So separation would only act at the wall. Claude put the choice to Rui, and
+  Rui answered "加成群刷怪" (add pack spawns).
+- **Packs (`26aef1e`).** With the timer at ×1 or ×2 after a pack, the chase stand-in lost all 8 seeds. At
+  ×3 (a pack of 3 replaces three spawns), it still won 8/8, and the peak stayed at 41. With packs and no
+  steering, a walking pair was under 28 px apart on 46 % of chase-run ticks; with steering, on 0 %. A
+  final re-sweep left all 21 earlier logs unchanged. The stand-ins are scripts, so Rui's playtest
+  still has to judge the balance.
+
+## 2026-12-12 — CHANGE-BRIEF: Rui's answers, Claude's review of the exercises
+
+Claude wrote a Chinese questionnaire (`prompts/a9/brief-questions-zh.md`) and concept notes without answers
+(`brief-star-hints-zh.md`). Rui wrote the learner, five objectives, four exercises, six learner challenges
+and Q4, and confirmed Claude's draft of the rest ("无", nothing to change).
+
+**What Claude's review found.** Rui's four exercises blocked each other in the starter. Every learner-written
+function would be empty at once, but motion passes through all four. A correct exercise 1 would still not move
+the agent, because exercise 4's coordinator was empty. Exercise 4's order check would *pass* on the starter,
+because nothing moves in either order. Exercise 1's target was straight down, so a hard-coded
+`Vector2(0, 45)` could pass it. Claude proposed starter versions that run but are naive, and the rule
+that a check depends only on its own exercise and earlier ones. Rui answered "按建议改" (change it as
+suggested).
+
+**Who wrote what.** The changes are recorded as round 2 in the questionnaire and marked *(review change)* in
+the brief. **Their wording is Claude's, not Rui's.** Rui's original answers stay above round 2, unedited. Committed
+before any prompt: `e54a6a8`. Before that commit, Claude's own translation had left Rui's "weighted desired
+velocity" in exercise 3 after the review moved it to exercise 2. Claude caught this while re-reading and fixed it.
+
+**Open question.** The assignment wants the exercise designs in Rui's own words, and part of them is now
+Claude's wording, adopted by Rui. The brief says so. Whether Rui rewrites those parts is Rui's decision.
+
+## 2026-12-12 — Step 1: the CLAUDE.md draft and its review
+
+The assignment gives Step 1's requirements but no prompt text. Claude adapted A7's prompt-1 (`996d07d`).
+- **Attempt 1 failed** after 287 ms: "Failed to authenticate: this login reached its time limit". Nothing
+  changed. The transcript is kept (`sessions/a9/session-1-attempt1-login-expired.jsonl`). Rui logged in
+  again ("登录好了"), and the same prompt was rerun.
+- **Attempt 2:** result `success`, 43 turns, one permission denial (a compound `wc` + `awk`, as in A7).
+  Only `CLAUDE.md` changed (119 lines), and `check-session.sh` showed `godot/shaders/` and `run-test.sh`
+  untouched. The draft was committed unedited: `3747eea`.
+- **Review.** Claude printed every file line the draft cites, about 40 of them, and all matched their
+  claims. The draft kept the A7 headless facts, which the A7 draft had dropped. Claude proposed three
+  changes, and Rui answered "都同意" (agree to all) (`28c51eb`):
+  1. `./scripts/run-test.sh` instead of `bash scripts/run-test.sh`;
+  2. a probe for the five names the draft had marked unconfirmed. It found that `Vector2(0,0) / 0.0`
+     gives `(nan, nan)` with **no error line**, so `run-test.sh` cannot catch it and the checks must
+     assert `is_finite()`. This is the mechanism behind Rui's predicted learner challenge 2;
+  3. a rule for the cost script's three runs, which overwrite one log.
+
+  The edits first pushed the file to 123 lines. Claude merged lines to get back to 119.
+- **Still open, for the Step 2 plan.** Which script handles F3, and whether `CrowdSteering` and
+  `SteeringDebug` live in `main.tscn` or are added in code.
