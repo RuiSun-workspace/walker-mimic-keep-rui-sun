@@ -1,0 +1,67 @@
+Read CLAUDE.md first. CHANGE-BRIEF.md is the contract for this change.
+This step pins what the scarecrows and the spawner do NOW, before any
+steering exists. Do not change any game file, scene or existing test.
+
+Inspect first: godot/game/scarecrow.gd, godot/game/main.gd,
+godot/game/tuning.gd, and how godot/tests/test_rules.gd and
+godot/tests/test_pins_a7.gd drive the game. Tell me, with line
+references, what moves a scarecrow today, what decides when and where
+one spawns, and what a scarecrow at the wall does.
+
+Then write ONE new file, godot/tests/test_pins_a9.gd: a headless
+SceneTree script that pins the CURRENT behaviour. Rules:
+- Instantiate res://game/main.tscn. Place scarecrows with
+  Game.spawn_scarecrow(), as the existing tests do. The only writes
+  allowed are the ones the existing tests already make for setup:
+  spawning_enabled, game.rng.seed right after a reset, and disabling
+  the archer's processing (test_rules.gd:62). Never assign to scarecrow
+  variables and never call scarecrow methods.
+- Drive the player only with keyboard events sent through
+  Input.parse_input_event (A/D move). Input.action_press never reaches
+  _input or _unhandled_input, so do not use it.
+- Step one physics tick at a time with `await physics_frame`. The test
+  must run at --fixed-fps 30, 60 and 144; derive every per-tick amount
+  from the tick length, never assume 60.
+
+Scenarios:
+(a) one scarecrow alone at (200, 100), archer disabled: its x on every
+    tick, its y step per tick, and the tick it reaches the wall;
+(b) two walking scarecrows side by side, 20 px apart in x, same y,
+    archer disabled: their x on every tick and the x gap when both
+    stand at the wall;
+(c) two scarecrows spawned at exactly the same point, archer disabled:
+    the same measurements;
+(d) one scarecrow already at the wall at x 640, then a walker spawned at
+    (640, -40), archer disabled: where the walker lands, and that the
+    first one never moves;
+(e) three scarecrows standing at the wall: gate HP lost per tick;
+(f) a seeded run with the real spawner (seed 7, spawning enabled), the
+    archer active and driven by A/D key events toward the scarecrow
+    nearest the wall (as godot/tools/balance_sim.gd chooses it, but with
+    real key events): every spawn event (tick, x, number of scarecrows
+    added), and the result (state, gate HP, kills) at the end of the run.
+
+Print PASS/FAIL lines in two labelled groups.
+CHANGES (numbers the brief changes on purpose, CHANGE-BRIEF.md rules
+R2, R3, R5, R9, R10; measured now, re-pinned in their own commit after
+the change): the x gap in (b) and (c) at the wall, the landing x in (d),
+every spawn event after 30 s in (f) and the run's result.
+INVARIANT (must survive the change, rules R1, R5, R9 and the
+boundaries): in (a) x never changes, y grows by SCARECROW_SPEED x tick
+length each tick, and the wall tick equals the measured one; a scarecrow
+at the wall never moves; gate HP falls by SCARECROW_GATE_DPS x tick
+length per scarecrow at the wall; every spawn event before 30 s in (f)
+(tick and x) equals the measured list.
+
+Measure first (a temporary print-only run is fine; tell me about any
+file you create), then write the measured numbers into the test as
+named constants with the comment "measured on baseline 2026-12-12",
+one set per frame rate where they differ. If a measurement contradicts
+what the code or the brief suggests, keep the measured value and list
+it under a heading ANOMALIES in your final message; do not fix it. End
+the test with a RESULT line and quit(1) on any failure. Run it from the
+repository root with:
+./scripts/run-test.sh test_pins_a9.gd 30
+./scripts/run-test.sh test_pins_a9.gd 60
+./scripts/run-test.sh test_pins_a9.gd 144
+and paste the real output, with the pass and fail counts. Do not commit.
