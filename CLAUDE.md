@@ -2,53 +2,48 @@
 
 ## Project context
 
-- **Engine:** Godot 4.7.2 stable, `4.7.2.stable.official.ed1daf0bf` (README.md:18); `config/features`
-  `"4.7"`, `"Forward Plus"` (godot/project.godot:16). **Renderer:** Forward+, the default, so
-  `rendering_method` is absent (README.md:19-20). 1280×720 (godot/project.godot:20-22); main scene
-  `res://game/main.tscn` (:15); physics 60/s, no `physics_ticks_per_second` key (whole file).
-- No `AGENTS.md` exists, so there is no `@AGENTS.md` line. `godot/animations/` does not exist yet.
+- **Engine:** Godot 4.7.2 stable, `4.7.2.stable.official.ed1daf0bf` (README.md:18). **Renderer:** Forward+, the
+  default, so `rendering_method` is absent (README.md:19-20; `config/features` "4.7", "Forward Plus",
+  godot/project.godot:16). Physics 60/s: no `physics_ticks_per_second` key. No `AGENTS.md`, so no `@AGENTS.md` line.
+- **AI character: the scarecrows** (CHANGE-BRIEF.md:58-67). **Today** nothing decides: each steps
+  `position.y = minf(y + SCARECROW_SPEED * delta, SCARECROW_STOP_Y)` (45 px/s to y 530; scarecrow.gd:65-69,
+  tuning.gd:18, :24), no x motion, blind to the others; `main.gd` spawns one at `rng` x in [60, 1220], y −40
+  (main.gd:75-79), `rng.randomize()` in `_ready` (:31). Tick order: `Main` → `World/Enemies` → `Arrows` →
+  `Archer` → `Effects` (main.tscn:9-28; evidence/a9-probes/summary.md §3).
+- **The brief adds** (CHANGE-BRIEF.md:154-177; none exists yet): `godot/game/steering.gd` (`class_name Steering`:
+  `seek`, `separation`, `combine`, `steer`); `World/CrowdSteering` (`crowd_steering.gd`, first child of `World`,
+  decide-then-move); `velocity` on `scarecrow.gd`; `World/SteeringDebug` (`steering_debug.gd`, Node2D, hidden,
+  action `toggle_ai_debug` = F3); pack spawner in `main.gd`; constants in `tuning.gd`; previews
+  `godot/previews/crowd_preview.tscn`, `wall_arrival_preview.tscn`; `teach/solution/`, `teach/starter/` (:245-276).
 
-### Clip 1 — scarecrow walk (cycle): Sprite2D + AnimationPlayer frame track (CHANGE-BRIEF.md §1-3)
-- Node: `Scarecrow/Sprite` (Sprite2D; today single-cell `scarecrow.png`, local-to-scene ShaderMaterial,
-  `burning_tint.gd`; godot/game/scarecrow.tscn:11-21). New sheet `godot/assets/sprites/scarecrow_walk.png`,
-  4×1 cells of 64×80, from `godot/tools/make_sprites.gd` (brief §2; today's 56×72 is make_sprites.gd:42-43).
-- `Scarecrow/AnimationPlayer` holds `walk` (4 keys, step 0.125, 0.5 s, LOOP_LINEAR, discrete) and
-  `hold` (frame 0). `Scarecrow/WalkPresenter` (`godot/game/scarecrow_walk_presenter.gd`) picks one
-  from `at_wall` (godot/game/scarecrow.gd:18, set at :23, :69) (brief revision 1.4).
-- Scene: `godot/game/scarecrow.tscn`, instanced into `World/Enemies` by `Game.spawn_scarecrow()`
-  (godot/game/main.gd:51-57). A dead scarecrow is `queue_free()`d at once (scarecrow.gd:72-76).
+### Checks — always through scripts/run-test.sh, from the repository root
+`scripts/run-test.sh <test.gd> <fps|realtime> [timeout-s=120]` runs `godot --headless [--fixed-fps <fps>] --path
+"${GODOT_PROJECT:-godot}" --script res://tests/<test>`, tees `logs/<basename of project>_<test>_<fps>fps.log`, exits 1
+on a non-zero exit or `SHADER ERROR` / `SCRIPT ERROR` / `Failed loading resource` (scripts/run-test.sh:2, :5, :7-16).
 
-### Clip 2 — archer shot (committing): 2D cutout rig keyed as resource text (CHANGE-BRIEF.md §1, §4, §6)
-- Today: `Archer` (Node2D, `archer.gd`) + one `Sprite` with `archer.png` (godot/game/archer.tscn:6-10),
-  instanced as `World/Archer` (godot/game/main.tscn:25-26). `Sprite` gives way to `Rig/Body`,
-  `Rig/BowPivot/Bow`, `Rig/BowPivot/String`, `AnimationPlayer`, `AnimationTree` (`idle`, `shoot`);
-  keyed on rotation, position, scale; new part images, `archer.png` kept (brief §1, §6, rev. 1.3-1.4).
-- **Owner of the player's state machine:** `godot/game/archer.gd`. Today it has no states: it moves
-  and fires in one `_physics_process` when `fire_cooldown` hits 0 (archer.gd:14-24). The brief makes it
-  push `travel("shoot")` / `playback.start("idle")`, own `shot_armed` and the target, read `release_window` (§5-6).
-- Run state (PLAYING/WON/LOST) is `main.gd` (godot/game/main.gd:8): game end disables `World`
-  (:94-96), restart only after the end (:81-83), `reset()` (:36-48), which gains one call to
-  `archer.cancel_shot()` (brief revision 1.1). Pause toggles `get_tree().paused` (godot/game/hud.gd:17-21).
-
-### Tests — always through scripts/run-test.sh, from the repository root
-`scripts/run-test.sh <test-file.gd> <fps|realtime> [timeout-seconds]` (scripts/run-test.sh:2) runs
-`godot --headless [--fixed-fps <fps>] --path godot --script res://tests/<file>` under `timeout`
-(default 120 s) (:11), tees to `logs/<name>_<fps>fps.log` (:10), and exits 1 on a non-zero exit or a
-`SHADER ERROR` / `SCRIPT ERROR` / `Failed loading resource` line (:12-14). **Realtime mode:**
-`realtime` drops `--fixed-fps` and logs to `logs/<name>_realtime.log` (:5-6, :10); still headless (:11).
-
+**Game (godot/)** — the 21 baseline runs at their pinned rates (evidence/a9-baseline/summary.txt:7-27, run-baseline.sh:4-15):
 ```bash
-godot --headless --path godot --import                    # fresh clone / emptied godot/.godot (README.md:60)
-bash scripts/run-test.sh test_rules.gd 60                  # also test_input, test_materials, normal_map_check
-bash scripts/run-test.sh test_burning_tint.gd 30           # and 60, 144; test_wall_targeting.gd the same
-bash scripts/run-test.sh test_impact_burst_config.gd 60    # also _state, embers _config/_state (README.md:61-71)
-bash scripts/run-test.sh <new_test>.gd realtime 180        # realtime mode, 180 s timeout
+godot --headless --path godot --import        # fresh clone / emptied godot/.godot (README.md:69)
+for t in test_rules test_input test_materials normal_map_check test_impact_burst_config test_impact_burst_state \
+    test_burning_embers_config test_burning_embers_state test_pins_a7 test_scarecrow_sheet \
+    test_scarecrow_walk_readback test_archer_parts test_archer_shot_readback test_archer_state_machine \
+    test_archer_edges; do bash scripts/run-test.sh $t.gd 60; done                  # logs/godot_<t>_60fps.log
+for t in test_burning_tint test_wall_targeting; do for f in 30 60 144; do
+    bash scripts/run-test.sh $t.gd $f; done; done                                 # logs/godot_<t>_<f>fps.log
 ```
-- Shot-timing tests count `Archer.fired` (test_burning_tint.gd:114, test_impact_burst_state.gd:142,
-  test_burning_embers_state.gd:184), set `fire_cooldown` (test_wall_targeting.gd:52), or disable the archer
-  (test_rules.gd:62, test_input.gd:111-118; freezes like pause, rev. 1.2). Re-pin only what §5.6 allows.
+Passed/failed in order: 23, 14, 132, 9, 128, 29, 156, 54, 38, 36, 68, 13, 166, 107, 325 / 0; burning_tint 49/0,
+wall_targeting 10/0 per rate; logs unchanged (summary.txt:4). New (CHANGE-BRIEF.md:215-224): `test_steering_rules.gd`
+at 30/60/144; `test_steering_scenarios.gd`, `test_steering_game.gd`, `cost_steering.gd` at 60 → `logs/godot_<name>_<fps>fps.log`.
 
-### Headless facts (probed on this machine, Godot 4.7.2; logs in evidence/a7-probes/)
+**Solution and starter** — do not exist yet; check names come in Step 3 (CHANGE-BRIEF.md:280-282). Command form
+(CHANGE-BRIEF.md:271-274; log name from run-test.sh:12). One file per check, the same in both `tests/` (:268-269):
+```bash
+GODOT_PROJECT=teach/solution bash scripts/run-test.sh <check>.gd 60   # logs/solution_<check>_60fps.log
+GODOT_PROJECT=teach/starter  bash scripts/run-test.sh <check>.gd 60   # logs/starter_<check>_60fps.log
+```
+
+### Headless facts (probed on this machine, Godot 4.7.2)
+A7 (logs in evidence/a7-probes/):
 - A headless run advances clips and reads their structure. It draws nothing, so whether the motion
   reads is not observable here (probe_headless.log: display `headless`, viewport image null).
 - Key times are 32-bit floats; compare them with a tolerance (a saved `.tres` reads 8/30 as 0.26666668).
@@ -56,6 +51,15 @@ bash scripts/run-test.sh <new_test>.gd realtime 180        # realtime mode, 180 
 - Frame strips come from a windowed Movie Maker run, which I start (headless `--write-movie` crashes).
 - `travel("shoot")` → `archer.gd` reads the 8/30 s key 18 ticks later, `.tres` clip too;
   `playback.start("idle")` acts in the same tick (probe_tick_order_tres.log, prompts/a7/probes/).
+
+A9 (evidence/a9-probes/summary.md, section in brackets; logs beside it and in proto/logs/):
+- Peak alive 8 in play, ≤ 41 per wave, also with packs ×3 (§1, §5.1). Seed `game.rng.seed` after `reset()`
+  (§1; godot/tools/balance_sim.gd:30, test_rules.gd:93). A node at `World` index 0 runs before every scarecrow (proto.diff:22-26).
+- Cost ≈ 5.3 µs/scarecrow/frame today; hybrid R 56 adds ≈ 7.1 µs each at 41, quadratic; rendering uncounted (§2, §4.3).
+- Moving by `velocity` (0, 45) is tick-identical to today; all 21 logs stayed identical with the prototype (§4.1, §5.3).
+- Pure 2-D separation strands 4 of 12 above wall-standers for 60 s; hybrid lands all by 14.4 s, min walking
+  pair 44.1 px (§4.2). A drop onto a wall-stander lands 38.0 px aside; a pack is ≥ 40 px apart at tick 46 (§5.2).
+- The prototype's coincident tie-break by child index would fail R6; use a spawn index (§5 Limits).
 
 ## Current change
 
@@ -66,54 +70,50 @@ bash scripts/run-test.sh <new_test>.gd realtime 180        # realtime mode, 180 
 - Files in `godot/shaders/` are hand-written by Rui and never edited by an agent — not created,
   modified, renamed, reformatted or deleted. If a shader looks wrong, report it and stop.
   `scripts/check-session.sh` checks `godot/shaders/` and `scripts/run-test.sh` are unchanged (:29-33).
-- Clips (`walk`, `hold`, `idle`, `shoot`), their AnimationLibrary and the state machine live as
-  resources: `.tres` in `godot/animations/` or sub-resources of the owning scene (`scarecrow.tscn`,
-  `archer.tscn`). Never built in code at runtime (no `Animation.new()`, `add_track()`,
-  `track_insert_key()`, `add_transition()` in game or preview scripts); tests only read them back.
+- Rui's, never edited by an agent: the tutorial prose `teach/TUTORIAL.md`, the learning objectives
+  (CHANGE-BRIEF.md §3), the exercise designs (§5) and the predicted learner challenges (§6). If one seems
+  wrong or a measured number differs, report it; Rui records changes as a dated Revision (:280-282, :446).
+- A7 clips and their state machine stay resources, never built in code at runtime (no `Animation.new()` etc.).
 
 ## One authority
 
-Exactly one node writes each animated property. Never add a second writer to one that has one.
+Exactly one node writes each property. Never add a second writer to one that has one.
+- `Scarecrow.position`: `scarecrow.gd` only (walking: `x += velocity.x * delta`, `y = minf(…, 530)`; today :68),
+  set once at spawn by `Game.spawn_scarecrow()` (main.gd:54); never steering, debug or tests (CHANGE-BRIEF.md:161-163).
+- `Scarecrow.velocity`: `World/CrowdSteering` only, for walking scarecrows only; it starts at the declared
+  `Vector2(0, SCARECROW_SPEED)`, and `scarecrow.gd` only reads it (CHANGE-BRIEF.md:158-163).
+- `SteeringDebug` writes no game state (:164-166). Spawning, `rng`, spawn counter, gate HP, run state: `main.gd` (:202-205).
 - `Scarecrow/Sprite.frame`: `Scarecrow/AnimationPlayer` (`walk`, `hold`). `WalkPresenter` only calls
-  `play()`; `burning_tint.gd` writes only the material's `burn_mix` (burning_tint.gd:13).
-- `Scarecrow.position`: `scarecrow.gd` (:68), set once at spawn (main.gd:53); the hop is in the pixels.
-- Rig parts (rotation / position / scale of `Body`, `BowPivot`, `Bow`, `String`): `Archer/AnimationTree`,
-  through the clips `Archer/AnimationPlayer` holds. Nothing calls `play()` on that player; no autoplay.
-- `Archer.release_window`: the AnimationTree (keyed in `shoot` and `idle`). `archer.gd` only reads it;
-  `cancel_shot()` clears `shot_armed` and the target, never `release_window` (brief §5.4, revision 1.1).
-- `Archer.position`: `archer.gd` (:16) and `main.gd` `reset()` (:45), as today. No clip keys the root.
-- The state machine's current state: only `archer.gd` (`travel`, `start`); a preview script only in its preview.
+  `play()` from `at_wall`; `burning_tint.gd` writes only the material's `burn_mix` (burning_tint.gd:13).
+- Rig parts and `Archer.release_window`: `Archer/AnimationTree` (`archer.gd` only reads `release_window`).
+  `Archer.position`: `archer.gd` and `main.gd` `reset()` (:45). State machine state: only `archer.gd`.
 
 ## Godot 4 names
 
-Godot 4.7.2 only; never Godot 3 names. No boolean `loop` → `Animation.loop_mode` = `LOOP_NONE` /
-`LOOP_LINEAR` / `LOOP_PINGPONG`. No `playback_speed` → `speed_scale`. No `AnimatedSprite` (and none of
-`AnimatedSprite2D` here, brief §7). No `playback_process_mode` → `callback_mode_process` =
-`ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS` / `_IDLE` / `_MANUAL` (on AnimationMixer, shared by
-AnimationPlayer and AnimationTree). Both default to IDLE (1), so the archer's tree must set PHYSICS.
-- Animation: `length`, `step` (default 1/30), `loop_mode`, `track_set_path`, `value_track_set_update_mode`
-  with `UPDATE_CONTINUOUS` / `UPDATE_DISCRETE` / `UPDATE_CAPTURE`, `track_get_key_time`, `track_get_key_value`.
-- Sprite2D: `hframes`, `vframes`, `frame`. AnimationTree: `anim_player`, `tree_root`, `active`,
-  `advance_expression_base_node` (default `.`), `deterministic`; playback via `get("parameters/playback")`
-  → AnimationNodeStateMachinePlayback `travel()`, `start()`, `get_current_node()`, `get_current_play_position()`.
-- AnimationNodeStateMachineTransition: `advance_mode` (`ADVANCE_MODE_DISABLED` / `_ENABLED` / `_AUTO`),
-  `switch_mode` (`SWITCH_MODE_IMMEDIATE` / `_SYNC` / `_AT_END`), `xfade_time`. States hold
-  `AnimationNodeAnimation` (`animation`, `use_custom_timeline`). One transition per from → to pair (brief §6).
-- Scene text: player `libraries/ = SubResource(…)`, library `_data = { &"walk": … }`, clip `loop_mode = 1`,
-  keys `"times": PackedFloat32Array(…)`, `"update": 1` (evidence/a7-probes/probe_names.log).
+Godot 4.7.2 only; never Godot 3 names.
+- Vector2 `limit_length(max)` (not Godot 3 `clamped()`), `normalized()`, `length()`, `distance_to()`; the first
+  two ran on this build (proto/steering_proto.gd.txt:30, :42-44). A zero vector normalizes to no direction.
+- Overlay: Node2D `_draw()` + `queue_redraw()` (not Godot 3 `update()`); `draw_line(from, to, color, width)`,
+  `draw_arc(center, radius, start, end, points, color, width)`. Test input: `InputEventKey.new()`,
+  `physical_keycode` (not `scancode`), `pressed`, `Input.parse_input_event(ev)` (test_input.gd:47-51).
+- `process_mode = PROCESS_MODE_DISABLED` (not `pause_mode`; main.gd:96), `move_child()`, `Time.get_ticks_usec()`
+  (not `OS.get_ticks_usec`; probe_cost_today.gd:66). A7 animation names: `git show 996d07d:CLAUDE.md`.
 
 ## Out of scope
 
-- Any game rule except brief §5 (release on the active frame, draw from `fire_cooldown` ≤ 0.3 s,
-  `shot_armed` guard, cancel/restart behaviour). Not HP, damage, burn, speed, cone, `FIRE_INTERVAL`,
-  arrow flight and hit radius, gate damage, spawning, win/loss, pause, the input map, collision.
-- Editing `scarecrow.gd`, `scarecrow.png`, `archer.png`, `tuning.gd`, `arrow.gd`, `hud.gd`, `project.godot`,
-  `scripts/run-test.sh`, `godot/shaders/`, the A6 effects, any other object, or `main.gd` beyond the one
-  `cancel_shot()` call. Changing the walk sheet after it is committed.
-- Loosening a test expectation, or re-pinning one beyond what §5 forces, or outside its own step.
-- Writing `frame`, rig transforms or `release_window` from a script; method tracks for gameplay;
-  an AnimatedSprite2D / SpriteFrames route; an imported 3D rig; GDD systems (README.md:187-194).
+- The archer (`archer.gd`, rig, clips, state machine), the four input actions; new `toggle_ai_debug` only toggles the view.
+- Hits and collision (`arrow.gd`), HP, burn, damage, gate DPS, win/loss, pause, `hud.gd`, the A6 effects, the
+  A7 clips and `WalkPresenter`, `godot/shaders/`, `scripts/run-test.sh`; changing the 21 earlier runs or logs.
+- Gameplay beyond steering and the R9 packs; spawning before `PACK_START` exactly as today. No "arrive"
+  slow-down, no upward step, no motion once at the wall, no randomness inside steering.
+- `NavigationAgent2D` / RVO as the technique; tests that call `Steering` or `CrowdSteering` directly
+  (CHANGE-BRIEF.md:226-227); game art in `teach/` (greybox only, :247-249); GDD systems (README.md:254-261).
 
 ## Unconfirmed
 
-- Brief §11 strip frame numbers are "Fill after Step 2 pin"; they depend on the measured latency.
+- `teach/` file/check names, distances and times (Step 3); whether a teaching project needs `--import` first;
+  `cost_steering.gd` needs 3 processes but reruns overwrite its log; README.md:90's log name lacks the prefix.
+- Unused here, so unchecked on 4.7.2: `draw_circle`'s optional `filled`/`width` arguments, `is_finite()`,
+  `Vector2.is_finite()`, `KEY_F3` and its number in `project.godot`.
+- Which script handles `toggle_ai_debug`; whether `CrowdSteering`/`SteeringDebug` live in `main.tscn` or are
+  added in code (brief: "first child of `World`"; the prototype added it in code, proto.diff:22-26).
