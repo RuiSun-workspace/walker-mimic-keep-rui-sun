@@ -53,6 +53,7 @@ func _run() -> void:
 	tick = probe.delta
 	print("INFO tick %.17f s" % tick)
 	await _r3()
+	await _r3_mirror()
 	await _r5()
 	print("RESULT test_steering_scenarios: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -92,31 +93,35 @@ func _stop(preview: Node) -> void:
 
 # ---- R3: S2, a crowd fans out ---------------------------------------------------------------------
 
-func _r3() -> void:
-	print("---- R3, S2 crowd_preview.tscn ----")
-	var preview: Node = await _start(CROWD_SCENE)
+## Runs S2 with the jittered layout (mirror = false) or the exact mirror layout (S2-mirror), and
+## returns the measurements both sections assert on.
+func _crowd_run(label: String, mirror: bool) -> Dictionary:
+	await physics_frame
+	var preview := CROWD_SCENE.instantiate()
+	preview.set("mirror", mirror)                     # chosen before it enters the tree
+	root.add_child(preview)
 	var game: Game = preview.get_node("Main")
 	var crows := _crows(game)
-	var layout := CROWD.layout()
+	var layout := CROWD.layout(mirror)
 	var layout_ok := crows.size() == layout.size()
+	var jitter_max := 0.0
+	var block := CROWD.layout(true)
 	for i in mini(crows.size(), layout.size()):
 		layout_ok = layout_ok and crows[i].position.distance_to(layout[i]) <= POS_EPS
-	_check("R3 setup: the preview placed its %d-scarecrow layout (crowd_preview.gd ORIGIN %s, %dx%d, %.0f px)" % [
-		layout.size(), str(CROWD.ORIGIN), CROWD.COLS, CROWD.ROWS, CROWD.GAP], layout_ok,
-		"found %d scarecrows" % crows.size())
+		jitter_max = maxf(jitter_max, absf(layout[i].x - block[i].x))
+	_check("%s setup: the preview placed its %d-scarecrow layout (ORIGIN %s, %dx%d, %.0f px; %s)" % [
+		label, layout.size(), str(CROWD.ORIGIN), CROWD.COLS, CROWD.ROWS, CROWD.GAP,
+		"exact mirror" if mirror else "x jitter seed %d, up to %.1f px" % [CROWD.JITTER_SEED, CROWD.JITTER]],
+		layout_ok, "found %d scarecrows; largest x offset from the block %.6f px" % [crows.size(), jitter_max])
 
 	var from_tick := ceili(R3_FROM_S / tick - 1e-6)
+	var high_y := Tuning.SCARECROW_STOP_Y - Tuning.STEER_RADIUS
 	var prev_y := {}
 	for s in crows:
 		prev_y[s.spawn_index] = s.position.y
+	var m := {"wall_f": -1, "min_pair": INF, "min_detail": "", "min_high": INF, "high_detail": "",
+		"up": 0, "up_detail": "", "finite": true, "gate_ok": true, "f": 0, "n": crows.size()}
 	var f := 0
-	var wall_f := -1
-	var min_pair := INF
-	var min_detail := ""
-	var up := 0
-	var up_detail := ""
-	var finite := true
-	var gate_ok := true
 	while f < CAP_TICKS:
 		await physics_frame
 		f += 1
@@ -124,39 +129,78 @@ func _r3() -> void:
 		var all_wall := true
 		for s in crows:
 			if not (s.position.is_finite() and s.velocity.is_finite()):
-				finite = false
+				m.finite = false
 			if s.position.y < prev_y[s.spawn_index]:
-				up += 1
-				if up_detail.length() < 400:
-					up_detail += "[f=%d #%d %.6f -> %.6f] " % [f, s.spawn_index, prev_y[s.spawn_index], s.position.y]
+				m.up += 1
+				if m.up_detail.length() < 400:
+					m.up_detail += "[f=%d #%d %.6f -> %.6f] " % [f, s.spawn_index, prev_y[s.spawn_index], s.position.y]
 			prev_y[s.spawn_index] = s.position.y
 			if s.at_wall:
 				continue
 			all_wall = false
 			walking.append(s)
-		gate_ok = gate_ok and game.gate_hp == Tuning.GATE_HP and game.state == Game.State.PLAYING
+		m.gate_ok = m.gate_ok and game.gate_hp == Tuning.GATE_HP and game.state == Game.State.PLAYING
 		if f >= from_tick:
 			for i in walking.size():
 				for j in range(i + 1, walking.size()):
-					var d := walking[i].position.distance_to(walking[j].position)
-					if d < min_pair:
-						min_pair = d
-						min_detail = "#%d and #%d at tick %d" % [walking[i].spawn_index, walking[j].spawn_index, f]
+					var a := walking[i]
+					var b := walking[j]
+					var d := a.position.distance_to(b.position)
+					if d < m.min_pair:
+						m.min_pair = d
+						m.min_detail = "#%d and #%d at tick %d, y %.3f and %.3f" % [a.spawn_index, b.spawn_index, f,
+							a.position.y, b.position.y]
+					if a.position.y < high_y and b.position.y < high_y and d < m.min_high:
+						m.min_high = d
+						m.high_detail = "#%d and #%d at tick %d, y %.3f and %.3f" % [a.spawn_index, b.spawn_index, f,
+							a.position.y, b.position.y]
 		if all_wall:
-			wall_f = f
+			m.wall_f = f
 			break
-	var wall_s := wall_f * tick
-	print("MEASURED R3: all %d at the wall at tick %d (%.3f s); closest walking pair from %.0f s on %.6f px (%s); %d upward steps" % [
-		crows.size(), wall_f, wall_s, R3_FROM_S, min_pair, min_detail, up])
-	_check("R3 from %.0f s on, no two walking scarecrows are under %.0f px apart" % [R3_FROM_S, R3_MIN_PAIR],
-		min_pair >= R3_MIN_PAIR, "closest %.6f px, %s" % [min_pair, min_detail])
-	_check("R3 every scarecrow reaches the wall within %.0f s" % R3_WALL_BY_S,
-		wall_f > 0 and wall_s <= R3_WALL_BY_S + 1e-9, "all at the wall at %.3f s (tick %d)" % [wall_s, wall_f])
-	_check("R3 no scarecrow's y ever decreases", up == 0, "%d upward steps %s" % [up, up_detail])
-	_check("R3 every position and velocity stays finite", finite, "checked every tick to tick %d" % f)
-	_check("R3 setup: with gate damage off the gate stays at %.1f and the run keeps playing" % Tuning.GATE_HP,
-		gate_ok, "gate %.6f, state %s" % [game.gate_hp, Game.State.keys()[game.state]])
+	m.f = f
+	m.gate_hp = game.gate_hp
+	m.state = Game.State.keys()[game.state]
 	await _stop(preview)
+	return m
+
+
+func _r3() -> void:
+	print("---- R3, S2 crowd_preview.tscn (jittered layout, CHANGE-BRIEF.md Revision 2) ----")
+	var m: Dictionary = await _crowd_run("R3", false)
+	var wall_s: float = m.wall_f * tick
+	print("MEASURED R3: all %d at the wall at tick %d (%.3f s); closest walking pair from %.0f s on %.6f px (%s); %d upward steps" % [
+		m.n, m.wall_f, wall_s, R3_FROM_S, m.min_pair, m.min_detail, m.up])
+	_check("R3 from %.0f s on, no two walking scarecrows are under %.0f px apart" % [R3_FROM_S, R3_MIN_PAIR],
+		m.min_pair >= R3_MIN_PAIR, "closest %.6f px, %s" % [m.min_pair, m.min_detail])
+	_check("R3 every scarecrow reaches the wall within %.0f s" % R3_WALL_BY_S,
+		m.wall_f > 0 and wall_s <= R3_WALL_BY_S + 1e-9, "all at the wall at %.3f s (tick %d)" % [wall_s, m.wall_f])
+	_check("R3 no scarecrow's y ever decreases", m.up == 0, "%d upward steps %s" % [m.up, m.up_detail])
+	_check("R3 every position and velocity stays finite", m.finite, "checked every tick to tick %d" % m.f)
+	_check("R3 setup: with gate damage off the gate stays at %.1f and the run keeps playing" % Tuning.GATE_HP,
+		m.gate_ok, "gate %.6f, state %s" % [m.gate_hp, m.state])
+
+
+## S2-mirror (CHANGE-BRIEF.md Revision 2): the exact mirror-symmetric block, kept as a named KNOWN
+## LIMIT. Its closest walking pair is printed, not asserted against 40 px: an exactly mirrored pair
+## funnels together within one STEER_RADIUS of the wall. What still holds is asserted.
+func _r3_mirror() -> void:
+	print("---- S2-mirror, KNOWN LIMIT: the exact mirror-symmetric block (CHANGE-BRIEF.md Revision 2) ----")
+	var m: Dictionary = await _crowd_run("S2-mirror", true)
+	var wall_s: float = m.wall_f * tick
+	var high_y := Tuning.SCARECROW_STOP_Y - Tuning.STEER_RADIUS
+	print("MEASURED S2-mirror (known limit, not asserted): closest walking pair from %.0f s on %.6f px (%s)" % [
+		R3_FROM_S, m.min_pair, m.min_detail])
+	print("MEASURED S2-mirror: closest walking pair from %.0f s on with both above y %.0f: %.6f px (%s); all at the wall at tick %d (%.3f s); %d upward steps" % [
+		R3_FROM_S, high_y, m.min_high, m.high_detail, m.wall_f, wall_s, m.up])
+	_check("S2-mirror every scarecrow reaches the wall within %.0f s" % R3_WALL_BY_S,
+		m.wall_f > 0 and wall_s <= R3_WALL_BY_S + 1e-9, "all at the wall at %.3f s (tick %d)" % [wall_s, m.wall_f])
+	_check("S2-mirror no scarecrow's y ever decreases, and every position and velocity stays finite",
+		m.up == 0 and m.finite, "%d upward steps %s; finite %s" % [m.up, m.up_detail, m.finite])
+	_check("S2-mirror from %.0f s on, two walking scarecrows both above y %.0f (STOP_Y - STEER_RADIUS) are >= %.0f px apart" % [
+		R3_FROM_S, high_y, R3_MIN_PAIR], m.min_high >= R3_MIN_PAIR,
+		"closest %.6f px, %s" % [m.min_high, m.high_detail])
+	_check("S2-mirror setup: with gate damage off the gate stays at %.1f and the run keeps playing" % Tuning.GATE_HP,
+		m.gate_ok, "gate %.6f, state %s" % [m.gate_hp, m.state])
 
 
 # ---- R5: S3, the wall ----------------------------------------------------------------------------
