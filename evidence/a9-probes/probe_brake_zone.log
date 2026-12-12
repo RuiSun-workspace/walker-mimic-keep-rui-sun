@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+zone 44.875 px, margin 28.0 px
+left 4x3 at x 50..80       outermost x 38.911; largest dv 2.000002 px/s per tick (limit 2.000); largest outward speed inside the zone 32.941 px/s; clamp ticks 0
+left 6x2 at x 48..98       outermost x 39.469; largest dv 2.000001 px/s per tick (limit 2.000); largest outward speed inside the zone 25.989 px/s; clamp ticks 0
+right 4x3 at x 1200..1230  outermost x 1241.089; largest dv 2.000002 px/s per tick (limit 2.000); largest outward speed inside the zone 32.941 px/s; clamp ticks 0
+right 6x2 at x 1182..1232  outermost x 1240.530; largest dv 2.000002 px/s per tick (limit 2.000); largest outward speed inside the zone 25.989 px/s; clamp ticks 0
