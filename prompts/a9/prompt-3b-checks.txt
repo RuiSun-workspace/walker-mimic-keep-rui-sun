@@ -1,0 +1,41 @@
+Read CLAUDE.md, CHANGE-BRIEF.md and teach/TUTORIAL.md first. The
+exercise plan in CHANGE-BRIEF.md is the contract.
+
+For each exercise, write one headless check in teach/solution/tests/
+and the identical file in teach/starter/tests/. Each check drives the
+scenario through the real loop with seeded randomness, prints one
+PASS/FAIL line per assertion, exits 1 on any failure, and on failure
+prints the message the exercise plan specifies, phrased to help a
+learner find the mistake.
+
+Then run every check against both projects:
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60
+GODOT_PROJECT=teach/starter ./scripts/run-test.sh <check>.gd 60
+Every check must pass on the solution. Every check must fail on the
+starter on an assertion; a SCRIPT ERROR is a failure for the wrong
+reason. Show the real output for both. Never put solution code in the
+starter to make a check behave. Do not edit TUTORIAL.md. Do not commit.
+
+---
+Context added by Claude for this repository (the text above is the
+assignment's prompt, verbatim):
+- The projects are committed as 2e33a2c (session-3a-projects). The four
+  exercises are §5's: 1 seek, 2 separation + combine, 3 steer with its
+  two limits, 4 decide-then-move. Name the checks check_ex1_seek.gd,
+  check_ex2_separation.gd, check_ex3_steer.gd, check_ex4_order.gd.
+- §4.5's rule: each check depends only on its own exercise and the ones
+  before it, never on a later one. A learner who has finished exercise
+  1 only, with the starter's naive combine, steer and coordinator, must
+  pass check 1. The same holds for 2 (with 1 done) and 3 (with 1 and 2
+  done). Claude will test this by building those partial projects.
+- No check calls the learner's functions directly: each one runs a
+  scene through the physics loop and reads the agents. The scenes'
+  layout consts are there for the checks to read.
+- If a distance or time in §5 cannot be met by the solution, or a
+  layout has to change, stop and report the measured numbers. Do not
+  change CHANGE-BRIEF.md.
+- The tutorial's challenge (the wall) may get its own check,
+  check_challenge_wall.gd, in both projects. It is optional and not
+  one of the required exercises.
+- Run every command from the repository root, one command per call (no
+  `cd`, no `;`, no pipes, no loops).
