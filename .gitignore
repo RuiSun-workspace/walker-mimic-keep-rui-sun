@@ -4,3 +4,6 @@ godot/.godot/
 # Film media lives in course media storage, not in git
 *.mp4
 *.mp3
+
+# A9 teaching projects: Godot caches, rebuilt by --import
+teach/*/.godot/
