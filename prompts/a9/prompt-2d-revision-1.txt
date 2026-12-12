@@ -1,0 +1,28 @@
+Rui chose the brake zone ("改成提前刹车", 2026-12-12). Step A is committed
+unedited as 7a03c7e. Read Revision 1 at the end of CHANGE-BRIEF.md: it
+is now the contract for the edge rule.
+
+Implement only Revision 1:
+- add STEER_BRAKE_ZONE to godot/game/tuning.gd, computed from the
+  formula in the revision (not typed in as 45), with a comment that
+  cites Revision 1;
+- in godot/game/crowd_steering.gd, clip the desired velocity's outward
+  x inside the zone before steer(), as the revision says; keep the hard
+  v.x = 0 at the margin as the safety it describes.
+Change nothing else. Do not edit any test.
+
+Then run, from the repository root, one command per call (no `cd`, no
+`;`, no pipes, no loops; earlier compound commands were denied), and
+paste the real output:
+./scripts/run-test.sh test_steering_rules.gd 30
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_steering_rules.gd 144
+./scripts/run-test.sh test_pins_a9.gd 60
+and all 21 earlier runs at their pinned rates. Then use git diff --stat
+logs/ to say which logs changed.
+
+Report the R4 and R8 numbers in the edge scenario (largest velocity
+change, x range) and whether the safety clamp ever fired. You may add
+a print-only counter for that to crowd_steering.gd only if you remove
+it before you finish; say so if you do. If R4 or R8 still fails, stop
+and report the measured numbers; do not widen the zone. Do not commit.
