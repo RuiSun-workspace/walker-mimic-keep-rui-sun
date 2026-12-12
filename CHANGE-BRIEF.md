@@ -1,463 +1,448 @@
-# CHANGE-BRIEF — Assignment 7: Doing Animation
+# CHANGE-BRIEF — Assignment 9: Teach One Game-AI Technique
 
-**Author:** Rui Sun  
-**Course:** CSYE 7270, Fall 2026  
-**Project:** Mimic Keep  
-**Engine:** Godot 4.7.2 (`4.7.2.stable.official.ed1daf0bf`)  
-**Renderer:** Forward+
+**Author:** Rui Sun
+**Course:** CSYE 7270, Fall 2026
+**Project:** Mimic Keep (`walker-mimic-keep-rui-sun`)
+**Engine:** Godot 4.7.2 (`4.7.2.stable.official.ed1daf0bf`), Forward+
+**Date:** 2026-12-12 (original). Revisions are added under "Revisions" with their dates.
 
-The Assignment 6 version of this brief is preserved at tag a6. This is the original Assignment 7
-brief, dated 2026-11-19. If the design changes after implementation begins, each revision is added
-under "Revisions" with its date instead of replacing the earlier decision.
+The Assignment 7 brief is preserved at tag `a7`. The Assignment 8 final pitch was not a teaching package
+or an AI system, so this assignment is not its first piece.
 
-**How this brief was written.** The content is Rui's: every decision, number, prediction and answer
-comes from Rui's answers in `prompts/a7/brief-questions-zh.md` (Chinese, committed alongside).
-Claude Code translated those answers into English and laid them out in this structure
-(`prompts/a7/brief-skeleton.md`). Claude also reviewed the answers twice; the changes Rui accepted
-from those reviews are listed at the end of the questionnaire, and the concept notes Claude gave for
-the starred questions are in `prompts/a7/brief-star-hints-zh.md`. The remaining items (§1 Why ×2,
-§4 recovery, §5 release guard, §11, §12, §13 Q5) were written by Rui directly in English on
-2026-11-19, using suggestions Claude gave in chat; those suggestions are recorded at the end of
-`prompts/a7/brief-star-hints-zh.md`. The two probe scripts cited below are in `prompts/a7/probes/`.
+**How this brief was written.**
 
-## 1. The two clips
+- **What Rui wrote.** The assignment reserves three things for Rui, in Rui's own words: the learning
+  objectives (§3), the exercise designs (§5) and the predicted learner challenges (§6). Rui also wrote
+  the learner (§2) and Q4 (§8). Rui answered in Chinese in `prompts/a9/brief-questions-zh.md`, and
+  Claude translated the answers into English without adding to them. That file is committed with this
+  brief, together with the concept notes Claude gave Rui beforehand
+  (`prompts/a9/brief-star-hints-zh.md`).
+- **Claude's review and the changes Rui adopted.** Claude reviewed Rui's answers and found that the
+  four exercises blocked each other in the starter. Claude proposed changes, and Rui adopted them
+  ("按建议改", 2026-12-12). They are recorded in "第 2 轮" at the end of the questionnaire. **The wording
+  of those changes is Claude's.** They concern objectives 2, 3 and 5, the starter versions and checks
+  in §5, and turning challenge 6 into the tutorial's challenge. Each place is marked *(review change)*.
+- **What Claude drafted.** Rui asked Claude to do every part the assignment allows. Claude Code drafted
+  the technique (§1), the implementation specification (§4), the implementation failure cases (§7) and
+  Q1–Q3, and Rui reviewed them (questionnaire part C: "无", nothing to change).
+- **Design choices.** Rui chose steering (2026-12-11), pack spawns (2026-12-12), the hybrid separation,
+  F3, and scarecrows that stay still at the wall (C1–C3).
+- **Numbers.** Every number in §4 comes from the probes in `evidence/a9-probes/` (summary.md §1–§5).
 
-### Clip 1 — Scarecrow walk (the cycle)
+## 1. The technique
 
-- **What it communicates, and why the player needs it:** it tells the player that this scarecrow is
-  still advancing on the wall, so it is the threat to deal with first. When it stops at the wall and
-  no longer walks, I can see at a glance that it has started attacking the gate.
-- **Plays on:** every scarecrow, `godot/game/scarecrow.tscn` (root `Scarecrow`, child `Sprite`,
-  Sprite2D).
-- **Route:** Sprite2D with an AnimationPlayer frame track. **Why:** the scarecrow has no separately
-  articulated parts: its four-frame hop and lean move the whole body, so drawing each complete pose
-  gives direct pixel control without adding a rig that this short 8 fps cycle does not need.
-- **The walk:** the scarecrow has no legs, so it hops on its pole, with a slight lean left and right
-  (§2 frame order).
-- **Authority:** the scarecrow's own `AnimationPlayer` is the only writer of `Sprite.frame`. A
-  presentation-only script on a new child node of `Scarecrow` (the root already carries
-  `scarecrow.gd`) reads `at_wall` (`godot/game/scarecrow.gd:18`) and calls `play("walk")` while it
-  is false and `play("hold")` once it is true. `hold` is a one-key clip on frame 0, so "still
-  advancing" and "already hitting the gate" look different, and the script never writes
-  `Sprite.frame` itself. `scarecrow.gd`, which owns the game rules, is not changed. A dead
-  scarecrow is freed at once (`scarecrow.gd`, `_check_death`), so there is no death pose.
-- **Cycle or committing:** the cycle.
+**What it is.** Steering behaviours (C. Reynolds, "Steering Behaviors For Autonomous Characters", Game
+Developers Conference 1999, which builds on his "Flocks, Herds, and Schools: A Distributed Behavioral
+Model", SIGGRAPH 1987). Each agent keeps a velocity. Every decision tick:
 
-### Clip 2 — Archer shot (the committing action)
+1. Each behaviour proposes a *desired velocity*.
+2. The proposals are added with weights.
+3. The steering force is `desired − velocity`, truncated to a maximum force.
+4. The new velocity is truncated to a maximum speed.
 
-- **What it communicates, and why the player needs it:** the draw announces that the archer is
-  about to shoot at a target, the release confirms the arrow is away, and the recovery says this
-  shot is over. Firing is automatic, so the player needs this motion to judge when the next arrow
-  comes and in which direction.
-- **Plays on:** the archer, `godot/game/archer.tscn` (today: root `Archer` Node2D + one `Sprite`
-  Sprite2D with the whole 44×60 `archer.png`).
-- **Route:** a 2D cutout rig keyed as resource text. **Why:** the bow angle and string length change
-  throughout the 15-frame shot, so a rig can interpolate between a few phase-boundary keys and can
-  be retimed by moving those keys instead of redrawing a 15-cell sheet.
-- **The rig:** body (stays steady) + bow (rotates about the grip as its pivot and pulls back) +
-  string (stretches as the bow is drawn). Keyed on rotation and position.
-- **Authority:** the archer's `AnimationTree` (AnimationNodeStateMachine), child of `Archer`. It plays
-  the clips through its `AnimationPlayer`, which never plays on its own: no `play()` call and no
-  autoplay.
-- **Cycle or committing:** the committing action.
+This build uses two behaviours: **seek**, and **separation** from nearby agents. The tutorial's
+challenge is the wall problem, where the textbook separation strands agents above the wall (§6, item 6).
 
-## 2. The sheet (scarecrow walk)
+**Why it is worth teaching.** The method is small enough to write in an afternoon, yet it uses the ideas
+most game AI depends on:
 
-- **Source:** written by code in `godot/tools/make_sprites.gd`, following the project's existing
-  source record. Claude Code writes the code under Rui's direction. No downloaded or
-  model-generated art, no third-party licence.
-- **Author / licence / date checked:** Rui Sun (directing) and Claude Code (code); no third-party
-  licence; 2026-11-19. Recorded in `SOURCES.md` in the "Art and meshes written by code" table, like
-  the existing sprites.
-- **Cell size:** 64×80 px. Today's single frame is 56×72 (`make_sprites.gd:43`) with only about
-  1 px to spare on each side, which cannot hold the hop and the lean. The scarecrow's original centre
-  stays at the centre of the cell, so its position in the game does not change.
-- **Grid:** `hframes` = 4, `vframes` = 1. Sheet size = 256×80.
-- **Frame order:**
-  - 0 = pole foot on the ground, standing straight; y offset 0.
-  - 1 = leaning left, whole body up 3 px; y offset −3.
-  - 2 = back to straight, pressed down 1 px; y offset +1.
-  - 3 = leaning right, whole body up 3 px; y offset −3.
-  - Then back to 0.
-  - The lean in frames 1 and 3 is a 5° rotation about the pole foot. The straw tufts move about
-    4 px sideways and the hat top about 6 px, which leaves about 1 px to each side in a 64-px cell.
-- **Original file:** a new file, `godot/assets/sprites/scarecrow_walk.png`, committed together with
-  the generator code. The existing `scarecrow.png` is not changed: the two A6 preview scenes and
-  `godot/tools/capture_burn_values.gd` load it directly.
-- **Registration:** the pole foot. Its x is exactly the same in all four cells. Its y may differ only
-  by the offsets in the frame order (0, −3, +1, −3 px), with no other drift.
+- vectors as decisions;
+- a fixed decision clock;
+- truncation as a physical limit;
+- several behaviours that pull against each other.
 
-## 3. The cycle spec (scarecrow walk)
+It also contains a mistake that is easy to make and hard to see: every agent must decide from the
+same snapshot of the world before any agent moves. Its result shows on screen, because a crowd fans
+out, and it can be measured, because every distance, speed and tick can be counted.
 
-| Item | Value |
+**Where it does real work.** On the scarecrows, the enemies the player does not control.
+
+- **Today** each scarecrow only walks straight down at 45 px/s to y 530 (`godot/game/scarecrow.gd:68-69`)
+  and knows nothing about the others. Scarecrows that arrive at the wall together overlap, so two or
+  three threats read as one sprite.
+- **A9 adds pack spawns** (Rui's choice, §4.1 R9). From 30 s on, some spawns put three scarecrows
+  20 px apart. Without steering they would walk down as one overlapping blob.
+- **With steering**, each scarecrow seeks the wall point straight below it and separates from the
+  scarecrows near it. A pack fans out as it walks, and scarecrows that reach an occupied stretch of
+  wall slide aside instead of stacking.
+
+**What it replaces.** The fixed straight-down step in `scarecrow.gd`. A scarecrow now moves by its own
+`velocity`. A new decide-then-move node sets every scarecrow's velocity before any scarecrow moves.
+
+**The property that keeps the old game intact.** A scarecrow with no other scarecrow within the
+separation radius has a seek velocity of exactly (0, 45) px/s and a steering force of zero, so it walks
+exactly as it does today, tick for tick. The prototype sweep showed this for every radius tried
+(summary §4.1).
+
+## 2. The learner
+
+**Who.** A programmer who can write Godot 4 / GDScript but has never implemented game AI.
+
+**What they already know.** They can use nodes and scenes and `_physics_process`. They can add and
+subtract `Vector2` values and call `length()`. They can run a project and a check from a terminal.
+
+**What they don't know yet.**
+
+- steering behaviours;
+- combining several behaviours with weights;
+- using `limit_length` to cap speed and steering force;
+- why a multi-agent update has to compute everything first and then move;
+- how to use a check's failure message to locate a vector or unit mistake.
+
+## 3. Learning objectives
+
+After the tutorial, the learner can:
+
+1. Write seek's desired velocity from "target position minus current position", with the right
+   direction and a speed that does not exceed the cap. → **Exercise 1**, the single-agent movement check.
+2. Sum the separation vectors of the neighbours within the radius, so that the push points away from
+   each neighbour and grows stronger the closer the neighbour is. Handle two agents that sit on exactly
+   the same point. Add separation to seek with a weight to form the desired velocity.
+   → **Exercise 2**, the crowd spacing check. *(Review change: the weighted sum moved here from
+   objective 3.)*
+3. Compute the steering force as `desired − velocity`, and limit both the per-tick velocity change and
+   the final speed. → **Exercise 3**, the turn-around and speed-limit check. *(Review change.)*
+4. Use a two-phase update: save every position, compute every new velocity, then move them all
+   together, so that the result does not depend on node order. → **Exercise 4**, the forward/reversed
+   order check.
+5. Use the debug view and the checks' failure messages to tell whether a mistake comes from a vector's
+   direction, `delta`, a behaviour's weight or the update order, and explain why the fix works.
+   → **Exercises 1–4** and the real tryout. In the tryout, the thing to watch is whether the learner,
+   after reading a failure message, can name the likely cause *before* looking at the code. *(Review
+   change: the observation was added.)*
+
+## 4. Implementation specification
+
+### 4.0 Design and constants
+
+New constants go in `godot/game/tuning.gd`. The prototype values are listed here. The variant is the
+**hybrid** separation: Claude recommended it and Rui chose it (C3).
+
+| Name | Value | Meaning |
+|---|---|---|
+| max speed | `SCARECROW_SPEED` = 45 px/s | unchanged; the speed cap |
+| `STEER_RADIUS` | 56 px | separation acts on scarecrows closer than this (sprite width) |
+| `STEER_SEP_WEIGHT` | 2.0 | separation's weight against seek (weight 1) |
+| `STEER_MAX_FORCE` | 120 px/s² | largest change of velocity per second |
+| `STEER_EDGE_MARGIN` | 28 px | steering never pushes a scarecrow's x beyond [28, 1252] |
+| `PACK_START` | 30 s | packs only from this elapsed time on |
+| `PACK_EVERY` | 3 | every Nth spawn event after `PACK_START` is a pack |
+| `PACK_SIZE` | 3 | scarecrows in a pack |
+| `PACK_GAP` | 20 px | horizontal spacing inside a pack at spawn |
+| `PACK_TIMER_SCALE` | 3 | the next spawn waits this many normal intervals after a pack |
+
+**The decision, per walking scarecrow, per physics tick.** All of it is computed from positions at the
+start of the tick.
+
+- `seek` = the direction to (x, 530), times 45. That is always (0, 45) while walking.
+- `separation` = the sum, over every other live scarecrow closer than R, of `away × (R − d) / R`.
+  - For a **walking** neighbour, `away` is the 2-D unit vector pointing from the neighbour to this
+    scarecrow.
+  - For a neighbour **standing at the wall**, `away` is only its sideways part, (±1, 0).
+  - When two scarecrows are at exactly the same point, the tie is broken by spawn order: the later one
+    is pushed right.
+- `desired = (seek + W_SEP × 45 × separation)`, truncated to 45.
+- `velocity += (desired − velocity)`, truncated to `MAX_FORCE × delta`. The velocity is then truncated
+  to 45, its y set to `max(y, 0)` (never walk back up), and its x set to 0 if it would push past the
+  edge margin.
+
+**Why it is hybrid and not pure Reynolds.** With pure 2-D separation, a scarecrow directly above one at
+the wall is pushed up exactly as hard as seek pulls it down. It then hovers and never attacks the gate.
+The prototype left 4 of 12 crowd scarecrows stranded this way for 60 s (summary §4.2), a real
+gameplay change. Taking only the sideways part from scarecrows at the wall removes the upward push.
+
+**Nodes.**
+
+- `godot/game/steering.gd` (`class_name Steering`): pure functions (`seek`, `separation`, `combine`, `steer`).
+  These functions are what the learner writes in `teach/`.
+- `World/CrowdSteering` (`godot/game/crowd_steering.gd`): the first child of `World`. It runs after
+  `Main` spawns and before any scarecrow moves (summary §3). It reads every scarecrow's position and
+  `at_wall`, and writes only each walking scarecrow's `velocity`.
+- `scarecrow.gd`: gains `var velocity := Vector2(0, SCARECROW_SPEED)`. While walking it moves
+  `position.x += velocity.x * delta` and `position.y = minf(position.y + velocity.y * delta, 530)`. It
+  is still the only writer of its `position`.
+- `World/SteeringDebug` (`godot/game/steering_debug.gd`, Node2D, hidden by default): draws, per
+  scarecrow, the velocity (as a 1-second line), the separation circle of radius R, and the separation
+  push. It is toggled by the new input action `toggle_ai_debug` (F3). It only reads.
+- `main.gd`: the pack spawner (R9). `reset()` zeroes the spawn counter.
+
+**Scenarios** (more than one, as the assignment asks):
+
+- **S1, the game.** `main.tscn` with pack spawns.
+- **S2, crowd.** `godot/previews/crowd_preview.tscn`: 12 scarecrows spawned 10 px apart, archer off,
+  no gate loss.
+- **S3, wall arrival.** `godot/previews/wall_arrival_preview.tscn`: a row of scarecrows standing at the
+  wall, and walkers dropping straight onto them.
+
+The debug view toggles with F3 in every scenario.
+
+### 4.1 Observable rules
+
+The physics clock runs at the project's 60 ticks/s. The tests pin it with `--fixed-fps`.
+
+| # | Rule |
 |---|---|
-| Frame count | 4 |
-| Frame rate | 8 fps |
-| `Animation.step` | 0.125 s (= 1 / frame rate) |
-| Clip length | 0.5 s |
-| Loop mode | `Animation.LOOP_LINEAR` |
-| Track | value track on `Sprite:frame`, `Animation.UPDATE_DISCRETE` |
-| Key times | 0, 0.125, 0.25, 0.375 s → frames 0, 1, 2, 3 |
+| R1 | **Lone identity.** A scarecrow with no other scarecrow closer than R keeps its spawn x and moves down `45 × delta` per tick, reaching y 530 on the same tick as before A9, at 30, 60 and 144 fps. |
+| R2 | **Separation within one tick.** Two walking scarecrows placed side by side 20 px apart: on the first tick that `CrowdSteering` runs after both exist, the left one's `velocity.x` < 0, the right one's > 0, and the two are equal in size. Placed at the same point: they still separate (by spawn order), and every position stays finite. |
+| R3 | **A crowd fans out.** In S2 (12 scarecrows 10 px apart): from 3 s on, no two walking scarecrows are closer than 40 px; every scarecrow reaches the wall within 16 s; no scarecrow's y ever decreases. |
+| R4 | **Limits.** Every tick, for every scarecrow: speed ≤ 45 px/s, and the velocity change ≤ `MAX_FORCE × delta` (tolerance 1e-3). |
+| R5 | **The wall.** A scarecrow at the wall never moves again, and it deals `SCARECROW_GATE_DPS` as before. A walker dropped onto the exact x of a scarecrow at the wall reaches the wall at least 35 px to its side, and is never pushed upward (S3). |
+| R6 | **Decide, then move.** S2 run twice, once with the `Enemies` children in spawn order and once in reverse order, gives identical positions on every tick, matched by spawn index. |
+| R7 | **Determinism.** Two runs of S1 with the same seed and the same scripted input give identical scarecrow positions on every tick. |
+| R8 | **Edges.** A crowd spawned against a screen edge (x 40) never has a scarecrow's x pushed outside [28, 1252]. |
+| R9 | **Pack spawns.** Before `PACK_START`, spawning is exactly as today: first spawn at 1 s, the same interval, one scarecrow per event. From `PACK_START` on, every `PACK_EVERY`-th spawn event places `PACK_SIZE` scarecrows `PACK_GAP` apart at y −40, centred at an `rng` x. The next spawn then waits `PACK_TIMER_SCALE` intervals. |
+| R10 | **Packs fan out in play.** In S1 with steering, within 1.0 s of spawning, every pair in a pack is at least 40 px apart. With steering switched off (test-only flag), the same seed keeps them 20 px apart. That contrast is what the steering does. |
+| R11 | **The debug view.** Pressing F3 (`Input.parse_input_event`) flips `SteeringDebug.visible`; pressing it again flips it back. A seeded S1 run gives identical positions with the view on and with it off. |
 
-**Seam rule (frame track):** frame 0 is not keyed again at the end. The keys are at 0, 0.125, 0.25
-and 0.375 s and the clip is 0.5 s long, so the gap from the last key to the end is still 0.125 s.
+### 4.2 Boundaries (must not change)
 
-**What a duplicated frame at the wrap would look like in play:** frame 0 would stay on screen twice
-as long at the seam, and the hop would catch once every cycle. One cycle is 0.5 s, so it would
-catch twice a second.
+- **Player movement and input.** `archer.gd` and the four existing actions are untouched. `toggle_ai_debug`
+  is added; its only effect is the debug view's visibility.
+- **Collision and hits.** These are distance-based, as before (`arrow.gd`).
+- **Game-state authority (A7).** `main.gd` still owns the run state, spawning, `rng`, gate HP and the end.
+  The one gameplay change is R9. `CrowdSteering` reads positions and writes only `velocity`, and
+  `scarecrow.gd` remains the only writer of a scarecrow's `position`, which is the A7 one-authority
+  rule in `CLAUDE.md`. Game over still disables `World`, which freezes steering with it.
+- **Earlier effects and animations.** The A6 hit burst and embers, and the A7 walk and shot clips, are
+  unchanged. `WalkPresenter` still reads only `at_wall`.
+- **Earlier tests.** All 21 runs (`evidence/a9-baseline/summary.txt`) keep their counts and their logs.
+  The prototype sweep kept every log identical (summary §4.1, §5). Every test that spawns scarecrows
+  sets `spawning_enabled = false`, except `test_rules`' 1.1 s spawn check, which ends before
+  `PACK_START`.
+- **Difficulty.** The packs change balance, and that is intended. The stand-in results with and without
+  packs are in summary §5. Rui judges the result in play (TEST-REPORT, human check).
 
-## 4. The phase table (archer shot)
+### 4.3 Evidence split
 
-Frame rate: 30 fps. `Animation.step` = 1/30 s (one frame period). Clip length 15 frames = 0.5 s.
-
-| Phase | Frames | Begins on frame (time) | What the player may do | What the game reads |
-|---|---|---|---|---|
-| Startup (draw) | 8 | 0 (0 s) | Move left and right; movement does not interrupt | The locked target. If it dies or leaves the cone, the shot is cancelled (§5) |
-| Active (release) | 1 | 8 (0.2667 s) | Move; does not interrupt | `release_window` is keyed true on this frame; the arrow spawns on the first physics tick the archer reads it true |
-| Recovery | 6 | 9 (0.3 s) | Move; does not interrupt | `release_window` is keyed false on this frame; nothing else |
-
-**Reference:** "Recurve Bow Super Slow Motion Archery - Shooting Arrows at Different Speeds",
-https://www.youtube.com/watch?v=wwbc7yBwDBs. The description says it was filmed at 60 fps. I counted
-only the real-speed shot at the start of the video, about 0:00–0:03, not the slow-motion replays
-after it. Frame by frame I counted about:
-
-- 52 frames from the start of the draw to the last frame before the string is loosed;
-- 2 frames for the loose, with the arrow leaving the bow;
-- 28 frames for the arm coming down after the release.
-
-The counted shot is at real speed, so nothing is divided by a slow-motion factor. At 30 fps that is
-26, 1 and 14 frames. A real archer's motion is too long for the game and must be compressed. The
-real draw converts to 26 frames; I compressed it to 8 so the automatic shot stays crisp and fits in
-the 0.6 s interval. The recovery has a hard maximum of 8 frames because the next draw begins 18
-ticks (0.3 s) after release; I chose 6 so about 2 frames of readable idle remain between shots. A
-2–3-frame recovery would snap back unnaturally, so I compressed the recovery less severely than the
-draw and kept enough follow-through for the player to see that the shot has ended.
-
-## 5. The gameplay change: the arrow waits for the active frame
-
-Today (`godot/game/archer.gd:14-24`) the archer fires in the same physics tick that `fire_cooldown`
-reaches 0 with a target in the cone, and resets the cooldown to `FIRE_INTERVAL` = 0.6 s
-(`godot/game/tuning.gd:10`). This is the one change to game behaviour this brief allows:
-
-1. **The arrow is released on the first active frame**, not the moment the cooldown ends.
-2. **The draw starts early.** It starts when the archer is idle, a target is in the cone, and
-   `fire_cooldown` is at most **0.3 s (18 physics ticks)**. The cooldown still resets to
-   `FIRE_INTERVAL` when the arrow spawns, as today. Back-to-back shots therefore keep the 0.6 s
-   cadence (36 ticks). Only a first shot, where the cooldown was already 0 when a target appeared,
-   is released later than today, by 0.3 s.
-   - Why 0.3 s and not the 0.2667 s startup length: a probe in Godot 4.7.2
-     (`prompts/a7/probes/probe_tick_order.gd`) measured 18 physics ticks from `travel("shoot")` to
-     the archer reading the key at 8/30 s.
-     - 1 tick: the newly entered state stays at position 0 for its first update.
-     - 1 tick: within one physics tick the parent (`Archer`) runs before its child AnimationTree, so
-       the value the tree writes is read on the next tick. Changing the tree's `process_priority` or
-       `process_physics_priority` did not change this order.
-   - With a 0.2667 s threshold the cadence would be 38 ticks = 0.633 s.
-3. **Target.** The target is locked when the draw starts: the nearest scarecrow in the cone, as
-   today. At release the arrow is aimed at the locked target's position at that moment.
-4. **Release guard.** `archer.gd` owns a `shot_armed` flag. It sets the flag true only when it starts
-   a draw with `travel("shoot")`; an arrow may spawn only when both `shot_armed` and the AnimationTree's
-   `release_window` are true. Firing, cancellation and restart clear the flag. Restart also clears
-   the locked target and calls `playback.start("idle")`, but does not write `release_window`; therefore
-   a stale true left from the frozen end tick is ignored until the idle clip keys it false.
-5. **Interrupts, in each phase:**
-
-   | Event | Startup | Active | Recovery |
-   |---|---|---|---|
-   | Locked target dies or leaves the cone | Cancel, return to idle at once, cooldown continues as normal, no new target taken | No effect: the arrow is already away | No effect: the recovery plays out |
-   | Move left / right | Allowed, does not interrupt | Allowed, does not interrupt | Allowed, does not interrupt |
-   | Pause (Esc / P) | Freezes on the current frame, resumes from it | Same | Same |
-   | Game ends (win or lose): `World` is disabled (`godot/game/main.gd:95`) | Animation freezes, no arrow is released | Same | Same |
-   | R / Enter after the game has ended mid-shot (restart is only possible after the end, `main.gd:82`) | Clear `shot_armed` and the locked target, then return the AnimationTree to idle at once; do not write `release_window`, and no arrow is fired late | Same | Same |
-
-6. **Predicted changes to existing tests** (my prediction, written 2026-11-19 before the tick-order
-   probe; kept as written):
-   - The 8 startup frames at 30 fps are 0.267 s, about 16 physics ticks at 60 Hz.
-   - `test_rules` and `test_wall_targeting` will still pass, because they leave enough waiting time
-     for a hit. Only the first damage is 8 frames (0.267 s) later.
-   - In `test_burning_tint` the sample index of the hit shifts by about 16 physics ticks. It checks
-     the colour and the single shot from the real hit onward, so its conclusion should not change.
-   - `test_impact_burst_state` records exact hit times. The absolute times 0.567 / 0.633 / 1.233 s
-     will shift because the matching shots are 8 frames (0.267 s) later, and the related frame
-     boundaries need re-pinning. Whether the three bursts overlap may stay the same.
-   - In `test_burning_embers_state` the real arrow's fired/hit frames are also 8 frames (0.267 s)
-     later. Most scenarios wait for a signal and then check "exactly one arrow", so I guess they
-     still pass. The one most likely to break is the movement scenario with a fixed 120-physics-tick
-     cap.
-
-## 6. The state machine (archer, AnimationTree)
-
-Driven by push: `archer.gd` decides when, and the tree only plays.
-
-- `AnimationTree.advance_expression_base_node`: the `Archer` node (the tree's parent, path `..`).
-  Push uses no expressions; it is stated so an expression added later cannot silently fail.
-- `tree_root`: an `AnimationNodeStateMachine`.
-
-| State | Clip it plays | Loops? |
+| Rule | Machine check (headless, through `scripts/run-test.sh`) | Human check |
 |---|---|---|
-| idle | `idle`: one key, the rest pose; `release_window` keyed false | no (`LOOP_NONE`) |
-| shoot | `shoot`: the phase table in §4 | no |
+| R1 | `test_steering_rules.gd` at 30, 60, 144 fps, plus the 21 earlier runs unchanged | — |
+| R2, R4, R6, R8 | `test_steering_rules.gd` at 60 | — |
+| R3, R5 | `test_steering_scenarios.gd` at 60 (S2, S3) | watch S2 and S3 with F3 on: does the fan-out look like the numbers? |
+| R7, R9, R10 | `test_steering_game.gd` at 60 (S1, seeded, scripted A/D input through `Input.parse_input_event`) | play S1 several times: do the packs read as three threats? Is it fair? |
+| R11 | `test_steering_game.gd` (visibility flips; positions equal on/off) | with F3 on, do the lines show the decision the tests assert (push direction, velocity)? |
+| Budget | `cost_steering.gd` (§4.4) | — |
 
-| From → To | Condition | `advance_mode` | `switch_mode` | `xfade_time` |
-|---|---|---|---|---|
-| Start → idle | on start | Auto | Immediate | 0 |
-| idle → shoot | `archer.gd` calls `travel("shoot")` when the draw starts (§5) | Enabled | Immediate | 0 |
-| shoot → idle | the clip ends: a full shot returns by itself | Auto | At End | 0 |
+No test calls a `Steering` function or `CrowdSteering` directly. Every test spawns scarecrows through
+`Game.spawn_scarecrow()` or the real spawner and lets the physics loop run.
 
-**Cancel in startup is not a transition.** `archer.gd` calls `playback.start("idle")`, which jumps
-to idle at once. `travel("idle")` would follow the shoot → idle At End transition and wait for the
-end of the clip. A second shoot → idle transition cannot be added, because Godot 4.7.2 allows only
-one transition per from → to pair.
+### 4.4 Budget
 
-**Known before prompt-1** (probes in `prompts/a7/probes/`, 2026-11-19):
+- **Agent count.** At most 41 scarecrows can be alive at once: one 90 s wave with packs, with
+  nothing killed (summary §5). In play, the stand-ins peaked at 8.
+- **Target.** 60 fps, so a 16.7 ms frame.
+- **Budget.** Steering costs at most **10 µs per scarecrow per frame at 41 scarecrows**. That is
+  0.41 ms in total, 2.5 % of the frame, measured headless with the debug view off.
+- **Method.** The A6 cost-script method, in `godot/tests/cost_steering.gd`:
+  1. an empty-scene baseline;
+  2. 60 warm-up frames, then 300 timed frames;
+  3. three fresh processes at `--fixed-fps 60`;
+  4. cases "steering off" and "steering on" with the same scarecrows.
 
-- A second `add_transition("shoot", "idle")` fails with
-  `Condition "transitions[i].from == p_from && transitions[i].to == p_to" is true`. Only one
-  transition remains (`probe_duplicate_transition.gd`).
-- `playback.start("idle")` takes effect in the same tick's tree update (`probe_tick_order.gd`).
-- With Start → idle left on the default Enabled, the machine stays in `Start` until the first
-  `travel()` (`probe_tick_order.gd`).
-- `travel("shoot")` → the archer reads the 8/30 s key 18 ticks later (§5).
-- Subtracting the cooldown tick by tick gives `0.26666666666666644` on tick 20, so the earlier
-  prediction that it could remain just above 0.2667 s is false; the chosen threshold is 0.3 s in
-  any case.
+  The price is the difference between the two cases.
+- **Prototype measurement.** ≈ 7.1 µs per scarecrow at 41 (summary §4.3).
 
-## 7. The two clocks
+### 4.5 The teaching projects (structure)
 
-| Mixer | `callback_mode_process` | Why |
-|---|---|---|
-| Scarecrow `AnimationPlayer` | `ANIMATION_CALLBACK_MODE_PROCESS_IDLE` | Gameplay reads nothing from the walk |
-| Archer `AnimationTree` | `ANIMATION_CALLBACK_MODE_PROCESS_PHYSICS` | Same tick type as `archer.gd`'s `_physics_process`, which reads the release |
-| Archer `AnimationPlayer` (under the tree) | not used to play | It never plays on its own (§8) |
+- **`teach/solution/`.** A standalone Godot 4.7.2 project with greybox shapes only: circles for agents,
+  lines for the wall. It holds the same `steering.gd` and decide-then-move node as the game, one scene
+  per scenario, and the same debug drawing with its own F3 action.
+- **`teach/starter/`.** A copy of the solution in which each part the learner writes (§5) is replaced
+  by a version that parses and runs but is incomplete. *(Review change.)* Later parts are not empty:
+  they are deliberately naive, so an earlier exercise can be checked on its own. The naive versions are
+  wrong ways of doing the job, not the answer.
 
-- No `AnimatedSprite2D` is used in this project, so no node advances on a tick it cannot choose.
-- Physics runs at 60 ticks per second: `godot/project.godot` sets no `physics_ticks_per_second`
-  (the default). The archer moves and fires in `_physics_process` (`godot/game/archer.gd:14`).
-- **The keyed gameplay fact:** the shoot clip keys the archer's `release_window` property. It is
-  true on the first active frame and keyed back to false on the first recovery frame, and the idle
-  clip keys it false. `archer.gd` reads it in `_physics_process` and spawns the arrow the first time
-  it reads true.
-- **Largest disagreement:** see answer 5 in §13.
-- Method tracks are deferred, so none is used to make the clocks agree.
+  | Part | Exercise | In the starter |
+  |---|---|---|
+  | `seek()` | 1 | returns `Vector2.ZERO` |
+  | `separation()` | 2 | returns `Vector2.ZERO` |
+  | `combine()` | 2 | returns the seek velocity unchanged, ignoring separation |
+  | `steer()` | 3 | returns the desired velocity: the velocity jumps there at once, with no limits |
+  | the coordinator | 4 | a one-pass loop that computes and moves each agent in turn |
 
-## 8. One authority
+  **Rule for every check:** it depends only on its own exercise and the ones before it, never on a later one.
+- **Separation at the wall.** The solution's separation takes only the sideways part from neighbours
+  standing at the wall, as the game does. The learner's version from exercise 2 is the textbook 2-D
+  version, so it strands agents above the wall in the wall scene. Fixing that is the tutorial's
+  challenge. The challenge may have its own check, but it is not one of the required exercises.
+- **The checks.** Each exercise's check lives as the same file in both projects' `tests/`. The same
+  wrapper runs it:
 
-| Animated node / property | Its one authority | What else could write to it, and how that is prevented |
-|---|---|---|
-| `Scarecrow/Sprite` `frame` | the scarecrow's `AnimationPlayer` (`walk`, `hold`) | The presentation script only chooses which clip plays. `burning_tint.gd` (on the same Sprite, `:13`) writes the material's `burn_mix`, not `frame`. |
-| Archer rig parts (rotation / position) | the archer's `AnimationTree`, through the clips its `AnimationPlayer` holds | No other script changes the rig parts directly. Nothing calls `play()` on the `AnimationPlayer`, and autoplay is off. Preview scripts only drive the state machine. |
-| `Archer.release_window` | the archer's `AnimationTree` (keyed in `shoot` and `idle`) | `archer.gd` only reads it. On restart it clears its own `shot_armed` flag and locked target, then calls `playback.start("idle")`; it never writes `release_window`. The guard ignores any stale true until the idle clip keys the property false. |
+  ```bash
+  GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60
+  GODOT_PROJECT=teach/starter ./scripts/run-test.sh <check>.gd 60
+  ```
 
-## 9. Boundaries
+- **The licence.** `teach/` carries MIT for code and CC BY 4.0 for text.
 
-**Unchanged:**
-- collision, movement and input;
-- existing test expectations, except as in §5;
-- the Assignment 5 shaders in `godot/shaders/` and the Assignment 6 effects;
-- `scarecrow.gd`'s rules and `scarecrow.png`;
-- every other object;
-- the generated sheet, once it is committed.
+## 5. Exercise plan
 
-**Changed, and only this:** the rule in §5. The arrow is released on the first active frame; the
-draw starts when `fire_cooldown` ≤ 0.3 s; a first shot is 0.3 s later than today; the cadence stays
-at 36 ticks.
+The *(review change)* items are Claude's wording, adopted by Rui. Every other item is Rui's answer in
+translation. The exact distances and times each check uses are set when the teaching projects are
+built (Step 3). If one of them differs from a number here, it is recorded as a revision.
 
-Presentation code may read game state; it never writes it.
+### Exercise 1 — seek
 
-## 10. The evidence split
+- **The starter provides.** One agent. At least two targets in different directions (for example up-left,
+  then right), set one after the other *(review change)*. The fixed physics-tick update. Movement and
+  stopping logic. A `seek` function that returns `Vector2.ZERO`, and the starter versions of the other
+  parts (§4.5).
+- **The learner writes.** The desired velocity pointing from the current position to the target. Also the
+  case where the current position equals the target.
+- **The check asserts.** For each target:
+  - the agent moves toward the target from the first tick;
+  - its speed never exceeds 45 px/s;
+  - it reaches the target within the set time.
 
-| Rule | Checked by | How |
-|---|---|---|
-| Every track resolves to a real node and property | read-back | For both clips, and for `idle` and `hold` |
-| Key times match §3 and §4 | read-back | Every key time against the tables |
-| `step`, loop mode, discrete update, frame within the sheet | read-back | `step` 0.125 / (1/30); `LOOP_LINEAR` / `LOOP_NONE`; `UPDATE_DISCRETE`; frame < `hframes` × `vframes` |
-| The tree has the states and transitions in §6 | structure test | Exactly one shoot → idle transition (Auto + At End); Start → idle Auto; `xfade_time` 0 |
-| Existing behaviour holds except §5 | pins | Re-pinned only in their own step |
-| Back-to-back releases keep the cadence | edge test | Two consecutive releases exactly 36 ticks apart |
-| The draw-start threshold | edge test | The tick before, the tick of, and the tick after `fire_cooldown` reaches 0.3 s |
-| The arrow spawns on the first active frame | edge test | The tick before, the tick of, and the tick after the first true read |
-| Interrupts in each phase do what §5 says | edge tests | Target lost, movement, pause, game end, and restart in each of startup, active and recovery |
-| The cycle wraps without a visible seam | read-back + my eyes in play | The last-key-to-end gap equals the key interval; I watch the walk loop |
-| Startup, active and recovery read as distinct | frame strip + my eyes in play | §11 |
-| No drift within the cells (registration) | PNG test + frame strip | A test reads the PNG: the pole-foot x is the same in each cell and y follows 0 / −3 / +1 / −3 |
+  When the agent is placed on its target, its velocity is zero and its coordinates are finite.
+  *(Review change: Rui's "x does not drift" was dropped, because a diagonal target must change x, and a
+  second direction was added, so a hard-coded `Vector2(0, 45)` fails.)*
+- **Failure message for a typical wrong answer.** `FAIL: agent moved away from the target after 60 ticks;
+  expected movement toward the target. Check whether seek uses target - position instead of
+  position - target.`
 
-## 11. The frame strip
+### Exercise 2 — separation, and combining it with seek by weight
 
-- **Preview background:** the real level's meadow and wall walk around x ≈ 640, where the archer
-  normally stands, kept at the real 1280×720 at 1:1.
-- **Clip boundaries to read (at 30 fps):** the final frame-strip numbers will be filled in after
-  the Step 2 boundary test pins the observed latency.
+- **The starter provides.** Seek (the learner's own from exercise 1; *review clarification*), a snapshot of the neighbours' positions, the separation radius, the
+  weight, a stable spawn index, and a crowd scene. `separation` returns a zero vector. `combine` returns
+  seek unchanged *(review change)*.
+- **The learner writes.** A loop over the neighbours within the radius that adds up a push away from each
+  one, strong when close and weak when far. Two agents at exactly the same point are handled with the
+  spawn index. *(Review change: the learner also writes `combine`, which is seek + weight × max speed ×
+  separation.)*
+- **The check asserts.**
+  - Two agents 20 px apart, with no target, get opposite sideways velocities after the first
+    computation, equal in size within 10 % *(review change: exact equality belongs to exercise 4)*.
+  - Two coincident agents still separate, and their coordinates stay finite.
+  - Twelve agents with no target are at least 40 px apart pairwise after 3 s.
+  - *(Review change)* An agent with a target straight below and a neighbour beside it moves down and
+    sideways at once. This assertion needs exercise 1 to be done.
+- **Failure message for a typical wrong answer.** `FAIL: closest pair is still 20 px after 180 ticks;
+  expected at least 40 px. Separation may be zero or pointing toward the neighbour—check
+  self_position - neighbour_position and the zero-distance tie-break.` *(Review change: when the last
+  assertion fails, the message adds "if the agent does not move down at all, finish exercise 1 first".)*
 
-| Clip frame | Strip frame | Phase boundary | Should show |
-|---|---|---|---|
-| 0 | Fill after Step 2 pin | trigger | The pose still looks the same as idle on this first key; the bow and string first visibly move back on clip frame 1 |
-| 8 | Fill after Step 2 pin | startup → active | The string is loosed and the arrow leaves the bow on this frame |
-| 9 | Fill after Step 2 pin | active → recovery | The bow starts to come back; the log line for the same frame shows `release_window` = false |
-| 15 (clip end, 0.5 s; first idle frame) | Fill after Step 2 pin | end of recovery | The recovery is done: body, bow and string are all back in the idle rest pose |
+### Exercise 3 — the steering force and its two limits
 
-## 12. Predicted failures (at least three)
+- **The starter provides.** *(Review change)* One agent that starts out moving right at 45 px/s, with its
+  target to its left. `steer` is the starter version (§4.5).
+- **The learner writes.** `desired - current_velocity` as the steering force. The velocity change is
+  limited to `max_force * delta`, and then the final speed is limited. *(Review change: the weighted
+  desired velocity moved to exercise 2.)*
+- **The check asserts, every tick.**
+  - The speed never exceeds 45 px/s.
+  - At 60 Hz, the velocity changes by no more than 2 px/s per tick.
+  - *(Review change)* The agent turns around and reaches its target within the set time, so a version
+    that simply returns the current velocity also fails.
 
-Numbered 1–4 here; in the questionnaire (E1) these are items 1, 2, 3 and 5. Its items 4 and 6 were
-moved to "Known before prompt-1" in §6, because a probe or a calculation had already answered them.
+  *(Review change: Rui's "all agents reach the wall within 16 s" was dropped, because it depends on
+  exercises 1 and 2.)*
+- **Failure message for a typical wrong answer.** `FAIL: speed reached 61.4 px/s and velocity changed
+  45 px/s in one tick; limits are 45 and 2. Subtract current velocity, apply max_force * delta, then
+  cap final speed.`
+
+### Exercise 4 — decide, then move
+
+- **The starter provides.** The list of agents, the earlier exercises' function interfaces, and the
+  movement method. The coordinator is the one-pass loop that computes and moves each agent in turn
+  *(review change; Rui's design had an empty two-phase skeleton)*. The agents in this check's scene use
+  a test-only simple behaviour, such as "move toward the neighbours' average x", so the check does not
+  depend on the learner's seek or separation *(review change)*.
+- **The learner writes.** First save every agent's position and state at the start of the tick, then
+  compute every new velocity from that one snapshot, then write them back and move all agents
+  together.
+- **The check asserts.**
+  - The same initial state is run twice, once in child order and once in reversed order. Compared tick
+    by tick by spawn index, the two runs must give exactly the same positions.
+  - *(Review change)* Two agents 20 px apart get velocities of exactly equal size after the first
+    computation.
+  - The agents really moved, so a version where nothing moves fails.
+
+  *(Review change: Rui's "spacing and speed limits still hold" was dropped, because the test-only
+  behaviour does not use the learner's separation or limits. Exercises 2 and 3 check those.)*
+- **Failure message for a typical wrong answer.** `FAIL: spawn #7 differs by 0.38 px at tick 24 after child
+  order was reversed. An agent may be reading a neighbour that already moved this tick—snapshot first,
+  then apply.`
+
+### The challenge (beyond the exercises)
+
+Rui's challenge 6 (§6) becomes the tutorial's challenge *(review change)*. In the wall scene, agents
+using the learner's textbook 2-D separation get stuck above the wall. The task is to get every agent
+onto the wall. The game's answer is to take only the sideways part of a push from a neighbour that
+stands at the wall.
+
+## 6. Predicted learner challenges
+
+1. The learner may write seek as `position - target`, so the agent moves away from its target. Or they
+   may reverse separation's direction, so the crowd keeps getting tighter.
+2. When two agents sit on exactly the same point, the learner may still divide by the distance, which
+   gives invalid numbers. Or they may normalise the zero vector directly, so the two agents stay on top
+   of each other forever.
+3. The learner may read 120 px/s² as "the velocity can grow by 120 px/s every tick" and forget to
+   multiply by `delta`. Or they may multiply by `delta` twice. Either way, movement is about 60 times
+   too fast or too slow.
+4. The learner may add the raw seek and separation vectors without noticing that their units and sizes
+   differ, so one behaviour completely overpowers the other.
+5. The learner may compute and move each agent inside the same loop, believing that all of them still
+   use data from the same tick. Later agents then read neighbours that have already moved, and the
+   result changes when the node order is reversed.
+6. The learner may use plain 2-D separation, so the agents standing at the wall push upward. When that
+   push cancels seek, an agent approaching the wall stops above it. That is why this project keeps only
+   the sideways part of a wall neighbour's push. *(Review note: no required exercise reaches this
+   point, so it can be observed only if a learner attempts the challenge. The tryout report will say
+   so.)*
+
+## 7. Predicted failure cases in the implementation
 
 | # | Failure | The check that would catch it |
 |---|---|---|
-| 1 | I think the most likely mistake is leaving the frame track on continuous, so the frame number jumps between keys. | The read-back checks that the track is `UPDATE_DISCRETE`. |
-| 2 | The new sheet may be sliced with the wrong `hframes`, so the wrong cell is shown. | The read-back checks the grid and the frame range; then the frame strip. |
-| 3 | If the AnimationTree and the archer script are not on the same tick, the arrow may be one frame late. | An edge test on the frame before, the frame of, and the frame after active. |
-| 4 | The pole foot in the four walk cells may not follow 0, −3, +1, −3 px, so the walk shakes. | A test that reads the PNG and checks each cell's pole-foot x and the specified y offset, then the frame strip by eye. |
+| F1 | Steering computes and moves in the same loop, so later scarecrows react to neighbours that have already moved this tick. The crowd then depends on child order. | R6 (reversed child order must give identical positions) |
+| F2 | The lone scarecrow changes. Possible causes: `velocity` starts at zero (the first tick is slow), an "arrive" slowdown near the wall, or moving with a float32 `Vector2` sum instead of today's float64 `minf`. | R1, and `test_pins_a7` (wall at frame 174) among the 21 earlier runs |
+| F3 | Pure 2-D push from scarecrows at the wall strands walkers above the wall. This happened in the prototype. | R3 (every scarecrow lands within the time limit), R5 |
+| F4 | `normalized()` of a zero vector when two scarecrows share a point (a pack or a test), giving no push or NaN. | R2's same-point case (separate, finite) |
+| F5 | The final speed truncation is missing, so separation adds speed and scarecrows reach the wall early. | R4 |
+| F6 | The debug view draws from stale data or writes state. Or a test counts pushes while nothing visible moves (counting is not watching). | R11 (positions equal with the view on and off), and the human debug-view check |
+| F7 | The pack spawner draws from `rng` or changes the timer before `PACK_START`, so early spawns and `test_rules` change. | R9, `test_rules` 23/0 unchanged |
 
-## 13. Answers
+## 8. Answers
 
-1. **Which route does each clip use, and what does that route's read-back see that the other
-   route's does not?**
-   - The scarecrow uses a Sprite2D + AnimationPlayer frame track. Its read-back sees the key times,
-     frame numbers, discrete update, step and loop_mode. With AnimatedSprite2D + SpriteFrames
-     instead, none of this would be in the AnimationPlayer, and this read-back would not see it.
-   - The archer uses a 2D cutout rig keyed in resource text. Its read-back can verify each
-     rotation/position track's node, property and key times. An imported 3D rig has to be checked
-     separately by its Skeleton3D bone names; a plain property check cannot see whether a bone
-     exists.
-2. **If your frame track is left on continuous updates, what does the sprite show between two keys,
-   and why?** It interpolates between two integer frame numbers and rounds, so it can change cell
-   at a moment with no key. Going from 3 back to 0, it also sweeps backwards through 2 and 1. The
-   interpolator treats `frame` only as a number; it does not know that each integer is a separate
-   picture.
-3. **What will `Animation.step` be, and what happens to your key times if you leave it at its
-   default?** The walk clip's step is 0.125 s and the shot clip's is 1/30 s. If the walk were left
-   at the default 1/30, 0.125 s is not a whole multiple of it, so inserting or dragging a key in the
-   editor would snap to about 0.100 or 0.133 s and break the even 8 fps spacing. The shot is already
-   30 fps, so it is not affected.
-4. **Which node is the one authority over each animated node, and what else in your project could
-   write to it?**
-   - Scarecrow `Sprite.frame`: the scarecrow's own AnimationPlayer. The presentation script only
-     decides whether walk plays or it holds frame 0. `burning_tint.gd` writes only `burn_mix` in
-     the same Sprite's material, not `frame`.
-   - Archer rig parts' rotation/position: the AnimationTree, through the clips its AnimationPlayer
-     plays. The only writer of `release_window` is also the AnimationTree; `archer.gd` only reads it.
-   - What is forbidden: other scripts changing the rig parts or `release_window` directly, calling
-     `play()` on the AnimationPlayer, and turning on autoplay. The preview script only drives the
-     state machine.
-5. **Which tick does each clip advance on, and which tick does gameplay read the active window on?
-   If they differ, what is the largest disagreement in seconds?**
-   - The scarecrow walk advances on the IDLE/process tick, and gameplay does not read it.
-   - The archer's shoot clip advances on the PHYSICS tick, and `archer.gd` also reads the active
-     window in `_physics_process`, so by design there is no cross-clock disagreement. There is still
-     one physics tick of ordering delay because the parent archer reads before the child tree writes;
-     at 60 Hz this is 1/60 s, about 0.0167 s, and it is already included in the 0.3 s draw-start
-     threshold.
-   - If the tree were put on IDLE by mistake, the worst case would be one rendered frame, about
-     0.0167 s at 60 fps.
-6. **For your cycle: what is the seam rule for its track type, and what would a duplicated frame at
-   the wrap look like in play?**
-   - The discrete frame track does not repeat frame 0 at the end. Keys are at 0, 0.125, 0.25 and
-     0.375 s and the clip is 0.5 s long, so the last key to the end is still 0.125 s.
-   - If a looping transform track is added later, its end pose must also return smoothly to the
-     start, without a jump. The shoot clip does not loop.
-   - A duplicated frame at the seam would hold pose 0 twice as long every cycle, which looks like a
-     catch every 0.5 s.
-7. **If your rig is imported: where does loop mode have to live, and how will you prove it survived
-   an empty import cache?**
-   - My cutout rig and its keys are stored directly in `.tscn`/`.tres` resource text. A `.glb`
-     re-import cannot overwrite them, so loop_mode lives in that resource too and needs no
-     per-animation importer setting.
-   - After `godot/.godot` is emptied, the PNG sheet is still re-imported. The mutation still checks
-     that the scenes load from nothing, that no resource path is missing, that the grid imports
-     correctly, and that the read-backs still pass on a fresh cache.
+**Q1. Is the technique built into Godot?** No. Godot 4.7 has no seek or separation behaviours. The
+closest built-in feature is velocity-based avoidance (RVO) in `NavigationAgent2D` and `NavigationServer2D`.
+It adjusts a velocity you supply so that agents avoid each other, but it gives you neither the
+behaviours nor the way they are combined. The tutorial names it once as the built-in alternative.
+Everything the learner writes is their own code.
+
+**Q2. On which clock does the AI decide, and what does that cost?** On every physics tick (60 per
+second). `CrowdSteering._physics_process` runs before the scarecrows' own `_physics_process` in the same
+tick, which is the clock the walk has used since A5. This matters for the same reason as A7's two
+clocks: the movement is on the physics clock, so a decision on the render clock would lag it or repeat
+for no reason. The debug view draws on the render clock (`queue_redraw()` in `_process`) and only reads.
+The cost is O(n²) per tick: 41 scarecrows make 1640 pair checks. The prototype measured
+≈ 7.1 µs per scarecrow per frame at 41, within the 10 µs budget. The real figure comes from
+`cost_steering.gd`.
+
+**Q3. What makes the behaviour deterministic enough to test?** Steering itself has no randomness. The
+only random input is the spawn x from `main.gd`'s `rng`, which tests seed after `reset()` as
+`tools/balance_sim.gd` does. Tests pin the clock with `--fixed-fps`, and input comes as scripted
+`Input.parse_input_event` calls. Ties between coincident scarecrows break by spawn order, not by chance.
+Decide-then-move removes any dependence on child order (R6). All runs happen on one machine with one
+Godot build, so floating-point results repeat bit for bit; R7 checks this.
+
+**Q4. Which objectives can a headless check verify, and which only a real learner?** Headless checks can
+verify what is observable in objectives 1–4:
+
+- whether an agent moves toward its target;
+- whether the crowd reaches the required spacing;
+- whether the speed and the per-tick velocity change stay within their limits;
+- whether coincident agents keep finite coordinates;
+- whether the trajectories are identical when the node order is reversed.
+
+The checks can also reveal the mistakes that objective 5 is about. They cannot prove that the learner
+actually understood the failure message. Nor can they prove that the learner understands why
+`desired - velocity`, `delta` or "decide, then move" fixes the problem. The learner's diagnosis, their
+ability to explain it, and whether the debug view helped them form the right understanding can only
+be seen by watching a real tryout.
 
 ## Revisions
 
-### Revision 1 — 2026-11-21 (from the Step 1 CLAUDE.md review; Rui approved "全部同意")
-
-The agent's CLAUDE.md draft (`266593f`) listed these as unconfirmed because the original brief did
-not settle them. The original text above is unchanged; these rules are added.
-
-1. **Restart reaches the archer through `main.gd`.** The only restart path is `Game.reset()`
-   (`godot/game/main.gd:36-48`), and the archer cannot otherwise tell that a restart happened.
-   `reset()` gains one line that calls a new `Archer.cancel_shot()`. That method clears `shot_armed`
-   and the locked target and calls `playback.start("idle")`; it does not write `release_window`
-   (§5.4). A direct call works even while the archer is disabled, as `test_input.gd:111-118` has it
-   during its restart. This one line is the only change to `main.gd`; §9 is amended to allow it.
-2. **A disabled archer is treated like pause.** Tests set the archer's `process_mode` to
-   `PROCESS_MODE_DISABLED` (`test_rules.gd:62`, `test_input.gd:111`). Its AnimationTree inherits
-   that, so the shot freezes on its current frame and resumes from it when the archer is
-   re-enabled, as in the pause row of §5.5.
-3. **The rig is keyed on rotation, position and scale.** The string stretches, which needs `scale`.
-   §1's "Keyed on rotation and position" becomes "rotation, position and scale".
-4. **Node names.** These names are fixed so the agent does not invent its own:
-   - Scarecrow: `Scarecrow/AnimationPlayer` holds `walk` and `hold`. The presentation node is
-     `Scarecrow/WalkPresenter`, with the script `godot/game/scarecrow_walk_presenter.gd`.
-   - Archer: the single `Sprite` is removed. In its place go the rig parts `Archer/Rig/Body`,
-     `Archer/Rig/BowPivot/Bow` and `Archer/Rig/BowPivot/String`, plus `Archer/AnimationPlayer`
-     and `Archer/AnimationTree`. `BowPivot` sits at the grip.
-   - The part images are new files written by `godot/tools/make_sprites.gd`. The existing
-     `archer.png` is neither changed nor deleted.
-
-### Revision 2 — 2026-11-21 (Step 6 re-pin; drafted by Claude from the review Rui approved, "全部按建议")
-
-After Step 5, three test changes were not predicted by §5. The original text above, including my §5.6
-predictions, is unchanged; this records how each one is handled. None loosens an expected value.
-
-1. **Re-pinned as predicted by §5.2** (a first shot 18 ticks later): pin scenarios (a), (b), (c) and (f),
-   first fired frame 1 → 19; (c) fired − re-entry 0 → 18; (a) death 118 → 136; (c) cooldown at 0 at
-   37 → 55.
-2. **Pin scenario (d), the pause.** Its pause at frame 15 now lands in the middle of the first draw, so it
-   delays shot 1 instead of shot 2, and "P pauses mid-cooldown" no longer holds. Neither the brief nor the
-   code is wrong: the pin's fixed frame encoded the old instant release. The pause moves to a frame between
-   the first release and the next draw, which keeps the scenario's intent (a pause mid-cooldown shifts the
-   next shot by exactly the paused frames).
-3. **Pin scenario (f), the loss.** The run is lost one frame earlier (f 104 → 103). Kills come later because
-   first shots do, so the gate takes slightly more damage. This follows from §5.2 but §5 did not list it.
-   Re-pinned.
-4. **`test_burning_tint`'s steering helper.** It held D until `fired`, then steered back 40 px. During the
-   new 18-tick draw the archer keeps moving (§5.5), about 126 px, so 40 px back left the target in the cone
-   and a second arrow followed (15 failures at 30, 60 and 144). My §5.6 prediction that "its conclusion
-   should not change" was wrong: the test's input script assumed the old release timing. The helper now
-   releases D when the draw starts (`shot_armed` turns true) and steers back after `fired`, so the archer
-   stops where the arrow used to leave. §9's "existing test expectations unchanged" is amended to allow this
-   one change to an input script; every expected value in the test stays as it was.
-
-### Revision 3 — 2026-11-21 (corrects Revision 2 item 4; drafted by Claude, Rui approved "按新方案改")
-
-Revision 2 item 4 was wrong. Releasing D when the draw starts leaves the archer at the very edge of the
-cone. The test's scarecrow keeps walking down during the 18-tick draw and leaves the cone, so §5.5 cancels
-the draw, and with no key held no new draw starts. No arrow was fired at all: 11 passed, 6 failed at 30, 60
-and 144 (`evidence/a7-repin/tint_revision2_item4*`). That change was never committed.
-
-Instead, `_steer_one_arrow()` keeps its first half as it was: hold D until `fired`. Its second half holds A
-until the archer is back at the x where the helper started, not STEER_BACK px from the firing point. Any
-draw that starts on the way back is cancelled by §5.5 when the target leaves the cone, so the test still
-sees exactly one arrow. Checked in a scratch worktree before this revision: 49 passed, 0 failed at 30, 60
-and 144 (`evidence/a7-repin/tint_return_to_start_candidate*`).
-
-As in Revision 2, this changes only the helper's input script. No expected value in the test changes.
-`STEER_BACK` stays in the file, unused.
-
-### Revision 4 — 2026-11-22 (§11 strip numbers and what the strip shows, after Step 7; drafted by Claude, Rui approved "可以，提交")
-
-The §11 table above is unchanged; this fills its strip numbers and corrects what it said each frame would
-show. Sources: the preview built in Step 7 (`godot/previews/shoot_preview.tscn`, `--fixed-fps 30`, target
-placed on physics tick 20), its per-frame logs `logs/shoot_preview_r0.log` and `logs/shoot_preview_r1.log`,
-and Claude's pixel counts of the archer crop (590, 520, 100×90) against idle strip frame 9, in both r0 and r1.
-
-1. **Strip numbers.** Clip frame 0 is strip frame 10, 8 is 18, 9 is 19, and 15 (first idle frame) is 25.
-   Strip frame 10+k shows clip frame k. §11 planned to take these from the Step 2 pin, but the pins count
-   game ticks and the strip needs movie frames, so they come from the preview's log instead.
-2. **Clip frame 8 was wrong by one frame.** Strip 18 shows full draw with `release_window` true and no arrow.
-   The arrow first appears on strip 19: the log's `fired` is on tick 38, the first tick the archer reads the
-   key true after the tree has set it (§5, CLAUDE.md "Headless facts"). Rui watched it and judged the arrow's
-   moment fine ("箭出来的时机没问题"), so the clip is not changed. The row now reads: strip 18, full draw,
-   `release_window` true, no arrow; strip 19, arrow out, bow kicked forward, `release_window` false.
-3. **Clip frame 0 was wrong about clip frame 1.** The draw eases in (transition 2.0), so the archer's pixels
-   are unchanged from idle on strips 10, 11 and 12. They first change on strip 13 (clip frame 3).
-4. **Clip frame 15 holds.** Strip 25's archer is pixel-identical to idle. The archer is already
-   pixel-identical to idle on strips 22–24 (clip frames 12–14), so the last three recovery frames cannot be
-   seen at 1:1. Strips 19–21 are the visible recovery.
-5. **§10, "Startup, active and recovery read as distinct".** In the strip, yes: full draw (18), release (19)
-   and rest (25) are three different pictures. In play at normal speed, Rui found them hard to tell fully
-   apart even after the Step 7 tuning, and kept r1 anyway (TUNING.md, 2026-11-22): "如果不调整攻速的话很难
-   完全区分三个阶段了". The shot lasts 0.5 s inside the 0.6 s cadence §5 keeps, and items 3 and 4 leave
-   6 of its 15 frames (clip frames 0–2 and 12–14) looking like idle. This is recorded as a known limit, not
-   fixed.
-6. **Pose amounts.** The brief never fixed them. Step 7 changed the bow's frame-8 key from −8° to −16°
-   (`0726ae3`, TUNING.md). No brief text changes for that.
+(none yet)
