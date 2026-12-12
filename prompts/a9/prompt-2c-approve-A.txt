@@ -1,0 +1,44 @@
+Your plan is approved, with these answers and changes. Rui approved them
+("按建议批准", 2026-12-12).
+
+Answers to your four questions:
+1. Edge rule vs R4: implement the brief literally. Run R4 on the R8
+   scenario. If R4 fails there, stop and report the measured number. Do
+   not change the rule yourself.
+2. No gate loss in S2/S3: add a test-only `@export var
+   gate_damage_enabled := true` to main.gd, beside spawning_enabled, so
+   main.gd stays the only writer of gate_hp. The default game is
+   unchanged. (Not needed in Step A.)
+3. "Every 3rd spawn event" counts spawn events from the start of the
+   run, as the prototype does. (Step C.)
+4. Agreed: in the game, R6 guards the spawn-index tie-break and catches
+   a position write in the wrong place. Keep the test.
+
+Changes to the plan:
+- Step F (re-pin the CHANGES rows of test_pins_a9) is required, not
+  optional. It comes after Step C, as its own step.
+- Step E's cost script must include an empty-scene baseline, as the
+  brief's method says.
+- Before Step D, check whether a node with PROCESS_MODE_ALWAYS keeps
+  processing under a DISABLED parent on 4.7.2. Report the result; do
+  not assume it.
+
+Now implement ONLY Step A: the constants, steering.gd, crowd_steering.gd,
+velocity and spawn_index, and CrowdSteering as the first child of World
+in main.tscn, plus test_steering_rules.gd (R1, R2, R4, R6, R8). Do not
+add the pack spawner, the previews, the debug view or the gate switch
+yet. Do not edit any existing test, including test_pins_a9.gd.
+
+If a new class_name needs it, you may run:
+godot --headless --path godot --import
+
+Then run, from the repository root, and paste the real output:
+./scripts/run-test.sh test_steering_rules.gd 30
+./scripts/run-test.sh test_steering_rules.gd 60
+./scripts/run-test.sh test_steering_rules.gd 144
+./scripts/run-test.sh test_pins_a9.gd 60
+and all 21 earlier runs at their pinned rates (CLAUDE.md, "Game").
+For each earlier run, say whether its log is identical to the
+committed one (git diff --stat logs/). In test_pins_a9, list every row
+that fails and say whether the brief predicts it. List what still needs
+a human at a screen. Do not commit.
