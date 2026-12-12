@@ -1412,3 +1412,45 @@ times the brief was revised with the evidence, not the threshold. A probe result
 
 **Not yet done.** Steps C (packs), D (debug view), E (cost) and F (re-pin). Rui has not watched S2/S3 at
 a screen yet.
+
+## 2026-12-12 — Step 2 (C–F): packs, the debug view, the price, the re-pin
+
+Rui approved each step in turn ("开始 C 步", "开始 D 步", "开始 E 步", "开始 F 步"). Each prompt was
+committed before it was sent. After every session Claude read its result event and permission denials,
+then reran the checks before committing the agent's work unedited.
+
+- **C, packs (`ddb7eac`, `1eb7e2a`).** Worked first time. `test_steering_game` came out 12/0:
+  - R7: two runs with the same seed differed on 0 of 13,817 scarecrow-ticks.
+  - R9: the 11 spawns before 30 s are unchanged, and there are 6 packs after.
+  - R10: every pair was ≥ 40 px apart by tick +45 with steering on, and stayed at 20 px with it off.
+
+  Claude checked the work by reading the test (it writes only `spawning_enabled`, `rng.seed` and
+  `enabled`, and drives the archer with key events), rerunning it, and rerunning the 21 earlier runs,
+  which were unchanged. In `test_pins_a9`, row (f) failed as the brief predicts. One wait-loop of
+  Claude's ended early, because the prompt's own commit line had already made the output file
+  non-empty. Claude switched the loop to wait for the `exit` line.
+- **D, debug view (`f3a6f12`, `27c6fde`, `585ada6`).** Claude ran the pre-check the plan required
+  itself, because the agent's allow list cannot run a probe script. `PROCESS_MODE_ALWAYS` keeps F3
+  working under a DISABLED parent: 10/10 presses seen. R11 passes (17/0): F3 toggles the view, it
+  still toggles after the run ends, and a run with the view on matches a run with it off on every
+  tick.
+
+  The agent flagged that one earlier log, `test_scarecrow_walk_readback`, was no longer
+  byte-identical: a printed `Sprite2D#` instance id had moved. Claude tested the agent's guess by
+  switching the project file back. With the old `project.godot` the log was identical again; with the
+  new input action the id was stable across runs. No assertion changed. Claude re-committed the log
+  with that note, a decision Claude made itself and reported to Rui. The brief had promised "logs
+  unchanged", and this is the one exception.
+- **E, price (`a02f679`, `a71661a`).** At 41 scarecrows, steering costs 7.00–7.27 µs per scarecrow per
+  frame in the agent's three fresh runs and 7.18–7.79 µs in Claude's three, against a budget of 10 µs.
+  With no neighbour in range ("spread"), it still costs about 5.5 µs, so most of the price is the pair
+  loop, the snapshot and the sort, not the separation terms. Only the CPU is priced: headless mode does
+  not draw.
+- **F, re-pin (`97975ac`, `a8ce57f`).** The six CHANGES rows were re-pinned to measured values, with the
+  old values kept as comments, and the test is 17/0 at 30/60/144. The agent's helper script was denied,
+  so it copied 864 values by hand; the exact match on every tick at three rates rules out a copy
+  error. Claude checked that the new pins are not self-confirming: with `STEER_SEP_WEIGHT` at 2.1, four
+  re-pinned rows failed. Claude then restored the value, and the test was 17/0 again.
+
+**Not yet done.** Rui has not checked S1, S2 or S3 at a screen with F3 on. That check, and Rui's call on
+pack difficulty, are the human checks the brief lists. Step 3 (`teach/`) is next.
