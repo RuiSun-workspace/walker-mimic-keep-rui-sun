@@ -27,19 +27,20 @@ godot --headless --path godot --import        # fresh clone / emptied godot/.god
 for t in test_rules test_input test_materials normal_map_check test_impact_burst_config test_impact_burst_state \
     test_burning_embers_config test_burning_embers_state test_pins_a7 test_scarecrow_sheet \
     test_scarecrow_walk_readback test_archer_parts test_archer_shot_readback test_archer_state_machine \
-    test_archer_edges; do bash scripts/run-test.sh $t.gd 60; done                  # logs/godot_<t>_60fps.log
+    test_archer_edges; do ./scripts/run-test.sh $t.gd 60; done                  # logs/godot_<t>_60fps.log
 for t in test_burning_tint test_wall_targeting; do for f in 30 60 144; do
-    bash scripts/run-test.sh $t.gd $f; done; done                                 # logs/godot_<t>_<f>fps.log
+    ./scripts/run-test.sh $t.gd $f; done; done                                 # logs/godot_<t>_<f>fps.log
 ```
 Passed/failed in order: 23, 14, 132, 9, 128, 29, 156, 54, 38, 36, 68, 13, 166, 107, 325 / 0; burning_tint 49/0,
 wall_targeting 10/0 per rate; logs unchanged (summary.txt:4). New (CHANGE-BRIEF.md:215-224): `test_steering_rules.gd`
 at 30/60/144; `test_steering_scenarios.gd`, `test_steering_game.gd`, `cost_steering.gd` at 60 → `logs/godot_<name>_<fps>fps.log`.
+`cost_steering.gd`: its 3 fresh-process runs (brief §4.4) overwrite one log; copy it to `evidence/a9-cost/run<N>.log` each time.
 
 **Solution and starter** — do not exist yet; check names come in Step 3 (CHANGE-BRIEF.md:280-282). Command form
 (CHANGE-BRIEF.md:271-274; log name from run-test.sh:12). One file per check, the same in both `tests/` (:268-269):
 ```bash
-GODOT_PROJECT=teach/solution bash scripts/run-test.sh <check>.gd 60   # logs/solution_<check>_60fps.log
-GODOT_PROJECT=teach/starter  bash scripts/run-test.sh <check>.gd 60   # logs/starter_<check>_60fps.log
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60   # logs/solution_<check>_60fps.log
+GODOT_PROJECT=teach/starter  ./scripts/run-test.sh <check>.gd 60   # logs/starter_<check>_60fps.log
 ```
 
 ### Headless facts (probed on this machine, Godot 4.7.2)
@@ -60,6 +61,8 @@ A9 (evidence/a9-probes/summary.md, section in brackets; logs beside it and in pr
 - Pure 2-D separation strands 4 of 12 above wall-standers for 60 s; hybrid lands all by 14.4 s, min walking
   pair 44.1 px (§4.2). A drop onto a wall-stander lands 38.0 px aside; a pack is ≥ 40 px apart at tick 46 (§5.2).
 - The prototype's coincident tie-break by child index would fail R6; use a spawn index (§5 Limits).
+- `Vector2(0, 0) / 0.0` = `(nan, nan)` with no error line (run-test.sh misses it: assert `is_finite()`);
+  `Vector2.ZERO.normalized()` = `(0, 0)`, silently (probe_names.log).
 
 ## Current change
 
@@ -92,10 +95,11 @@ Exactly one node writes each property. Never add a second writer to one that has
 
 Godot 4.7.2 only; never Godot 3 names.
 - Vector2 `limit_length(max)` (not Godot 3 `clamped()`), `normalized()`, `length()`, `distance_to()`; the first
-  two ran on this build (proto/steering_proto.gd.txt:30, :42-44). A zero vector normalizes to no direction.
-- Overlay: Node2D `_draw()` + `queue_redraw()` (not Godot 3 `update()`); `draw_line(from, to, color, width)`,
-  `draw_arc(center, radius, start, end, points, color, width)`. Test input: `InputEventKey.new()`,
-  `physical_keycode` (not `scancode`), `pressed`, `Input.parse_input_event(ev)` (test_input.gd:47-51).
+  two ran on this build (proto/steering_proto.gd.txt:30, :42-44); `is_finite()`, `Vector2.is_finite()` exist.
+- Overlay: Node2D `_draw()` + `queue_redraw()` (not Godot 3 `update()`); `draw_line(from, to, color, width,
+  antialiased)`, `draw_arc(center, radius, start_angle, end_angle, point_count, color, width, antialiased)`, `draw_circle(
+  position, radius, color, filled, width, antialiased)`. Test input: `InputEventKey.new()`, `physical_keycode` (not
+  `scancode`; `KEY_F3` = 4194334), `pressed`, `Input.parse_input_event(ev)` (test_input.gd:47-51; names: probe_names.log).
 - `process_mode = PROCESS_MODE_DISABLED` (not `pause_mode`; main.gd:96), `move_child()`, `Time.get_ticks_usec()`
   (not `OS.get_ticks_usec`; probe_cost_today.gd:66). A7 animation names: `git show 996d07d:CLAUDE.md`.
 
@@ -111,9 +115,5 @@ Godot 4.7.2 only; never Godot 3 names.
 
 ## Unconfirmed
 
-- `teach/` file/check names, distances and times (Step 3); whether a teaching project needs `--import` first;
-  `cost_steering.gd` needs 3 processes but reruns overwrite its log; README.md:90's log name lacks the prefix.
-- Unused here, so unchecked on 4.7.2: `draw_circle`'s optional `filled`/`width` arguments, `is_finite()`,
-  `Vector2.is_finite()`, `KEY_F3` and its number in `project.godot`.
-- Which script handles `toggle_ai_debug`; whether `CrowdSteering`/`SteeringDebug` live in `main.tscn` or are
-  added in code (brief: "first child of `World`"; the prototype added it in code, proto.diff:22-26).
+- `teach/` check names, distances, times, and whether it needs `--import` first (Step 3). README.md:90 (old log name).
+- Which script handles `toggle_ai_debug`; `CrowdSteering`/`SteeringDebug` in `main.tscn` or added in code (Step 2 plan).

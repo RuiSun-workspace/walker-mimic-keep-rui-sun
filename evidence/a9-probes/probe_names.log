@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)
+Vector2.ZERO.normalized() = (0.0, 0.0)
+Vector2(3,4).limit_length(2) = (1.2, 1.6)
+Vector2(0,0) / 0.0 = (nan, nan)
+is_finite(INF) = false, is_finite(1.0) = true
+Vector2(NAN, 0).is_finite() = false, Vector2(1, 2).is_finite() = true
+KEY_F3 = 4194334
+CanvasItem.queue_redraw() default_args=0
+CanvasItem.draw_line(from, to, color, width, antialiased) default_args=2
+CanvasItem.draw_arc(center, radius, start_angle, end_angle, point_count, color, width, antialiased) default_args=2
+CanvasItem.draw_circle(position, radius, color, filled, width, antialiased) default_args=3

@@ -161,3 +161,15 @@ y −40, centred at an `rng` x. The next spawn then waits `PACK_MULT` normal int
 Rule R6 (reversed child order must give identical positions) would therefore fail on coincident
 scarecrows until the real build uses a spawn index. The price of steering does not depend on packs,
 because the per-scarecrow work is the same, so §4.3 still applies. With ×3 the peak stays 41.
+
+## 6. Godot names for the CLAUDE.md review (2026-12-12) — `probe_names.gd` / `.log`
+
+The Step 1 agent draft listed five names as unconfirmed on 4.7.2. A probe in this build settled them:
+- `Vector2.ZERO.normalized()` returns `(0, 0)` with no error, so a missing zero-distance tie-break fails
+  silently and the two agents stay stacked.
+- `Vector2(0, 0) / 0.0` returns `(nan, nan)` and prints **no error line**, so `run-test.sh` cannot catch a
+  division by a zero distance. Checks must assert `is_finite()` on positions.
+- `is_finite()` and `Vector2.is_finite()` exist. `KEY_F3` = 4194334.
+- `CanvasItem.draw_circle(position, radius, color, filled, width, antialiased)`,
+  `draw_arc(center, radius, start_angle, end_angle, point_count, color, width, antialiased)`,
+  `draw_line(from, to, color, width, antialiased)`, `queue_redraw()`.
