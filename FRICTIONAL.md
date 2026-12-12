@@ -1353,3 +1353,62 @@ The assignment gives Step 1's requirements but no prompt text. Claude adapted A7
   The edits first pushed the file to 123 lines. Claude merged lines to get back to 119.
 - **Still open, for the Step 2 plan.** Which script handles F3, and whether `CrowdSteering` and
   `SteeringDebug` live in `main.tscn` or are added in code.
+
+## 2026-12-12 — Step 2 (A, B and two revisions): pins, the plan, the edge rule, the mirror crowd
+
+**Pins first.** The A9 change alters how scarecrows move, so Claude had an agent pin today's behaviour
+before any change (`prompt-2a-pins.txt`). The result is `test_pins_a9.gd`, 17/0 at 30/60/144 (`11d0076`).
+Claude reran it three times, and the counts matched the agent's. Claude also read the test: it writes
+no scarecrow state. The rows split into an INVARIANT group, which must stay green, and a CHANGES group,
+which the brief predicts will fail. One finding: `--fixed-fps 30/144` changes only render frames.
+Physics stays at 1/60 s, so the three logs are byte-identical.
+
+**Plan (`prompt-2b-plan.txt`, the assignment's prompt verbatim).** The read-only session proposed six
+steps (A–F) and asked four questions. Claude recommended answers, and Rui answered "按建议批准"
+(approve as recommended). Claude added three changes to the plan: the re-pin (F) is required, the cost
+script needs an empty-scene baseline, and the agent must probe whether `PROCESS_MODE_ALWAYS` runs under
+a `DISABLED` parent before relying on it (`cf17fd3`).
+
+**Step A (`7a03c7e`, agent, unedited).** Claude reran every check. The 21 earlier runs were unchanged,
+and `test_steering_rules` was 20/2 at all three rates. **R4 failed at the edge.** The brief's own rule
+("v.x = 0 at the margin") changed velocity by 44.05 px/s in one tick, against a limit of 2. The agent
+stopped and reported, as the prompt told it to; it did not edit the rule. The flaw was in Claude's
+brief, not the agent's code. Claude set out two fixes. Rui answered "改成提前刹车" (brake early instead).
+Revision 1 (`699a781`) adds a brake zone derived from the stopping distance (`d3ff778`, `0d69c23`): R4
+is 22/0 and the largest change is 2.0000017 px/s.
+
+**A gap Claude found in the agent's test.** R8's crowd spawns at x 40, already inside the 44.875 px brake
+zone, so it never brakes from speed. The test would pass even with no braking at all. Claude wrote
+`probe_brake_zone` (`240737d`): crowds that start outside the zone enter it at up to 32.9 px/s and stop
+by x 38.9. In Step B the agent added this case to the test, with a "not vacuous" assertion that some
+scarecrow entered faster than 20 px/s.
+
+**Step B (`e2af44c`, agent, unedited).** The work covered the gate switch, the S2/S3 previews, the R3/R5
+tests and the R8 brake case. R5 and R8 passed. **R3 failed: 21.97 px against 40.** The agent stopped
+without touching the threshold or the layout, again as told, and pointed out that the 40 px had come
+from Claude's prototype measuring 44.1 px on the same layout.
+
+Claude's diagnosis (`e036414`, `evidence/a9-probes/summary.md` §7):
+- Claude ran the same probe on both builds. The game gave 21.975 px; the prototype worktree gave
+  44.083 px.
+- Positions were identical up to tick 700, then split when walker #1 was directly above a wall-stander.
+- S2's block is exactly mirror-symmetric. The middle pair stays mirrored and slides into the gap
+  between two standers.
+- Claude's first sweep translated the whole block. Translating every scarecrow leaves the spacing
+  unchanged, so that sweep measured nothing; Claude caught this from its 13 identical lines.
+- The second sweep jittered each spawn x by up to ±0.5 px: 43.79–44.74 px in 12 of 12 seeds.
+
+So the prototype's 44.1 px, which the brief's threshold rests on, had broken this layout's symmetry by
+chance, most likely through a 0.001 px dead zone. That cause is unverified. Rui chose "抖动布局并保留对称用例"
+(jitter the layout and keep the symmetric case), and Revision 2 followed (`80baf29`, `fd21f01`,
+`e6ef4d4`): R3 is 19/0 on the jittered layout (closest pair 44.02 px), and the exact mirror stays in
+the test as a named known limit. It prints 21.97 px and asserts what still holds (44.71 px above
+y 474). This failure really happened, so it can go in `teach/DEBUGGING.md`.
+
+**What Claude learned.** Twice, a number in Claude's own brief failed against the real build: the edge
+rule and the 40 px. Both times the agent stopped instead of fitting the test to the code, and both
+times the brief was revised with the evidence, not the threshold. A probe result that looks clean
+(identical logs, identical sweep lines) needs a second probe that could have come out differently.
+
+**Not yet done.** Steps C (packs), D (debug view), E (cost) and F (re-pin). Rui has not watched S2/S3 at
+a screen yet.
