@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO ROW spawn order: 8 agents, first child is spawn #0
+INFO ROW reversed child order: 8 agents, first child is spawn #7
+FAIL reversed child order gives exactly the same positions on every tick (120 ticks, matched by spawn index)  (first difference: spawn #4 at tick 52, 0.009521 px)
+     FAIL: spawn #4 differs by 0.01 px at tick 52 after child order was reversed. An agent may be reading a neighbour that already moved this tick—snapshot first, then apply.
+PASS the agents really moved (each at least 1 px in 120 ticks)  (least 65.93 px, most 90.00 px)
+FAIL pair 20 px apart: speeds exactly equal after the first decision  (after tick 1: 20.000000000 and 19.666687012 px/s)
+     FAIL: two agents 20 px apart got speeds 20.0000 and 19.6667 px/s (difference 0.3333); they are mirror images, so the speeds must be exactly equal. An agent may be reading a neighbour that already moved this tick—snapshot first, then apply.
+RESULT check_ex4_order: 1 passed, 2 failed

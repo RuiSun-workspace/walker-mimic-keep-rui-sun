@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS speed never exceeds 45 px/s  (highest 0.0000 px/s at tick -1; all finite: true)
+FAIL velocity changes by at most 2 px/s per tick (max_force 120 px/s^2 x delta)  (largest change 45.0000 px/s at tick 1)
+     FAIL: speed reached 0.0 px/s and velocity changed 45.0 px/s in one tick (tick 1); limits are 45 and 2. Subtract current velocity, apply max_force * delta, then cap final speed.
+FAIL turns around and reaches its target within 6.0 s  (not arrived after 6.00 s; went right to x 700.00 before turning)
+     FAIL: the agent did not stop on its target 180 px to its left within 6.0 s (it got as far left as x 700.0; target x 520.0; velocity now (0.0, 0.0)). It must slow down, turn around and come back: every tick steer should move the velocity a little toward the desired velocity.
+RESULT check_ex3_steer: 1 passed, 2 failed

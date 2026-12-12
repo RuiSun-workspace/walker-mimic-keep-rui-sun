@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL target 1 (520.0, 280.0) from (640.0, 400.0): moves toward the target from the first tick  (first step (0.0, 0.0), cos to the target direction 0.0000, need >= 0.99)
+     FAIL: agent did not move on the first tick; expected movement toward the target (520.0, 280.0). seek may still return Vector2.ZERO.
+FAIL target 1 (520.0, 280.0) from (640.0, 400.0): closer to the target after 60 ticks  (169.71 px from the target, started 169.71 px away)
+     FAIL: agent has not moved after 60 ticks (still 169.7 px from the target); expected movement toward the target. seek may still return Vector2.ZERO.
+PASS target 1 (520.0, 280.0) from (640.0, 400.0): speed never exceeds 45 px/s  (highest speed 0.0000 px/s; positions finite: true)
+FAIL target 1 (520.0, 280.0) from (640.0, 400.0): reaches the target within 4.77 s  (not arrived after 4.78 s, 169.71 px from the target)
+     FAIL: agent did not reach the target (520.0, 280.0) within 4.77 s (169.7 px left). It should travel straight there at 45 px/s.
+INFO the later targets are not tested: the scene hands out the next target only on arrival
+PASS placed on its target: velocity stays zero and the position stays finite  (over 60 ticks: highest speed 0.0 px/s, largest drift 0.0 px, all finite: true)
+RESULT check_ex1_seek: 2 passed, 3 failed
