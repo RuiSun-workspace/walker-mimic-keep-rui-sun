@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cost_steering: Godot 4.7.2-stable (official), display 'headless', physics ticks/s 60, cpu 'AMD Ryzen 7 5800H with Radeon Graphics', threads 16
+warm-up 60 frames, 300 timed frames per case; STEER_RADIUS 56 px
+INFO spread n8 off: SteeringDebug hidden true
+INFO spread n8 off: 8 alive, 0 at the wall after timing; with a neighbour within 56 px: 0 at spawn, 0 after timing
+INFO spread n8 on: SteeringDebug hidden true
+INFO spread n8 on: 8 alive, 0 at the wall after timing; with a neighbour within 56 px: 0 at spawn, 0 after timing
+INFO dense n8 off: SteeringDebug hidden true
+INFO dense n8 off: 8 alive, 0 at the wall after timing; with a neighbour within 56 px: 8 at spawn, 8 after timing
+INFO dense n8 on: SteeringDebug hidden true
+INFO dense n8 on: 8 alive, 0 at the wall after timing; with a neighbour within 56 px: 8 at spawn, 8 after timing
+INFO spread n41 off: SteeringDebug hidden true
+INFO spread n41 off: 41 alive, 0 at the wall after timing; with a neighbour within 56 px: 0 at spawn, 0 after timing
+INFO spread n41 on: SteeringDebug hidden true
+INFO spread n41 on: 41 alive, 0 at the wall after timing; with a neighbour within 56 px: 0 at spawn, 0 after timing
+INFO dense n41 off: SteeringDebug hidden true
+INFO dense n41 off: 41 alive, 0 at the wall after timing; with a neighbour within 56 px: 41 at spawn, 41 after timing
+INFO dense n41 on: SteeringDebug hidden true
+INFO dense n41 on: 41 alive, 0 at the wall after timing; with a neighbour within 56 px: 41 at spawn, 41 after timing
+
+case               N | frame us: mean   median      p95      max | minus empty | steering price us/scarecrow/frame (on - off) / N
+empty               0 |            4.4      4.0      5.0       17 |         0.0 | -
+spread n8 off       8 |           55.5     52.0     71.0      156 |        51.1 | -
+spread n8 on        8 |           94.8     83.0    184.0      366 |        90.4 | 4.91 (median-based 3.88)
+dense n8 off        8 |           60.6     52.0    101.0      204 |        56.2 | -
+dense n8 on         8 |          100.5     93.0    136.0      209 |        96.1 | 4.99 (median-based 5.13)
+spread n41 off     41 |          238.2    222.0    293.0      514 |       233.9 | -
+spread n41 on      41 |          468.8    444.0    589.0      984 |       464.4 | 5.62 (median-based 5.41)
+dense n41 off      41 |          232.5    222.0    274.0      476 |       228.1 | -
+dense n41 on       41 |          530.5    512.0    627.0      968 |       526.2 | 7.27 (median-based 7.07)
+
+MEASURED price at N 41, spread: 5.62 us per scarecrow per frame (230.6 us per frame in total, 1.38 % of a 16.7 ms frame)
+MEASURED price at N 41, dense: 7.27 us per scarecrow per frame (298.1 us per frame in total, 1.79 % of a 16.7 ms frame)
+PASS budget: the worst steering price at N 41 (dense) is 7.27 us per scarecrow per frame; budget 10.0 us (CHANGE-BRIEF.md §4.4)
