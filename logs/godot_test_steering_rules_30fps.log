@@ -1,0 +1,53 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s; SCARECROW_SPEED x tick = 0.750000000 px; STEER_MAX_FORCE x tick = 2.000000000 px/s
+PASS setup: World/CrowdSteering is World's first child
+---- R1 lone ----
+MEASURED R1: wall at tick 574, y 530.000000, x 200.000000, last step 0.250000
+PASS R1 a lone scarecrow keeps x 200 and velocity (0, 45) on every tick until the wall
+PASS R1 y grows by SCARECROW_SPEED x tick (0.750000 px) on every tick before the wall
+PASS R1 reaches y 530 on tick 574, the same tick as before A9
+---- R2 side by side ----
+MEASURED R2 side by side after tick 1: left v (-1.796631, 44.1213), right v (1.796631, 44.1213)
+PASS R2 20 px apart, tick 1: left velocity.x < 0 and right velocity.x > 0
+PASS R2 20 px apart, tick 1: the two sideways velocities are equal in size (and their y equal)
+MEASURED R2 side by side: at the wall x 612.000549 and 667.999451, gap 55.998901 px
+---- R2 same point ----
+MEASURED R2 same point after tick 1: earlier v (-1.701302, 43.94854), later v (1.701302, 43.94854); x 399.971649 and 400.028351
+PASS R2 same point, tick 1: the later spawn moves right and the earlier left
+MEASURED R2 same point: both at the wall by tick 588, x 372.000275 and 427.999725, gap 55.999451 px
+PASS R2 same point: every position and velocity stays finite
+PASS R2 same point: they stay apart on every tick after tick 1 and both reach the wall
+---- R6 S2 spawn order ----
+INFO child order by spawn index: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
+PASS R6 setup (R6 S2 spawn order): spawn indices are 0..13, one each
+INFO R6 S2 spawn order: 600 ticks, 0 of 14 at the wall at the end, state PLAYING
+---- R6 S2 reversed order ----
+INFO child order by spawn index: 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0
+PASS R6 setup (R6 S2 reversed order): spawn indices are 0..13, one each
+INFO R6 S2 reversed order: 600 ticks, 0 of 14 at the wall at the end, state PLAYING
+MEASURED R6: 600 ticks compared, largest difference 0.000000000 px; largest sideways move 87.354248 px
+PASS R6 S2 in spawn order and in reversed child order: identical positions on every tick, by spawn index
+PASS R6 the crowd really fanned out sideways (some scarecrow moved > 1 px in x)
+---- R8 left ----
+MEASURED R8 left: x range 28.000000..169.961823 over 910 ticks; 10 of 12 at the wall; state LOST
+PASS R8 left: every scarecrow's x stays within [28, 1252] on every tick
+---- R8 right ----
+MEASURED R8 right: x range 1110.038330..1252.000000 over 910 ticks; 10 of 12 at the wall; state LOST
+PASS R8 right: every scarecrow's x stays within [28, 1252] on every tick
+---- R4 (every tick of every scenario above) ----
+MEASURED R4 R1 lone: 574 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 0.000000000 px/s per tick
+PASS R4 R1 lone: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R2 side by side: 1162 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 2.000000715 px/s per tick
+PASS R4 R2 side by side: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R2 same point: 1176 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 2.000000954 px/s per tick
+PASS R4 R2 same point: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R6 S2 spawn order: 8400 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001907 px/s per tick
+PASS R4 R6 S2 spawn order: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R6 S2 reversed order: 8400 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 2.000001907 px/s per tick
+PASS R4 R6 S2 reversed order: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
+MEASURED R4 R8 left: 10920 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 44.045345306 px/s per tick
+FAIL R4 R8 left: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)  0 speed and 9 change violations: [f=31 #4 dv 44.045345 from (-44.02785, 4.27039) to (0.0, 3.029324)] [f=31 #8 dv 29.452509 from (-29.44822, 34.02649) to (0.0, 34.52924)] [f=36 #8 dv 7.996739 from (-7.9958, 34.76628) to (0.0, 34.88882)] [f=37 #4 dv 9.993223 from (-9.992082, 2.680835) to (0.0, 2.529782)] [f=39 #8 dv 3.996484 from (-3.994547, 35.09715) to (0.0, 35.22157)] [f=42 #0 dv 28.022528 from (-28.02253, 0.0) to (0.0, 0.0)] [f=45 #0 dv 2.725823 from (-2.725823, 0.0) to (0.0, 0.0)] [f=54 #5 dv 32.758820 from (-32.74155, 30.87055) to (0.0, 29.80703)] [f=58 #5 dv 5.999835 from (-5.999522, 29.74117) to (0.0, 29.67991)] 
+MEASURED R4 R8 right: 10920 scarecrow-ticks, max speed 45.000003815 px/s, max velocity change 44.045364380 px/s per tick
+FAIL R4 R8 right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)  0 speed and 9 change violations: [f=31 #7 dv 44.045364 from (44.02787, 4.27042) to (0.0, 3.029347)] [f=31 #11 dv 29.452324 from (29.44803, 34.02666) to (0.0, 34.52937)] [f=36 #11 dv 7.996739 from (7.9958, 34.7664) to (0.0, 34.88895)] [f=37 #7 dv 9.993222 from (9.992081, 2.680827) to (0.0, 2.529759)] [f=39 #11 dv 3.996484 from (3.994547, 35.09729) to (0.0, 35.22171)] [f=42 #3 dv 28.022493 from (28.02249, 0.0) to (0.0, 0.0)] [f=45 #3 dv 2.725813 from (2.725813, 0.0) to (0.0, 0.0)] [f=54 #6 dv 32.759300 from (32.74204, 30.87003) to (0.0, 29.80667)] [f=58 #6 dv 5.999835 from (5.999523, 29.74083) to (0.0, 29.67958)] 
+RESULT test_steering_rules: 20 passed, 2 failed

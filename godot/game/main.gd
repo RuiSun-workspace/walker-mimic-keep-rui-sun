@@ -19,6 +19,7 @@ var gate_hp: float = Tuning.GATE_HP
 var elapsed := 0.0
 var kills := 0
 var spawn_timer := 0.0
+var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
 var rng := RandomNumberGenerator.new()
 
 @onready var world: Node2D = $World
@@ -42,6 +43,7 @@ func reset() -> void:
 	elapsed = 0.0
 	kills = 0
 	spawn_timer = 1.0
+	next_spawn_index = 0
 	archer.position = ARCHER_START
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
@@ -52,6 +54,8 @@ func reset() -> void:
 func spawn_scarecrow(at: Vector2) -> Scarecrow:
 	var s := SCARECROW_SCENE.instantiate() as Scarecrow
 	s.position = at
+	s.spawn_index = next_spawn_index
+	next_spawn_index += 1
 	s.died.connect(func() -> void: kills += 1)
 	s.attacking_gate.connect(_on_attacking_gate)
 	enemies.add_child(s)

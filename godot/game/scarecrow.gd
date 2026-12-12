@@ -16,6 +16,11 @@ const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burn
 var hp: float = Tuning.SCARECROW_HP
 var burn_time_left: float = 0.0
 var at_wall := false
+## A9: written only by World/CrowdSteering, and only while walking; this script only reads it. A
+## scarecrow with no neighbour keeps (0, SCARECROW_SPEED), today's straight-down walk (CHANGE-BRIEF.md §1).
+var velocity := Vector2(0.0, Tuning.SCARECROW_SPEED)
+## A9: set once by Game.spawn_scarecrow() before the scarecrow enters the tree; the steering tie-break.
+var spawn_index := -1
 
 
 func _ready() -> void:
@@ -65,7 +70,8 @@ func _physics_process(delta: float) -> void:
 	if at_wall:
 		attacking_gate.emit(Tuning.SCARECROW_GATE_DPS * delta)
 	else:
-		position.y = minf(position.y + Tuning.SCARECROW_SPEED * delta, Tuning.SCARECROW_STOP_Y)
+		position.x += velocity.x * delta
+		position.y = minf(position.y + velocity.y * delta, Tuning.SCARECROW_STOP_Y)
 		at_wall = position.y >= Tuning.SCARECROW_STOP_Y
 
 

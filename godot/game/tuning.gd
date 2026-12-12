@@ -23,6 +23,13 @@ const SCARECROW_GATE_DPS := 5.0        # gate damage per scarecrow at the wall, 
 # the cone within +-73 px of the archer.
 const SCARECROW_STOP_Y := WALL_TOP - 70.0
 
+# A9 steering (CHANGE-BRIEF.md §4.0, hybrid separation; values from evidence/a9-probes/summary.md §4).
+# The speed cap is SCARECROW_SPEED.
+const STEER_RADIUS := 56.0             # px; separation acts on scarecrows closer than this (sprite width)
+const STEER_SEP_WEIGHT := 2.0          # separation's weight against seek (weight 1)
+const STEER_MAX_FORCE := 120.0         # px/s^2; the largest change of velocity per second
+const STEER_EDGE_MARGIN := 28.0        # px; steering never pushes x beyond [28, VIEW.x - 28]
+
 const BURN_DURATION := 4.0             # s, GDD 6.3 "Burning: 4 dmg/s for 4 s"
 const BURN_DPS := 4.0                  # GDD 6.3
 
