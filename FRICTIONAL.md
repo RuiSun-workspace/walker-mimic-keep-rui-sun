@@ -1454,3 +1454,38 @@ then reran the checks before committing the agent's work unedited.
 
 **Not yet done.** Rui has not checked S1, S2 or S3 at a screen with F3 on. That check, and Rui's call on
 pack difficulty, are the human checks the brief lists. Step 3 (`teach/`) is next.
+
+## 2026-12-12 — Step 3: the teaching projects and the exercise checks
+
+Rui: "开始 Step 3". Claude split the step in two. The assignment's prompt writes checks, so the
+projects had to exist first.
+
+- **Projects (`ec286d3` prompt, `2e33a2c` agent, unedited).** A fresh session built `teach/solution/`
+  and `teach/starter/`: greybox only, six scenes, and a smoke test. Before sending, Claude put a
+  `TUTORIAL.md` placeholder in place and git-ignored the `.godot` caches (`23cebfc`). The session had
+  4 permission denials (`godot --version`, and compound `mkdir`/`cp` commands); the agent copied files
+  with the Write tool instead. Claude reran the smoke test on both projects, and both exit 0. A
+  `diff -rq` showed that only `steering.gd`, `coordinator.gd` and the project name differ, and the
+  starter's versions are §4.5's stubs. No `res://` path leaves either project. The agent made two
+  choices of its own and said so:
+  - The debug push line is drawn as push × 45, not × weight × 45, because the latter is `combine`'s
+    formula and would put an answer into a shared file.
+  - It removed two shared comments that explained exercise 4's mistake.
+- **Checks (`a92fe62` prompt: the assignment's text verbatim plus a labelled context block; `0fa0be3`
+  agent, unedited).** There are four checks plus an optional wall challenge, and the `tests/` folders
+  are identical. Every check passes on the solution and fails on the starter on assertions, with 0
+  script errors (ex1 2/3, ex2 1/5, ex3 1/2, ex4 1/2, challenge 2/3). Claude reran all ten runs.
+- **The independence test (`fc000bb`).** The agent could not run scratch projects outside the
+  repository, so Claude built them. Each partial project is the starter with the solution's code for
+  the earlier exercises only. Each check passed as soon as its own exercise was done and failed only on
+  the next. A learner who finishes all four with textbook separation passes every exercise and fails
+  only the challenge, with walkers stuck 28 px above the wall. That is the challenge the tutorial is
+  meant to set, now measured rather than predicted.
+- **Something to revisit.** On the untouched starter, the challenge check's message points at the push
+  from the agent below. Those walkers never moved, because seek is still zero. A learner who tries the
+  challenge early could be misled. This is a candidate change for after the tryout.
+- **Licence (Claude).** `teach/LICENSE.md` puts the code under MIT and the text under CC BY 4.0, as §4.5
+  says.
+
+**Next.** Rui writes `teach/TUTORIAL.md` (Step 4). Claude may draft `DEBUGGING.md` from the failures
+recorded here, which all happened.
