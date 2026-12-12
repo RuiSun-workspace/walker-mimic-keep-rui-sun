@@ -29,4 +29,15 @@ PASS R10 run A (steering on): within 1.0 s of spawning, every pair in every meas
 MEASURED R10 run C (steering off, same seed and input): 6 packs measured, 0 skipped (a member died or the run ended within 1.0 s); [event 12: closest at +60 20.000 px] [event 15: closest at +60 20.000 px] [event 18: closest at +60 20.000 px] [event 21: closest at +60 20.000 px] [event 24: closest at +60 20.000 px] [event 27: closest at +60 20.000 px] 
 PASS R10 run C (steering off, same seed and input): at least one pack measured (all members alive for the whole 1.0 s)  (6 measured, 0 skipped)
 PASS R10 run C (steering off, same seed and input): neighbours in every measured pack stay 20 px apart for the whole 1.0 s (+-0.001)  (neighbour distance 20.000000..20.000031 px)
-RESULT test_steering_game: 12 passed, 0 failed
+---- R11 ----
+PASS R11 setup: World/SteeringDebug is World's last child, hidden, PROCESS_MODE_ALWAYS  (last child SteeringDebug, visible false, process_mode 3)
+MEASURED R11 after the run ended (state WON, World DISABLED true): F3 -> visible true, F3 -> visible false
+PASS R11 after the run ended (World DISABLED): one F3 shows the view, a second hides it  (state WON, World DISABLED true, visible true then false)
+MEASURED R11 in play (state PLAYING true): F3 -> visible true, F3 -> visible false
+PASS R11 in play: one F3 press flips SteeringDebug.visible to true, a second flips it back  (playing true, visible true then false)
+---- run D (steering on, debug view on from tick 0, run A's seed and input) ----
+MEASURED run D (steering on, debug view on from tick 0, run A's seed and input): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+MEASURED R11 run D: view on at start true, visible on 5401 of 5401 ticks; ended at tick 5401 (WON, kills 36) vs run A 5401 (WON, kills 36); 0 ticks differ
+PASS R11 run D: the view is visible from tick 0 on every tick of the run  (on at start true, visible on 5401 of 5401 ticks)
+PASS R11 a seeded S1 run with the view on gives identical scarecrow positions on every tick to run A (view off), by spawn index  (0 ticks differ; first: none; run A 5401 ticks, run D 5401 ticks)
+RESULT test_steering_game: 17 passed, 0 failed

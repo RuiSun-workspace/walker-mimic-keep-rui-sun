@@ -10,6 +10,11 @@ extends SceneTree
 ## Frame model (as test_pins_a9.gd:10-14): each run is set up at a SceneTree.physics_frame resume, before
 ## the nodes' step of that tick; tick t is the t-th nodes' step after the setup, and the resume after it
 ## shows its result. A scarecrow that enters the tree during step t is recorded as spawned at tick t.
+##
+## R11 (added in Step D): F3 is sent only as key events through Input.parse_input_event. The test reads
+## World/SteeringDebug.visible and compares positions with the view on against run A. A headless run
+## draws nothing (the renderer is a dummy, evidence/a7-probes/probe_headless.log), so this test CANNOT
+## see the drawing: whether the lines show the decision is a human check with F3 on.
 
 const MAIN := preload("res://game/main.tscn")
 
@@ -75,6 +80,7 @@ func _run() -> void:
 	_r9(a)
 	_r10(a, true)
 	_r10(c, false)
+	await _r11(a)
 	print("RESULT test_steering_game: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -107,10 +113,14 @@ func _play(name: String, steering_on: bool) -> Dictionary:
 	recording = true
 	var frames: Array = [{}]
 	var cap := ceili((Tuning.SURVIVE_TIME + 1.0) / tick)
+	var debug_view: Node2D = game.get_node("World/SteeringDebug")
+	var view_on_ticks := 0                  # R11: ticks with the debug view visible (read only)
 	while game.state == Game.State.PLAYING and f < cap:
 		_chase()
 		await physics_frame
 		f += 1
+		if debug_view.visible:
+			view_on_ticks += 1
 		var rec := {}
 		for c in game.enemies.get_children():
 			var s := c as Scarecrow
@@ -126,7 +136,7 @@ func _play(name: String, steering_on: bool) -> Dictionary:
 	print("MEASURED %s: ended at tick %d, %s, gate %.6f, kills %d; %d spawn events, %d scarecrows" % [
 		name, f, state_name, game.gate_hp, game.kills, events.size(), spawned])
 	var out := {"name": name, "frames": frames, "events": events.duplicate(true), "end_tick": f,
-		"state": state_name, "kills": game.kills}
+		"state": state_name, "kills": game.kills, "view_on_ticks": view_on_ticks}
 	game.spawning_enabled = false
 	steering.enabled = true
 	return out
@@ -390,3 +400,80 @@ func _r10(run: Dictionary, steering_on: bool) -> void:
 			run.name, Tuning.PACK_GAP, R10_WINDOW_S, str(GAP_EPS)],
 			measured > 0 and absf(off_min - Tuning.PACK_GAP) <= GAP_EPS and absf(off_max - Tuning.PACK_GAP) <= GAP_EPS,
 			"neighbour distance %.6f..%.6f px" % [off_min, off_max])
+
+
+# ---- R11: the debug view (added in Step D) ---------------------------------------------------------
+
+## One F3 key press and release through Input.parse_input_event, then one rendered frame.
+func _press_f3() -> void:
+	_send_key(KEY_F3, true)
+	_send_key(KEY_F3, false)
+	await process_frame
+
+
+func _r11(a: Dictionary) -> void:
+	print("---- R11 ----")
+	var debug_view: Node2D = game.get_node("World/SteeringDebug")
+	_check("R11 setup: World/SteeringDebug is World's last child, hidden, PROCESS_MODE_ALWAYS",
+		game.world.get_child(game.world.get_child_count() - 1) == debug_view and not debug_view.visible
+		and debug_view.process_mode == Node.PROCESS_MODE_ALWAYS,
+		"last child %s, visible %s, process_mode %d" % [game.world.get_child(game.world.get_child_count() - 1).name,
+		debug_view.visible, debug_view.process_mode])
+
+	# After a run has ended: World is DISABLED (main.gd _end), the view still toggles.
+	var ended: String = Game.State.keys()[game.state]
+	var world_off := game.world.process_mode == Node.PROCESS_MODE_DISABLED
+	await _press_f3()
+	var after_1 := debug_view.visible
+	await _press_f3()
+	var after_2 := debug_view.visible
+	print("MEASURED R11 after the run ended (state %s, World DISABLED %s): F3 -> visible %s, F3 -> visible %s" % [
+		ended, world_off, after_1, after_2])
+	_check("R11 after the run ended (World DISABLED): one F3 shows the view, a second hides it",
+		game.state != Game.State.PLAYING and world_off and after_1 and not after_2,
+		"state %s, World DISABLED %s, visible %s then %s" % [ended, world_off, after_1, after_2])
+
+	# In play: one F3 shows it, a second hides it.
+	game.spawning_enabled = false
+	game.reset()
+	await process_frame
+	var playing := game.state == Game.State.PLAYING and game.world.process_mode != Node.PROCESS_MODE_DISABLED
+	await _press_f3()
+	var play_1 := debug_view.visible
+	await _press_f3()
+	var play_2 := debug_view.visible
+	print("MEASURED R11 in play (state PLAYING %s): F3 -> visible %s, F3 -> visible %s" % [playing, play_1, play_2])
+	_check("R11 in play: one F3 press flips SteeringDebug.visible to true, a second flips it back",
+		playing and play_1 and not play_2, "playing %s, visible %s then %s" % [playing, play_1, play_2])
+
+	# Run D: run A's seed and scripted input, with the view shown from tick 0.
+	await _press_f3()
+	var on_at_start := debug_view.visible
+	var d: Dictionary = await _play("run D (steering on, debug view on from tick 0, run A's seed and input)", true)
+	var fa: Array = a.frames
+	var fd: Array = d.frames
+	var diffs := 0
+	var first := ""
+	for t in mini(fa.size(), fd.size()):
+		var da: Dictionary = fa[t]
+		var dd: Dictionary = fd[t]
+		var same := da.size() == dd.size()
+		if same:
+			for k in da:
+				if not dd.has(k) or dd[k] != da[k]:
+					same = false
+					break
+		if not same:
+			diffs += 1
+			if first == "":
+				first = "tick %d: run A %d scarecrows, run D %d" % [t, da.size(), dd.size()]
+	print("MEASURED R11 run D: view on at start %s, visible on %d of %d ticks; ended at tick %d (%s, kills %d) vs run A %d (%s, kills %d); %d ticks differ" % [
+		on_at_start, d.view_on_ticks, d.end_tick, d.end_tick, d.state, d.kills, a.end_tick, a.state, a.kills, diffs])
+	_check("R11 run D: the view is visible from tick 0 on every tick of the run",
+		on_at_start and d.view_on_ticks == d.end_tick, "on at start %s, visible on %d of %d ticks" % [on_at_start,
+		d.view_on_ticks, d.end_tick])
+	_check("R11 a seeded S1 run with the view on gives identical scarecrow positions on every tick to run A (view off), by spawn index",
+		diffs == 0 and fa.size() == fd.size() and d.state == a.state and d.kills == a.kills,
+		"%d ticks differ; first: %s; run A %d ticks, run D %d ticks" % [diffs, first if first != "" else "none",
+		a.end_tick, d.end_tick])
+	await _press_f3()                     # hide it again
