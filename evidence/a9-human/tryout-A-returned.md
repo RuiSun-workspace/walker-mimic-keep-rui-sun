@@ -11,6 +11,11 @@
   missing: the date and times, the consent choice, the system and Godot version, and whether anyone
   helped. Until the participant's consent is recorded, the report summarises this record and does not
   quote it.
+- **Added by Rui afterwards (Rui's report, not the participant's text):**
+  - the tryout was on **2026-12-12**;
+  - in their chat, the participant **agreed to be quoted anonymously** in the report and the film.
+
+  Still not recorded: the start and end times, the participant's system, and whether anyone helped.
 
 ---
 
