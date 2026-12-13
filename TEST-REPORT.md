@@ -785,3 +785,233 @@ Rui's verdict on the strip:
 | Agent, Step 7 prediction for r1: frame 25 pixel-identical to r0 | Not Rui's call; Claude measured 220 px different (unseeded particles) | The prediction was **wrong** (TUNING.md) |
 | Claude, Step 3: the walk sheet's leaning cells have jagged eyes and brim from nearest rotation, to be judged in play | "不仔细注意的话看不出来，可以接受" | Yes |
 | Claude, Use It checklist: walking away cancels the draw | Rui did not see it in play | **No**: Claude's checklist was wrong for far targets (above) |
+
+# Assignment 9 — Steering behaviours, taught
+
+Steering (seek + hybrid separation, a limited steering force, decide-then-move) for the scarecrows,
+pack spawns, an F3 debug view, and the teaching projects `teach/solution/` and `teach/starter/`.
+Brief: `CHANGE-BRIEF.md` with revisions 1–2.
+
+| | |
+|---|---|
+| Source revision tested | `55ce072` (main). Game source unchanged since `a71661a`; later commits change `teach/`, tests' printed text and documents |
+| Godot | 4.7.2.stable.official.ed1daf0bf, portable, Windows 11 |
+| Renderer | Forward+ (project default), same machine as A7.6 |
+| CPU (cost runs) | AMD Ryzen 7 5800H, 16 threads |
+| Machine checks | `./scripts/run-test.sh <test> <fps>` (game), `GODOT_PROJECT=teach/<p> ./scripts/run-test.sh <check>.gd 60` (teaching projects), headless; all rerun by Claude at `55ce072` on 2026-12-12 (`evidence/a9-final/run-all.sh`, `summary.txt`) |
+| Human checks | Rui, 2026-12-12: in-play check (`evidence/a9-human/checklist-zh.md`), fresh-clone walkthrough (`fresh-clone-walkthrough-zh.md`) |
+| Tryout | one participant (a classmate of Rui's), 2026-12-12 (`evidence/a9-human/tryout-A-returned.md`) |
+
+Every run exited as stated below. No log contains `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource`
+or a line starting `ERROR`. After the final run, every log in `logs/` was byte-identical to the committed one.
+
+## A9.1 Baseline, before and after
+
+| Suite | Fps | Before (`f782585`, 2026-12-11) | After (`55ce072`) |
+|---|---|---|---|
+| `test_rules.gd` | 60 | 23/0 | 23/0 |
+| `test_input.gd` | 60 | 14/0 | 14/0 |
+| `test_materials.gd` / `normal_map_check.gd` | 60 | 132/0, 9/0 | 132/0, 9/0 |
+| `test_burning_tint.gd` | 30, 60, 144 | 49/0 each | 49/0 each |
+| `test_wall_targeting.gd` | 30, 60, 144 | 10/0 each | 10/0 each |
+| `test_impact_burst_config.gd` / `_state.gd` | 60 | 128/0, 29/0 | 128/0, 29/0 |
+| `test_burning_embers_config.gd` / `_state.gd` | 60 | 156/0, 54/0 | 156/0, 54/0 |
+| `test_pins_a7.gd` | 60 | 38/0 | 38/0 |
+| `test_scarecrow_sheet.gd` / `_walk_readback.gd` | 60 | 36, 68 PASS | 36, 68 PASS |
+| `test_archer_parts.gd` / `_shot_readback.gd` | 60 | 13/0, 166/0 | 13/0, 166/0 |
+| `test_archer_state_machine.gd` / `_edges.gd` | 60 | 107/0, 325/0 | 107/0, 325/0 |
+
+All 21 runs keep their counts. Every log is identical to its baseline except one. In
+`test_scarecrow_walk_readback`, two lines print a different `Sprite2D#` instance id since the F3 input
+action was added (`585ada6`). With the old `project.godot`, the log is identical again. No assertion or
+value changed (`teach/DEBUGGING.md` entry 7).
+
+**Pins of today's behaviour** (`test_pins_a9.gd`):
+- 17/0 before any change (`11d0076`).
+- After the change, the 10 INVARIANT rows still passed. The CHANGES rows failed as the brief predicts:
+  12/5 after steering, 11/6 after packs.
+- The CHANGES rows were re-pinned in their own commit (`a8ce57f`), giving 17/0 at 30/60/144.
+- A mutation (`STEER_SEP_WEIGHT` 2.0 → 2.1) fails four re-pinned rows, so the re-pin is not
+  self-confirming.
+
+## A9.2 Technique behaviour (headless, 60 Hz physics, seeded where randomness exists)
+
+| Rule | Test, fps | Result | Measured |
+|---|---|---|---|
+| R1 lone identity | `test_steering_rules`, 30/60/144 | PASS | wall at tick 574, x 200 throughout, Δv 0 |
+| R2 separation in one tick | `test_steering_rules`, 60 | PASS | pair 20 px: v.x −1.7966 / +1.7966 after tick 1; coincident pair: the later spawn goes right, gap at the wall 55.999 px, positions finite |
+| R3 crowd fans out | `test_steering_scenarios`, 60 | PASS | closest walking pair from 3 s on 44.02 px (≥ 40), all at the wall at 14.37 s (≤ 16), 0 upward steps. Exact mirror layout (known limit, Revision 2): 21.97 px, and 44.71 px while above y 474 (asserted ≥ 40) |
+| R4 limits | `test_steering_rules`, 60 | PASS | over 59,000 scarecrow-ticks, max speed 45.0000038 px/s, max Δv 2.0000019 px/s per tick (limit 2, tolerance 1e-3) |
+| R5 the wall | `test_steering_scenarios`, 60 | PASS | walkers dropped onto standers land 38.04 px aside (≥ 35) and never move up; standers never move; gate falls 8 × 5 / 60 per tick on the real path (error 3.8e-14) |
+| R6 decide, then move | `test_steering_rules`, 60 | PASS | S2 in spawn order vs reversed child order, 600 ticks: largest difference 0.000000000 px |
+| R7 determinism | `test_steering_game`, 60 | PASS | two seed-7 runs with scripted A/D input: 13,817 scarecrow-ticks, 0 differ |
+| R8 edges | `test_steering_rules`, 30/60/144 | PASS | crowd at x 40: x in [40, 198.6]. Crowd from outside the brake zone: entered at up to 32.94 px/s outward, stopped by x 38.91 / 1241.09, Δv ≤ 2.0000019 |
+| R9 pack spawns | `test_steering_game`, 60 | PASS | the 11 spawns before 30 s unchanged; packs at events 12, 15, …, 27; members 20 px apart at y −40; next wait 3 intervals (±1 tick) |
+| R10 packs fan out | `test_steering_game`, 60 | PASS | steering on: every pair ≥ 40 px by tick +45 (6 of 6 packs measured); off: 20.000 px for the whole second |
+| R11 debug view | `test_steering_game`, 60 | PASS | F3 shows and hides the view in play and after game over; run with the view on from tick 0: 0 of 13,817 ticks differ from run A |
+
+No test calls a `Steering` or `CrowdSteering` function. Each test spawns through `Game.spawn_scarecrow()`
+or the real spawner, drives the archer with `Input.parse_input_event`, and lets the physics loop run.
+`--fixed-fps` only changes render frames; physics stays at 1/60 s, so the 30/60/144 logs are identical.
+
+## A9.3 Price
+
+`godot/tests/cost_steering.gd` follows the A6 method:
+- an empty-scene baseline;
+- 60 warm-up frames, then 300 timed frames;
+- steering off vs on, with the same spawn points;
+- the debug view hidden;
+- no scarecrow reaching the wall during timing.
+
+It ran in six fresh processes: three by the agent (`evidence/a9-cost/run1-3.log`) and three by Claude
+(`claude-rerun1-3.log`).
+
+| At 41 scarecrows (the most alive at once) | Price per scarecrow per frame | Budget |
+|---|---|---|
+| dense (every scarecrow has a neighbour within 56 px) | 7.27, 7.27, 7.00, 7.18, 7.79, 7.31 µs | ≤ 10 µs: **PASS** in all six |
+| spread (no neighbour in range) | 5.45, 5.62, 5.62, 5.47, 5.53, 5.54 µs | |
+
+- The worst case, 7.79 µs × 41 ≈ 0.32 ms, is 1.9 % of a 16.7 ms frame.
+- With no neighbour in range the price is still about 5.5 µs. Most of the cost is the pair loop, the
+  snapshot and the sort, not the separation terms.
+- At 8 scarecrows the price varied from 3.5 to 7.5 µs between runs, so only 41 is judged against the
+  budget.
+- Headless prices the CPU only; drawing, including the debug view, is not measured.
+
+## A9.4 Exercise checks (`GODOT_PROJECT=teach/<p> ./scripts/run-test.sh <check>.gd 60`)
+
+| Check | Solution | Starter | Starter fails on (first FAIL line) |
+|---|---|---|---|
+| `check_ex1_seek.gd` | 9/0, exit 0 | 2/3, exit 1 | `agent did not move on the first tick; ... seek may still return Vector2.ZERO.` |
+| `check_ex2_separation.gd` | 6/0, exit 0 | 1/5, exit 1 | `after the first decision the left agent's velocity.x is 0.000 and the right one's 0.000; ...` |
+| `check_ex3_steer.gd` | 3/0, exit 0 | 1/2, exit 1 | `speed reached 0.0 px/s and velocity changed 45.0 px/s in one tick (tick 1); limits are 45 and 2. ...` |
+| `check_ex4_order.gd` | 3/0, exit 0 | 1/2, exit 1 | `spawn #4 differs by 0.01 px at tick 52 after child order was reversed. ...` |
+| `check_challenge_wall.gd` (optional) | 8/0, exit 0 | 2/3, exit 1 | `walker #5 stopped 450.0 px above the wall, ...` |
+| `smoke_scenes.gd` (not an exercise) | 6 scenes load, exit 0 | 6 scenes load, exit 0 | — |
+
+- Every starter failure is an assertion; no starter log has a script error.
+- Logs: `logs/solution_check_*_60fps.log` and `logs/starter_check_*_60fps.log`.
+- The two `tests/` folders are identical.
+
+**Each check depends only on its own exercise and earlier ones.** Claude built partial projects: the
+starter with the solution's code for some exercises only (`evidence/a9-teach-partials/`).
+- P1 (exercise 1 done) passes check 1 and fails check 2.
+- P2 passes checks 1–2 and fails check 3.
+- P3 passes checks 1–3 and fails check 4.
+- The coordinator alone passes check 4.
+- With textbook 2-D separation, all four exercise checks pass and the challenge fails: walkers stop
+  28 px above the wall.
+
+## A9.5 Debug visualization (HUMAN CHECK, Rui, 2026-12-12)
+
+Rui's answers are verbatim, with translations by Claude.
+
+| Scene | Question (Claude's checklist) | Rui |
+|---|---|---|
+| S1 `main.tscn` | F3 shows, a second F3 hides? | 可以 ("yes") |
+| | A lone scarecrow: one cyan line straight down, no orange line? | 对 ("right") |
+| | Packs after 30 s: outer members' orange lines point outward; three separate enemies within about 1 s? | 是的 ("yes") |
+| | F3 after game over; R restarts normally? | 可以，正常 ("yes, normal") |
+| S2 `crowd_preview.tscn` | Orange lines point outward from the block's centre at the start? | 是的 ("yes") |
+| | A fan within 3 s, circles no longer overlapping? | 是 ("yes") |
+| | Any cyan line pointing up near the wall? | 没有 ("none") |
+| S3 `wall_arrival_preview.tscn` | A rightward orange line once a walker reaches the grey circle below? | 是的 ("yes") |
+| | Lands about 38 px to the right, looks natural? | 自然 ("natural") |
+
+So the view shows the decisions the tests assert: the push direction (R2/R10), the never-upward
+velocity (R3/R5) and the sideways landing (R5).
+
+The optional S2-mirror item was not answered.
+
+## A9.6 In play (HUMAN CHECK, Rui, 2026-12-12)
+
+| Question | Rui |
+|---|---|
+| Any scarecrow walking back up, or out of the screen? | 没有 ("none") |
+| Difficulty with packs | 难度相比之前没有明显变化 ("no obvious change in difficulty") |
+| Any hitch with the debug view on? | 没有 ("none") |
+| Any change to A/D movement, shooting, hit effects, burning, archer animation, pause? | 没有任何变化 ("no change at all") |
+
+The checklist asked for at least three runs past 30 s, but the number of runs Rui played was not
+recorded. Two things are missing: the date and revision, which Claude added and labelled, and the run
+count (`ed38852`).
+
+## A9.7 Fresh-clone walkthrough (HUMAN CHECK, Rui, 2026-12-12, `063d258`)
+
+Rui cloned to a new folder at `a544643`, then followed `teach/TUTORIAL.md` exactly as written until
+exercise 1 passed, in about 17 minutes. Claude checked the record against the clone: only `seek()`
+changed, and its log is 9/0.
+
+| Where | What broke | Change Rui made to the tutorial |
+|---|---|---|
+| Requirements | `godot --version` in PowerShell: `The term 'godot' is not recognized ...`. Git Bash finds it through a shim | run the check in the same Git Bash session; how to make `godot` available there |
+| §1, the wrapper | A full path in the outer command does not reach the bare `godot` inside `run-test.sh` | says so, with an exported Bash function as a fallback |
+| §1, the import | Skipping `--import`: `SCRIPT ERROR: Parse Error: Could not find base class "Scenario".` and missing class names | the import is "required once" in a fresh clone, with the error to expect |
+| §1, F3 | Worked with the physical F3 key | names the physical key and what a successful toggle looks like |
+
+The starter's exercise 1 failure matched the tutorial word for word. The seek scene went up-left first,
+then right.
+
+## A9.8 Tryout (HUMAN CHECK, one participant, 2026-12-12)
+
+| | |
+|---|---|
+| Who | a classmate of Rui's: a software-engineering undergraduate with basic programming experience and "a little" Godot. That is a partial match for the brief's learner, who writes Godot 4 / GDScript |
+| Material | the tryout package (`scripts/make-tryout-package.sh`: starter, tutorial, debugging guide, wrapper; no solution), and a form the participant filled in. The participant returned free text, transcribed verbatim |
+| Exercise | 1 (seek). Before: `RESULT check_ex1_seek: 2 passed, 3 failed`. After: `9 passed, 0 failed` |
+| Stuck | nowhere. The environment set-up went smoothly, and the participant credited the tutorial's note that `godot` must be found in the same Git Bash session |
+| Objective 5 (cause before code) | 2 of 2 right: "seek() still returns the zero vector" before opening the file; the "did not reach the target" failure was judged a consequence of the first, not a second problem |
+| Debug view | not used |
+| Not recorded | start and end times, the participant's system, whether anyone helped |
+| Consent | anonymous quotes allowed, reported by Rui from their chat (`a65b5e3`) |
+
+The participant's words (verbatim; translation by Claude):
+
+> 失败信息对定位问题很有帮助。其中最有用的是：agent did not move on the first tick … seek may still return Vector2.ZERO
+> ("The failure messages helped a lot in locating the problem. The most useful was: …")
+
+> 帮助最小的是：the later targets are not tested。它只是说明第一个目标没有到达所造成的后果，对定位根本原因帮助不大。
+> ("The least helpful was 'the later targets are not tested'. It only describes the consequence of the first
+> target not being reached; it does little to locate the root cause.")
+
+> 教程第 2 节在 Exercise 1 之前一次介绍了后续所有练习会使用的概念。对于只完成短试用的人来说，这一部分稍长。
+> ("Section 2 introduces, before Exercise 1, every concept the later exercises use. For someone doing only
+> a short tryout, it is a bit long.")
+
+**Changes made in response:**
+- Claude changed the INFO line in `check_ex1_seek.gd` to name the cause and say to fix the first FAIL
+  (`924530e`, Rui's OK). Solution 9/0, starter 2/3, both rerun.
+- Rui added a "Short path for Exercise 1" and a first-run checklist to the tutorial (`55ce072`). Claude's
+  review of that edit found an unclosed code fence, which Rui fixed.
+
+## A9.9 Inspect-and-revise cycles
+
+1. **The edge rule broke the force limit (headless observation).**
+   - Step A's R4 failed: the edge rule zeroed v.x, a change of 44.05 px/s in one tick (`7a03c7e`).
+   - Revision 1 brakes in a 44.875 px zone instead. R4 passes at 2.0000019 (`0d69c23`).
+2. **The 40 px rule failed on a mirror-symmetric crowd (headless observation).**
+   - R3 measured 21.97 px (`e2af44c`). The diagnosis (`e036414`) showed the cause was symmetry, not
+     the code.
+   - Revision 2 adds a seeded jitter and keeps the mirror as a named known limit (`e6ef4d4`).
+3. **A test that could not fail.**
+   - R8's crowd started inside the brake zone.
+   - A brake case starting outside the zone was added, with a "not vacuous" assertion.
+4. **The walkthrough.** Three breaks led to three tutorial changes (A9.7).
+5. **The tryout.** A check message the learner found least helpful was rewritten. A reading path was
+   added (A9.8).
+
+No assertion was deleted and no expected value was weakened to get a green result. The two brief
+revisions changed rules with evidence and Rui's decision, and each says why.
+
+## A9.10 What no headless run shows, and what is open
+
+- Headless draws nothing. Whether the debug view's lines are readable, and whether packs read as three
+  threats, rests on A9.5 and A9.6.
+- The difficulty judgement is one person's: Rui's "no obvious change", plus the scripted stand-ins' 8/8
+  wins. Packs were not played by anyone else.
+- The tryout had one participant, who did exercise 1 only. That participant made none of the six
+  predicted mistakes (brief §6), so those predictions are still unobserved, and challenge 6 (the
+  wall) can only be observed by someone who attempts the challenge.
+- The exact mirror-symmetric crowd still funnels two walkers to 22 px just above the wall. It is a known
+  limit, covered by a test.
+- The cost excludes rendering.

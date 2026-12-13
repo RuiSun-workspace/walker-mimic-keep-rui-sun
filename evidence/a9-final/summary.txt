@@ -1,0 +1,45 @@
+revision 55ce072, 2026-12-12 22:45:51 -0500, 4.7.2.stable.official.ed1daf0bf
+== earlier suites (A5-A7)
+game test_rules.gd @60 exit=0 pass=23 fail=0 errorlines=0
+game test_input.gd @60 exit=0 pass=14 fail=0 errorlines=0
+game test_materials.gd @60 exit=0 pass=132 fail=0 errorlines=0
+game normal_map_check.gd @60 exit=0 pass=9 fail=0 errorlines=0
+game test_burning_tint.gd @30 exit=0 pass=49 fail=0 errorlines=0
+game test_burning_tint.gd @60 exit=0 pass=49 fail=0 errorlines=0
+game test_burning_tint.gd @144 exit=0 pass=49 fail=0 errorlines=0
+game test_wall_targeting.gd @30 exit=0 pass=10 fail=0 errorlines=0
+game test_wall_targeting.gd @60 exit=0 pass=10 fail=0 errorlines=0
+game test_wall_targeting.gd @144 exit=0 pass=10 fail=0 errorlines=0
+game test_impact_burst_config.gd @60 exit=0 pass=128 fail=0 errorlines=0
+game test_impact_burst_state.gd @60 exit=0 pass=29 fail=0 errorlines=0
+game test_burning_embers_config.gd @60 exit=0 pass=156 fail=0 errorlines=0
+game test_burning_embers_state.gd @60 exit=0 pass=54 fail=0 errorlines=0
+game test_pins_a7.gd @60 exit=0 pass=38 fail=0 errorlines=0
+game test_scarecrow_sheet.gd @60 exit=0 pass=36 fail=0 errorlines=0
+game test_scarecrow_walk_readback.gd @60 exit=0 pass=68 fail=0 errorlines=0
+game test_archer_parts.gd @60 exit=0 pass=13 fail=0 errorlines=0
+game test_archer_shot_readback.gd @60 exit=0 pass=166 fail=0 errorlines=0
+game test_archer_state_machine.gd @60 exit=0 pass=107 fail=0 errorlines=0
+game test_archer_edges.gd @60 exit=0 pass=325 fail=0 errorlines=0
+== A9 game tests
+game test_steering_rules.gd @30 exit=0 pass=32 fail=0 errorlines=0
+game test_steering_rules.gd @60 exit=0 pass=32 fail=0 errorlines=0
+game test_steering_rules.gd @144 exit=0 pass=32 fail=0 errorlines=0
+game test_steering_scenarios.gd @60 exit=0 pass=19 fail=0 errorlines=0
+game test_steering_game.gd @60 exit=0 pass=17 fail=0 errorlines=0
+game test_pins_a9.gd @30 exit=0 pass=17 fail=0 errorlines=0
+game test_pins_a9.gd @60 exit=0 pass=17 fail=0 errorlines=0
+game test_pins_a9.gd @144 exit=0 pass=17 fail=0 errorlines=0
+== exercise checks
+solution smoke_scenes @60 exit=0 pass=0 fail=0 errorlines=0
+starter smoke_scenes @60 exit=0 pass=0 fail=0 errorlines=0
+solution check_ex1_seek @60 exit=0 pass=9 fail=0 errorlines=0
+starter check_ex1_seek @60 exit=1 pass=2 fail=6 errorlines=0
+solution check_ex2_separation @60 exit=0 pass=6 fail=0 errorlines=0
+starter check_ex2_separation @60 exit=1 pass=1 fail=10 errorlines=0
+solution check_ex3_steer @60 exit=0 pass=3 fail=0 errorlines=0
+starter check_ex3_steer @60 exit=1 pass=1 fail=4 errorlines=0
+solution check_ex4_order @60 exit=0 pass=3 fail=0 errorlines=0
+starter check_ex4_order @60 exit=1 pass=1 fail=4 errorlines=0
+solution check_challenge_wall @60 exit=0 pass=8 fail=0 errorlines=0
+starter check_challenge_wall @60 exit=1 pass=2 fail=6 errorlines=0
