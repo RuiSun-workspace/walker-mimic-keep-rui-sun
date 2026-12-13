@@ -1,5 +1,15 @@
 # Steering Behaviours in Godot 4
 
+### Short path for Exercise 1
+
+If you are completing only the short tryout, read these parts first:
+
+1. Requirements and Section 1.
+2. “Desired velocity” in Section 2.
+3. The starter table in Section 3.
+4. Exercise 1 in Section 4.
+
+Return to the remaining fundamentals before Exercises 2–4.
 ## What you will learn
 
 This tutorial introduces steering behaviours by building a small crowd simulation in Godot 4.7.2. You will make agents seek targets, separate from nearby agents, turn gradually, and update without depending on scene-tree order.
@@ -14,7 +24,7 @@ After completing the tutorial, you should be able to:
 
 The finished technique is used by the scarecrows in Mimic Keep. They spread apart instead of walking as one overlapping group. In the full game, press **F3** to display their steering information.
 
-You need:
+Requirements:
 
 - Godot 4.7.2
 - A terminal
@@ -47,6 +57,15 @@ The teaching projects use the same main values as the game:
 
 ## 1. Open the starter project
 
+### First-run checklist
+
+Run all three commands from the repository root. On Windows, use the same Git Bash session for every command.
+
+```bash
+godot --version
+godot --headless --path teach/starter --import
+GODOT_PROJECT=teach/starter ./scripts/run-test.sh check_ex1_seek.gd 60
+```
 From the Godot Project Manager:
 
 1. Select **Import**.

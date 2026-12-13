@@ -149,6 +149,14 @@ licence applies (`godot/assets/sprites/ATTRIBUTION.md`).
 
   Rui did not adopt items 12–14 (reference page numbers, the strength formula, "run them together").
   Item 11 waits for the fresh-clone walkthrough.
+- **After the fresh-clone walkthrough** (`063d258`), Rui changed the tutorial in Rui's own words: running
+  `godot` inside Git Bash, the import being required once, and the physical F3 key.
+- **After tryout A** (`evidence/a9-human/tryout-A-returned.md`):
+  - Rui added a short reading path for Exercise 1 and a first-run checklist. The idea came from the
+    participant.
+  - Claude's review round 2 found a code block with no closing fence and a reference to a
+    "Requirements" part that did not exist. Rui fixed both.
+  - Claude changed the INFO line of `check_ex1_seek.gd` to point at the cause, with Rui's OK (`924530e`).
 
 **Written by agent sessions** (`claude -p`, Claude Opus 5.5; prompts in `prompts/a9/`, transcripts in
 `sessions/a9/`). Every result was committed unedited and then reviewed.
