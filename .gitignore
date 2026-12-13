@@ -7,3 +7,7 @@ godot/.godot/
 
 # A9 teaching projects: Godot caches, rebuilt by --import
 teach/*/.godot/
+
+# Python bytecode
+__pycache__/
+*.pyc
