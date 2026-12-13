@@ -42,7 +42,7 @@ threads, headless, `--fixed-fps 60` (CPU only).
 named both failure causes before reading the code; anonymous quotes with consent. Tutorial and check message
 changed in response (TEST-REPORT.md A9.8).
 
-**Final film URL and filename:** FILM_URL — `claude-liam-walker-mimic-keep-a9-gamedev.mp4`
+**Final film URL and filename:** https://northeastern-my.sharepoint.com/:v:/g/personal/sun_r3_northeastern_edu/IQDpIeyzQyhzQ5fJI72RL-QNAbeaOzZPmyQwYp9gj4XZ2oo?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Wznxlz — `claude-liam-walker-mimic-keep-a9-gamedev.mp4`
 
 **Final film SHA-256:** `5de0e0842b33391d067d0515f20333c1e36fb864335feb546e7eadaf4f9eecac` (23,095,610 bytes,
 3840×2160, 214.9 s)
