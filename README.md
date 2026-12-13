@@ -218,6 +218,52 @@ tested by agent sessions that Claude Code reviewed. Tuning verdicts are Rui's, f
 - Game source shown: commit `879324b`. Beat sheet, script, captures' driver and evidence ledger:
   `youtube/claude-liam-walker-mimic-keep-a5-gamedev/`.
 
+## Assignment 9 — steering behaviours, taught (tag `a9`)
+
+**What it added.**
+- The scarecrows now steer: seek straight down, hybrid separation, and a limited steering force, decided
+  in one pass and then moved (`godot/game/steering.gd`, `crowd_steering.gd`).
+- Pack spawns from 30 s.
+- A debug view on **F3**: cyan = velocity, orange = separation push, white circle = 56 px radius, grey
+  = at the wall.
+- Rule tests R1–R11 (`test_steering_rules`, `_scenarios`, `_game`), pins (`test_pins_a9`) and a cost
+  script (`cost_steering.gd`).
+- The teaching package in `teach/`: `TUTORIAL.md` (Rui), `starter/` and `solution/` (standalone Godot
+  projects), four exercise checks plus a challenge, `DEBUGGING.md`, `REPORT.md`, `LICENSE.md` (MIT code,
+  CC BY 4.0 text).
+
+**Run the teaching projects** (repository root, Git Bash, `godot` on the PATH):
+```bash
+godot --headless --path teach/starter --import      # once per fresh clone
+GODOT_PROJECT=teach/starter  ./scripts/run-test.sh check_ex1_seek.gd 60   # fails on purpose until exercise 1 is done
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh check_ex1_seek.gd 60   # passes
+```
+Checks: `check_ex1_seek`, `check_ex2_separation`, `check_ex3_steer`, `check_ex4_order`,
+`check_challenge_wall`. In the editor, open `teach/starter/project.godot`, run a scene, and press F3.
+
+**Results** (TEST-REPORT.md §A9):
+- All 21 earlier runs keep their counts.
+- R1–R11 pass.
+- The price is 7.00–7.79 µs per scarecrow per frame at 41 scarecrows, against a 10 µs budget.
+- Every exercise check passes on the solution and fails on the starter on an assertion.
+- One real tryout (exercise 1) and Rui's fresh-clone walkthrough are recorded.
+
+**Film.**
+- File: `mimic-keep-a9-steering.mp4`, 3840×2160, 214.9 s, 23,095,610 bytes.
+- SHA-256 `5de0e0842b33391d067d0515f20333c1e36fb864335feb546e7eadaf4f9eecac`.
+- Link: FILM_URL (course media storage; the MP4 is not in git).
+- It shows game source `a71661a`. The beat sheet, build scripts, fact-check and gate reports are in
+  `film-a9/`.
+- The captures use scripted key input and are labelled as such.
+
+**Known limitations (A9).**
+- An exactly mirror-symmetric crowd funnels two walkers to 22 px above the wall. This is a tested known
+  limit.
+- Pack difficulty was judged by Rui alone.
+- The tryout had one participant, on exercise 1 only, so the predicted learner mistakes are still
+  unobserved.
+- The cost figures are CPU only.
+
 ## Known limitations
 
 Assignment 7:

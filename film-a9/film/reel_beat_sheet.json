@@ -1,0 +1,499 @@
+{
+  "metadata": {
+    "title": "Mimic Keep A9: Steering behaviours, taught",
+    "slug": "mimic-keep-a9-steering",
+    "kind": "godot-walkthrough",
+    "author": "Rui Sun",
+    "audience": "CSYE 7270 reviewers and Godot programmers new to game AI",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "voice_note": "Local Kokoro voice (AI narration). Drafted by Claude; Rui gave Claude full authority over the film on 2026-12-12 (\"影片相关内容不要给我批准了，给你全部权限\").",
+    "palette": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "crop",
+    "captions": false,
+    "game": {
+      "repo": "walker-mimic-keep-rui-sun",
+      "engine": "Godot 4.7.2",
+      "renderer": "Forward+",
+      "capture_source": "working tree at 9854ba6; godot/game unchanged since a71661a"
+    },
+    "captures": "F:/7270/a9-captures/s1|s2|s3, Movie Maker 1280x720 @30 fps, scripted input (godot/tools/capture_a9_film.gd)",
+    "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted key events, not hand play. REAL STILL = unedited text from the repository. CONSTRUCTED = an explanatory drawing.",
+    "structure": "Walker opening/summary (B00) -> Explain (B01-B02) -> Show (B03-B08) -> Try (B09-B10) -> Verdict (B11) -> Your Turn (B12) -> close (B13) -> outro (B14)",
+    "note": "A9 Explain-Show-Try film for walker-mimic-keep-rui-sun, built by Claude with Rui's full authority (2026-12-12). Local tools only; no paid service.",
+    "build": {
+      "at": "2026-12-12T23:23:51",
+      "cut": "master",
+      "filled": 15,
+      "of": 15,
+      "slates": [],
+      "skin_warnings": [
+        "NO RENDERABLE BEATS: no beat carries a shot.remotion.pattern or Manim annotation — the pipeline will render NOTHING and every slot becomes a YOU-slate. The sheet was authored without the scene contract.",
+        "B00: palette=claude but the cold open is 'un-annotated' — COLD OPEN LAW wants ClaudeComposerAsk",
+        "B14: palette=claude but the outro is 'un-annotated' — OUTRO LAW wants ClaudeTitleOutro"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "OPEN / SUMMARY",
+      "narration_text": "This is Mimic Keep, assignment nine: teaching one game A I technique, steering behaviours. In about four minutes you will see what steering is, how it makes the scarecrows spread out in the real game, and one exercise you can try yourself, with what the checks do and do not prove.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 17.6,
+      "image_file": "assets/b00.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "CONSTRUCTED · a drawing that explains, not a screenshot",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B00.mp3",
+      "actual_duration_s": 14.51,
+      "render_duration_s": 14.533333333333333,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B00.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B01",
+      "act": "EXPLAIN",
+      "narration_text": "Steering behaviours come from Craig Reynolds: a 1987 SIGGRAPH paper on flocks, and his 1999 Game Developers Conference paper on steering. Each agent proposes a desired velocity. Seek points it at its target. Separation pushes it away from close neighbours. The steering force is desired minus current velocity, and it is limited, so agents turn instead of snapping.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.9,
+      "image_file": "assets/b01.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "CONSTRUCTED · a drawing that explains, not a screenshot",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B01.mp3",
+      "actual_duration_s": 21.08,
+      "render_duration_s": 21.1,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B01.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B02",
+      "act": "EXPLAIN",
+      "narration_text": "The learner is a Godot programmer who has never written game A I. After the tutorial they can write seek; write separation and combine it with seek by weight; limit the steering force and the speed; update a whole group from one snapshot; and use the checks and the debug view to find their own mistakes.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.3,
+      "image_file": "assets/b02.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · Rui's learning objectives, CHANGE-BRIEF.md §3",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B02.mp3",
+      "actual_duration_s": 15.89,
+      "render_duration_s": 15.9,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B02.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B03",
+      "act": "SHOW",
+      "narration_text": "Here is the real game with the debug view on. The input is scripted, not hand play. Cyan lines are velocities, white circles are the fifty six pixel separation radius, and orange lines are the separation push. After thirty seconds scarecrows arrive in packs of three, twenty pixels apart. Within three quarters of a second the outer two push away, and the pack becomes three separate targets.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22.9,
+      "shot": {
+        "type": "CAPTURE",
+        "source": "screen",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a",
+        "clip_file": "media/B03.mp4",
+        "label_sub": "scripted key input (godot/tools/capture_a9_film.gd) · Movie Maker 1280×720, 3× · take s1 0:29.0–0:49.9",
+        "capture_window": {
+          "take": "s1",
+          "frames": [
+            870,
+            1498
+          ],
+          "start_s": 29.0,
+          "end_s": 49.9333,
+          "crop_game_xywh": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "media_sha256": "8b9f82817a3c3836baf0b7894ca9c8232239b5d82717f6c416fe4ec2c8b5a07f"
+        }
+      },
+      "audio_file": "mix/B03.wav",
+      "actual_duration_s": 20.9333,
+      "render_duration_s": 20.933333333333334,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.724,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a flat green meadow by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B03.mp4",
+        "filled_by": "media",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B04",
+      "act": "SHOW",
+      "narration_text": "A crowd preview: twelve scarecrows spawned ten pixels apart. They fan out, and from three seconds on no two walking scarecrows are closer than forty pixels. The measured closest pair is forty four.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.6,
+      "shot": {
+        "type": "CAPTURE",
+        "source": "screen",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a",
+        "clip_file": "media/B04.mp4",
+        "label_sub": "scripted key input (godot/tools/capture_a9_film.gd) · Movie Maker 1280×720, 3× · take s2 0:00.0–0:11.8",
+        "capture_window": {
+          "take": "s2",
+          "frames": [
+            0,
+            353
+          ],
+          "start_s": 0.0,
+          "end_s": 11.7667,
+          "crop_game_xywh": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "media_sha256": "d592b90b2d6e07ccd35831ebfa22a2b82e418bdf54a1ed4e328a0d786987203e"
+        }
+      },
+      "audio_file": "mix/B04.wav",
+      "actual_duration_s": 11.7667,
+      "render_duration_s": 11.8,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.724,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a flat green meadow by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B04.mp4",
+        "filled_by": "media",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B05",
+      "act": "SHOW",
+      "narration_text": "At the wall. A scarecrow standing at the wall pushes only sideways, so a walker dropped straight on top of it slides thirty eight pixels aside and lands, instead of hovering above the wall.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.9,
+      "shot": {
+        "type": "CAPTURE",
+        "source": "screen",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a",
+        "clip_file": "media/B05.mp4",
+        "label_sub": "scripted key input (godot/tools/capture_a9_film.gd) · Movie Maker 1280×720, 3× · take s3 0:03.3–0:14.0",
+        "capture_window": {
+          "take": "s3",
+          "frames": [
+            100,
+            419
+          ],
+          "start_s": 3.3333,
+          "end_s": 13.9667,
+          "crop_game_xywh": [
+            0,
+            0,
+            1280,
+            720
+          ],
+          "media_sha256": "039de0b1ee9e1848d9e401b84a447dc59fcc5abe21eaa277cb58aac8f94038be"
+        }
+      },
+      "audio_file": "mix/B05.wav",
+      "actual_duration_s": 10.6333,
+      "render_duration_s": 10.633333333333333,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.724,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a flat green meadow by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B05.mp4",
+        "filled_by": "media",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B06",
+      "act": "SHOW",
+      "narration_text": "The key lines. Crowd steering runs first in every physics tick. It takes a snapshot sorted by spawn order, decides every new velocity from that snapshot, and only then writes them. That is why reversing the node order changes nothing: the test measures a difference of zero over six hundred ticks.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 17.6,
+      "image_file": "assets/b06.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · godot/game/crowd_steering.gd",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B06.mp3",
+      "actual_duration_s": 16.64,
+      "render_duration_s": 16.666666666666668,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B06.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B07",
+      "act": "SHOW",
+      "narration_text": "Steer limits the force to max force times delta, two pixels per second per tick, then caps the speed. Every change of velocity goes through it. Our first edge rule broke this by zeroing velocity at the screen edge, a jump of forty four pixels per second in one tick, and the limit test caught it.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.3,
+      "image_file": "assets/b07.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · godot/game/steering.gd",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B07.mp3",
+      "actual_duration_s": 16.15,
+      "render_duration_s": 16.166666666666668,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B07.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B08",
+      "act": "SHOW",
+      "narration_text": "Eleven rules, each with a headless test that drives the real loop with seeded input, all passing, and twenty one earlier test runs unchanged. At forty one scarecrows, the most ever alive, steering costs at most seven point eight microseconds per scarecrow per frame, against a budget of ten.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.9,
+      "image_file": "assets/b08.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · numbers from TEST-REPORT.md A9.2 and A9.3",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B08.mp3",
+      "actual_duration_s": 16.6,
+      "render_duration_s": 16.6,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B08.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B09",
+      "act": "TRY",
+      "narration_text": "Now try it. Open the starter project and run exercise one's check. It fails on purpose: the agent did not move on the first tick, and seek may still return the zero vector.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.6,
+      "image_file": "assets/b09.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · logs/starter_check_ex1_seek_60fps.log",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B09.mp3",
+      "actual_duration_s": 10.22,
+      "render_duration_s": 10.233333333333333,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B09.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B10",
+      "act": "TRY",
+      "narration_text": "Write seek as target minus position, normalised and scaled to the maximum speed, and return zero when already on the target. Run the check again: nine passed, zero failed.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 10.3,
+      "image_file": "assets/b10.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · log of the same check with exercise 1 done",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B10.mp3",
+      "actual_duration_s": 10.47,
+      "render_duration_s": 10.5,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B10.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B11",
+      "act": "VERDICT",
+      "narration_text": "What the checks prove: that code meets each check, and that every exercise check depends only on its own exercise and the ones before it. They do not prove understanding. One real person tried exercise one. They passed without getting stuck and named the cause of each failure before reading the code. None of the six predicted mistakes appeared, so those remain predictions.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 21.6,
+      "image_file": "assets/b11.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · TEST-REPORT.md A9.8, teach/REPORT.md §3",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B11.mp3",
+      "actual_duration_s": 18.56,
+      "render_duration_s": 18.566666666666666,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B11.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B12",
+      "act": "YOUR TURN",
+      "narration_text": "Your turn: the wall challenge. Finish all four exercises with textbook separation and three walkers hang twenty eight pixels above the wall. Run check challenge wall from the repository, and make every walker land.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.9,
+      "image_file": "assets/b12.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "REAL STILL · teach/starter/tests/check_challenge_wall.gd",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B12.mp3",
+      "actual_duration_s": 12.25,
+      "render_duration_s": 12.266666666666667,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B12.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B13",
+      "act": "CLOSE",
+      "narration_text": "Rui wrote the learning objectives, the exercise designs and the tutorial, and ran the human checks. Claude Code built the steering, the tests, the teaching projects and this film, under Rui's review. The next step is a second tryout through exercise three. The revision shown is on screen.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.6,
+      "image_file": "assets/b13.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "Narration: AI voice (Kokoro am_onyx)",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B13.mp3",
+      "actual_duration_s": 15.36,
+      "render_duration_s": 15.366666666666667,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B13.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    },
+    {
+      "beat_id": "B14",
+      "act": "OUTRO",
+      "narration_text": "Mimic Keep. Steering behaviours, taught. By Rui Sun.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 3.3,
+      "tail_silence_s": 1.0,
+      "image_file": "assets/b14.png",
+      "shot": {
+        "type": "STILL",
+        "source": "own",
+        "label": "Narration: AI voice (Kokoro am_onyx)",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B14.mp3",
+      "actual_duration_s": 3.65,
+      "render_duration_s": 3.6666666666666665,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B14.png",
+        "filled_by": "still",
+        "at": "2026-12-12T23:23:51"
+      }
+    }
+  ]
+}

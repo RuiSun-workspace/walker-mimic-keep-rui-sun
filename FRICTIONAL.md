@@ -1517,3 +1517,20 @@ recorded here, which all happened.
   keyboard key showed and hid the debug view. Rui changed the tutorial for all three breaks and for
   F3 (the physical key, and what success looks like). Claude checked the record against the clone and
   its log, and the new statements against the project.
+
+## 2026-12-12 — The A9 film, under deadline
+
+Rui reviewed REPORT.md ("没什么问题"), then asked for the film fast, with about an hour left, and gave Claude
+full authority over it ("影片相关内容不要给我批准了，给你全部权限"). So the film was built by Claude without
+step approvals.
+
+- **No hand-played take.** There was no time for one. The real game and the two previews were recorded in
+  Movie Maker with scripted key input (`godot/tools/capture_a9_film.gd`), and every capture is labelled
+  SCRIPTED-INPUT CAPTURE.
+- **The first capture run failed.** A GDScript type-inference parse error left all three takes empty.
+  Claude fixed the script and recorded them again.
+- **Gate V failures.** Compile 1 stopped at Gate F, because the paperwork files were missing. Compile 2
+  failed Gate V on edge-bleed (B07) and underfill (B14). Compile 3 still failed: B07's long function
+  signature crossed the right edge. Compile 4 passed with 0 BLOCKER and 0 MAJOR.
+- **Not done.** Rui has not watched the master yet, and Kokoro's pronunciation is unchecked. The MP4 is on
+  the Desktop for Rui to upload.

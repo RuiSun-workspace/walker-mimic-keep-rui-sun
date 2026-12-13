@@ -1,0 +1,188 @@
+{
+ "metadata": {
+  "title": "Mimic Keep A9: Steering behaviours, taught",
+  "slug": "mimic-keep-a9-steering",
+  "author": "Rui Sun",
+  "audience": "CSYE 7270 reviewers and Godot programmers new to game AI",
+  "voice": "am_onyx",
+  "engine": "kokoro",
+  "voice_note": "Local Kokoro voice (AI narration). Drafted by Claude; Rui gave Claude full authority over the film on 2026-12-12 (\"影片相关内容不要给我批准了，给你全部权限\").",
+  "structure": "Walker opening/summary (B00) -> Explain (B01-B02) -> Show (B03-B08) -> Try (B09-B10) -> Verdict (B11) -> Your Turn (B12) -> close (B13) -> outro (B14)",
+  "game": {
+   "repo": "walker-mimic-keep-rui-sun",
+   "engine": "Godot 4.7.2",
+   "renderer": "Forward+",
+   "capture_source": "working tree at 9854ba6; godot/game unchanged since a71661a"
+  },
+  "captures": "F:/7270/a9-captures/s1|s2|s3, Movie Maker 1280x720 @30 fps, scripted input (godot/tools/capture_a9_film.gd)",
+  "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted key events, not hand play. REAL STILL = unedited text from the repository. CONSTRUCTED = an explanatory drawing."
+ },
+ "beats": [
+  {
+   "beat_id": "B00",
+   "act": "OPEN / SUMMARY",
+   "narration_text": "This is Mimic Keep, assignment nine: teaching one game A I technique, steering behaviours. In about four minutes you will see what steering is, how it makes the scarecrows spread out in the real game, and one exercise you can try yourself, with what the checks do and do not prove.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "CONSTRUCTED · a drawing that explains, not a screenshot"
+   },
+   "estimated_duration_s": 17.6
+  },
+  {
+   "beat_id": "B01",
+   "act": "EXPLAIN",
+   "narration_text": "Steering behaviours come from Craig Reynolds: a 1987 SIGGRAPH paper on flocks, and his 1999 Game Developers Conference paper on steering. Each agent proposes a desired velocity. Seek points it at its target. Separation pushes it away from close neighbours. The steering force is desired minus current velocity, and it is limited, so agents turn instead of snapping.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "CONSTRUCTED · a drawing that explains, not a screenshot"
+   },
+   "estimated_duration_s": 19.9
+  },
+  {
+   "beat_id": "B02",
+   "act": "EXPLAIN",
+   "narration_text": "The learner is a Godot programmer who has never written game A I. After the tutorial they can write seek; write separation and combine it with seek by weight; limit the steering force and the speed; update a whole group from one snapshot; and use the checks and the debug view to find their own mistakes.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · Rui's learning objectives, CHANGE-BRIEF.md §3"
+   },
+   "estimated_duration_s": 19.3
+  },
+  {
+   "beat_id": "B03",
+   "act": "SHOW",
+   "narration_text": "Here is the real game with the debug view on. The input is scripted, not hand play. Cyan lines are velocities, white circles are the fifty six pixel separation radius, and orange lines are the separation push. After thirty seconds scarecrows arrive in packs of three, twenty pixels apart. Within three quarters of a second the outer two push away, and the pack becomes three separate targets.",
+   "shot": {
+    "type": "CAPTURE",
+    "source": "screen",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a"
+   },
+   "estimated_duration_s": 22.9
+  },
+  {
+   "beat_id": "B04",
+   "act": "SHOW",
+   "narration_text": "A crowd preview: twelve scarecrows spawned ten pixels apart. They fan out, and from three seconds on no two walking scarecrows are closer than forty pixels. The measured closest pair is forty four.",
+   "shot": {
+    "type": "CAPTURE",
+    "source": "screen",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a"
+   },
+   "estimated_duration_s": 11.6
+  },
+  {
+   "beat_id": "B05",
+   "act": "SHOW",
+   "narration_text": "At the wall. A scarecrow standing at the wall pushes only sideways, so a walker dropped straight on top of it slides thirty eight pixels aside and lands, instead of hovering above the wall.",
+   "shot": {
+    "type": "CAPTURE",
+    "source": "screen",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, F3 debug view on · game source a71661a"
+   },
+   "estimated_duration_s": 11.9
+  },
+  {
+   "beat_id": "B06",
+   "act": "SHOW",
+   "narration_text": "The key lines. Crowd steering runs first in every physics tick. It takes a snapshot sorted by spawn order, decides every new velocity from that snapshot, and only then writes them. That is why reversing the node order changes nothing: the test measures a difference of zero over six hundred ticks.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · godot/game/crowd_steering.gd"
+   },
+   "estimated_duration_s": 17.6
+  },
+  {
+   "beat_id": "B07",
+   "act": "SHOW",
+   "narration_text": "Steer limits the force to max force times delta, two pixels per second per tick, then caps the speed. Every change of velocity goes through it. Our first edge rule broke this by zeroing velocity at the screen edge, a jump of forty four pixels per second in one tick, and the limit test caught it.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · godot/game/steering.gd"
+   },
+   "estimated_duration_s": 19.3
+  },
+  {
+   "beat_id": "B08",
+   "act": "SHOW",
+   "narration_text": "Eleven rules, each with a headless test that drives the real loop with seeded input, all passing, and twenty one earlier test runs unchanged. At forty one scarecrows, the most ever alive, steering costs at most seven point eight microseconds per scarecrow per frame, against a budget of ten.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · numbers from TEST-REPORT.md A9.2 and A9.3"
+   },
+   "estimated_duration_s": 16.9
+  },
+  {
+   "beat_id": "B09",
+   "act": "TRY",
+   "narration_text": "Now try it. Open the starter project and run exercise one's check. It fails on purpose: the agent did not move on the first tick, and seek may still return the zero vector.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · logs/starter_check_ex1_seek_60fps.log"
+   },
+   "estimated_duration_s": 11.6
+  },
+  {
+   "beat_id": "B10",
+   "act": "TRY",
+   "narration_text": "Write seek as target minus position, normalised and scaled to the maximum speed, and return zero when already on the target. Run the check again: nine passed, zero failed.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · log of the same check with exercise 1 done"
+   },
+   "estimated_duration_s": 10.3
+  },
+  {
+   "beat_id": "B11",
+   "act": "VERDICT",
+   "narration_text": "What the checks prove: that code meets each check, and that every exercise check depends only on its own exercise and the ones before it. They do not prove understanding. One real person tried exercise one. They passed without getting stuck and named the cause of each failure before reading the code. None of the six predicted mistakes appeared, so those remain predictions.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · TEST-REPORT.md A9.8, teach/REPORT.md §3"
+   },
+   "estimated_duration_s": 21.6
+  },
+  {
+   "beat_id": "B12",
+   "act": "YOUR TURN",
+   "narration_text": "Your turn: the wall challenge. Finish all four exercises with textbook separation and three walkers hang twenty eight pixels above the wall. Run check challenge wall from the repository, and make every walker land.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "REAL STILL · teach/starter/tests/check_challenge_wall.gd"
+   },
+   "estimated_duration_s": 11.9
+  },
+  {
+   "beat_id": "B13",
+   "act": "CLOSE",
+   "narration_text": "Rui wrote the learning objectives, the exercise designs and the tutorial, and ran the human checks. Claude Code built the steering, the tests, the teaching projects and this film, under Rui's review. The next step is a second tryout through exercise three. The revision shown is on screen.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "Narration: AI voice (Kokoro am_onyx)"
+   },
+   "estimated_duration_s": 16.6
+  },
+  {
+   "beat_id": "B14",
+   "act": "OUTRO",
+   "narration_text": "Mimic Keep. Steering behaviours, taught. By Rui Sun.",
+   "shot": {
+    "type": "STILL",
+    "source": "own",
+    "label": "Narration: AI voice (Kokoro am_onyx)"
+   },
+   "estimated_duration_s": 3.3,
+   "tail_silence_s": 1.0
+  }
+ ]
+}
