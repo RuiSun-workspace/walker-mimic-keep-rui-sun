@@ -841,11 +841,11 @@ value changed (`teach/DEBUGGING.md` entry 7).
 | R1 lone identity | `test_steering_rules`, 30/60/144 | PASS | wall at tick 574, x 200 throughout, Δv 0 |
 | R2 separation in one tick | `test_steering_rules`, 60 | PASS | pair 20 px: v.x −1.7966 / +1.7966 after tick 1; coincident pair: the later spawn goes right, gap at the wall 55.999 px, positions finite |
 | R3 crowd fans out | `test_steering_scenarios`, 60 | PASS | closest walking pair from 3 s on 44.02 px (≥ 40), all at the wall at 14.37 s (≤ 16), 0 upward steps. Exact mirror layout (known limit, Revision 2): 21.97 px, and 44.71 px while above y 474 (asserted ≥ 40) |
-| R4 limits | `test_steering_rules`, 60 | PASS | over 59,000 scarecrow-ticks, max speed 45.0000038 px/s, max Δv 2.0000019 px/s per tick (limit 2, tolerance 1e-3) |
+| R4 limits | `test_steering_rules`, 60 | PASS | over 69,632 scarecrow-ticks in 9 scenarios, max speed 45.0000038 px/s, max Δv 2.0000019 px/s per tick (limit 2, tolerance 1e-3) |
 | R5 the wall | `test_steering_scenarios`, 60 | PASS | walkers dropped onto standers land 38.04 px aside (≥ 35) and never move up; standers never move; gate falls 8 × 5 / 60 per tick on the real path (error 3.8e-14) |
 | R6 decide, then move | `test_steering_rules`, 60 | PASS | S2 in spawn order vs reversed child order, 600 ticks: largest difference 0.000000000 px |
 | R7 determinism | `test_steering_game`, 60 | PASS | two seed-7 runs with scripted A/D input: 13,817 scarecrow-ticks, 0 differ |
-| R8 edges | `test_steering_rules`, 30/60/144 | PASS | crowd at x 40: x in [40, 198.6]. Crowd from outside the brake zone: entered at up to 32.94 px/s outward, stopped by x 38.91 / 1241.09, Δv ≤ 2.0000019 |
+| R8 edges | `test_steering_rules`, 30/60/144 | PASS | crowd at x 40 / 1240: x in [40, 198.6] and [1081.4, 1240]. Crowd from outside the brake zone: entered at up to 32.94 px/s outward, stopped by x 38.91 / 1241.09, Δv ≤ 2.0000019 |
 | R9 pack spawns | `test_steering_game`, 60 | PASS | the 11 spawns before 30 s unchanged; packs at events 12, 15, …, 27; members 20 px apart at y −40; next wait 3 intervals (±1 tick) |
 | R10 packs fan out | `test_steering_game`, 60 | PASS | steering on: every pair ≥ 40 px by tick +45 (6 of 6 packs measured); off: 20.000 px for the whole second |
 | R11 debug view | `test_steering_game`, 60 | PASS | F3 shows and hides the view in play and after game over; run with the view on from tick 0: 0 of 13,817 ticks differ from run A |
@@ -939,12 +939,12 @@ count (`ed38852`).
 ## A9.7 Fresh-clone walkthrough (HUMAN CHECK, Rui, 2026-12-12, `063d258`)
 
 Rui cloned to a new folder at `a544643`, then followed `teach/TUTORIAL.md` exactly as written until
-exercise 1 passed, in about 17 minutes. Claude checked the record against the clone: only `seek()`
+exercise 1 passed, in about 20 minutes (17 plus an F3 retest). Claude checked the record against the clone: only `seek()`
 changed, and its log is 9/0.
 
 | Where | What broke | Change Rui made to the tutorial |
 |---|---|---|
-| Requirements | `godot --version` in PowerShell: `The term 'godot' is not recognized ...`. Git Bash finds it through a shim | run the check in the same Git Bash session; how to make `godot` available there |
+| Start (requirements) | `godot --version` in PowerShell: `The term 'godot' is not recognized ...`. Git Bash finds it through a shim | run the check in the same Git Bash session; how to make `godot` available there |
 | §1, the wrapper | A full path in the outer command does not reach the bare `godot` inside `run-test.sh` | says so, with an exported Bash function as a fallback |
 | §1, the import | Skipping `--import`: `SCRIPT ERROR: Parse Error: Could not find base class "Scenario".` and missing class names | the import is "required once" in a fresh clone, with the error to expect |
 | §1, F3 | Worked with the physical F3 key | names the physical key and what a successful toggle looks like |
