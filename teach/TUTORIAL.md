@@ -20,13 +20,21 @@ You need:
 - A terminal
 - Git Bash when running the wrapper script on Windows
 
-The `godot` executable must be available from your terminal. Confirm this before continuing:
+The `godot` executable must be available from the terminal that will run the checks. On Windows, run this command in the same Git Bash session that you will use for `run-test.sh`:
 
 ```bash
 godot --version
 ```
 
-If the command is not found on Windows, either add the directory containing the Godot executable to your `PATH`, or replace `godot` in the commands below with the quoted full path to the executable. Using the console version of the Windows executable makes terminal output easier to read.
+If the command is not found on Windows, a quoted full path to the executable can replace `godot` in direct commands such as `--version`, `--import`, and the direct check shown below. The wrapper script itself still runs a command named `godot` inside Git Bash, so a full path written only in the outer command does not fix the wrapper. Make `godot` available in Git Bash by placing a suitably named executable or shim on its `PATH`, or define and export a temporary function in that Git Bash session:
+
+```bash
+godot() { "/c/path/to/Godot_v4.7.2-stable_win64_console.exe" "$@"; }
+export -f godot
+godot --version
+```
+
+Replace the example path with the actual executable path. Using the console version of the Windows executable makes terminal output easier to read.
 
 The teaching projects use the same main values as the game:
 
@@ -52,15 +60,15 @@ The main scene is:
 scenes/crowd_scene.tscn
 ```
 
-To run another scene, open it in the editor and press **F6**. While a scene is running, press **F3** to toggle the debug view.
+To run another scene, open it in the editor and press **F6**. While a scene is running, click inside the running game viewport to give it input focus, then press the physical **F3** key on the keyboard to toggle the debug view. A successful toggle makes the circles and lines described in Section 8 appear and disappear. The input action is bound to F3's physical keycode, so an injected event that contains only a virtual keycode is not equivalent to a real key press and may do nothing.
 
-Before running checks for the first time, import the project from the repository root:
+In a fresh clone, this import is required once before the first check. Run it from the repository root:
 
 ```bash
 godot --headless --path teach/starter --import
 ```
 
-The project uses scripts with `class_name`, so the initial import allows Godot to register those classes.
+The project uses scripts with `class_name`, so the initial import allows Godot to register those classes. If it is skipped in a fresh clone, the check stops with parse errors such as `Could not find base class "Scenario"` and missing global class names.
 
 Run the first check from the repository root in Git Bash:
 
