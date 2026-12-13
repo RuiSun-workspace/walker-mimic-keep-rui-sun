@@ -1489,3 +1489,31 @@ projects had to exist first.
 
 **Next.** Rui writes `teach/TUTORIAL.md` (Step 4). Claude may draft `DEBUGGING.md` from the failures
 recorded here, which all happened.
+
+## 2026-12-12 — Step 4: the tutorial, its review, and the fresh-clone walkthrough
+
+- **Tutorial (Rui).** Claude gave Rui a Chinese outline (`ebdc268`): the structure, the questions each
+  section should answer, and checked facts and commands, with no prose. Rui wrote `teach/TUTORIAL.md`
+  in English, and the first draft was committed as handed in (`e194317`). Claude's review round 1
+  (`7061285`) found four factual or structural errors:
+  - a duplicate title;
+  - objectives 2 and 3 not matching the brief, so `combine()` read as exercise 3;
+  - an exercise 3 failure line missing `(tick 1)`;
+  - "average x of the group", where the code uses the *other* agents' average.
+
+  It also made seven suggestions. Rui fixed items 1–10 in Rui's own words and declined the three
+  optional ones (`c98f0a4`). SOURCES.md records which review points were adopted.
+- **DEBUGGING.md (Claude).** Eight entries, each from a failure that happened, with the real output
+  and the commit or log (`3966446`). The challenge's answer is not given.
+- **Fresh-clone walkthrough (Rui, `063d258`).** Rui cloned to `a9-fresh-rui` at `a544643` and followed
+  the tutorial as written up to a passing exercise 1. It broke in three places:
+  1. `godot` was not found in PowerShell. It was found in Git Bash, through a shim.
+  2. A full path in the outer command does not reach the bare `godot` inside `run-test.sh`.
+  3. Without `--import`, the first check stopped with `SCRIPT ERROR: Parse Error: Could not find base
+     class "Scenario"`, so the import is required once, not optional.
+
+  The starter's exercise 1 failure matched the tutorial word for word. After `seek()`, the check gave
+  9/0, and the seek scene moved to the up-left target first and the right one second. F3 with the real
+  keyboard key showed and hid the debug view. Rui changed the tutorial for all three breaks and for
+  F3 (the physical key, and what success looks like). Claude checked the record against the clone and
+  its log, and the new statements against the project.
