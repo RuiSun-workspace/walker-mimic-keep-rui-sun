@@ -7,6 +7,6 @@ FAIL target 1 (520.0, 280.0) from (640.0, 400.0): closer to the target after 60 
 PASS target 1 (520.0, 280.0) from (640.0, 400.0): speed never exceeds 45 px/s  (highest speed 0.0000 px/s; positions finite: true)
 FAIL target 1 (520.0, 280.0) from (640.0, 400.0): reaches the target within 4.77 s  (not arrived after 4.78 s, 169.71 px from the target)
      FAIL: agent did not reach the target (520.0, 280.0) within 4.77 s (169.7 px left). It should travel straight there at 45 px/s.
-INFO the later targets are not tested: the scene hands out the next target only on arrival
+INFO target 1 (520.0, 280.0) from (640.0, 400.0) was not reached, so the later targets were not tested (the scene hands out the next target only on arrival). This is not a separate problem: fix the first FAIL above, then run the check again.
 PASS placed on its target: velocity stays zero and the position stays finite  (over 60 ticks: highest speed 0.0 px/s, largest drift 0.0 px, all finite: true)
 RESULT check_ex1_seek: 2 passed, 3 failed

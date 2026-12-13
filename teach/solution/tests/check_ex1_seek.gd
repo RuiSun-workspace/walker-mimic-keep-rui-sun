@@ -127,7 +127,10 @@ func _targets() -> void:
 				+ "there at %.0f px/s.") % [str(target), allowed_s, agent.position.distance_to(target),
 				SteeringConfig.MAX_SPEED])
 		if not reached:
-			print("INFO the later targets are not tested: the scene hands out the next target only on arrival")
+			# Tryout A (2026-12-12): the old INFO line only stated the consequence and did not help find the cause.
+			print(("INFO %s was not reached, so the later targets were not tested (the scene hands out the next "
+					+ "target only on arrival). This is not a separate problem: fix the first FAIL above, then run "
+					+ "the check again.") % label)
 			break
 	scene.queue_free()
 	await process_frame
