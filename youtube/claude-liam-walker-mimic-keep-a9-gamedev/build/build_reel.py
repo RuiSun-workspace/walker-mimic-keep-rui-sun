@@ -1,4 +1,4 @@
-"""Turn the A9 film beat sheet (film-a9/beat_sheet.json) into the toolkit's beat sheet (Claude, 2026-11-24).
+"""Turn the A9 film beat sheet (youtube/claude-liam-walker-mimic-keep-a9-gamedev/beat_sheet.json) into the toolkit's beat sheet (Claude, 2026-11-24).
 
 Source of truth: pitch/beat_sheet.json (narration approved by Rui, 2026-11-24). This script only adds the fields
 the local Brutalist toolkit (F:/7270/brutalist.art @ 29ba0e8) needs to voice and compile it; it never changes a
@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 PITCH = HERE.parent
-REEL = Path("F:/7270/reels/mimic-keep-a9-steering")
+REEL = Path("F:/7270/reels/claude-liam-walker-mimic-keep-a9-gamedev")
 
 
 def main():

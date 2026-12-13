@@ -1,7 +1,7 @@
 # SHOTLIST — Mimic Keep A9 film
 
-Built by Claude with Rui's full authority over the film (2026-12-12). Pictures by `film-a9/build/make_stills.py`,
-clips by `film-a9/build/cut_clips.py`. Every shot burns its label.
+Built by Claude with Rui's full authority over the film (2026-12-12). Pictures by `youtube/claude-liam-walker-mimic-keep-a9-gamedev/build/make_stills.py`,
+clips by `youtube/claude-liam-walker-mimic-keep-a9-gamedev/build/cut_clips.py`. Every shot burns its label.
 
 | Beat | Act | Type | Burned label |
 |---|---|---|---|

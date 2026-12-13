@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
-REEL = Path("F:/7270/reels/mimic-keep-a9-steering")
+REEL = Path("F:/7270/reels/claude-liam-walker-mimic-keep-a9-gamedev")
 TAKES = {"B03": "s1", "B04": "s2", "B05": "s3"}
 FF = "F:/7270/tools/ffmpeg-9.0.1-essentials_build/bin/"
 FPS, TAIL = 30, 0.4

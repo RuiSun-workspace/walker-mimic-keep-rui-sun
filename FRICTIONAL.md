@@ -1534,3 +1534,10 @@ step approvals.
   signature crossed the right edge. Compile 4 passed with 0 BLOCKER and 0 MAJOR.
 - **Not done.** Rui has not watched the master yet, and Kokoro's pronunciation is unchecked. The MP4 is on
   the Desktop for Rui to upload.
+
+**Film renamed (2026-12-12, Rui's request "改成和原来一致吧").** The A9 film first used the A8 pitch's naming
+(`film-a9/`, `mimic-keep-a9-steering.mp4`), because Claude reused the A8 build scripts in a hurry. It now follows
+the A5–A7 convention: `youtube/claude-liam-walker-mimic-keep-a9-gamedev/` and `claude-liam-walker-mimic-keep-a9-gamedev.mp4`. Only the name changed: the
+SHA-256 is still `5de0e084…ecac`. The assignment itself sets no naming rule; the convention comes from the
+Brutalist toolkit's examples. `film/reel_beat_sheet.json` and the gate logs keep the old slug, because they are
+the records of the build as it ran.

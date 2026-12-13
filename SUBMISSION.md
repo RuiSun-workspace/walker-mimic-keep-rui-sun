@@ -13,7 +13,7 @@ own SHA: run `git rev-parse a9^{commit}` on the clone, and see the Canvas note.
 
 **Game-source revision shown in the film:** `a71661a`. No file under `godot/game/` changed after it:
 `git diff --stat a71661a a9 -- godot/game godot/project.godot` prints nothing. Later commits add tests' printed
-text, `teach/`, documents, the capture script `godot/tools/capture_a9_film.gd` and `film-a9/`.
+text, `teach/`, documents, the capture script `godot/tools/capture_a9_film.gd` and `youtube/claude-liam-walker-mimic-keep-a9-gamedev/`.
 
 **Godot version, renderer, and operating system:** Godot `4.7.2.stable.official.ed1daf0bf`, Forward+, Windows 11.
 
@@ -42,7 +42,7 @@ threads, headless, `--fixed-fps 60` (CPU only).
 named both failure causes before reading the code; anonymous quotes with consent. Tutorial and check message
 changed in response (TEST-REPORT.md A9.8).
 
-**Final film URL and filename:** FILM_URL — `mimic-keep-a9-steering.mp4`
+**Final film URL and filename:** FILM_URL — `claude-liam-walker-mimic-keep-a9-gamedev.mp4`
 
 **Final film SHA-256:** `5de0e0842b33391d067d0515f20333c1e36fb864335feb546e7eadaf4f9eecac` (23,095,610 bytes,
 3840×2160, 214.9 s)

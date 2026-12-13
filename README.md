@@ -249,11 +249,11 @@ Checks: `check_ex1_seek`, `check_ex2_separation`, `check_ex3_steer`, `check_ex4_
 - One real tryout (exercise 1) and Rui's fresh-clone walkthrough are recorded.
 
 **Film.**
-- File: `mimic-keep-a9-steering.mp4`, 3840×2160, 214.9 s, 23,095,610 bytes.
+- File: `claude-liam-walker-mimic-keep-a9-gamedev.mp4`, 3840×2160, 214.9 s, 23,095,610 bytes.
 - SHA-256 `5de0e0842b33391d067d0515f20333c1e36fb864335feb546e7eadaf4f9eecac`.
 - Link: FILM_URL (course media storage; the MP4 is not in git).
 - It shows game source `a71661a`. The beat sheet, build scripts, fact-check and gate reports are in
-  `film-a9/`.
+  `youtube/claude-liam-walker-mimic-keep-a9-gamedev/`.
 - The captures use scripted key input and are labelled as such.
 
 **Known limitations (A9).**

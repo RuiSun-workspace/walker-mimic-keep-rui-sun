@@ -4,16 +4,16 @@ Reuses the A8 pitch film's drawing helpers (pitch/build/make_stills.py: Canvas, 
 check). REAL STILL pictures quote repository text through repo_lines / repo_has, which assert the text is
 present, so a picture cannot drift from its source. CONSTRUCTED pictures are plain explanatory drawings.
 
-    F:/7270/film-env/Scripts/python.exe film-a9/build/make_stills.py
+    F:/7270/film-env/Scripts/python.exe youtube/claude-liam-walker-mimic-keep-a9-gamedev/build/make_stills.py
 """
 import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pitch" / "build"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "pitch" / "build"))
 import make_stills as m  # noqa: E402
 
-REEL = Path("F:/7270/reels/mimic-keep-a9-steering")
+REEL = Path("F:/7270/reels/claude-liam-walker-mimic-keep-a9-gamedev")
 m.REEL = REEL
 C, INK, DIM, TERRA, CARD = m.Canvas, m.INK, m.DIM, m.TERRA, m.CARD
 SANS, SANSB, SERIFB, MONO = m.SANS, m.SANSB, m.SERIFB, m.MONO
