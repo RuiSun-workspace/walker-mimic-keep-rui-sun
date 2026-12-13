@@ -4,7 +4,7 @@
 challenges are Rui's (CHANGE-BRIEF.md §2, §3, §5, §6; written in Chinese, translated by Claude). Some
 exercise-design changes are Claude's wording, adopted by Rui; the brief marks them *(review change)*.
 Claude drafted this report from the project's records (CHANGE-BRIEF.md, TEST-REPORT.md §A9,
-FRICTIONAL.md, `evidence/`). Rui has not reviewed it yet. Every number below comes from a committed log
+FRICTIONAL.md, `evidence/`). Rui reviewed it on 2026-12-12 and asked for no changes. Every number below comes from a committed log
 or record, and the commit is cited.
 
 **Evidence base, stated up front.** One real participant tried the teaching, on exercise 1 only
