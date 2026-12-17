@@ -266,10 +266,31 @@ func _write() -> bool:
 	_last_write_ok = _write_tmp_then_rename()
 	if _last_write_ok:
 		_write_count += 1
+		_adopt_written()
 	elif not _warned_unwritable:
 		_warned_unwritable = true
 		_warn(WARN_UNWRITABLE)
 	return _last_write_ok
+
+
+## Revision 8: after a successful write, the live values become what the written save.json reads back.
+## The file holds the exact full-precision decimal of each value, but Godot 4.7.2's JSON parser reads
+## some such texts back as the neighbouring double (1.7166666666666655 -> 1.71666666666666570), so
+## without this, memory and the next session could differ by one double step. Same parse and the same
+## whole-file check as load_file(); if the file cannot be read back or fails the check (not expected),
+## memory is left as it was.
+func _adopt_written() -> void:
+	var f := FileAccess.open(_path, FileAccess.READ)
+	if f == null:
+		return
+	var text := f.get_as_text()
+	f.close()
+	var json := JSON.new()
+	if json.parse(text) != OK or typeof(json.data) != TYPE_DICTIONARY:
+		return
+	var parsed := _validate_v1(json.data)
+	if not parsed.is_empty():
+		_data = parsed
 
 
 func _write_tmp_then_rename() -> bool:

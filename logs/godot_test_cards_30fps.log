@@ -1,0 +1,44 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS C0 main.tscn on its own (menus_enabled false) has no RunMenus (Revision 7.1)
+PASS C0 with menus_enabled, Main adds RunMenus; nothing is open
+FIXTURE archer at x 640, never moves; spawning off; scarecrows at x 20 (outside the cone); a kill = 4 lightning hits
+INFO stand-ins: a card every 10 kills, offer of 3, input guard 0.50 s, pool [&"mend", &"breather", &"thick_gate", &"mend_2"]
+---- C1 Endless: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----
+PASS C1 9 kills: no offer, not paused
+PASS C1 the 10th kill offers Mend, Breather, Thick gate (stand-in pool order) and pauses
+PASS C1 the card screen opens with Card0 focused; the pause banner is not shown over it
+A11Y cards Card0 "Mend (stand-in): Gate +20 HP" | name "Mend (stand-in)" | text "Gate +20 HP" | icon "Mend (stand-in) icon"
+A11Y cards Card1 "Breather (stand-in): The next enemy comes 5 s later" | name "Breather (stand-in)" | text "The next enemy comes 5 s later" | icon "Breather (stand-in) icon"
+A11Y cards Card2 "Thick gate (stand-in): The gate takes 25 % less damage" | name "Thick gate (stand-in)" | text "The gate takes 25 % less damage" | icon "Thick gate (stand-in) icon"
+A11Y cards CardTitle "Choose a card"
+PASS C1 every card's name ends in "(stand-in)" and the card and its icon carry an accessibility_name
+INFO keys pressed 0.0667 s after the screen opened (guard left 0.4667 s)
+PASS C1 within the 0.5 s guard: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 7.3)
+INFO guard over after a further 0.4333 s of process time
+PASS C1 while the cards are open the run is frozen (elapsed and gate unchanged over 30 ticks)
+PASS C1 after the guard, P and Esc still neither pause-toggle nor close the cards
+FOCUS cards: Card0, D Right Right A Left Left Up Down -> ["Card1", "Card2", "Card0", "Card2", "Card1", "Card0", "Card0", "Card0"]
+PASS C1 A/D and Left/Right move along the row and wrap; Up/Down stay
+INFO Mend: gate 70.0833 -> 90.0833
+PASS C1 Space after the guard takes the focused card (Mend): gate +20 exactly, offer closed, play resumes
+PASS C1 that Space did not also switch the element (still fire), and nothing is focused (§10.5 #1)
+PASS C1 the next Space, in play, switches the element (lightning): the archer was listening
+---- C2 kills to 20; Right, Right, Enter ----
+PASS C2 the 20th kill offers Breather, Thick gate and Mend II (unlocked by Mend)
+PASS C2 Enter on Card2 takes Mend II: gate +40 (capped at 100), element unchanged (lightning)
+---- C3 kills to 30: two cards; Right, Right, Right, Enter (Thick gate); a scarecrow at the wall 60 ticks ----
+PASS C3 the 30th kill offers the two cards left (Breather, Thick gate); only two shown; the row wraps over them
+PASS C3 Thick gate taken: gate damage factor 0.75
+INFO gate lost in 60 ticks with one scarecrow at the wall: 3.750000 (expected 3.750000)
+PASS C3 one scarecrow at the wall now costs 5 x 0.75 = 3.75 gate HP per second
+---- C4 kills to 40: one card (Breather), Enter ----
+PASS C4 the 40th kill offers only Breather; taking it adds 5 s to the next spawn's wait
+---- C5 kills to 50 with every card taken ----
+PASS C5 every card is taken: the 50th kill offers nothing and the run does not pause
+---- C6 P, Down, Enter (Restart) ----
+PASS C6 Restart from the pause menu clears the card state (none taken, next card at 10, factor 1.0, kills 0)
+---- C7 Encounter 1 and Encounter 2 with menus on: 12 kills each ----
+PASS C7 Encounter 1: 12 kills offer no card and never pause (§2.6)
+PASS C7 Encounter 2: 12 kills offer no card and never pause (§2.6)
+RESULT test_cards: 23 passed, 0 failed

@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Mimic Keep"
 config/description="Defend Mimi, the treasure-chest mimic, from the castle wall."
-run/main_scene="res://game/main.tscn"
+run/main_scene="res://front/app.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]

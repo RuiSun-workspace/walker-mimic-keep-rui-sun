@@ -1,0 +1,162 @@
+extends CanvasLayer
+## A10 run 6 (CHANGE-BRIEF.md §2.7, §2.6, Revision 7): the pause menu, the end-of-run buttons and the
+## level-up card screen of a run the title started. Main instances it only when menus_enabled
+## (Revision 7.1), so main.tscn alone has none of this.
+##
+## Writes nothing of the run itself: it calls Main's public methods (reset(), take_card(), quit_to_title(),
+## request_settings()) and HUD.set_paused(), the only writer of get_tree().paused.
+##
+## Input routing, so one key press does one thing:
+## - every screen here grabs focus when it opens, and focus never leaves it (menu_util.chain);
+## - a focused Button acts on Space/Enter (ui_accept) in the GUI pass, but in Godot 4.7.2 it does not
+##   mark the event handled (measured, run 6: the same Enter press also restarted the run through Main's
+##   "restart" before the end screen's Title button could press). So while one of these screens is open,
+##   _unhandled_input below marks every ui_accept event handled. It runs after the GUI pass and before
+##   HUD, the archer and Main (this node is Main's last child, and _unhandled_input goes in reverse tree
+##   order). The archer also gets no input at all while the tree is paused (pause menu, card screen) or
+##   after the run ended (World disabled);
+## - hiding a screen drops focus, so during play nothing is focused and Space reaches the archer;
+## - on a newly opened card screen every key is swallowed for CARD_INPUT_GUARD s (Revision 7.3).
+
+const MenuUtil := preload("res://front/menu_util.gd")
+
+@onready var game: Game = get_parent() as Game
+@onready var hud = game.get_node("HUD")             # untyped: hud.gd has no class_name
+@onready var pause_box: Control = $Pause
+@onready var resume_btn: Button = $Pause/Resume
+@onready var restart_btn: Button = $Pause/Restart
+@onready var settings_btn: Button = $Pause/Settings
+@onready var quit_btn: Button = $Pause/QuitToTitle
+@onready var end_box: Control = $End
+@onready var retry_btn: Button = $End/Retry
+@onready var title_btn: Button = $End/Title
+@onready var cards_box: Control = $Cards
+@onready var card_buttons: Array[Button] = [$Cards/Row/Card0, $Cards/Row/Card1, $Cards/Row/Card2]
+
+## Seconds of the card-screen input guard still left (counted in _process, which runs while paused).
+var card_guard_left := 0.0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	MenuUtil.name_it(pause_box, "Pause menu")
+	MenuUtil.name_it(resume_btn, "Resume")
+	MenuUtil.name_it(restart_btn, "Restart the run")
+	MenuUtil.name_it(settings_btn, "Settings")
+	MenuUtil.name_it(quit_btn, "Quit to title")
+	MenuUtil.name_it(end_box, "End of run menu")
+	MenuUtil.name_it(retry_btn, "Retry")
+	MenuUtil.name_it(title_btn, "Back to the title")
+	MenuUtil.name_it(cards_box, "Level-up cards")
+	MenuUtil.name_it($Cards/Dim, "Card screen backdrop")
+	MenuUtil.name_it($Cards/CardTitle, "Choose a card")
+	MenuUtil.chain([resume_btn, restart_btn, settings_btn, quit_btn], true)
+	MenuUtil.chain([retry_btn, title_btn], true)
+	resume_btn.pressed.connect(func() -> void: hud.set_paused(false))
+	restart_btn.pressed.connect(func() -> void:
+		game.reset()                                  # never reaches _end(): records nothing (§7)
+		hud.set_paused(false))
+	settings_btn.pressed.connect(func() -> void: game.request_settings(settings_btn))
+	quit_btn.pressed.connect(func() -> void:
+		game.quit_to_title()                          # freezes the run first: records nothing (§7)
+		hud.set_paused(false))
+	retry_btn.pressed.connect(func() -> void: game.reset())
+	title_btn.pressed.connect(func() -> void: game.quit_to_title())
+	for i in card_buttons.size():
+		card_buttons[i].pressed.connect(_on_card_pressed.bind(i))
+	game.state_changed.connect(func(_s: Game.State) -> void: _refresh())
+	game.card_offered.connect(_on_card_offered)
+	hud.paused_changed.connect(func(_p: bool) -> void: _refresh())
+	_refresh()
+
+
+## Which screen is open follows the run: paused and playing with no offer = pause menu; run over = end
+## buttons; an offer = card screen. Each opens with its first button focused.
+func _refresh() -> void:
+	var playing := game.state == Game.State.PLAYING
+	var offer := not game.card_offer.is_empty()
+	_show(pause_box, playing and get_tree().paused and not offer, resume_btn)
+	_show(end_box, not playing, retry_btn)
+	_show(cards_box, playing and offer, card_buttons[0])
+
+
+func _show(box: Control, want: bool, first: Control) -> void:
+	if want and not box.visible:
+		box.show()
+		MenuUtil.focus_later(first)
+	elif not want and box.visible:
+		MenuUtil.close(box)
+
+
+## The screen that is open now: &"pause", &"end", &"cards" or &"" (tests and the audit read this).
+func screen() -> StringName:
+	if cards_box.visible:
+		return &"cards"
+	if pause_box.visible:
+		return &"pause"
+	if end_box.visible:
+		return &"end"
+	return &""
+
+
+# ---- card screen -------------------------------------------------------------------------------------
+
+func _on_card_offered() -> void:
+	var shown: Array = []
+	for i in card_buttons.size():
+		var b := card_buttons[i]
+		b.visible = i < game.card_offer.size()
+		if not b.visible:
+			continue
+		var id: StringName = game.card_offer[i]
+		var card: Dictionary = Tuning.CARD_STANDIN_POOL[id]
+		(b.get_node("Icon") as Control).set("card_id", id)
+		(b.get_node("Name") as Label).text = card["name"]
+		(b.get_node("Text") as Label).text = card["text"]
+		MenuUtil.name_it(b, "%s: %s" % [card["name"], card["text"]])
+		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % card["name"])
+		MenuUtil.name_it(b.get_node("Name") as Label, card["name"])
+		MenuUtil.name_it(b.get_node("Text") as Label, card["text"])
+		shown.append(b)
+	MenuUtil.chain(shown, false)
+	card_guard_left = Tuning.CARD_INPUT_GUARD
+	hud.set_paused(true)                              # emits paused_changed -> _refresh opens the cards
+
+
+func _process(delta: float) -> void:
+	if card_guard_left > 0.0:
+		card_guard_left = maxf(card_guard_left - delta, 0.0)
+
+
+func _input(event: InputEvent) -> void:
+	if not cards_box.visible:
+		return
+	if card_guard_left > 0.0:
+		if event is InputEventKey:
+			get_viewport().set_input_as_handled()    # Revision 7.3: nothing reaches a card yet
+		return
+	# A/D as well as ←/→ move along the card row (§2.6); handled here, once, for both key sets.
+	var step := 0
+	if event.is_action_pressed("move_left") or event.is_action_pressed("ui_left"):
+		step = -1
+	elif event.is_action_pressed("move_right") or event.is_action_pressed("ui_right"):
+		step = 1
+	if step != 0:
+		var shown := card_buttons.filter(func(b: Button) -> bool: return b.visible)
+		var i := shown.find(get_viewport().gui_get_focus_owner())
+		(shown[(maxi(i, 0) + step + shown.size()) % shown.size()] as Button).grab_focus()
+		get_viewport().set_input_as_handled()
+
+
+## After the focused button has acted: Space/Enter stop here while a screen of this node is open, so they
+## never also switch the element or restart the run (§2.1, §10.5 #1). R still restarts on the end screen.
+func _unhandled_input(event: InputEvent) -> void:
+	if screen() != &"" and event.is_action("ui_accept"):
+		get_viewport().set_input_as_handled()
+
+
+func _on_card_pressed(i: int) -> void:
+	if card_guard_left > 0.0 or i >= game.card_offer.size():
+		return
+	game.take_card(game.card_offer[i])
+	hud.set_paused(false)                             # emits paused_changed -> _refresh closes the cards

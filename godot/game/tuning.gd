@@ -121,6 +121,25 @@ const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 20.0, &"iron": 45.0, &"sl
 const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
 
 
+# A10 run 6 level-up cards (CHANGE-BRIEF.md §2.6, Revision 7.3). EVERY NUMBER AND CARD BELOW IS A STAND-IN
+# until Rui designs the thresholds and the pool (§13 T1, T2). Endless only, and only in a run the title
+# started. The draw takes the first CARD_OFFER_SIZE cards still available, in this order (no rng, so the
+# Endless spawn sequence is untouched); "requires" names the card that unlocks a second-tier card.
+const CARD_STANDIN_EVERY := 10         # stand-in (T1): an offer every 10 kills
+const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
+const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
+const CARD_STANDIN_MEND := 20.0        # stand-in: gate HP restored, capped at GATE_HP
+const CARD_STANDIN_MEND_2 := 40.0      # stand-in, tier 2 after Mend
+const CARD_STANDIN_BREATHER := 5.0     # stand-in: s added to the next spawn's wait
+const CARD_STANDIN_THICK_GATE := 0.75  # stand-in: gate damage factor (25 % less)
+const CARD_STANDIN_POOL := {
+	&"mend": {"name": "Mend (stand-in)", "text": "Gate +20 HP", "requires": &""},
+	&"breather": {"name": "Breather (stand-in)", "text": "The next enemy comes 5 s later", "requires": &""},
+	&"thick_gate": {"name": "Thick gate (stand-in)", "text": "The gate takes 25 % less damage", "requires": &""},
+	&"mend_2": {"name": "Mend II (stand-in)", "text": "Gate +40 HP", "requires": &"mend"},
+}
+
+
 ## A10 run 4: the Endless spawn interval at elapsed time t (Revision 4.4, Claude's proposal).
 static func endless_interval(t: float) -> float:
 	return maxf(ENDLESS_INTERVAL_MIN, ENDLESS_INTERVAL_START - t / ENDLESS_INTERVAL_DROP)

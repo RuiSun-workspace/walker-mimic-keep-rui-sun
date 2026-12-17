@@ -1,5 +1,9 @@
 extends CanvasLayer
 ## Status line, result banner and pause. Runs while the tree is paused so Esc/P can unpause.
+## A10 run 6: the only writer of get_tree().paused, through set_paused() (Esc/P here; the pause menu and
+## card screen of game/run_menus.gd call it). Esc/P do nothing while a card offer is open.
+
+signal paused_changed(is_paused: bool)
 
 @export var game_path: NodePath = ^".."
 
@@ -30,10 +34,16 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and game.state == Game.State.PLAYING:
-		get_tree().paused = not get_tree().paused
-		_refresh_banner()
+	if event.is_action_pressed("pause") and game.state == Game.State.PLAYING and game.card_offer.is_empty():
+		set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
+
+
+## A10 run 6: the one place the tree is paused or resumed.
+func set_paused(p: bool) -> void:
+	get_tree().paused = p
+	_refresh_banner()
+	paused_changed.emit(p)
 
 
 func _process(delta: float) -> void:
@@ -60,7 +70,9 @@ func _update_save_notice(delta: float) -> void:
 	var st := game.save_store
 	if st != _notice_store:
 		_notice_store = st
-		_notice_seen = 0
+		# A10 run 6: in a run the title started, a load warning is already on the title screen; only
+		# warnings made during this run are shown here. main.tscn alone: unchanged (from 0).
+		_notice_seen = st.warning_count() if st != null and game.menus_enabled else 0
 	if st and st.warning_count() > _notice_seen:
 		_notice_seen = st.warning_count()
 		save_notice.text = st.warning_text()
@@ -85,7 +97,7 @@ func _refresh_banner() -> void:
 			else:
 				banner.text = "The gate fell...\nR / Enter to try again"
 		_:
-			banner.text = "Paused\nEsc / P to resume" if get_tree().paused else ""
+			banner.text = "Paused\nEsc / P to resume" if get_tree().paused and game.card_offer.is_empty() else ""
 
 
 static func _clock(seconds: float) -> String:

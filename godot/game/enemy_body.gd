@@ -56,7 +56,8 @@ func _draw() -> void:
 		&"slime":
 			_draw_slime(pose())
 		&"shield":
-			if _enemy != null and _enemy.is_shield_standing():
+			# A10 run 6: no Scarecrow parent = the enemy card's icon (front/enemy_icon.gd): draw the shield.
+			if _enemy == null or _enemy.is_shield_standing():
 				_draw_shield(pose())
 
 

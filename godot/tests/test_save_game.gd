@@ -220,9 +220,17 @@ func _g3_endless_time() -> void:
 	var first := end_elapsed
 	var t := SaveStore.new(path)
 	t.load_file()
-	_check("G3 an Endless loss saves game.elapsed at state_changed(LOST) exactly as the best time (%.4f s)" % first,
-			end_state == Game.State.LOST and s.write_count() == 2 and t.endless_best_time() == first and first > 0.0,
-			"state %d elapsed %.14f saved %.14f writes %d" % [end_state, first, t.endless_best_time(), s.write_count()])
+	# Revision 8: the file text is the full-precision decimal of game.elapsed at state_changed(LOST); the
+	# store's value is what that text reads back as (equal to the reloaded file, exactly).
+	var want_text := "\"best_time\": %s" % JSON.stringify(first, "", false, true)
+	var file_text := FileAccess.get_file_as_string(path)
+	print("INFO G3 game.elapsed at state_changed(LOST) %.17f, written as %s; store %.17f, reloaded file %.17f" % [
+		first, want_text, s.endless_best_time(), t.endless_best_time()])
+	_check("G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (%.4f s)" % first,
+			end_state == Game.State.LOST and s.write_count() == 2 and file_text.contains(want_text)
+			and s.endless_best_time() == t.endless_best_time() and first > 0.0,
+			"state %d elapsed %.17f store %.17f saved %.17f writes %d" % [end_state, first, s.endless_best_time(),
+			t.endless_best_time(), s.write_count()])
 	var bytes := _bytes(path)
 	_start(Game.Mode.ENDLESS, true, 3)
 	await _until_end(600.0)

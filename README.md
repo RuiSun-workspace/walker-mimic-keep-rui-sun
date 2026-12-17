@@ -28,6 +28,20 @@ Open `godot/project.godot` in Godot 4.7.2 and press F5, or:
 godot --path godot
 ```
 
+Since Assignment 10 run 6 this opens the **title screen** (`res://front/app.tscn`), keyboard only:
+Up / Down choose, Enter / Space confirm, Esc goes back. Level 1 and Level 2 are listed but disabled
+("coming soon") until run 7. Each mode first shows an enemy card (each enemy's icon and one line of
+facts), then starts. In a run started from the title:
+- Esc / P opens the pause menu (Resume, Restart, Settings, Quit to title).
+- The end of a run shows Retry and Title; R still restarts.
+- Endless offers level-up cards every 10 kills. The cards, the threshold and the card icons are
+  **stand-ins** until Rui designs them (CHANGE-BRIEF.md Revision 7.3, §13 T1/T2).
+- Settings has the master volume (saved).
+
+The title shows each encounter's record, the Endless best time and any save-file warning.
+`game/main.tscn` on its own, the previews below and every earlier test have none of these menus
+(Revision 7.1).
+
 The 3D showcase scene (Shield Goblin's wooden shield, used for the material work) is
 `res://showcase/shield_room.tscn`; open it and press F6.
 
@@ -143,6 +157,26 @@ at the bottom of the screen for 10 s. Rules: CHANGE-BRIEF.md §7 and Revision 6.
 A test session (`--script`) saves nothing unless the test injects a path (`Main.use_save_file()`);
 `test_save_file` (60) and `test_save_game` (30/60/144) check every rule, and `test_save_game` also checks
 that the player's real folder is unchanged.
+
+## Menus (Assignment 10 run 6)
+
+**Files.**
+- `godot/front/app.tscn` / `app.gd`: the main scene. It owns the session's one save store and starts
+  `game/main.tscn` with `menus_enabled = true`.
+- `title_screen.gd`, `enemy_card_screen.gd`, `settings_panel.gd`: the title, the enemy card and
+  Settings, the last being the only writer of the Master bus volume.
+- `game/run_menus.tscn` / `run_menus.gd`: the pause menu, the end buttons and the card screen. Main adds
+  them only when `menus_enabled`.
+
+**Routing.**
+- `hud.gd` stays the only writer of `get_tree().paused`.
+- In Godot 4.7.2 a focused Button acts on Space/Enter without marking the event handled. So while one of
+  the run's menus is open, `run_menus.gd` stops those keys after the button has acted. They never also
+  switch the element or restart the run.
+
+**Tests** (each at 30, 60 and 144): `test_front_door` (keyboard path through every screen; every
+control's accessibility name and every focus order is printed; the real save folder is unchanged) and
+`test_cards` (the card flow, the 0.5 s input guard, the stand-in effects, no cards in the encounters).
 
 ## Assets
 

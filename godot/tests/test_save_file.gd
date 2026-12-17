@@ -33,6 +33,7 @@ func _run() -> void:
 	_f8_records()
 	_f9_volume()
 	_f10_level_slots()
+	_f11_memory_is_what_the_file_reads_back()
 	_rm_tree(base)
 	print("RESULT test_save_file: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
@@ -407,3 +408,46 @@ func _f10_level_slots() -> void:
 	_write(path, _v1_with(["records", "level_2", "best_gate_hp"], "\"x\""))
 	var u := SaveStore.new(path)
 	_check("F10 a bad level_2 slot makes the file corrupt", u.load_file() == SaveStore.LoadStatus.CORRUPT)
+
+
+## Revision 8 (run 6): Godot 4.7.2's JSON parser reads some full-precision decimals back as the
+## neighbouring double. Both values were measured in run 6 (test_front_door T6, Endless best at 60 and
+## 30 fps). For each: the value is pinned as one that does not round-trip; after a record, the file text
+## holds JSON.stringify(value, "", false, true) of the recorded value exactly; and the store's value
+## equals what a new store reloads from the file, exactly.
+## The doubles are built as the game builds Endless time, a sum of n physics steps of 1/60 s (103 steps
+## at 60 fps, 105 at 30 fps in run 6). A GDScript literal such as 1.7166666666666655 cannot be used: the
+## script parser reads it to the neighbouring double too (measured, run 6).
+func _f11_memory_is_what_the_file_reads_back() -> void:
+	for want: Array in [[103, "1.7166666666666655"], [105, "1.7499999999999987"]]:
+		var v := 0.0
+		for i in int(want[0]):
+			v += 1.0 / 60.0
+		var txt := JSON.stringify(v, "", false, true)
+		var parsed := float(JSON.parse_string(txt))
+		print("INFO F11 %d steps of 1/60: %.17f, full-precision text %s, which parses back as %.17f" % [want[0], v, txt, parsed])
+		_check("F11 %s (the sum of %d steps) does not round-trip through Godot 4.7.2's JSON (regression pin)" % [want[1], want[0]],
+				txt == want[1] and parsed != v, "text %s parsed %.17f" % [txt, parsed])
+		var dir := _dir("f11_%s" % txt.replace(".", "_"))
+		var s := _store(dir)
+		s.load_file()
+		# Each record's text is read right after its own write. A later write re-serialises the value the
+		# store adopted (Revision 8), so the earlier field's text moves to the read-back decimal (printed).
+		var path := dir.path_join("save.json")
+		var made := s.record_run("endless", false, 0.0, v)
+		var text_endless := FileAccess.get_file_as_string(path)
+		var made_gate := s.record_run("encounter_1", true, v, 90.0)
+		var text := FileAccess.get_file_as_string(path)
+		var later := text.substr(text.find("\"best_time\""), 40).get_slice("\n", 0).strip_edges()
+		var t := _store(dir)
+		t.load_file()
+		print("INFO F11 recorded %.17f: memory %.17f / %.17f, reloaded %.17f / %.17f (Endless / Encounter 1 gate)" % [
+			v, s.endless_best_time(), s.best_gate_hp("encounter_1"), t.endless_best_time(), t.best_gate_hp("encounter_1")])
+		print("INFO F11 Endless text after its own write: \"best_time\": %s; after the next write: %s" % [txt, later])
+		_check("F11 %s: right after each record the file text is the exact full-precision decimal of the recorded value (best_time, then best_gate_hp)" % txt,
+				made and made_gate and text_endless.contains("\"best_time\": %s" % txt) and text.contains("\"best_gate_hp\": %s" % txt))
+		_check("F11 %s: after the write the store's values equal the reloaded file exactly (Revision 8)" % txt,
+				s.endless_best_time() == t.endless_best_time() and s.best_gate_hp("encounter_1") == t.best_gate_hp("encounter_1")
+				and t.last_load_status() == SaveStore.LoadStatus.OK,
+				"memory %.17f/%.17f reload %.17f/%.17f" % [s.endless_best_time(), s.best_gate_hp("encounter_1"),
+				t.endless_best_time(), t.best_gate_hp("encounter_1")])

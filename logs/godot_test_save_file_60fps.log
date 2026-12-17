@@ -6,7 +6,7 @@ INFO JSON number types (parse OK): 1 -> float, 1.5 -> float
 WARNING: Exponent too high
    at: built_in_strtod (core/string/ustring.cpp:2553)
    GDScript backtrace (most recent call first):
-       [0] _measure (res://tests/test_save_file.gd:120)
+       [0] _measure (res://tests/test_save_file.gd:121)
        [1] _run (res://tests/test_save_file.gd:24)
 INFO JSON 1e999: parse OK, value { "big": inf }
 INFO JSON.stringify(61.28333333333333, full_precision) = 61.28333333333333; default = 61.2833333333333
@@ -49,7 +49,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (not JSON): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_02/save.json)
@@ -58,7 +58,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (empty file): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_03/save.json)
@@ -67,7 +67,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (an array, not an object): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_04/save.json)
@@ -76,7 +76,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:132)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (version is a string): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_05/save.json)
@@ -85,7 +85,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:139)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (version 0): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_06/save.json)
@@ -94,7 +94,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:135)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (version 1.5): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_07/save.json)
@@ -103,7 +103,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:132)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (version true): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_08/save.json)
@@ -112,7 +112,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (a slot missing (level_2)): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_09/save.json)
@@ -121,7 +121,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (master_volume missing): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_10/save.json)
@@ -130,7 +130,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (cleared is a string): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_11/save.json)
@@ -139,7 +139,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (best_gate_hp 101): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_12/save.json)
@@ -148,7 +148,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (best_gate_hp -1): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_13/save.json)
@@ -157,14 +157,14 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (best_time -1): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Exponent too high
    at: built_in_strtod (core/string/ustring.cpp:2553)
    GDScript backtrace (most recent call first):
        [0] load_file (res://game/save_store.gd:127)
-       [1] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [1] _f3_corrupt (res://tests/test_save_file.gd:200)
        [2] _run (res://tests/test_save_file.gd:27)
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_14/save.json)
    at: push_warning (core/variant/variant_utility.cpp:1033)
@@ -172,7 +172,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (best_time 1e999): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_15/save.json)
@@ -181,7 +181,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (master_volume 1.5): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_16/save.json)
@@ -190,7 +190,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (an unknown extra key (Revision 6.2)): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_17/save.json)
@@ -199,7 +199,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (cleared false with best 50 (Revision 6.3)): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_18/save.json)
@@ -208,7 +208,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:199)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:200)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 corrupt (cleared true with best 0 (Revision 6.3)): CORRUPT, warned once, defaults, kept byte for byte as save.json.bad; saving works afterwards
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3_old_bad/save.json)
@@ -217,7 +217,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] _f3_corrupt (res://tests/test_save_file.gd:214)
+       [3] _f3_corrupt (res://tests/test_save_file.gd:215)
        [4] _run (res://tests/test_save_file.gd:27)
 PASS F3 an existing save.json.bad is replaced by the newer bad file (Revision 6.4)
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f3b/save.json)
@@ -226,7 +226,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f3b_whole_file_first (res://tests/test_save_file.gd:236)
+       [3] _f3b_whole_file_first (res://tests/test_save_file.gd:237)
        [4] _run (res://tests/test_save_file.gd:28)
 PASS F3b the whole file is checked before live state changes: a bad last field leaves no earlier field loaded
 WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fresh; this session will not save. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f4/save.json)
@@ -235,7 +235,7 @@ WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fre
        [0] _warn (res://game/save_store.gd:223)
        [1] _refuse (res://game/save_store.gd:217)
        [2] load_file (res://game/save_store.gd:137)
-       [3] _f4_newer (res://tests/test_save_file.gd:250)
+       [3] _f4_newer (res://tests/test_save_file.gd:251)
        [4] _run (res://tests/test_save_file.gd:29)
 PASS F4 newer version ({"version": 2, "records": "garbage"}): NEWER, warned once, defaults, no .bad; records stay in memory but the file is never written
 WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fresh; this session will not save. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f4/save.json)
@@ -244,7 +244,7 @@ WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fre
        [0] _warn (res://game/save_store.gd:223)
        [1] _refuse (res://game/save_store.gd:217)
        [2] load_file (res://game/save_store.gd:137)
-       [3] _f4_newer (res://tests/test_save_file.gd:250)
+       [3] _f4_newer (res://tests/test_save_file.gd:251)
        [4] _run (res://tests/test_save_file.gd:29)
 PASS F4 newer version ({"version": 2}): NEWER, warned once, defaults, no .bad; records stay in memory but the file is never written
 WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fresh; this session will not save. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f4/save.json)
@@ -253,7 +253,7 @@ WARNING: Save: The save file is from a newer version of Mimic Keep. Starting fre
        [0] _warn (res://game/save_store.gd:223)
        [1] _refuse (res://game/save_store.gd:217)
        [2] load_file (res://game/save_store.gd:137)
-       [3] _f4_newer (res://tests/test_save_file.gd:250)
+       [3] _f4_newer (res://tests/test_save_file.gd:251)
        [4] _run (res://tests/test_save_file.gd:29)
 PASS F4 newer version ({"version": 3.0, "x": [1]}): NEWER, warned once, defaults, no .bad; records stay in memory but the file is never written
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f5/save.json)
@@ -262,34 +262,34 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:132)
-       [3] _f5_version_required (res://tests/test_save_file.gd:268)
+       [3] _f5_version_required (res://tests/test_save_file.gd:269)
        [4] _run (res://tests/test_save_file.gd:30)
 PASS F5 a file with every v1 field but no "version" is CORRUPT
 WARNING: Save: Your progress could not be saved. It is kept until you close the game. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f6a/no_such_dir/save.json)
    at: push_warning (core/variant/variant_utility.cpp:1033)
    GDScript backtrace (most recent call first):
        [0] _warn (res://game/save_store.gd:223)
-       [1] _write (res://game/save_store.gd:271)
+       [1] _write (res://game/save_store.gd:272)
        [2] record_run (res://game/save_store.gd:245)
-       [3] _f6_unwritable (res://tests/test_save_file.gd:278)
+       [3] _f6_unwritable (res://tests/test_save_file.gd:279)
        [4] _run (res://tests/test_save_file.gd:31)
 PASS F6a unwritable (missing folder): warned once over three failed saves, values kept in memory, nothing created
 WARNING: Save: Your progress could not be saved. It is kept until you close the game. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f6b/save.json)
    at: push_warning (core/variant/variant_utility.cpp:1033)
    GDScript backtrace (most recent call first):
        [0] _warn (res://game/save_store.gd:223)
-       [1] _write (res://game/save_store.gd:271)
+       [1] _write (res://game/save_store.gd:272)
        [2] record_run (res://game/save_store.gd:245)
-       [3] _f6_unwritable (res://tests/test_save_file.gd:297)
+       [3] _f6_unwritable (res://tests/test_save_file.gd:298)
        [4] _run (res://tests/test_save_file.gd:31)
 PASS F6b unwritable (save.json.tmp is a folder): warned once, values in memory, save.json byte for byte unchanged
 WARNING: Save: Your progress could not be saved. It is kept until you close the game. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_file/f6c/save.json)
    at: push_warning (core/variant/variant_utility.cpp:1033)
    GDScript backtrace (most recent call first):
        [0] _warn (res://game/save_store.gd:223)
-       [1] _write (res://game/save_store.gd:271)
+       [1] _write (res://game/save_store.gd:272)
        [2] record_run (res://game/save_store.gd:245)
-       [3] _f6_unwritable (res://tests/test_save_file.gd:311)
+       [3] _f6_unwritable (res://tests/test_save_file.gd:312)
        [4] _run (res://tests/test_save_file.gd:31)
 INFO F6c save.json is a folder: load status 1, saving true, last_write_ok false, warnings ["Your progress could not be saved. It is kept until you close the game."], tmp left false
 PASS F6c unwritable (save.json is a folder): warned once, values in memory, the folder untouched, no .tmp left
@@ -306,7 +306,19 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:142)
-       [3] _f10_level_slots (res://tests/test_save_file.gd:409)
+       [3] _f10_level_slots (res://tests/test_save_file.gd:410)
        [4] _run (res://tests/test_save_file.gd:35)
 PASS F10 a bad level_2 slot makes the file corrupt
-RESULT test_save_file: 38 passed, 0 failed
+INFO F11 103 steps of 1/60: 1.71666666666666550, full-precision text 1.7166666666666655, which parses back as 1.71666666666666570
+PASS F11 1.7166666666666655 (the sum of 103 steps) does not round-trip through Godot 4.7.2's JSON (regression pin)
+INFO F11 recorded 1.71666666666666550: memory 1.71666666666666570 / 1.71666666666666570, reloaded 1.71666666666666570 / 1.71666666666666570 (Endless / Encounter 1 gate)
+INFO F11 Endless text after its own write: "best_time": 1.7166666666666655; after the next write: "best_time": 1.7166666666666657
+PASS F11 1.7166666666666655: right after each record the file text is the exact full-precision decimal of the recorded value (best_time, then best_gate_hp)
+PASS F11 1.7166666666666655: after the write the store's values equal the reloaded file exactly (Revision 8)
+INFO F11 105 steps of 1/60: 1.74999999999999870, full-precision text 1.7499999999999987, which parses back as 1.74999999999999890
+PASS F11 1.7499999999999987 (the sum of 105 steps) does not round-trip through Godot 4.7.2's JSON (regression pin)
+INFO F11 recorded 1.74999999999999870: memory 1.74999999999999890 / 1.74999999999999890, reloaded 1.74999999999999890 / 1.74999999999999890 (Endless / Encounter 1 gate)
+INFO F11 Endless text after its own write: "best_time": 1.7499999999999987; after the next write: "best_time": 1.749999999999999
+PASS F11 1.7499999999999987: right after each record the file text is the exact full-precision decimal of the recorded value (best_time, then best_gate_hp)
+PASS F11 1.7499999999999987: after the write the store's values equal the reloaded file exactly (Revision 8)
+RESULT test_save_file: 44 passed, 0 failed

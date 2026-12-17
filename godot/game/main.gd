@@ -7,6 +7,11 @@ extends Node2D
 ## fixed seed and are won at SURVIVE_TIME; ENDLESS ramps and ends only when the gate falls.
 
 signal state_changed(new_state: State)
+## A10 run 6 (Revision 7.1): only a run the title started listens to these (front/app.gd).
+signal title_requested
+signal settings_requested(return_focus: Control)
+## A10 run 6: card_offer was filled (Endless, menus on); game/run_menus.gd opens the card screen.
+signal card_offered
 
 enum State { PLAYING, WON, LOST }
 ## A10 run 4. Written only by this script, through start_mode(); everyone else only reads it.
@@ -48,6 +53,17 @@ var next_spawn_index := 0          # A9: the spawn order steering breaks ties by
 var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
 var rng := RandomNumberGenerator.new()
 
+## A10 run 6 (Revision 7.1): true only in a run the title started; front/app.gd sets it before add_child.
+## False (the default) = main.tscn on its own and the previews: no pause menu, end buttons or cards, and
+## every line below behaves exactly as before run 6.
+var menus_enabled := false
+## A10 run 6 card state (§2.6, stand-ins of Revision 7.3). Written only by this script (reset(),
+## _offer_cards(), take_card()); the card screen, HUD and tests only read it.
+var card_offer: Array[StringName] = []
+var cards_taken: Array[StringName] = []
+var next_card_kills := Tuning.CARD_STANDIN_EVERY
+var gate_damage_factor := 1.0      # 1.0 unless the stand-in Thick gate card was taken; amount * 1.0 is exact
+
 var _schedule: Array = []          # encounters: [time, kind] in firing order; built in reset()
 var _next_event := 0
 ## A10 run 5: the save file (CHANGE-BRIEF.md §7). Null in a test session unless the test calls
@@ -70,8 +86,13 @@ func _ready() -> void:
 	# --script res://tests/<test>.gd, which makes the SceneTree an instance of the test script; a normal
 	# launch (game, editor, the play previews) has a plain SceneTree. A test session saves nothing unless
 	# the test calls use_save_file() with its own path.
-	if get_tree().get_script() == null:
+	# A10 run 6: a run the title started already holds the session's store (use_save_store()).
+	if _save == null and get_tree().get_script() == null:
 		use_save_file(SaveStore.DEFAULT_PATH)
+	if menus_enabled:                                 # A10 run 6: loaded only here, never by main.tscn alone
+		var menus := (load("res://game/run_menus.tscn") as PackedScene).instantiate()
+		menus.name = "RunMenus"
+		add_child(menus)
 	reset()
 
 
@@ -79,6 +100,68 @@ func _ready() -> void:
 func use_save_file(path: String) -> void:
 	_save = SaveStore.new(path)
 	_save.load_file()
+
+
+## A10 run 6: a run the title started uses the session's one store (front/app.gd owns it), so a file
+## loaded once is not loaded again (a newer file keeps saving off for the whole session, §7). Called
+## before add_child.
+func use_save_store(store: SaveStore) -> void:
+	_save = store
+
+
+## A10 run 6: Quit to title. Freezes the run first, so nothing (no tick, no gate damage, no record) happens
+## between this call and front/app.gd freeing this node; an abandoned run records nothing (§7).
+func quit_to_title() -> void:
+	world.process_mode = Node.PROCESS_MODE_DISABLED
+	process_mode = Node.PROCESS_MODE_DISABLED
+	title_requested.emit()
+
+
+## A10 run 6: the pause menu's Settings button; front/app.gd shows the one Settings panel.
+func request_settings(return_focus: Control) -> void:
+	settings_requested.emit(return_focus)
+
+
+## Cards are offered only in Endless, and only in a run the title started (§2.6, Revision 7.1).
+func cards_enabled() -> bool:
+	return menus_enabled and mode == Mode.ENDLESS
+
+
+## The cards that may be offered now: not taken, and their "requires" card taken (pool order).
+func available_cards() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id: StringName in Tuning.CARD_STANDIN_POOL:
+		var req: StringName = Tuning.CARD_STANDIN_POOL[id]["requires"]
+		if not cards_taken.has(id) and (req == &"" or cards_taken.has(req)):
+			out.append(id)
+	return out
+
+
+func _offer_cards() -> void:
+	next_card_kills += Tuning.CARD_STANDIN_EVERY
+	var avail := available_cards()
+	if avail.is_empty():
+		return
+	card_offer = avail.slice(0, Tuning.CARD_OFFER_SIZE)
+	card_offered.emit()
+
+
+## Applies one offered stand-in card and closes the offer. Returns false if `id` is not on offer.
+func take_card(id: StringName) -> bool:
+	if not card_offer.has(id):
+		return false
+	match id:
+		&"mend":
+			gate_hp = minf(gate_hp + Tuning.CARD_STANDIN_MEND, Tuning.GATE_HP)
+		&"mend_2":
+			gate_hp = minf(gate_hp + Tuning.CARD_STANDIN_MEND_2, Tuning.GATE_HP)
+		&"breather":
+			spawn_timer += Tuning.CARD_STANDIN_BREATHER
+		&"thick_gate":
+			gate_damage_factor = Tuning.CARD_STANDIN_THICK_GATE
+	cards_taken.append(id)
+	card_offer.clear()
+	return true
 
 
 ## The save slot of the current mode ("" = not recorded: the prototype wave).
@@ -114,6 +197,10 @@ func reset() -> void:
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
 	archer.reset_element()
+	card_offer.clear()                 # A10 run 6: a restart clears the card state
+	cards_taken.clear()
+	next_card_kills = Tuning.CARD_STANDIN_EVERY
+	gate_damage_factor = 1.0
 	# A10 run 4: PROTOTYPE and ENDLESS make no rng call here (today's rng sequence is untouched).
 	match mode:
 		Mode.ENCOUNTER_1:
@@ -164,6 +251,11 @@ func spawn_interval() -> float:
 func _physics_process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
+	# A10 run 6: an offer pauses the tree (run_menus.gd) before this tick advances anything.
+	if cards_enabled() and card_offer.is_empty() and kills >= next_card_kills:
+		_offer_cards()
+		if not card_offer.is_empty():
+			return
 	elapsed += delta
 	if has_time_limit() and elapsed >= Tuning.SURVIVE_TIME:
 		_end(State.WON)
@@ -299,7 +391,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_attacking_gate(amount: float) -> void:
 	if state != State.PLAYING or not gate_damage_enabled:
 		return
-	gate_hp = maxf(gate_hp - amount, 0.0)
+	gate_hp = maxf(gate_hp - amount * gate_damage_factor, 0.0)
 	if gate_hp <= 0.0:
 		_end(State.LOST)
 

@@ -1,0 +1,199 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/run_menus.gd" id="1_menus"]
+[ext_resource type="Script" path="res://front/card_icon.gd" id="2_icon"]
+
+[node name="RunMenus" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+script = ExtResource("1_menus")
+
+[node name="Pause" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 520.0
+offset_top = 390.0
+offset_right = 760.0
+offset_bottom = 610.0
+theme_override_constants/separation = 10
+
+[node name="Resume" type="Button" parent="Pause"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Pause"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Restart"
+
+[node name="Settings" type="Button" parent="Pause"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Settings"
+
+[node name="QuitToTitle" type="Button" parent="Pause"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Quit to title"
+
+[node name="End" type="VBoxContainer" parent="."]
+visible = false
+offset_left = 520.0
+offset_top = 390.0
+offset_right = 760.0
+offset_bottom = 500.0
+theme_override_constants/separation = 10
+
+[node name="Retry" type="Button" parent="End"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Retry"
+
+[node name="Title" type="Button" parent="End"]
+custom_minimum_size = Vector2(240, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "Title"
+
+[node name="Cards" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dim" type="ColorRect" parent="Cards"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.06, 0.1, 0.6)
+
+[node name="CardTitle" type="Label" parent="Cards"]
+layout_mode = 0
+offset_left = 240.0
+offset_top = 130.0
+offset_right = 1040.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 34
+text = "Choose a card"
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="Cards"]
+layout_mode = 0
+offset_left = 190.0
+offset_top = 220.0
+offset_right = 1090.0
+offset_bottom = 460.0
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Card0" type="Button" parent="Cards/Row"]
+custom_minimum_size = Vector2(260, 240)
+layout_mode = 2
+
+[node name="Icon" type="Control" parent="Cards/Row/Card0"]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 88.0
+mouse_filter = 2
+script = ExtResource("2_icon")
+
+[node name="Name" type="Label" parent="Cards/Row/Card0"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 104.0
+offset_right = 250.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Cards/Row/Card0"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 146.0
+offset_right = 250.0
+offset_bottom = 226.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Card1" type="Button" parent="Cards/Row"]
+custom_minimum_size = Vector2(260, 240)
+layout_mode = 2
+
+[node name="Icon" type="Control" parent="Cards/Row/Card1"]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 88.0
+mouse_filter = 2
+script = ExtResource("2_icon")
+
+[node name="Name" type="Label" parent="Cards/Row/Card1"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 104.0
+offset_right = 250.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Cards/Row/Card1"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 146.0
+offset_right = 250.0
+offset_bottom = 226.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Card2" type="Button" parent="Cards/Row"]
+custom_minimum_size = Vector2(260, 240)
+layout_mode = 2
+
+[node name="Icon" type="Control" parent="Cards/Row/Card2"]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 24.0
+offset_right = 162.0
+offset_bottom = 88.0
+mouse_filter = 2
+script = ExtResource("2_icon")
+
+[node name="Name" type="Label" parent="Cards/Row/Card2"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 104.0
+offset_right = 250.0
+offset_bottom = 140.0
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+
+[node name="Text" type="Label" parent="Cards/Row/Card2"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 146.0
+offset_right = 250.0
+offset_bottom = 226.0
+theme_override_font_sizes/font_size = 18
+horizontal_alignment = 1
+autowrap_mode = 3

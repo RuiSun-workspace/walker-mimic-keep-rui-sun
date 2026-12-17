@@ -30,3 +30,22 @@ iron's in particular (CHANGE-BRIEF.md §13 T4).
 | Water slime | **stand-in**: a low, wide, translucent teal-blue blob that squashes | `enemy_body.gd`, look `slime` |
 
 - **Author:** Rui Sun (directing) and Claude Code (code). **Date:** 2026-12-17.
+
+## A10 run 6: menu icons drawn at runtime, no PNG
+
+No image file was added. The level-up cards are **stand-ins** (CHANGE-BRIEF.md Revision 7.3), and so are
+their icons: shapes drawn each frame by `godot/front/card_icon.gd` (`_draw()`, flat colours plus a dark
+outline; no text, nothing downloaded, traced or model-generated). Rui designs the real cards and icons
+(§13 T2).
+
+| Card (on screen) | Stand-in icon | Drawn by |
+|---|---|---|
+| Mend (stand-in) | **stand-in**: a green cross | `card_icon.gd`, `mend` |
+| Mend II (stand-in) | **stand-in**: two green crosses | `card_icon.gd`, `mend_2` |
+| Breather (stand-in) | **stand-in**: an hourglass | `card_icon.gd`, `breather` |
+| Thick gate (stand-in) | **stand-in**: a brick wall | `card_icon.gd`, `thick_gate` |
+
+The enemy card's icons (`godot/front/enemy_icon.gd`) reuse existing looks, with no new art: frame 0 of
+`scarecrow_walk.png`, plus `enemy_body.gd`'s stand-in drawing for the shield, iron and the slime.
+
+- **Author:** Rui Sun (directing) and Claude Code (code). **Date:** 2026-12-17.

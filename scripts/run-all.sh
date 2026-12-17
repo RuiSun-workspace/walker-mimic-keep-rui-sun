@@ -33,7 +33,11 @@ test_element_effects:30 test_element_effects:60 test_element_effects:144
 test_modes:30:600 test_modes:60:600 test_modes:144:600
 test_encounter_bots:30:600 test_encounter_bots:60:600 test_encounter_bots:144:600
 test_save_file:60
-test_save_game:30:600 test_save_game:60:600 test_save_game:144:600"
+test_save_game:30:600 test_save_game:60:600 test_save_game:144:600
+test_front_door:30:600 test_front_door:60:600 test_front_door:144:600
+test_cards:30:600 test_cards:60:600 test_cards:144:600"
+# A10 run 6: the front door (front/app.tscn) and the card flow drive real key presses through frames,
+# so both run at 30, 60 and 144.
 # A10 run 5: test_save_file drives SaveStore directly (no frames), so it runs at 60 only;
 # test_save_game plays main.tscn, so it runs at 30, 60 and 144.
 # A10 run 4: an optional third field is the timeout in seconds passed to run-test.sh (default 120).

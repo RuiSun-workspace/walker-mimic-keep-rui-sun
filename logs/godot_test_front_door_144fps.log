@@ -1,0 +1,193 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO user:// is C:/Users/18500/Desktop/7270/Assignment5/scratch-home/Godot/app_userdata/Mimic Keep; the real folder is C:/Users/18500/AppData/Roaming/Godot/app_userdata/Mimic Keep
+PASS user:// is not the player's real folder (the scratch backstop is active)
+INFO real folder at start: 91 files
+FIXTURE key presses as printed; save files under C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_front_door
+PASS S0 in a test session the title opens no save file (save_store null)
+PASS S0 the injected save path loads (missing file: defaults)
+---- T1 title: open, names, focus order, Esc ----
+PASS T1 the title is open and Encounter 1 has focus (grab_focus on open)
+A11Y title control Control Root "Title screen"
+A11Y title control ColorRect Backdrop "Title backdrop"
+A11Y title control Label GameTitle "Mimic Keep"
+A11Y title control Label Subtitle "Defend Mimi from the castle wall"
+A11Y title layout VBoxContainer Menu ""
+A11Y title layout HBoxContainer Level1Row ""
+A11Y title control Button Level1 "Level 1, coming soon, not available yet"
+A11Y title layout HBoxContainer Level2Row ""
+A11Y title control Button Level2 "Level 2, coming soon, not available yet"
+A11Y title layout HBoxContainer Encounter1Row ""
+A11Y title control Button Encounter1 "Encounter 1: the fast enemy"
+A11Y title control Label Encounter1Record "Encounter 1 record"
+A11Y title layout HBoxContainer Encounter2Row ""
+A11Y title control Button Encounter2 "Encounter 2: who first"
+A11Y title control Label Encounter2Record "Encounter 2 record"
+A11Y title layout HBoxContainer EndlessRow ""
+A11Y title control Button Endless "Endless"
+A11Y title control Label EndlessRecord "Endless best time"
+A11Y title layout HBoxContainer SettingsRow ""
+A11Y title control Button Settings "Settings"
+A11Y title layout HBoxContainer QuitRow ""
+A11Y title control Button Quit "Quit the game"
+A11Y title control Label Hint "Controls"
+A11Y title control Label SaveWarning "Save file notice"
+PASS T1 every control on the title has an accessibility_name
+PASS T1 Level 1 and Level 2 are shown disabled and cannot take focus (coming soon until run 7)
+FOCUS title: Encounter1, Down x5 -> ["Encounter2", "Endless", "Settings", "Quit", "Encounter1"]
+PASS T1 Down walks Encounter 2, Endless, Settings, Quit and wraps to Encounter 1 (Levels skipped)
+FOCUS title: Encounter1, Up x2 -> ["Quit", "Settings"]
+PASS T1 Up goes the other way (Quit, Settings)
+PASS T1 empty save: Not cleared yet x2, No best time yet, no warning
+PASS T1 Esc on the title does nothing (Revision 7.3)
+---- T2 enemy card and Space: Space on Encounter 1, Down x2, Esc, Enter, Space on Start, Space in play ----
+INFO ui_accept events: ["Enter", "Kp Enter", "Space"]
+PASS T2 Godot's built-in ui_accept includes Space (so a focused button takes it, §2.1)
+PASS T2 Space on Encounter 1 opens its enemy card, Start has focus
+CARD scarecrow: icon scarecrow, "Scarecrow", "Straw. Catches fire."
+CARD slime: icon slime, "Water slime", "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
+PASS T2 Encounter 1's card lists the scarecrow and the slime with Revision 7.2's lines and their icons
+A11Y enemy_card_e1 control Control Root "Enemy card"
+A11Y enemy_card_e1 control ColorRect Backdrop "Enemy card backdrop"
+A11Y enemy_card_e1 control Label Heading "Encounter 1: the fast enemy"
+A11Y enemy_card_e1 control Label Sub "Enemies in this mode"
+A11Y enemy_card_e1 layout VBoxContainer Rows ""
+A11Y enemy_card_e1 layout HBoxContainer Row_scarecrow ""
+A11Y enemy_card_e1 control Control Icon "Scarecrow icon"
+A11Y enemy_card_e1 layout VBoxContainer Text ""
+A11Y enemy_card_e1 control Label Name "Scarecrow"
+A11Y enemy_card_e1 control Label Fact "Straw. Catches fire."
+A11Y enemy_card_e1 layout HBoxContainer Row_slime ""
+A11Y enemy_card_e1 control Control Icon "Water slime icon"
+A11Y enemy_card_e1 layout VBoxContainer Text ""
+A11Y enemy_card_e1 control Label Name "Water slime"
+A11Y enemy_card_e1 control Label Fact "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
+A11Y enemy_card_e1 layout VBoxContainer Buttons ""
+A11Y enemy_card_e1 control Button Start "Start"
+A11Y enemy_card_e1 control Button Back "Back to the title"
+PASS T2 every control on the enemy card has an accessibility_name
+FOCUS enemy card: Start, Down x2 -> ["Back", "Start"]
+PASS T2 enemy card focus order Start, Back (wraps)
+PASS T2 Esc on the enemy card goes back to the title, focus on the button that opened it
+PASS T2 Enter on Encounter 1 opens the card again
+PASS T2 Space on Start starts Encounter 1 (PLAYING), nothing has focus, and the element is still fire
+PASS T2 the run uses the session's store (one store per session, §7)
+PASS T2 in play, with nothing focused, Space switches the element (lightning)
+---- T3 pause menu: wait for the first scarecrow, ice it (hit), P, Down x4, wait 120 ticks, Space; Esc, Esc ----
+PASS T3 P pauses and opens the pause menu with Resume focused
+A11Y pause layout VBoxContainer Pause "Pause menu"
+A11Y pause control Button Resume "Resume"
+A11Y pause control Button Restart "Restart the run"
+A11Y pause control Button Settings "Settings"
+A11Y pause control Button QuitToTitle "Quit to title"
+PASS T3 every control on the pause menu has an accessibility_name
+FOCUS pause: Resume, Down x4 -> ["Restart", "Settings", "QuitToTitle", "Resume"]
+PASS T3 pause focus order Resume, Restart, Settings, Quit to title (wraps)
+PASS T3 120 ticks paused: elapsed, the scarecrow's position, HP and chill time do not change (§10.5 #3)
+PASS T3 Space on Resume resumes, closes the menu, drops focus, and does not switch the element (still lightning)
+PASS T3 the chill runs again after the resume
+PASS T3 Esc pauses, and Esc on the pause menu resumes
+---- T4 settings from pause: P, Down x2, Enter, Down x2, Left x2, Esc; Enter, P; Enter, Down, Enter; Up, Enter ----
+PASS T4 Settings from the pause menu opens the panel over the paused run, slider focused
+A11Y settings control Control Root "Settings"
+A11Y settings control ColorRect Dim "Settings backdrop"
+A11Y settings control ColorRect Panel "Settings panel"
+A11Y settings control Label SettingsTitle "Settings"
+A11Y settings control Label VolumeName "Master volume"
+A11Y settings control Label VolumeValue "Master volume value"
+A11Y settings control HSlider MasterVolume "Master volume, 0 to 100 percent"
+A11Y settings control Button Back "Back"
+PASS T4 every control on Settings has an accessibility_name
+FOCUS settings: MasterVolume, Down x2 -> ["Back", "MasterVolume"]
+PASS T4 settings focus order MasterVolume, Back (wraps)
+INFO volume after Left x2: store 0.90000000000000002, slider 0.90000000000000002, Master bus -0.915150 dB (linear_to_db(0.9) = -0.915150), writes 0 -> 2
+PASS T4 Left x2 sets the volume to 0.9: two slider steps, two writes (Revision 7.3), file reloads equal
+PASS T4 the Master bus volume follows: linear_to_db(0.9) within 0.001 dB, not muted
+PASS T4 Esc closes Settings only: still paused, pause menu open, focus back on its Settings button
+PASS T4 P on Settings closes it and does not resume the run
+PASS T4 Back with no change closes Settings and writes nothing
+PASS T4 Restart from the pause menu: a fresh Encounter 1, unpaused, nothing saved (§7)
+---- T5 quit to title mid-fight: wait for a scarecrow and an arrow, ice it, P, Down x3, Enter ----
+INFO before quitting: 1 enemies, 1 arrows, elapsed 1.300 s, chilled true
+PASS (setup) Quit to title is focused
+PASS T5 Quit to title shows the title (Encounter 1 focused), unpaused, no game
+PASS T5 the run is gone: Main, every enemy, arrow and effect freed, the enemies group empty, statuses gone with them
+PASS T5 an abandoned run records nothing (no write, file unchanged)
+---- T6 Endless: Down x2, Enter, Space on Start; FIXTURE spawning off, archer disabled, 12 scarecrows at the wall ----
+CARD scarecrow: icon scarecrow, "Scarecrow", "Straw. Catches fire."
+CARD shield: icon shield, "Wooden-shield scarecrow", "Its shield stops arrows until the shield burns away."
+CARD iron: icon iron, "Iron", "Fire and plain arrows barely hurt it. Lightning runs through it."
+CARD slime: icon slime, "Water slime", "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
+PASS T6 Endless's card lists all four enemies with Revision 7.2's lines
+A11Y enemy_card_endless control Control Root "Enemy card"
+A11Y enemy_card_endless control ColorRect Backdrop "Enemy card backdrop"
+A11Y enemy_card_endless control Label Heading "Endless"
+A11Y enemy_card_endless control Label Sub "Enemies in this mode"
+A11Y enemy_card_endless layout VBoxContainer Rows ""
+A11Y enemy_card_endless layout HBoxContainer Row_scarecrow ""
+A11Y enemy_card_endless control Control Icon "Scarecrow icon"
+A11Y enemy_card_endless layout VBoxContainer Text ""
+A11Y enemy_card_endless control Label Name "Scarecrow"
+A11Y enemy_card_endless control Label Fact "Straw. Catches fire."
+A11Y enemy_card_endless layout HBoxContainer Row_shield ""
+A11Y enemy_card_endless control Control Icon "Wooden-shield scarecrow icon"
+A11Y enemy_card_endless layout VBoxContainer Text ""
+A11Y enemy_card_endless control Label Name "Wooden-shield scarecrow"
+A11Y enemy_card_endless control Label Fact "Its shield stops arrows until the shield burns away."
+A11Y enemy_card_endless layout HBoxContainer Row_iron ""
+A11Y enemy_card_endless control Control Icon "Iron icon"
+A11Y enemy_card_endless layout VBoxContainer Text ""
+A11Y enemy_card_endless control Label Name "Iron"
+A11Y enemy_card_endless control Label Fact "Fire and plain arrows barely hurt it. Lightning runs through it."
+A11Y enemy_card_endless layout HBoxContainer Row_slime ""
+A11Y enemy_card_endless control Control Icon "Water slime icon"
+A11Y enemy_card_endless layout VBoxContainer Text ""
+A11Y enemy_card_endless control Label Name "Water slime"
+A11Y enemy_card_endless control Label Fact "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
+A11Y enemy_card_endless layout VBoxContainer Buttons ""
+A11Y enemy_card_endless control Button Start "Start"
+A11Y enemy_card_endless control Button Back "Back to the title"
+PASS T6 every control on the Endless enemy card has an accessibility_name
+PASS T6 Space on Start starts Endless
+PASS T6 the loss opens the end-of-run menu with Retry focused
+A11Y end layout VBoxContainer End "End of run menu"
+A11Y end control Button Retry "Retry"
+A11Y end control Button Title "Back to the title"
+PASS T6 every control on the end menu has an accessibility_name
+FOCUS end: Retry, Down x2 -> ["Title", "Retry"]
+PASS T6 end focus order Retry, Title (wraps)
+PASS T6 Esc on the end screen does nothing (Revision 7.3)
+INFO first loss: game.elapsed 1.69999999999999880, written as "best_time": 1.6999999999999988; store 1.69999999999999880, reloaded file 1.69999999999999880
+PASS T6 the Endless loss saved its time (1.7000 s): the file holds its full-precision decimal, the store equals the reloaded file
+PASS T6 Space on Retry restarts Endless on fire, menu closed, nothing focused
+INFO second loss: state 2, screen end, focus Retry
+INFO after Down: focus Title
+INFO Endless runs: 1.7000 s, 1.7000 s; title says "Best 0:01"
+PASS T6 Enter on Title from the end menu shows the title with the session's Endless best (0:01)
+INFO Endless best: runs 1.69999999999999880 / 1.69999999999999880; written as "best_time": 1.6999999999999988; store 1.69999999999999880; reloads as 1.69999999999999880
+PASS T6 the store's Endless best equals the reloaded save file exactly, and the file holds a run's full-precision decimal (Revision 8)
+---- T7 settings from the title: Down x3, Enter, Right, Esc ----
+PASS T7 Settings from the title opens the panel, slider focused, showing the saved 0.9
+PASS T7 Right saves 0.95 (one write), Esc returns to the title with Settings focused
+---- T8 title records from an injected file, then a damaged file's warning ----
+INFO title records: "Cleared, best gate 62 / 100" / "Not cleared yet" / "Best 1:23", warning ""
+PASS T8 the title shows each record: Encounter 1 cleared with best gate 62 / 100, Encounter 2 not cleared, Endless best 1:23
+PASS T8 loading a file applies its saved volume to the Master bus (0.5)
+WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_front_door/damaged/save.json)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://game/save_store.gd:223)
+       [1] _corrupt (res://game/save_store.gd:206)
+       [2] load_file (res://game/save_store.gd:128)
+       [3] use_save_file (res://front/app.gd:50)
+       [4] _title_records_and_warning (res://tests/test_front_door.gd:529)
+       [5] _run (res://tests/test_front_door.gd:64)
+       [6] _settings_from_title (res://tests/test_front_door.gd:497)
+       [7] _order (res://tests/test_front_door.gd:124)
+       [8] _press (res://tests/test_front_door.gd:100)
+       [9] _frames (res://tests/test_front_door.gd:105)
+INFO title warning: "The save file was damaged and has been kept as save.json.bad. Starting fresh."
+PASS T8 a damaged save file's warning is shown on the title (and the records fall back to defaults)
+PASS T9 no menu or HUD script calls draw_string (9 files read)
+PASS the player's real folder is unchanged from start to end (91 files: path, size, SHA-256)
+RESULT test_front_door: 58 passed, 0 failed
