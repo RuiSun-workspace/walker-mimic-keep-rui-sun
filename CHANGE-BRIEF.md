@@ -396,4 +396,21 @@ file of §7 is a change, recorded in FRICTIONAL.md.
 
 ## Revisions
 
-(none yet)
+### Revision 1 — 2026-12-16, after the run-1 plan (Rui's answers to the plan's Q1–Q4)
+
+The run-1 planning session (`sessions/a10/session-1-plan.md`) asked four questions the brief did not
+settle. Rui's answers change §2.3 as follows; the text above is kept as written.
+
+1. **Fire on chilled is +15, not +25** (Rui). With +25, ice then fire dealt 10 + 35 = 45 and killed a
+   fresh 40 HP scarecrow in two arrows every time; with +15 the pair deals 35 and a third arrow is
+   needed. On iron the reaction is reduced like physical damage (O2): 15 × 0.2 = 3, so ice then fire
+   on iron is 2 + 2 + 3 = 7 per pair against lightning's 22 per arrow.
+2. **Ice puts out a burning straw scarecrow too** (Rui), the same rule as for the wooden shield: an ice
+   hit on a burning enemy ends Burning, then chills it. Burning and Chilled therefore never exist on
+   one enemy at the same time, so the plan's Q3 (fire on a chilled enemy that is already burning) cannot
+   happen.
+3. **Chill slows through the A9 force limit** (Rui): the status halves the enemy's maximum speed, and
+   steering brings the speed down at the existing limit of 2 px/s per tick, about 0.2 s from 45 to 22.5
+   (and back up when the chill ends). The A9 rule that velocity changes by at most 2 px/s per tick stays
+   true for every enemy, with no exception for status changes.
+4. Frame-counted tests run at 30, 60 and 144 fps (§4), as the plan proposed.

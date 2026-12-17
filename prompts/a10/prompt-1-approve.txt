@@ -1,0 +1,31 @@
+Approved, with Rui's answers to your questions. They are now CHANGE-BRIEF.md
+"Revision 1 — 2026-12-16"; read it before you start.
+
+- Q1: (a), the ramp. Seek and combine use the chilled cap; steer() keeps
+  the force limit, so speed falls about 2 px/s per tick to 22.5 and rises
+  again when the chill ends. Your bounds-based test wording is accepted.
+- Q2: ice puts out a burning straw scarecrow: an ice hit on a burning
+  enemy ends Burning (burn_time_left 0, burning_ended emitted once), then
+  chills it. So the "fire, ice" cell is HP 20, not burning, chilled 3 s.
+- Q3: cannot happen after Q2 (a chilled enemy is never burning). Assert
+  that instead.
+- Q4: the reaction is +15, not +25 (FIRE_ON_CHILL_DAMAGE := 15.0). The
+  "ice, fire" cell is 40 - 10 - 25 = HP 5, alive, not burning, not chilled.
+- Q5: 30/60/144 for every frame-counted test.
+
+Other notes on your plan:
+- Logs are tracked in git, so use `git diff --stat -- logs/` and
+  `git diff -- logs/<file>` to compare logs instead of copying them;
+  explain every changed line.
+- Probe accessibility_name inside one of your new tests (print what
+  ClassDB says), since you can only run Godot through run-test.sh.
+- Keep the README edit to the Controls row and the three rule lines.
+- Write the summary with `./scripts/run-all.sh evidence/a10-run1/summary.txt`
+  after adding your three suites to the game list.
+
+Implement only this task. Run ./scripts/run-all.sh and paste its full
+output, plus the real output of each new suite at 30, 60 and 144. A run is
+clean only if every test exits 0 and its log has no "SCRIPT ERROR",
+"SHADER ERROR" or "Failed loading resource" lines; list any other "ERROR:"
+line and say what it means. Then write HANDOFF.md as CLAUDE.md says.
+Do not open a Godot window. Do not commit.
