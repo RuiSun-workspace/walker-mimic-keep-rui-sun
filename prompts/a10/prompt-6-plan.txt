@@ -1,0 +1,95 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is run 5's. This
+  planning run may only read: use evidence/a10-run5/summary-claude-rerun.txt
+  (69 rows, all as expected; Claude, commit 14a1a25) as today's result.
+  Say what you would run. CLAUDE.md "Checks": Godot is started only
+  through ./scripts/run-all.sh, ./scripts/run-one.sh and
+  ./scripts/import.sh (scratch user:// folder), never run-test.sh or
+  godot directly.
+
+- The brief's Revisions section overrides the original text above it.
+
+- <one task from my brief> = CHANGE-BRIEF.md §12 run 6, "Front door and
+  card screen" (§2.7 menus, §2.5 enemy card, §2.6 card flow):
+  title screen, pause menu, end-of-run screen, settings (master
+  volume), the enemy fact card shown before each mode, and the
+  level-up card screen's flow. NOT in this run: the card pool's real
+  content and its thresholds (§13 T1/T2, Rui decides after this run;
+  use a clearly labelled stand-in pool and threshold, see 5 below),
+  Level 1 and Level 2 content (§13 T6), the HUD disk/ring/bar, the font
+  (§13 T5), sound, the export preset.
+
+- Also cover in the plan:
+  1. Scene structure: a new title scene as run/main_scene, while
+     game/main.tscn keeps working unchanged for every earlier test (no
+     mode set = today's prototype wave). How the title starts a mode
+     (Main.start_mode) and how Main returns to the title. What the
+     play previews and enemy_playground become (keep, or remove; they
+     are excluded from the export anyway).
+  2. Every screen's controls as a list (Button / Label / HSlider ...),
+     each with its accessibility_name, the control that grabs focus
+     when the screen opens (grab_focus.call_deferred()), the focus
+     order, and Esc (back). Keyboard only: up/down (and left/right on
+     the card row), Enter/Space confirm. No menu text drawn with
+     draw_string. Level 1 and Level 2 exist only as disabled or
+     "coming soon" entries until run 7 (say which and why), so the
+     title's layout does not change later.
+  3. The title shows the saved records (each encounter cleared and best
+     gate HP, Endless best time) and the save warning (run 5's
+     warning_text, today on the HUD for 10 s); this is what Rui's
+     HUMAN CHECK "quit, relaunch, confirm" will look at.
+  4. Space: in gameplay it switches the element (element_next); on a
+     menu or card screen Godot's ui_accept also includes Space. Brief
+     §10.5 #1 predicts a card confirm could also switch the element.
+     Say exactly how input is routed so one key press does one thing,
+     and how a test proves it with real key events. Same for Esc
+     (pause) and R/Enter (restart): today hud.gd pauses on "pause" and
+     main.gd restarts on "restart"; say what the new screens replace.
+  5. The card flow of §2.6 with a stand-in: kills reach a threshold ->
+     the tree pauses -> three cards, A/D or left/right move, Enter or
+     Space confirms -> play resumes. Propose the smallest stand-in pool
+     (for example three obviously temporary cards with simple effects
+     that already exist as numbers in tuning.gd) and a stand-in
+     threshold, both marked as stand-ins for Rui's T1/T2. No cards in
+     the encounters (§2.6). Say whether Endless only, and what the
+     card state is on restart and on return to the title.
+  6. Settings: master volume 0-1 saved through SaveStore.set_master_volume
+     and applied to AudioServer's Master bus (there is no audio yet, so
+     say how a test proves the bus volume changed). Saved only when the
+     value changes (§7).
+  7. Pause: what keeps running and what stops (statuses, timers,
+     steering, effects), Restart and Quit to title from the pause menu,
+     and that a run abandoned from the pause menu records nothing.
+  8. Tests, their rates, each assertion mapped to a brief rule: focus on
+     open for every screen, every control named, keyboard-only path
+     title -> encounter -> pause -> resume -> quit to title -> endless
+     -> lose -> end screen -> retry / title, Space routing, card flow,
+     volume save. Real key events only (InputEventKey through
+     Input.parse_input_event), as test_element_input does.
+  9. Claude's §6 audit has a NOT TESTED line, "return to the title in
+     the middle of a fight", to rerun once the title exists; say what
+     the audit needs from your design (it reads only public state).
+  10. Which earlier logs could change (the main scene setting, new
+      nodes), and how every earlier count is shown unchanged (69 rows).
+  11. Anything ambiguous or contradicting the code; ask instead of
+      choosing.

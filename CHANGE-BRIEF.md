@@ -537,3 +537,21 @@ suggested"; Claude answers these details the same way, with the plan's recommend
     APPDATA, and the build session may start Godot only through `run-all.sh`, `run-one.sh` and
     `import.sh`, never `run-test.sh` or `godot` directly, so the session itself cannot touch the real
     folder.
+
+### Revision 7 — 2026-12-17, after the run-6 plan (`sessions/a10/session-6-plan.md`)
+
+1. **Menus only when the game is launched from the title** (Rui, plan Q1). The new main scene is the
+   title (`front/app.tscn`); the pause menu, end-of-run buttons and card screen exist only in a run the
+   title started. `game/main.tscn` on its own and the play previews behave exactly as before, so no
+   earlier test changes.
+2. **Enemy fact card lines** (Rui chose the plan's drafts plus the element facts; facts, not tactics):
+   - Scarecrow: "Straw. Catches fire."
+   - Wooden-shield scarecrow: "Its shield stops arrows until the shield burns away."
+   - Iron: "Fire and plain arrows barely hurt it. Lightning runs through it."
+   - Water slime: "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
+3. Accepted as the plan proposed (Claude): input on a newly opened card screen is ignored for 0.5 s so a
+   Space meant for the game cannot pick a card (Q2); Esc does nothing on the title and the end screen
+   (Q4); the stand-in card threshold is every 10 kills and the stand-in pool is Mend (gate +20),
+   Breather (next spawn 5 s later), Thick gate (25 % less gate damage) and Mend II (gate +40, after
+   Mend), all labelled stand-ins until Rui designs T1/T2 (Q5); the volume is saved on every slider step
+   that changes it (Q6).

@@ -1,0 +1,31 @@
+Approved. Read CHANGE-BRIEF.md "Revision 7 — 2026-12-17" first.
+
+- Q1: menus only when launched from the title, as you proposed.
+- Q2: yes, ignore card-screen input for 0.5 s after it opens; test it
+  (a Space within 0.5 s takes no card; one after 0.5 s takes one).
+- Q3: use the four fact lines in Revision 7.2 exactly.
+- Q4: Esc does nothing on the title and the end screen.
+- Q5: your stand-in threshold and pool; every stand-in card's name ends
+  in "(stand-in)" on screen, and its icon is marked stand-in in
+  ATTRIBUTION.md if it is a new image.
+- Q6: write on every slider step that changes the value.
+
+Notes:
+- Your start-of-run rule is right: run ./scripts/run-all.sh first and
+  edit nothing until it has finished. In run 5 the opening run-all was
+  still running while main.gd was edited; do not repeat that.
+- Start Godot only through ./scripts/run-all.sh, ./scripts/run-one.sh
+  and ./scripts/import.sh (CLAUDE.md). The template's run-test.sh line is
+  superseded by CLAUDE.md, as you said.
+- Print in test_front_door the focus order of every screen and each
+  control's accessibility_name, so the log is the evidence for the
+  "controls carry accessible names" rule.
+- Logs are tracked: compare with `git diff --stat -- logs/` and explain
+  every changed line (the test_encounter_bots wall-clock line is known).
+
+Implement only this task. Run ./scripts/run-all.sh evidence/a10-run6/summary.txt
+and paste its full output, plus the real output of each new suite at its
+rates. A run is clean only if every test exits 0 and its log has no
+"SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines; list
+any other "ERROR:" line and say what it means. Then write HANDOFF.md as
+CLAUDE.md says. Do not open a Godot window. Do not commit.
