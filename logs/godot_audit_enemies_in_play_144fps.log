@@ -1,0 +1,432 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.016667 s; force limit 2.0000 px/s per tick; 60 s per run; seeds [1, 2, 3, 4, 5, 6, 7, 8]; table [&"scarecrow", &"scarecrow", &"shield", &"iron", &"slime"]
+---- fire seed 1: 60 s, most enemies alive at once 22, kills 2 ----
+MEASURED fire seed 1 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.0965; |dv| spikes 0; closest to an edge 86.8 px
+MEASURED fire seed 1 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 61.5 px
+MEASURED fire seed 1 iron: max |v| - top +0.0000 px/s; max |dv| 0.2331; |dv| spikes 0; closest to an edge 146.4 px
+MEASURED fire seed 1 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 364.3 px
+MEASURED fire seed 1 closest walking pair iron|iron: 173.66 px
+MEASURED fire seed 1 closest walking pair iron|scarecrow: 44.30 px
+MEASURED fire seed 1 closest walking pair iron|shield: 226.85 px
+MEASURED fire seed 1 closest walking pair iron|slime: 97.83 px
+MEASURED fire seed 1 closest walking pair scarecrow|scarecrow: 168.54 px
+MEASURED fire seed 1 closest walking pair scarecrow|shield: 168.87 px
+MEASURED fire seed 1 closest walking pair scarecrow|slime: 73.42 px
+MEASURED fire seed 1 closest walking pair shield|shield: 1232.34 px
+MEASURED fire seed 1 closest walking pair shield|slime: 359.74 px
+MEASURED fire seed 1 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 1 ticks with a walking pair closer than 28 px: 44 of 3600 (1.2 %); with both on screen 2; by pair { "slime|slime": 88 }
+MEASURED fire seed 1 slimes: 6 spawned, 6 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 1 shots 98; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 2: 60 s, most enemies alive at once 17, kills 9 ----
+MEASURED fire seed 2 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.2012; |dv| spikes 0; closest to an edge 142.2 px
+MEASURED fire seed 2 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 89.7 px
+MEASURED fire seed 2 iron: max |v| - top +0.0000 px/s; max |dv| 1.0393; |dv| spikes 0; closest to an edge 240.4 px
+MEASURED fire seed 2 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 260.5 px
+MEASURED fire seed 2 closest walking pair iron|iron: 235.83 px
+MEASURED fire seed 2 closest walking pair iron|scarecrow: 43.63 px
+MEASURED fire seed 2 closest walking pair iron|shield: 267.00 px
+MEASURED fire seed 2 closest walking pair iron|slime: 25.27 px
+MEASURED fire seed 2 closest walking pair scarecrow|scarecrow: 244.12 px
+MEASURED fire seed 2 closest walking pair scarecrow|shield: 123.11 px
+MEASURED fire seed 2 closest walking pair scarecrow|slime: 88.47 px
+MEASURED fire seed 2 closest walking pair shield|shield: 408.27 px
+MEASURED fire seed 2 closest walking pair shield|slime: 149.86 px
+MEASURED fire seed 2 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 2 ticks with a walking pair closer than 28 px: 80 of 3600 (2.2 %); with both on screen 17; by pair { "slime|slime": 132, "iron|slime": 14 }
+MEASURED fire seed 2 slimes: 9 spawned, 5 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 2 shots 94; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 3: 60 s, most enemies alive at once 16, kills 10 ----
+MEASURED fire seed 3 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 224.8 px
+MEASURED fire seed 3 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 79.6 px
+MEASURED fire seed 3 iron: none spawned
+MEASURED fire seed 3 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 222.3 px
+MEASURED fire seed 3 closest walking pair scarecrow|scarecrow: 127.53 px
+MEASURED fire seed 3 closest walking pair scarecrow|shield: 118.48 px
+MEASURED fire seed 3 closest walking pair scarecrow|slime: 157.56 px
+MEASURED fire seed 3 closest walking pair shield|shield: 401.95 px
+MEASURED fire seed 3 closest walking pair shield|slime: 320.43 px
+MEASURED fire seed 3 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 3 ticks with a walking pair closer than 28 px: 110 of 3600 (3.1 %); with both on screen 5; by pair { "slime|slime": 220 }
+MEASURED fire seed 3 slimes: 15 spawned, 9 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 3 shots 72; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 4: 60 s, most enemies alive at once 19, kills 6 ----
+MEASURED fire seed 4 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 42.0 px
+MEASURED fire seed 4 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 77.7 px
+MEASURED fire seed 4 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 77.6 px
+MEASURED fire seed 4 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 474.9 px
+MEASURED fire seed 4 closest walking pair iron|iron: 164.54 px
+MEASURED fire seed 4 closest walking pair iron|scarecrow: 111.97 px
+MEASURED fire seed 4 closest walking pair iron|shield: 388.54 px
+MEASURED fire seed 4 closest walking pair iron|slime: 42.07 px
+MEASURED fire seed 4 closest walking pair scarecrow|scarecrow: 99.25 px
+MEASURED fire seed 4 closest walking pair scarecrow|shield: 312.70 px
+MEASURED fire seed 4 closest walking pair scarecrow|slime: 48.40 px
+MEASURED fire seed 4 closest walking pair shield|slime: 403.33 px
+MEASURED fire seed 4 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 4 ticks with a walking pair closer than 28 px: 66 of 3600 (1.8 %); with both on screen 3; by pair { "slime|slime": 132 }
+MEASURED fire seed 4 slimes: 9 spawned, 9 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 4 shots 92; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 5: 60 s, most enemies alive at once 18, kills 7 ----
+MEASURED fire seed 5 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.9963; |dv| spikes 0; closest to an edge 114.5 px
+MEASURED fire seed 5 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 247.8 px
+MEASURED fire seed 5 iron: max |v| - top +0.0000 px/s; max |dv| 0.5357; |dv| spikes 0; closest to an edge 225.9 px
+MEASURED fire seed 5 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 75.6 px
+MEASURED fire seed 5 closest walking pair iron|iron: 176.40 px
+MEASURED fire seed 5 closest walking pair iron|scarecrow: 41.83 px
+MEASURED fire seed 5 closest walking pair iron|shield: 52.45 px
+MEASURED fire seed 5 closest walking pair iron|slime: 36.20 px
+MEASURED fire seed 5 closest walking pair scarecrow|scarecrow: 156.96 px
+MEASURED fire seed 5 closest walking pair scarecrow|shield: 218.45 px
+MEASURED fire seed 5 closest walking pair scarecrow|slime: 195.25 px
+MEASURED fire seed 5 closest walking pair shield|shield: 473.75 px
+MEASURED fire seed 5 closest walking pair shield|slime: 296.64 px
+MEASURED fire seed 5 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 5 ticks with a walking pair closer than 28 px: 86 of 3600 (2.4 %); with both on screen 23; by pair { "slime|slime": 156 }
+MEASURED fire seed 5 slimes: 9 spawned, 6 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 5 shots 97; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 6: 60 s, most enemies alive at once 16, kills 9 ----
+MEASURED fire seed 6 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.8611; |dv| spikes 0; closest to an edge 64.5 px
+MEASURED fire seed 6 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 362.7 px
+MEASURED fire seed 6 iron: max |v| - top +0.0000 px/s; max |dv| 0.8034; |dv| spikes 0; closest to an edge 108.2 px
+MEASURED fire seed 6 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 174.3 px
+MEASURED fire seed 6 closest walking pair iron|iron: 991.43 px
+MEASURED fire seed 6 closest walking pair iron|scarecrow: 285.62 px
+MEASURED fire seed 6 closest walking pair iron|shield: 196.48 px
+MEASURED fire seed 6 closest walking pair iron|slime: 45.77 px
+MEASURED fire seed 6 closest walking pair scarecrow|scarecrow: 416.25 px
+MEASURED fire seed 6 closest walking pair scarecrow|shield: 189.57 px
+MEASURED fire seed 6 closest walking pair scarecrow|slime: 95.54 px
+MEASURED fire seed 6 closest walking pair shield|slime: 301.66 px
+MEASURED fire seed 6 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 6 ticks with a walking pair closer than 28 px: 88 of 3600 (2.4 %); with both on screen 4; by pair { "slime|slime": 176 }
+MEASURED fire seed 6 slimes: 12 spawned, 10 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 6 shots 85; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 7: 60 s, most enemies alive at once 18, kills 6 ----
+MEASURED fire seed 7 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.0298; |dv| spikes 0; closest to an edge 108.9 px
+MEASURED fire seed 7 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 75.1 px
+MEASURED fire seed 7 iron: max |v| - top +0.0000 px/s; max |dv| 0.2254; |dv| spikes 0; closest to an edge 178.3 px
+MEASURED fire seed 7 slime: none spawned
+MEASURED fire seed 7 closest walking pair iron|iron: 354.94 px
+MEASURED fire seed 7 closest walking pair iron|scarecrow: 128.74 px
+MEASURED fire seed 7 closest walking pair iron|shield: 46.01 px
+MEASURED fire seed 7 closest walking pair scarecrow|scarecrow: 123.79 px
+MEASURED fire seed 7 closest walking pair scarecrow|shield: 124.66 px
+MEASURED fire seed 7 closest walking pair shield|shield: 83.48 px
+MEASURED fire seed 7 ticks with a walking pair closer than 28 px: 0 of 3600 (0.0 %); with both on screen 0; by pair {  }
+MEASURED fire seed 7 slimes: 0 spawned, 0 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 7 shots 98; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- fire seed 8: 60 s, most enemies alive at once 20, kills 6 ----
+MEASURED fire seed 8 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.1959; |dv| spikes 0; closest to an edge 217.2 px
+MEASURED fire seed 8 shield: max |v| - top +0.0000 px/s; max |dv| 0.9500; |dv| spikes 0; closest to an edge 65.6 px
+MEASURED fire seed 8 iron: max |v| - top +0.0000 px/s; max |dv| 1.0867; |dv| spikes 0; closest to an edge 223.1 px
+MEASURED fire seed 8 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 103.3 px
+MEASURED fire seed 8 closest walking pair iron|iron: 789.17 px
+MEASURED fire seed 8 closest walking pair iron|scarecrow: 343.65 px
+MEASURED fire seed 8 closest walking pair iron|shield: 491.36 px
+MEASURED fire seed 8 closest walking pair iron|slime: 16.61 px
+MEASURED fire seed 8 closest walking pair scarecrow|shield: 643.55 px
+MEASURED fire seed 8 closest walking pair scarecrow|slime: 137.28 px
+MEASURED fire seed 8 closest walking pair shield|slime: 880.41 px
+MEASURED fire seed 8 closest walking pair slime|slime: 20.00 px
+MEASURED fire seed 8 ticks with a walking pair closer than 28 px: 185 of 3600 (5.1 %); with both on screen 59; by pair { "slime|slime": 288, "iron|slime": 33 }
+MEASURED fire seed 8 slimes: 18 spawned, 14 reached the wall; largest move while frozen 0.000 px
+MEASURED fire seed 8 shots 81; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 1: 60 s, most enemies alive at once 12, kills 13 ----
+MEASURED lightning seed 1 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.0965; |dv| spikes 0; closest to an edge 86.8 px
+MEASURED lightning seed 1 shield: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 61.5 px
+MEASURED lightning seed 1 iron: max |v| - top +0.0000 px/s; max |dv| 0.1967; |dv| spikes 0; closest to an edge 146.4 px
+MEASURED lightning seed 1 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 364.3 px
+MEASURED lightning seed 1 closest walking pair iron|iron: 173.66 px
+MEASURED lightning seed 1 closest walking pair iron|scarecrow: 190.20 px
+MEASURED lightning seed 1 closest walking pair iron|shield: 226.85 px
+MEASURED lightning seed 1 closest walking pair iron|slime: 592.17 px
+MEASURED lightning seed 1 closest walking pair scarecrow|scarecrow: 207.15 px
+MEASURED lightning seed 1 closest walking pair scarecrow|shield: 168.87 px
+MEASURED lightning seed 1 closest walking pair scarecrow|slime: 73.42 px
+MEASURED lightning seed 1 closest walking pair shield|shield: 419.54 px
+MEASURED lightning seed 1 closest walking pair shield|slime: 359.74 px
+MEASURED lightning seed 1 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 1 ticks with a walking pair closer than 28 px: 44 of 3600 (1.2 %); with both on screen 2; by pair { "slime|slime": 88 }
+MEASURED lightning seed 1 slimes: 6 spawned, 3 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 1 shots 86; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 2: 60 s, most enemies alive at once 12, kills 14 ----
+MEASURED lightning seed 2 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.5463; |dv| spikes 0; closest to an edge 142.2 px
+MEASURED lightning seed 2 shield: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 89.7 px
+MEASURED lightning seed 2 iron: max |v| - top +0.0000 px/s; max |dv| 1.0393; |dv| spikes 0; closest to an edge 240.4 px
+MEASURED lightning seed 2 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 260.2 px
+MEASURED lightning seed 2 closest walking pair iron|scarecrow: 48.18 px
+MEASURED lightning seed 2 closest walking pair iron|shield: 413.25 px
+MEASURED lightning seed 2 closest walking pair iron|slime: 25.27 px
+MEASURED lightning seed 2 closest walking pair scarecrow|scarecrow: 244.12 px
+MEASURED lightning seed 2 closest walking pair scarecrow|shield: 110.69 px
+MEASURED lightning seed 2 closest walking pair scarecrow|slime: 455.33 px
+MEASURED lightning seed 2 closest walking pair shield|shield: 408.27 px
+MEASURED lightning seed 2 closest walking pair shield|slime: 149.86 px
+MEASURED lightning seed 2 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 2 ticks with a walking pair closer than 28 px: 80 of 3600 (2.2 %); with both on screen 17; by pair { "slime|slime": 132, "iron|slime": 14 }
+MEASURED lightning seed 2 slimes: 9 spawned, 4 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 2 shots 91; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 3: 60 s, most enemies alive at once 17, kills 9 ----
+MEASURED lightning seed 3 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 224.8 px
+MEASURED lightning seed 3 shield: max |v| - top +0.0000 px/s; max |dv| 0.6061; |dv| spikes 0; closest to an edge 79.6 px
+MEASURED lightning seed 3 iron: none spawned
+MEASURED lightning seed 3 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 222.3 px
+MEASURED lightning seed 3 closest walking pair scarecrow|scarecrow: 127.53 px
+MEASURED lightning seed 3 closest walking pair scarecrow|shield: 118.48 px
+MEASURED lightning seed 3 closest walking pair scarecrow|slime: 157.56 px
+MEASURED lightning seed 3 closest walking pair shield|shield: 401.95 px
+MEASURED lightning seed 3 closest walking pair shield|slime: 319.33 px
+MEASURED lightning seed 3 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 3 ticks with a walking pair closer than 28 px: 110 of 3600 (3.1 %); with both on screen 5; by pair { "slime|slime": 220 }
+MEASURED lightning seed 3 slimes: 15 spawned, 7 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 3 shots 67; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 4: 60 s, most enemies alive at once 12, kills 15 ----
+MEASURED lightning seed 4 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 42.0 px
+MEASURED lightning seed 4 shield: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 77.7 px
+MEASURED lightning seed 4 iron: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 77.6 px
+MEASURED lightning seed 4 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 474.9 px
+MEASURED lightning seed 4 closest walking pair iron|iron: 697.72 px
+MEASURED lightning seed 4 closest walking pair iron|scarecrow: 111.97 px
+MEASURED lightning seed 4 closest walking pair iron|shield: 524.35 px
+MEASURED lightning seed 4 closest walking pair iron|slime: 173.07 px
+MEASURED lightning seed 4 closest walking pair scarecrow|scarecrow: 99.25 px
+MEASURED lightning seed 4 closest walking pair scarecrow|shield: 312.70 px
+MEASURED lightning seed 4 closest walking pair scarecrow|slime: 88.43 px
+MEASURED lightning seed 4 closest walking pair shield|slime: 403.33 px
+MEASURED lightning seed 4 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 4 ticks with a walking pair closer than 28 px: 66 of 3600 (1.8 %); with both on screen 3; by pair { "slime|slime": 132 }
+MEASURED lightning seed 4 slimes: 9 spawned, 4 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 4 shots 84; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 5: 60 s, most enemies alive at once 15, kills 10 ----
+MEASURED lightning seed 5 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.9963; |dv| spikes 0; closest to an edge 114.5 px
+MEASURED lightning seed 5 shield: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 247.8 px
+MEASURED lightning seed 5 iron: max |v| - top +0.0000 px/s; max |dv| 0.1430; |dv| spikes 0; closest to an edge 227.4 px
+MEASURED lightning seed 5 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 75.6 px
+MEASURED lightning seed 5 closest walking pair iron|iron: 212.51 px
+MEASURED lightning seed 5 closest walking pair iron|scarecrow: 41.83 px
+MEASURED lightning seed 5 closest walking pair iron|shield: 59.95 px
+MEASURED lightning seed 5 closest walking pair iron|slime: 367.11 px
+MEASURED lightning seed 5 closest walking pair scarecrow|scarecrow: 157.73 px
+MEASURED lightning seed 5 closest walking pair scarecrow|shield: 218.45 px
+MEASURED lightning seed 5 closest walking pair scarecrow|slime: 295.59 px
+MEASURED lightning seed 5 closest walking pair shield|shield: 480.60 px
+MEASURED lightning seed 5 closest walking pair shield|slime: 296.64 px
+MEASURED lightning seed 5 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 5 ticks with a walking pair closer than 28 px: 86 of 3600 (2.4 %); with both on screen 23; by pair { "slime|slime": 156 }
+MEASURED lightning seed 5 slimes: 9 spawned, 6 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 5 shots 96; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 6: 60 s, most enemies alive at once 18, kills 7 ----
+MEASURED lightning seed 6 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.8611; |dv| spikes 0; closest to an edge 64.5 px
+MEASURED lightning seed 6 shield: max |v| - top +0.0000 px/s; max |dv| 0.9297; |dv| spikes 0; closest to an edge 362.7 px
+MEASURED lightning seed 6 iron: max |v| - top +0.0000 px/s; max |dv| 0.8034; |dv| spikes 0; closest to an edge 108.2 px
+MEASURED lightning seed 6 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 174.3 px
+MEASURED lightning seed 6 closest walking pair iron|scarecrow: 285.62 px
+MEASURED lightning seed 6 closest walking pair iron|shield: 209.95 px
+MEASURED lightning seed 6 closest walking pair iron|slime: 45.77 px
+MEASURED lightning seed 6 closest walking pair scarecrow|scarecrow: 416.25 px
+MEASURED lightning seed 6 closest walking pair scarecrow|shield: 189.57 px
+MEASURED lightning seed 6 closest walking pair scarecrow|slime: 95.54 px
+MEASURED lightning seed 6 closest walking pair shield|slime: 22.66 px
+MEASURED lightning seed 6 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 6 ticks with a walking pair closer than 28 px: 121 of 3600 (3.4 %); with both on screen 37; by pair { "slime|slime": 176, "shield|slime": 33 }
+MEASURED lightning seed 6 slimes: 12 spawned, 10 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 6 shots 82; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 7: 60 s, most enemies alive at once 11, kills 13 ----
+MEASURED lightning seed 7 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 108.9 px
+MEASURED lightning seed 7 shield: max |v| - top +0.0000 px/s; max |dv| 0.6751; |dv| spikes 0; closest to an edge 75.1 px
+MEASURED lightning seed 7 iron: max |v| - top +0.0000 px/s; max |dv| 0.0716; |dv| spikes 0; closest to an edge 178.3 px
+MEASURED lightning seed 7 slime: none spawned
+MEASURED lightning seed 7 closest walking pair iron|scarecrow: 128.74 px
+MEASURED lightning seed 7 closest walking pair iron|shield: 46.01 px
+MEASURED lightning seed 7 closest walking pair scarecrow|scarecrow: 123.79 px
+MEASURED lightning seed 7 closest walking pair scarecrow|shield: 124.66 px
+MEASURED lightning seed 7 closest walking pair shield|shield: 83.48 px
+MEASURED lightning seed 7 ticks with a walking pair closer than 28 px: 0 of 3600 (0.0 %); with both on screen 0; by pair {  }
+MEASURED lightning seed 7 slimes: 0 spawned, 0 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 7 shots 96; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- lightning seed 8: 60 s, most enemies alive at once 15, kills 11 ----
+MEASURED lightning seed 8 scarecrow: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 221.7 px
+MEASURED lightning seed 8 shield: max |v| - top +0.0000 px/s; max |dv| 0.9500; |dv| spikes 0; closest to an edge 65.6 px
+MEASURED lightning seed 8 iron: max |v| - top +0.0000 px/s; max |dv| 0.0000; |dv| spikes 0; closest to an edge 231.3 px
+MEASURED lightning seed 8 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 103.3 px
+MEASURED lightning seed 8 closest walking pair iron|scarecrow: 748.02 px
+MEASURED lightning seed 8 closest walking pair iron|shield: 599.23 px
+MEASURED lightning seed 8 closest walking pair iron|slime: 261.74 px
+MEASURED lightning seed 8 closest walking pair scarecrow|shield: 644.90 px
+MEASURED lightning seed 8 closest walking pair scarecrow|slime: 137.28 px
+MEASURED lightning seed 8 closest walking pair shield|slime: 915.14 px
+MEASURED lightning seed 8 closest walking pair slime|slime: 20.00 px
+MEASURED lightning seed 8 ticks with a walking pair closer than 28 px: 152 of 3600 (4.2 %); with both on screen 26; by pair { "slime|slime": 288 }
+MEASURED lightning seed 8 slimes: 18 spawned, 10 reached the wall; largest move while frozen 0.000 px
+MEASURED lightning seed 8 shots 65; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- ice seed 1: 60 s, most enemies alive at once 23, kills 1 ----
+MEASURED ice seed 1 scarecrow: max |v| - top +0.0000 px/s; max |dv| 1.1457; |dv| spikes 0; closest to an edge 86.8 px
+MEASURED ice seed 1 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 61.5 px
+MEASURED ice seed 1 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 146.4 px
+MEASURED ice seed 1 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 364.3 px
+MEASURED ice seed 1 closest walking pair iron|iron: 44.35 px
+MEASURED ice seed 1 closest walking pair iron|scarecrow: 44.30 px
+MEASURED ice seed 1 closest walking pair iron|shield: 226.85 px
+MEASURED ice seed 1 closest walking pair iron|slime: 77.77 px
+MEASURED ice seed 1 closest walking pair scarecrow|scarecrow: 168.54 px
+MEASURED ice seed 1 closest walking pair scarecrow|shield: 120.08 px
+MEASURED ice seed 1 closest walking pair scarecrow|slime: 73.42 px
+MEASURED ice seed 1 closest walking pair shield|shield: 227.25 px
+MEASURED ice seed 1 closest walking pair shield|slime: 359.74 px
+MEASURED ice seed 1 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 1 ticks with a walking pair closer than 28 px: 44 of 3600 (1.2 %); with both on screen 2; by pair { "slime|slime": 88 }
+MEASURED ice seed 1 slimes: 6 spawned, 5 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 1 shots 98; on a frozen slime 4; of those, with an unfrozen slime walking in the cone 0
+---- ice seed 2: 60 s, most enemies alive at once 17, kills 8 ----
+MEASURED ice seed 2 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 142.2 px
+MEASURED ice seed 2 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 89.7 px
+MEASURED ice seed 2 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 240.4 px
+MEASURED ice seed 2 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 257.7 px
+MEASURED ice seed 2 closest walking pair iron|iron: 203.55 px
+MEASURED ice seed 2 closest walking pair iron|scarecrow: 41.23 px
+MEASURED ice seed 2 closest walking pair iron|shield: 261.97 px
+MEASURED ice seed 2 closest walking pair iron|slime: 25.27 px
+MEASURED ice seed 2 closest walking pair scarecrow|scarecrow: 212.62 px
+MEASURED ice seed 2 closest walking pair scarecrow|shield: 94.17 px
+MEASURED ice seed 2 closest walking pair scarecrow|slime: 49.35 px
+MEASURED ice seed 2 closest walking pair shield|shield: 408.27 px
+MEASURED ice seed 2 closest walking pair shield|slime: 39.62 px
+MEASURED ice seed 2 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 2 ticks with a walking pair closer than 28 px: 80 of 3600 (2.2 %); with both on screen 17; by pair { "slime|slime": 132, "iron|slime": 14 }
+MEASURED ice seed 2 slimes: 9 spawned, 3 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 2 shots 98; on a frozen slime 9; of those, with an unfrozen slime walking in the cone 6
+---- ice seed 3: 60 s, most enemies alive at once 14, kills 12 ----
+MEASURED ice seed 3 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 224.8 px
+MEASURED ice seed 3 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 79.6 px
+MEASURED ice seed 3 iron: none spawned
+MEASURED ice seed 3 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 222.3 px
+MEASURED ice seed 3 closest walking pair scarecrow|scarecrow: 95.26 px
+MEASURED ice seed 3 closest walking pair scarecrow|shield: 118.48 px
+MEASURED ice seed 3 closest walking pair scarecrow|slime: 134.30 px
+MEASURED ice seed 3 closest walking pair shield|shield: 333.43 px
+MEASURED ice seed 3 closest walking pair shield|slime: 304.52 px
+MEASURED ice seed 3 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 3 ticks with a walking pair closer than 28 px: 110 of 3600 (3.1 %); with both on screen 5; by pair { "slime|slime": 220 }
+MEASURED ice seed 3 slimes: 15 spawned, 5 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 3 shots 83; on a frozen slime 17; of those, with an unfrozen slime walking in the cone 11
+---- ice seed 4: 60 s, most enemies alive at once 16, kills 8 ----
+MEASURED ice seed 4 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 42.0 px
+MEASURED ice seed 4 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 77.7 px
+MEASURED ice seed 4 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 77.6 px
+MEASURED ice seed 4 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 474.9 px
+MEASURED ice seed 4 closest walking pair iron|iron: 55.40 px
+MEASURED ice seed 4 closest walking pair iron|scarecrow: 111.97 px
+MEASURED ice seed 4 closest walking pair iron|shield: 316.85 px
+MEASURED ice seed 4 closest walking pair iron|slime: 42.07 px
+MEASURED ice seed 4 closest walking pair scarecrow|scarecrow: 51.34 px
+MEASURED ice seed 4 closest walking pair scarecrow|shield: 299.14 px
+MEASURED ice seed 4 closest walking pair scarecrow|slime: 46.33 px
+MEASURED ice seed 4 closest walking pair shield|slime: 403.33 px
+MEASURED ice seed 4 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 4 ticks with a walking pair closer than 28 px: 66 of 3600 (1.8 %); with both on screen 3; by pair { "slime|slime": 132 }
+MEASURED ice seed 4 slimes: 9 spawned, 3 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 4 shots 98; on a frozen slime 15; of those, with an unfrozen slime walking in the cone 11
+---- ice seed 5: 60 s, most enemies alive at once 22, kills 3 ----
+MEASURED ice seed 5 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 114.5 px
+MEASURED ice seed 5 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 247.8 px
+MEASURED ice seed 5 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 226.6 px
+MEASURED ice seed 5 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 75.6 px
+MEASURED ice seed 5 closest walking pair iron|iron: 112.22 px
+MEASURED ice seed 5 closest walking pair iron|scarecrow: 41.83 px
+MEASURED ice seed 5 closest walking pair iron|shield: 51.08 px
+MEASURED ice seed 5 closest walking pair iron|slime: 34.26 px
+MEASURED ice seed 5 closest walking pair scarecrow|scarecrow: 144.89 px
+MEASURED ice seed 5 closest walking pair scarecrow|shield: 215.53 px
+MEASURED ice seed 5 closest walking pair scarecrow|slime: 125.73 px
+MEASURED ice seed 5 closest walking pair shield|shield: 426.87 px
+MEASURED ice seed 5 closest walking pair shield|slime: 296.64 px
+MEASURED ice seed 5 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 5 ticks with a walking pair closer than 28 px: 86 of 3600 (2.4 %); with both on screen 23; by pair { "slime|slime": 156 }
+MEASURED ice seed 5 slimes: 9 spawned, 6 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 5 shots 97; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- ice seed 6: 60 s, most enemies alive at once 17, kills 7 ----
+MEASURED ice seed 6 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 64.5 px
+MEASURED ice seed 6 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 362.7 px
+MEASURED ice seed 6 iron: max |v| - top +0.0000 px/s; max |dv| 0.8034; |dv| spikes 0; closest to an edge 108.2 px
+MEASURED ice seed 6 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 174.3 px
+MEASURED ice seed 6 closest walking pair iron|iron: 977.89 px
+MEASURED ice seed 6 closest walking pair iron|scarecrow: 285.62 px
+MEASURED ice seed 6 closest walking pair iron|shield: 144.96 px
+MEASURED ice seed 6 closest walking pair iron|slime: 45.77 px
+MEASURED ice seed 6 closest walking pair scarecrow|scarecrow: 283.61 px
+MEASURED ice seed 6 closest walking pair scarecrow|shield: 189.57 px
+MEASURED ice seed 6 closest walking pair scarecrow|slime: 95.54 px
+MEASURED ice seed 6 closest walking pair shield|shield: 304.38 px
+MEASURED ice seed 6 closest walking pair shield|slime: 10.47 px
+MEASURED ice seed 6 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 6 ticks with a walking pair closer than 28 px: 133 of 3600 (3.7 %); with both on screen 49; by pair { "slime|slime": 176, "shield|slime": 45 }
+MEASURED ice seed 6 slimes: 12 spawned, 7 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 6 shots 95; on a frozen slime 14; of those, with an unfrozen slime walking in the cone 8
+---- ice seed 7: 60 s, most enemies alive at once 17, kills 7 ----
+MEASURED ice seed 7 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 108.9 px
+MEASURED ice seed 7 shield: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 75.1 px
+MEASURED ice seed 7 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 178.3 px
+MEASURED ice seed 7 slime: none spawned
+MEASURED ice seed 7 closest walking pair iron|iron: 267.76 px
+MEASURED ice seed 7 closest walking pair iron|scarecrow: 42.12 px
+MEASURED ice seed 7 closest walking pair iron|shield: 46.01 px
+MEASURED ice seed 7 closest walking pair scarecrow|scarecrow: 123.79 px
+MEASURED ice seed 7 closest walking pair scarecrow|shield: 90.81 px
+MEASURED ice seed 7 closest walking pair shield|shield: 83.48 px
+MEASURED ice seed 7 ticks with a walking pair closer than 28 px: 0 of 3600 (0.0 %); with both on screen 0; by pair {  }
+MEASURED ice seed 7 slimes: 0 spawned, 0 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 7 shots 98; on a frozen slime 0; of those, with an unfrozen slime walking in the cone 0
+---- ice seed 8: 60 s, most enemies alive at once 18, kills 8 ----
+MEASURED ice seed 8 scarecrow: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 217.0 px
+MEASURED ice seed 8 shield: max |v| - top +0.0000 px/s; max |dv| 0.9500; |dv| spikes 0; closest to an edge 65.6 px
+MEASURED ice seed 8 iron: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 209.7 px
+MEASURED ice seed 8 slime: max |v| - top +0.0000 px/s; max |dv| 2.0000; |dv| spikes 0; closest to an edge 103.3 px
+MEASURED ice seed 8 closest walking pair iron|iron: 658.92 px
+MEASURED ice seed 8 closest walking pair iron|scarecrow: 242.99 px
+MEASURED ice seed 8 closest walking pair iron|shield: 460.95 px
+MEASURED ice seed 8 closest walking pair iron|slime: 13.41 px
+MEASURED ice seed 8 closest walking pair scarecrow|shield: 645.45 px
+MEASURED ice seed 8 closest walking pair scarecrow|slime: 162.72 px
+MEASURED ice seed 8 closest walking pair shield|slime: 692.82 px
+MEASURED ice seed 8 closest walking pair slime|slime: 20.00 px
+MEASURED ice seed 8 ticks with a walking pair closer than 28 px: 185 of 3600 (5.1 %); with both on screen 59; by pair { "slime|slime": 288, "iron|slime": 33 }
+MEASURED ice seed 8 slimes: 18 spawned, 9 reached the wall; largest move while frozen 0.000 px
+MEASURED ice seed 8 shots 92; on a frozen slime 18; of those, with an unfrozen slime walking in the cone 12
+---- restart in the middle of a fight ----
+MEASURED before restart: straw burning true, shield burning true, iron chilled true, slime frozen true; element ice; enemies 6; spawn_events 3; next_spawn_index 6; effects children 5
+MEASURED one tick after restart: enemies 0; arrows 0; spawn_events 0; next_spawn_index 0; elapsed 0.0167 s; kills 0; element fire; effects children 5
+MEASURED 2 s after restart: effects children 0; emitters still emitting 0
+NOT TESTED return to the title in the middle of a fight: the title screen arrives in run 6; rerun this audit then
+---- summary ----
+TOTAL fire held for every run, 8 seeds: slimes 78 spawned, 59 reached the wall; shots 717, 0 on a frozen slime while an unfrozen one walked in the cone
+TOTAL lightning held for every run, 8 seeds: slimes 78 spawned, 44 reached the wall; shots 667, 0 on a frozen slime while an unfrozen one walked in the cone
+TOTAL ice held for every run, 8 seeds: slimes 78 spawned, 38 reached the wall; shots 759, 48 on a frozen slime while an unfrozen one walked in the cone
+FINDING fire seed 1: two walking enemies were closer than 28 px on 1.2 % of ticks, 2 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 2: two walking enemies were closer than 28 px on 2.2 % of ticks, 17 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 3: two walking enemies were closer than 28 px on 3.1 % of ticks, 5 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 4: two walking enemies were closer than 28 px on 1.8 % of ticks, 3 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 5: two walking enemies were closer than 28 px on 2.4 % of ticks, 23 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 6: two walking enemies were closer than 28 px on 2.4 % of ticks, 4 of them on screen (closest slime|slime 20.00 px)
+FINDING fire seed 8: two walking enemies were closer than 28 px on 5.1 % of ticks, 59 of them on screen (closest iron|slime 16.61 px)
+FINDING lightning seed 1: two walking enemies were closer than 28 px on 1.2 % of ticks, 2 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 2: two walking enemies were closer than 28 px on 2.2 % of ticks, 17 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 3: two walking enemies were closer than 28 px on 3.1 % of ticks, 5 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 4: two walking enemies were closer than 28 px on 1.8 % of ticks, 3 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 5: two walking enemies were closer than 28 px on 2.4 % of ticks, 23 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 6: two walking enemies were closer than 28 px on 3.4 % of ticks, 37 of them on screen (closest slime|slime 20.00 px)
+FINDING lightning seed 8: two walking enemies were closer than 28 px on 4.2 % of ticks, 26 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 1: two walking enemies were closer than 28 px on 1.2 % of ticks, 2 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 2: 6 of 98 shots went to a frozen slime while an unfrozen slime walked in the cone
+FINDING ice seed 2: two walking enemies were closer than 28 px on 2.2 % of ticks, 17 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 3: 11 of 83 shots went to a frozen slime while an unfrozen slime walked in the cone
+FINDING ice seed 3: two walking enemies were closer than 28 px on 3.1 % of ticks, 5 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 4: 11 of 98 shots went to a frozen slime while an unfrozen slime walked in the cone
+FINDING ice seed 4: two walking enemies were closer than 28 px on 1.8 % of ticks, 3 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 5: two walking enemies were closer than 28 px on 2.4 % of ticks, 23 of them on screen (closest slime|slime 20.00 px)
+FINDING ice seed 6: 8 of 95 shots went to a frozen slime while an unfrozen slime walked in the cone
+FINDING ice seed 6: two walking enemies were closer than 28 px on 3.7 % of ticks, 49 of them on screen (closest shield|slime 10.47 px)
+FINDING ice seed 8: 12 of 92 shots went to a frozen slime while an unfrozen slime walked in the cone
+FINDING ice seed 8: two walking enemies were closer than 28 px on 5.1 % of ticks, 59 of them on screen (closest iron|slime 13.41 px)
+AUDIT done: 26 findings (measurements, not failures)
