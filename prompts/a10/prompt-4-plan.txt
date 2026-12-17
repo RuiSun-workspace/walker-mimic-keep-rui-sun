@@ -1,0 +1,79 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is run 2's. This
+  planning run may only read: instead of running the tests HANDOFF.md
+  lists, use evidence/a10-run2/summary-claude-rerun.txt (59 rows, all as
+  expected) as today's result. Claude produced it at the run-2 gate;
+  since then no file under godot/game, godot/effects, godot/tests,
+  project.godot or scripts/ has changed (only the audit, docs and
+  logs). Say what you would run.
+
+- The brief's Revisions section overrides the original text above it.
+  Read Revisions 1, 2 and 3, and evidence/a10-audit/AUDIT.md (run 3,
+  Claude's audit; its side data and F1 matter for this run).
+
+- <one task from my brief> = CHANGE-BRIEF.md §12 run 4, "Modes": a mode
+  on Main; Encounter 1 and Encounter 2 (§2.5, survive 90 s, fixed-seed
+  spawn tables, no cards); Endless (§2.5, until the gate falls, all four
+  types, ramping; no cards yet, no saving yet); and the bot strategy
+  comparison of §5 as a test. NOT in this run: Level 1 and Level 2
+  (their content is Rui's later decision, §13 T6), the enemy fact card
+  and every menu (run 6), cards (runs 6-7), saving the best time
+  (run 5), the HUD disk, font and sound.
+
+- Also cover in the plan:
+  1. How the mode is stored and set, so that game/main.tscn with no mode
+     set still plays today's prototype wave with the same rng calls
+     (§11), and how the run-2 spawn_table / enemy_playground fits in
+     (keep, fold into the modes, or remove; say which and why).
+  2. Each mode's spawn table in exact numbers: times, types, positions
+     or how positions are drawn, and which rng/seed. Encounter 1:
+     scarecrows throughout plus a slime pack at 10, 30, 50 and 70 s.
+     Encounter 2: 2 wooden shields + 1 iron at the start, the same group
+     every 25 s, one slime pack in the middle. Endless: propose the
+     ramp. Mark every number that is your proposal, not the brief's.
+  3. How Rui can play each mode before the menus exist (the smallest
+     temporary way; run 6's title screen replaces it), and what the
+     HUD must show in each mode for Rui to read the result (time left
+     or time survived, gate HP); keep HUD changes minimal.
+  4. The bot of §5: how it moves (real move_left/move_right input
+     actions, like tools/balance_sim.gd's "chase"), how it switches
+     elements (real Space key events), what it reads (only the
+     observable state of §4), and both policies of each encounter
+     written as exact rules. Revision 3: nearest-target aiming stays,
+     and moving under the target is part of the right policy. Say how
+     the right and wrong policies differ in movement as well as
+     element, and propose an extra information-only run that
+     separates the two (same movement, different elements), printed
+     but not part of the pass rule.
+  5. The pass rule of §5 in exact terms: which seeds (propose how many),
+     whether it is judged per seed or over the total, what counts as
+     gate HP loss when the gate falls before 90 s, and which rates the
+     test runs at. If a claim fails with the brief's numbers, the
+     build run must stop and report with the log kept, never change a
+     number or weaken the rule on its own (§5).
+  6. How Endless ends and what the next run (save) can rely on: the
+     time survived, read from which property.
+  7. Which earlier logs could change, and how you will show every
+     earlier count is unchanged (59 rows).
+  8. Anything in the brief that is ambiguous or contradicts the code;
+     ask instead of choosing.

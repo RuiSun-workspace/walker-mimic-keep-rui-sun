@@ -455,3 +455,28 @@ shield's burn progress), as presentation only. The run-2 planning session
    enemy on screen for up to about 1 s. Left until the looks are redone.
 3. Rui's remark after playing run 2 ("能分辨出来，但特效太粗糙了，以后再改，数值也有点问题") is recorded
    in `prompts/a10/rui-playtest-notes.md`; effects polish and the numbers (§13 T3) wait for run 4.
+
+### Revision 4 — 2026-12-17, after the run-4 plan (`sessions/a10/session-4-plan.md`)
+
+Rui's answers to the plan's questions; the plan's other proposals are accepted as written.
+
+1. **Encounter 1:** a scarecrow every 3.0 s from 1 s (30 in all), no scarecrow packs, plus the slime
+   packs at 10, 30, 50 and 70 s (Rui, Q1). Seed 1.
+2. **Encounter 2:** the group (shield, iron, shield) at 1, 26, 51 and 76 s in a **fixed formation**:
+   iron at a random x in [460, 820], the shields 400 px either side (Rui, Q3), so standing under the
+   iron always makes it the nearest target. One slime pack at 45 s. No plain scarecrows. Seed 2.
+3. **Pass rule of §5 holds on every seed** (Rui, Q7): on each of seeds 1–5, the right policy's gate HP
+   loss is at most half the wrong policy's, and the wrong policy loses at least 30 HP. A fallen gate
+   counts as a loss of 100. This is stricter than the plan's total over the seeds.
+4. **Endless ramp, Claude's proposal for now** (Rui, Q8): interval max(0.6, 3.0 − t/90) s; shields
+   from 20 s, iron from 45 s, slime packs from 70 s; weights straw 4, shield 2, iron 1, slime 1. Tuned
+   with §13 T3 after Rui plays it.
+5. Claude's answers on the rest, as the plan proposed: "at the start" is 1 s and "the middle" 45 s
+   (Q2); the wrong Encounter 2 policy alternates by status (chilled → fire, otherwise ice), reading
+   only §4 state (Q5); in the right Encounter 2 policy, slimes come before the iron because they are
+   fast (Q6); the bot may read `archer.position.x` and call `archer.nearest_target()` so that it does
+   not copy the cone rule (Q9); if the bot suite is slow, `run-all.sh` runs it at 60 and 30/144 run
+   once as evidence (Q10).
+6. **An extra information-only baseline (Claude):** besides the plan's 2 × 2 grid, the bot also plays
+   each encounter as a "naive" player would start: chase the nearest enemy, fire only. Printed, not
+   judged; it is the comparison the new-player test (§9) cares about.

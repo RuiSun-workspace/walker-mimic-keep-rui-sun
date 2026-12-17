@@ -1,0 +1,39 @@
+Approved, with Rui's answers to your questions. They are now CHANGE-BRIEF.md
+"Revision 4 — 2026-12-17"; read it before you start.
+
+- Q1: a constant 3.0 s scarecrow interval from 1 s, no straw packs.
+- Q2: 1 s and 45 s.
+- Q3: the fixed formation (iron at cx in [460, 820], shields at cx -/+ 400).
+- Q4: confirmed, no plain scarecrows in Encounter 2.
+- Q5: status-based alternation (chilled -> fire, otherwise ice).
+- Q6: slimes before the iron.
+- Q7: the pass rule holds on EVERY seed 1-5, not on the total: for each
+  seed, right loss <= 0.5 x wrong loss, and wrong loss >= 30. Print the
+  totals too. If any seed fails with the brief's numbers, stop and report
+  with the log kept in evidence/a10-run4/; do not change a number, the
+  seeds or the rule.
+- Q8: your Endless numbers stand, marked as Claude's proposals in
+  tuning.gd comments.
+- Q9: yes, archer.position.x and archer.nearest_target() may be read.
+  Name both in the bot's header.
+- Q10: yes. If the bot suite is slow, run-all.sh runs it at 60 only, and
+  you run 30 and 144 once and keep those logs as evidence.
+
+Additions:
+- Besides your 2 x 2 grid, also print a "naive" baseline for each
+  encounter: chase movement, fire only (for Encounter 1 that is the wrong
+  policy; say so rather than run it twice). Information only.
+- Print each run's per-seed gate loss, kills, the time the gate fell (if
+  it fell), and for Encounter 1 how many slimes reached the wall and how
+  many shots went to a frozen slime; for Encounter 2 when each shield
+  fell and when each iron died.
+- Logs are tracked in git: compare with `git diff --stat -- logs/` and
+  `git diff -- logs/<file>`, and explain every changed line.
+- Write the summary with `./scripts/run-all.sh evidence/a10-run4/summary.txt`.
+
+Implement only this task. Run ./scripts/run-all.sh and paste its full
+output, plus the real output of each new suite at 30, 60 and 144. A run is
+clean only if every test exits 0 and its log has no "SCRIPT ERROR",
+"SHADER ERROR" or "Failed loading resource" lines; list any other "ERROR:"
+line and say what it means. Then write HANDOFF.md as CLAUDE.md says.
+Do not open a Godot window. Do not commit.
