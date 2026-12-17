@@ -32,8 +32,16 @@ Updated for Assignment 10 on 2026-12-16 by Claude (the A9 version: `git show a9:
 --path "${GODOT_PROJECT:-godot}" --script res://tests/<test>`, tees `logs/<project>_<test>_<fps>fps.log`, and
 exits 1 on a non-zero exit or on `SHADER ERROR` / `SCRIPT ERROR` / `Failed loading resource`.
 
+**A10 run 5: never start Godot without the scratch user:// folder.** On Windows, user:// is
+`%APPDATA%\Godot\app_userdata\Mimic Keep`; a plain headless run writes and rotates logs there
+(`evidence/a10-run5/appdata-override-check.md`). `scripts/scratch-env.sh` points `APPDATA` at
+`../scratch-home`; `run-all.sh`, `run-one.sh` and `import.sh` source it. Use `./scripts/run-one.sh` (same
+arguments as `run-test.sh`) for a single rerun and `./scripts/import.sh [log]` for the import; do not
+call `run-test.sh` or `godot` directly.
+
 ```bash
-godot --headless --path godot --import        # fresh clone or emptied godot/.godot
+./scripts/import.sh [import.log]              # fresh clone or emptied godot/.godot (scratch user://)
+./scripts/run-one.sh <test.gd> <fps> [timeout] # one test (scratch user://)
 ./scripts/run-all.sh [summary.txt]            # every check below, one line each, "not as expected: 0" at the end
 ```
 `run-all.sh` runs the 29 game runs (the A5–A9 suites; `test_burning_tint`, `test_wall_targeting`,

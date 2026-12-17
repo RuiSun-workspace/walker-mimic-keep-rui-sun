@@ -1,0 +1,82 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is run 4's plus a
+  Claude addendum (Revision 5). This planning run may only read: use
+  evidence/a10-e1-retune/summary-after.txt (65 rows, all as expected)
+  as today's result; Claude produced it at commit 42f3655. Say what you
+  would run.
+
+- The brief's Revisions section overrides the original text above it.
+
+- <one task from my brief> = CHANGE-BRIEF.md §12 run 5, "Save": the
+  save rules of §7 exactly (path, format, version read first, whole-file
+  validation before live state changes, the missing / corrupt /
+  newer-version / unwritable cases, when saved, temporary file then
+  rename), the records it holds, and the tests for every case. NOT in
+  this run: menus, the Settings screen, the volume control itself, the
+  title screen (run 6), Level 1 and Level 2 (later).
+
+- Read evidence/a10-run5/appdata-override-check.md first. Claude
+  verified on this machine that APPDATA moves user:// and that, without
+  it, every headless run already writes and rotates logs in the real
+  folder %APPDATA%\Godot\app_userdata\Mimic Keep\. The real folder's
+  listing and hashes before this run are in
+  evidence/a10-run5/real-save-folder-before.txt.
+
+- Also cover in the plan:
+  1. Where the save code lives (one owner of the save data, its API,
+     how Main reports a finished run to it), and how the save path is
+     injected: the game uses user://save.json; a test-mode session
+     saves nothing unless the test sets a path. Say how "test mode" is
+     detected without guessing at an API (if you are unsure something
+     exists in 4.7.2, say so).
+  2. The exact JSON schema with version 1, including slots for Level 1
+     and Level 2 that do not exist yet (say how a slot for a mode that
+     does not exist yet is validated), Endless best time, and master
+     volume (stored now, used by the run-6 Settings screen and the
+     sound later). Say what "a new record" means for each mode.
+  3. Each §7 case as code steps in order, showing that version is read
+     before any other field and that a newer file is never written.
+     How "warn once" is shown to the player (a HUD line? a printed
+     warning?) and that the game stays playable. How "unwritable" is
+     produced in a test on Windows (for example a path inside a missing
+     or read-only folder, or a directory where the file should be);
+     say what you are sure works.
+  4. How the rename step behaves on Windows when save.json already
+     exists (DirAccess.rename over an existing file); if you are not
+     sure it overwrites, say so and propose how a test proves it.
+  5. Test isolation, two layers: (a) the injectable path; (b) the
+     backstop: run-all.sh sets APPDATA to the scratch folder for EVERY
+     run (run-test.sh itself must not change). The check that the real
+     folder is unchanged must compare the whole folder before and after
+     the full run-all, logs included, and its result goes into
+     HANDOFF.md. Since the build session can only run Godot through
+     run-test.sh / run-all.sh, say how that before/after comparison is
+     done and who does it (Claude can do it at the gate).
+  6. The new tests, their rates, and each assertion mapped to a §7 rule:
+     round trip, missing, corrupt (each kind), newer version, unwritable,
+     tmp-then-rename, record only on improvement, Endless best time from
+     game.elapsed at LOST.
+  7. Which earlier logs could change, and how every earlier count is
+     shown unchanged (65 rows).
+  8. Anything in the brief that is ambiguous or contradicts the code;
+     ask instead of choosing.

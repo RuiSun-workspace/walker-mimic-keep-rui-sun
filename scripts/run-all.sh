@@ -8,6 +8,12 @@
 # Every other "ERROR:" line is counted in the errlines column; read those logs.
 # Cost scripts (cost_effects.gd, cost_steering.gd) are measurements, not checks, and are not run here.
 out="${1:-/dev/null}"; : > "$out"
+# A10 run 5 (Claude, CHANGE-BRIEF.md §7 backstop): every Godot run gets a scratch user:// folder.
+# On Windows, user:// is %APPDATA%\Godot\app_userdata\<project>; without this line every headless run
+# writes and rotates logs in the player's real folder (evidence/a10-run5/appdata-override-check.md).
+# Printed to stdout only, so the summary rows do not change.
+source "$(dirname "$0")/scratch-env.sh"
+echo "run-all: APPDATA=$APPDATA (scratch user:// folder)"
 game="test_rules:60 test_input:60 test_materials:60 normal_map_check:60
 test_burning_tint:30 test_burning_tint:60 test_burning_tint:144
 test_wall_targeting:30 test_wall_targeting:60 test_wall_targeting:144
