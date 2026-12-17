@@ -38,6 +38,18 @@ const STEER_BRAKE_ZONE := STEER_EDGE_MARGIN + 2.0 * SCARECROW_SPEED * SCARECROW_
 const BURN_DURATION := 4.0             # s, GDD 6.3 "Burning: 4 dmg/s for 4 s"
 const BURN_DPS := 4.0                  # GDD 6.3
 
+# A10 elements (CHANGE-BRIEF.md §2.1-§2.3, Revision 1). Every arrow deals ARROW_DAMAGE physical damage.
+const ELEMENTS: Array[StringName] = [&"fire", &"lightning", &"ice"]   # Space cycles in this order; runs start on [0]
+const CHILL_DURATION := 3.0            # s, Rui A4; an ice re-hit refreshes it, no stacking
+const CHILL_SPEED_FACTOR := 0.5        # Chilled multiplies the max speed (Rui A4, Revision 1.3: via the force limit)
+const FIRE_ON_CHILL_DAMAGE := 15.0     # reaction damage of a fire hit on a chilled enemy (Revision 1.1, was 25)
+# Display only (HUD label, non-fire arrow tint); the fire arrow keeps its sprite untinted. Proto, Rui to judge.
+const ELEMENT_COLORS := {
+	&"fire": Color(1.0, 0.55, 0.15),
+	&"lightning": Color(1.0, 0.92, 0.25),
+	&"ice": Color(0.45, 0.8, 1.0),
+}
+
 const GATE_HP := 100.0                 # GDD 6.2
 const SURVIVE_TIME := 90.0             # s to win the prototype's single wave, proto
 # Rui's playtest 2026-10-25 at 2.4 -> 0.9: "目前的怪物数量太多了，很难通关". tools/balance_sim.gd agreed

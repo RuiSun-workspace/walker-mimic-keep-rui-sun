@@ -1,9 +1,16 @@
 class_name Arrow
 extends Node2D
-## A fire arrow: flies straight, hits the first scarecrow within ARROW_HIT_RADIUS, sets it burning.
+## An arrow: flies straight, hits the first scarecrow within ARROW_HIT_RADIUS and calls
+## hit(ARROW_DAMAGE, element). The element is set by the archer at release (A10, CHANGE-BRIEF.md §2.1).
+## A fire arrow looks exactly as before; lightning and ice tint the sprite (Tuning.ELEMENT_COLORS).
 
 var velocity := Vector2.ZERO
 var element: StringName = &"fire"
+
+
+func _ready() -> void:
+	if element != &"fire":
+		$Sprite.modulate = Tuning.ELEMENT_COLORS[element]
 
 
 func launch(from: Vector2, direction: Vector2) -> void:

@@ -19,6 +19,11 @@ var fire_cooldown := 0.0
 var release_window := false          # written only by Archer/AnimationTree (idle and shoot clips)
 var shot_armed := false              # true from travel("shoot") until the arrow, a cancel or a restart
 var locked_target: Scarecrow = null  # taken when the draw starts (brief §5.3)
+## A10 (CHANGE-BRIEF.md §2.1): the arrow element. Written only by this script: Space (element_next)
+## cycles Tuning.ELEMENTS, reset_element() starts each run on fire. The HUD and tests only read it.
+## Input reaches this node only while it processes, so Space does nothing while the tree is paused or
+## after the run ends (World disabled).
+var current_element: StringName = Tuning.ELEMENTS[0]
 var _locked_pos := Vector2.ZERO      # locked target's global position, recorded every armed tick
 
 @onready var _playback: AnimationNodeStateMachinePlayback = $AnimationTree.get("parameters/playback")
@@ -50,6 +55,18 @@ func _physics_process(delta: float) -> void:
 		_locked_pos = target.global_position
 		shot_armed = true
 		_playback.travel(&"shoot")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("element_next"):
+		var i := Tuning.ELEMENTS.find(current_element)
+		current_element = Tuning.ELEMENTS[(i + 1) % Tuning.ELEMENTS.size()]
+		get_viewport().set_input_as_handled()
+
+
+## Every run starts on fire (CHANGE-BRIEF.md §2.1); called by Game.reset().
+func reset_element() -> void:
+	current_element = Tuning.ELEMENTS[0]
 
 
 ## Ends a shot that has not released: clears the guard and the target, returns the tree to idle at
@@ -88,6 +105,7 @@ func _target_held() -> bool:
 func _fire_at(target_pos: Vector2) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	var from := global_position + Vector2(0, -24)
+	arrow.element = current_element      # the element selected at release, including a switch mid-draw (§2.1)
 	arrow.launch(from, target_pos - from)
 	(arrows_parent if arrows_parent else get_parent()).add_child(arrow)
 	fired.emit(arrow)

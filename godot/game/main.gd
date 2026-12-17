@@ -52,6 +52,7 @@ func reset() -> void:
 	archer.position = ARCHER_START
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
+	archer.reset_element()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	_set_state(State.PLAYING)
 

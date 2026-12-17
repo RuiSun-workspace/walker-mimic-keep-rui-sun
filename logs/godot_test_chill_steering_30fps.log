@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s; cap 45.0, chilled cap 22.50, force limit 2.0000 px/s per tick; fixture: archer disabled, spawning off
+---- lone scarecrow at (640.0, 100.0), ice hit after 0.5 s of walking ----
+PASS unchilled lone scarecrow keeps velocity (0, 45) exactly, as in A9
+INFO lone: speed reached 22.50 at 0.2000 s after the hit (informational); chill ended at 3.0000 s; max |dv| 2.000000 per tick
+INFO lone: speed on the first 14 ticks after the hit: 43.00, 41.00, 39.00, 37.00, 35.00, 33.00, 31.00, 29.00, 27.00, 25.00, 23.00, 22.50, 22.50, 22.50
+PASS while chilled the speed never rises
+PASS while chilled the speed never drops below 22.50
+PASS from 0.25 s after the hit until the chill ends the speed is 22.50 (+-0.001)
+PASS the chill ends 3 s after the hit (+-2 ticks)
+PASS from 0.25 s after the chill ends the speed is back to 45 (+-0.001)
+PASS every tick: speed <= 45 and |velocity change| <= 2.0000 px/s (A9 force limit, no exception)
+PASS the lone scarecrow walks straight down throughout (velocity.x 0, position finite)
+---- pair (620.0, 100.0) and (660.0, 100.0) (40 px apart, inside STEER_RADIUS), only A chilled ----
+INFO pair: from 0.50 s after the hit, A's top speed 22.5000, B's top speed 45.0000; max |dv| 2.000001
+PASS pair: from 0.50 s after the hit the chilled one stays within its chilled cap 22.50
+PASS pair: every tick both speeds <= 45 and |velocity change| <= 2.0000, all finite
+RESULT test_chill_steering: 10 passed, 0 failed

@@ -46,6 +46,7 @@ godot --path godot res://previews/shoot_preview.tscn --write-movie "$PWD/capture
 |---|---|
 | A / D, Left / Right | move the archer along the wall |
 | (none) | the archer fires on their own at the nearest scarecrow in a 120° upward cone |
+| Space | switch the arrow element: fire → lightning → ice → fire (each run starts on fire) |
 | Esc / P | pause / resume |
 | R / Enter | play again after a win or a loss |
 
@@ -60,6 +61,9 @@ from the GDD or chosen for this prototype.
 - A fire arrow deals 10 damage and sets the scarecrow **Burning**: 4 damage per second for 4 s of
   game time (GDD 6.3). Another fire hit refreshes the burn to a full 4 s; damage does not stack.
   Burning follows `Engine.time_scale` and stops while the game is paused.
+- Every arrow deals 10 damage, whatever its element; an arrow takes the element selected when it is released.
+- An ice arrow puts out a burning scarecrow and **Chills** it: half speed for 3 s (another ice hit refreshes it).
+- A fire arrow on a chilled scarecrow deals 10 + 15 reaction damage, ends the chill and does not set it Burning.
 - A scarecrow at the wall takes 5 HP per second from the gate. The gate has 100 HP (GDD 6.2).
 - Survive 90 s to win; lose when the gate reaches 0.
 

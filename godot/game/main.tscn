@@ -60,7 +60,18 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 16
-text = "A/D or Left/Right: move     Esc/P: pause     the archer fires on its own"
+text = "A/D or Left/Right: move     Space: switch arrow     Esc/P: pause     the archer fires on its own"
+
+[node name="Element" type="Label" parent="HUD" unique_id=1612094583]
+offset_left = 16.0
+offset_top = 68.0
+offset_right = 600.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(1, 0.55, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+text = "Arrow: FIRE"
 
 [node name="Banner" type="Label" parent="HUD" unique_id=477038925]
 offset_left = 240.0

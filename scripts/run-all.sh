@@ -17,7 +17,10 @@ test_pins_a7:60 test_scarecrow_sheet:60 test_scarecrow_walk_readback:60
 test_archer_parts:60 test_archer_shot_readback:60 test_archer_state_machine:60 test_archer_edges:60
 test_pins_a9:30 test_pins_a9:60 test_pins_a9:144
 test_steering_rules:30 test_steering_rules:60 test_steering_rules:144
-test_steering_scenarios:60 test_steering_game:60"
+test_steering_scenarios:60 test_steering_game:60
+test_elements:30 test_elements:60 test_elements:144
+test_element_input:30 test_element_input:60 test_element_input:144
+test_chill_steering:30 test_chill_steering:60 test_chill_steering:144"
 # New suites are appended to EXTRA_GAME_RUNS (same "name:fps" form) as later runs add them.
 game="$game ${EXTRA_GAME_RUNS:-}"
 teach="check_ex1_seek check_ex2_separation check_ex3_steer check_ex4_order check_challenge_wall smoke_scenes"
