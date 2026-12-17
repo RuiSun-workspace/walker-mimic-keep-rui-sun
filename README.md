@@ -40,6 +40,14 @@ godot --path godot res://previews/walk_preview.tscn    # one walking scarecrow, 
 godot --path godot res://previews/shoot_preview.tscn --write-movie "$PWD/captures/shoot/rN/frame.png" --fixed-fps 30 --quit-after 90
 ```
 
+To play against all four enemy types before the modes exist (A10 run 2, temporary until run 4), launch
+the enemy playground. It is the real game with a mixed spawn table (straw twice as often; a slime
+spawn is a pack of three); `game/main.tscn` on its own still plays the straw-only wave:
+
+```bash
+godot --path godot res://previews/enemy_playground.tscn
+```
+
 ## Controls
 
 | Key | Action |
@@ -65,6 +73,16 @@ from the GDD or chosen for this prototype.
 - An ice arrow puts out a burning scarecrow and **Chills** it: half speed for 3 s (another ice hit refreshes it).
 - A fire arrow on a chilled scarecrow deals 10 + 15 reaction damage, ends the chill and does not set it Burning.
 - A scarecrow at the wall takes 5 HP per second from the gate. The gate has 100 HP (GDD 6.2).
+- New enemies (A10 run 2; looks are stand-ins, numbers to be tuned after play):
+  - **Wooden-shield scarecrow** (40 HP, 40 px/s, 5 gate dps): while its shield stands, arrows deal 0. Fire
+    sets the shield burning; after 5 s of burning it falls and the enemy is an ordinary scarecrow (45 px/s).
+    Ice puts a burning shield out but keeps the burning already done. Fire on a chilled shield deals 0,
+    ends the chill and lights nothing.
+  - **Iron** (120 HP, 20 px/s, 10 gate dps): armour cuts arrows to 2 and the fire-on-chilled reaction to
+    3; lightning adds 20. Never burns; ice chills it.
+  - **Water slime** (50 HP, 130 px/s, 8 gate dps, packs of three): lightning adds 10; fire never burns it.
+    Ice freezes it for 3 s (it stops at once and deals no gate damage); ice on a frozen slime does not
+    extend the freeze; for 2 s after it thaws, ice only chills it.
 - Survive 90 s to win; lose when the gate reaches 0.
 
 ## Tests

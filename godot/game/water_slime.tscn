@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/scarecrow.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/water_slime.gd" id="2_script"]
+[ext_resource type="Script" path="res://game/enemy_body.gd" id="3_body"]
+
+[node name="WaterSlime" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="Sprite" parent="." index="0"]
+visible = false
+
+[node name="Body" type="Node2D" parent="."]
+script = ExtResource("3_body")
+look = &"slime"

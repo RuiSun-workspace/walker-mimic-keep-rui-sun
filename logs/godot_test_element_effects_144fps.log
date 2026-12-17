@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO fixture: archer disabled (no arrows), spawning off, hits by Enemy.hit(10, element)
+---- one hit of each element on each type; what appears under World/Effects ----
+PASS scarecrow hit by fire: 1 A6 burst (flash true, straw chips true), 0 ice effect, 0 lightning effect, all at the enemy
+PASS scarecrow hit by ice: 1 A6 burst (flash true, straw chips true), 1 ice effect, 0 lightning effect, all at the enemy
+PASS scarecrow hit by lightning: 1 A6 burst (flash true, straw chips true), 0 ice effect, 1 lightning effect, all at the enemy
+PASS shield hit by fire: 1 A6 burst (flash true, straw chips true), 0 ice effect, 0 lightning effect, all at the enemy
+PASS shield hit by ice: 1 A6 burst (flash true, straw chips true), 1 ice effect, 0 lightning effect, all at the enemy
+PASS shield hit by lightning: 1 A6 burst (flash true, straw chips true), 0 ice effect, 1 lightning effect, all at the enemy
+PASS iron hit by fire: 1 A6 burst (flash true, straw chips false), 0 ice effect, 0 lightning effect, all at the enemy
+PASS iron hit by ice: 1 A6 burst (flash true, straw chips false), 1 ice effect, 0 lightning effect, all at the enemy
+PASS iron hit by lightning: 1 A6 burst (flash true, straw chips false), 0 ice effect, 1 lightning effect (conducting variant), all at the enemy
+PASS slime hit by fire: 1 A6 burst (flash true, straw chips false), 0 ice effect, 0 lightning effect, all at the enemy
+PASS slime hit by ice: 1 A6 burst (flash true, straw chips false), 1 ice effect, 0 lightning effect, all at the enemy
+PASS slime hit by lightning: 1 A6 burst (flash true, straw chips false), 0 ice effect, 1 lightning effect (conducting variant), all at the enemy
+INFO 7 effects (3 flash-only bursts: iron x2, slime; 1 straw burst; 2 bolts; 1 ice) all freed after 117 process frames
+PASS every new effect and every flash-only burst frees itself (World/Effects empty again, 117 frames)
+---- shield flames stop with the burning state and the progress ----
+PASS an unlit shield: its flames are off
+PASS fire on the shield: shield flames on, the body's A6 embers stay off (the body cannot burn)
+PASS ice: on the next drawn frame the flames are off and is_shield_burning() is false
+PASS 1 s later: flames still off, progress unchanged (4.0167 s left)
+PASS fire again after the chill: flames back on
+PASS when the shield falls: its flames go off with it
+---- StatusView.display_state() ----
+PASS an untouched straw scarecrow shows nothing
+PASS an unlit standing shield shows its bar with 0 used, not burning
+PASS right after the hits: chilled ring full (1.0), frozen block full (1.0), shield burning
+PASS 1.5 s later: chill 0.5 left, freeze 0.5 left, shield 0.3 used (+-0.01)
+PASS the put-out shield keeps its used part and shows it not burning
+PASS after the thaw: no ice block, the immunity ring full (1.0)
+PASS stand-in looks: scarecrow: straw sprite shown, drawn look ''; shield: straw sprite shown, drawn look 'shield'; iron: straw sprite hidden, drawn look 'iron'; slime: straw sprite hidden, drawn look 'slime'
+enemy_playground: spawn_table = [&"scarecrow", &"scarecrow", &"shield", &"iron", &"slime"]
+INFO spawn order: shield, iron, scarecrow, shield, iron, iron, iron, scarecrow, shield, scarecrow, slime, slime, slime (spawn events 11)
+INFO enemy_playground (seed 1, archer disabled, gate damage off, 30 s): types seen [&"slime", &"iron", &"shield", &"scarecrow"]; game state PLAYING
+PASS previews/enemy_playground.tscn sets Main.spawn_table and spawns all four types (seed 1, 30 s)
+RESULT test_element_effects: 27 passed, 0 failed

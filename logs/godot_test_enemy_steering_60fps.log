@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s; force limit 120 px/s^2 = 2.0000 px/s per tick; fixture: archer disabled, spawning off
+INFO brake_zone(v) = 28 + 2 v^2 / (2 x 120): iron 20 -> 31.3333, shield 40 -> 41.3333, straw 45 -> 44.8750, slime 130 -> 168.8333 px
+PASS brake_zone(45) == STEER_BRAKE_ZONE exactly (44.87500000000000000), so the straw scarecrow's zone is the A9 one
+PASS the slime's zone is 28 + 130^2 / 120 = 168.8333 px (+-1e-9)
+PASS separation_radii with every radius 56 == separation(..., 56) exactly (14 of 14 agents in 3 crowds)
+PASS a pair with radii 56 and 72 acts within their mean 64: 60 px apart gives push (-(64-60)/64, 0) = (-0.062500, 0)
+---- lone enemy of each type, unchilled: velocity (0, its own speed) exactly, x unchanged ----
+PASS lone scarecrow from (640.0, -40.0): velocity exactly (0, 45) and x unchanged on every walking tick
+PASS lone shield from (640.0, -40.0): velocity exactly (0, 40) and x unchanged on every walking tick
+PASS lone iron from (640.0, 400.0): velocity exactly (0, 20) and x unchanged on every walking tick
+PASS lone slime from (60.0, -40.0): velocity exactly (0, 130) and x unchanged on every walking tick
+INFO slime arrival: 570 px at 130 px/s = 4.3846 s = 263.0769 ticks; at_wall became true after 264 ticks
+PASS lone slime spawned inside its own brake zone (x 60 < 168.8) reaches the wall after 263.08 ticks (ceil, +-1)
+INFO shield: chilled cap 40 x 0.5 = 20.0; settle time (40 - 20.0) / 120 = 0.1667 s (10.00 ticks); the same back up after the chill
+PASS shield chilled: speed never rises and never drops below 20.0; from 0.2000 s (settle + 2 ticks) to the chill's end it is 20.0 +-0.001
+PASS shield after the chill (ended 3.0000 s after the hit): back to 40 from 0.2000 s later
+PASS shield: every tick speed <= 40 and |velocity change| <= 2.0000 (force limit, no exception for a chill; max 2.000000)
+INFO iron: chilled cap 20 x 0.5 = 10.0; settle time (20 - 10.0) / 120 = 0.0833 s (5.00 ticks); the same back up after the chill
+PASS iron chilled: speed never rises and never drops below 10.0; from 0.1167 s (settle + 2 ticks) to the chill's end it is 10.0 +-0.001
+PASS iron after the chill (ended 3.0000 s after the hit): back to 20 from 0.1167 s later
+PASS iron: every tick speed <= 20 and |velocity change| <= 2.0000 (force limit, no exception for a chill; max 2.000000)
+INFO slime fixture: frozen, thawed, back to 130.0000 px/s, immune true before the chilling ice hit
+INFO slime: chilled cap 130 x 0.5 = 65.0; settle time (130 - 65.0) / 120 = 0.5417 s (32.50 ticks); the same back up after the chill
+PASS slime chilled: speed never rises and never drops below 65.0; from 0.5750 s (settle + 2 ticks) to the chill's end it is 65.0 +-0.001
+PASS slime after the chill (ended 3.0000 s after the hit): back to 130 from 0.5750 s later
+PASS slime: every tick speed <= 130 and |velocity change| <= 2.0000 (force limit, no exception for a chill; max 2.000000)
+---- lone slime frozen while walking (Revision 2.1) ----
+INFO slime thaw ramp: 0 -> 130 at 120 px/s^2 = 1.0833 s (65.00 ticks)
+INFO frozen for 180 ticks; velocity before the hit (0.0, 130.0), on the freeze tick (0.0, 0.0)
+PASS the tick after the ice hit is the freeze tick: velocity (0, 0) at once (|dv| 130.0, the one exception)
+PASS while frozen: position exactly unchanged (moved 0 px) and velocity (0, 0) on every tick
+PASS after the thaw it speeds up through the force limit (|dv| <= 2.0000 every tick) and is at 130 from 1.1167 s (ramp + 2 ticks)
+---- a frozen slime inside a pack of three (CHANGE-BRIEF.md §3 item 3, Revision 2.5) ----
+INFO pack: frozen slime at (620.0, -361.0002); the others ended at y 16.3 and 16.3; closest approach to it 25.48 px
+PASS the frozen slime moves 0 px during its whole freeze, though its neighbours push (expected 0, §6)
+PASS the two moving slimes pass it (both end below it)
+PASS pack: every tick |dv| <= 2.0000 except the frozen slime's freeze tick; speeds <= own top; x in [28, 1252]
+MEASURED slime pack at the left edge: x range 60.0000..142.4715 over 292 ticks; largest outward velocity inside its 168.83 px zone -0.000000
+PASS slime pack at the left edge: every slime's x stays in [28, 1252], |dv| <= 2.0000 every tick, all reach the wall
+PASS slime pack at the left edge: inside its own brake zone no slime ever moves outward (max -0.000000 px/s)
+MEASURED slime pack at the right edge: x range 1137.5292..1220.0000 over 292 ticks; largest outward velocity inside its 168.83 px zone 0.000000
+PASS slime pack at the right edge: every slime's x stays in [28, 1252], |dv| <= 2.0000 every tick, all reach the wall
+PASS slime pack at the right edge: inside its own brake zone no slime ever moves outward (max 0.000000 px/s)
+---- a mixed crowd: two straw, one shield, one iron, three slimes, close together ----
+MEASURED mixed crowd over 12 s: 7 of 7 at the wall; closest distance between two enemies 12.473 px
+PASS mixed crowd: every tick finite, |dv| <= 2.0000, each speed <= its own top, x in [28, 1252]
+PASS F3 view scales the push by STEER_SEP_WEIGHT x speed_cap(): 90.0 unchilled (A9: 2 x 45), 45.0 chilled (2 x 22.5)
+RESULT test_enemy_steering: 30 passed, 0 failed

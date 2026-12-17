@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://game/scarecrow.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/shield_scarecrow.gd" id="2_script"]
+[ext_resource type="Script" path="res://game/enemy_body.gd" id="3_body"]
+[ext_resource type="PackedScene" path="res://effects/burning_embers.tscn" id="4_embers"]
+[ext_resource type="Script" path="res://effects/shield_embers_driver.gd" id="5_shield_embers"]
+
+[node name="ShieldScarecrow" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+
+[node name="Body" type="Node2D" parent="."]
+script = ExtResource("3_body")
+look = &"shield"
+
+[node name="ShieldEmbers" parent="." instance=ExtResource("4_embers")]
+position = Vector2(0, 9)
+script = ExtResource("5_shield_embers")

@@ -43,6 +43,32 @@ static func separation(me: int, positions: PackedVector2Array, spawn_indices: Pa
 	return push
 
 
+## A10 run 2 (CHANGE-BRIEF.md §3): separation() with a radius per agent. A pair acts within the mean of
+## their two radii, (radii[me] + radii[j]) / 2, so the push stays symmetric. Every term is computed as
+## in separation(); with every radius equal to r it gives exactly separation(..., r) (test_enemy_steering
+## asserts == on crowds). separation() above is kept unchanged.
+static func separation_radii(me: int, positions: PackedVector2Array, spawn_indices: PackedInt32Array,
+		at_wall: PackedByteArray, radii: PackedFloat64Array) -> Vector2:
+	var push := Vector2.ZERO
+	var p := positions[me]
+	for j in positions.size():
+		if j == me:
+			continue
+		var radius := (radii[me] + radii[j]) / 2.0
+		var d := p - positions[j]
+		var dist := d.length()
+		if dist >= radius:
+			continue
+		var tie := Vector2(1.0 if _later(me, j, spawn_indices) else -1.0, 0.0)
+		var away: Vector2
+		if at_wall[j] != 0:
+			away = Vector2(signf(d.x), 0.0) if d.x != 0.0 else tie
+		else:
+			away = d / dist if dist > 0.0 else tie
+		push += away * ((radius - dist) / radius)
+	return push
+
+
 ## Weighted sum: seek (weight 1) plus separation scaled to velocity units (weight x max_speed),
 ## truncated to max_speed.
 static func combine(seek_velocity: Vector2, separation_push: Vector2, weight: float, max_speed: float) -> Vector2:

@@ -35,6 +35,13 @@ const STEER_EDGE_MARGIN := 28.0        # px; steering never pushes x beyond [28,
 # share the force limit): 28 + 16.875 = 44.875 px.
 const STEER_BRAKE_ZONE := STEER_EDGE_MARGIN + 2.0 * SCARECROW_SPEED * SCARECROW_SPEED / (2.0 * STEER_MAX_FORCE)
 
+
+## A10 run 2 (CHANGE-BRIEF.md §3 item 2): the same brake zone for an enemy whose top speed is `speed`.
+## Same expression, same order of operations as STEER_BRAKE_ZONE, so brake_zone(SCARECROW_SPEED) is
+## exactly STEER_BRAKE_ZONE (test_enemy_steering.gd asserts ==). 20 -> 31.33, 40 -> 41.33, 130 -> 168.83 px.
+static func brake_zone(speed: float) -> float:
+	return STEER_EDGE_MARGIN + 2.0 * speed * speed / (2.0 * STEER_MAX_FORCE)
+
 const BURN_DURATION := 4.0             # s, GDD 6.3 "Burning: 4 dmg/s for 4 s"
 const BURN_DPS := 4.0                  # GDD 6.3
 
@@ -50,7 +57,28 @@ const ELEMENT_COLORS := {
 	&"ice": Color(0.45, 0.8, 1.0),
 }
 
-const GATE_HP := 100.0                 # GDD 6.2
+# A10 run 2 enemies (CHANGE-BRIEF.md §2.3, §2.4, O1-O4, Revisions 1 and 2). Rui expects to lower the
+# damage numbers after playing (§13 T3). Every type keeps the A9 steering radius in this run (stand-in
+# sprites are drawn no wider than 56 px); iron's look and radius are Rui's later decision (§13 T4).
+const SHIELD_SPEED := 40.0             # px/s while the wooden shield stands; SCARECROW_SPEED once it falls
+const SHIELD_BURN_TO_BREAK := 5.0      # s of accumulated shield burning that destroys it (Rui B1)
+const SHIELD_GATE_DPS := 5.0           # Claude's assumption, TBD in the brief (§2.4)
+const SHIELD_RADIUS := 56.0
+const IRON_HP := 120.0
+const IRON_SPEED := 20.0               # Rui B2 (changed from the suggested 30)
+const IRON_GATE_DPS := 10.0
+const IRON_PHYSICAL_FACTOR := 0.2      # 10 -> 2 physical, reaction 15 -> 3 (O2, Revision 1.1)
+const IRON_CONDUCTION := 20.0          # added by a lightning hit, not reduced by the armour
+const IRON_RADIUS := 56.0
+const SLIME_HP := 50.0
+const SLIME_SPEED := 130.0
+const SLIME_GATE_DPS := 8.0            # 0 while frozen (Revision 2.3)
+const SLIME_CONDUCTION := 10.0
+const SLIME_RADIUS := 56.0
+const FREEZE_DURATION := 3.0           # s; an ice hit on a frozen slime does not refresh it (Revision 2.2)
+const FREEZE_IMMUNITY := 2.0           # s after a thaw during which ice chills instead (O4)
+
+const GATE_HP := 100.0                # GDD 6.2
 const SURVIVE_TIME := 90.0             # s to win the prototype's single wave, proto
 # Rui's playtest 2026-10-25 at 2.4 -> 0.9: "目前的怪物数量太多了，很难通关". tools/balance_sim.gd agreed
 # (the chasing bot lost 8/8 seeds at ~75 s); at 3.0 -> 1.5 it won 8/8 and standing still lost 7/8.

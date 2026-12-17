@@ -8,6 +8,13 @@ signal state_changed(new_state: State)
 enum State { PLAYING, WON, LOST }
 
 const SCARECROW_SCENE := preload("res://game/scarecrow.tscn")
+## A10 run 2: one scene per enemy type, by enemy_type(). Straw uses SCARECROW_SCENE, as before.
+const ENEMY_SCENES := {
+	&"scarecrow": SCARECROW_SCENE,
+	&"shield": preload("res://game/shield_scarecrow.tscn"),
+	&"iron": preload("res://game/iron.tscn"),
+	&"slime": preload("res://game/water_slime.tscn"),
+}
 const ARCHER_START := Vector2(640, 572)
 
 @export var spawning_enabled := true
@@ -16,6 +23,10 @@ const ARCHER_START := Vector2(640, 572)
 @export var gate_damage_enabled := true
 ## (start, end) spawn interval used instead of Tuning's when non-zero; only tools/balance_sim.gd sets it.
 var spawn_interval_override := Vector2.ZERO
+## A10 run 2, temporary until the modes of run 4: empty (the default) = today's prototype wave, exactly.
+## Non-empty = every spawn event draws one entry with rng; &"slime" spawns a pack of PACK_SIZE slimes.
+## Set only by previews/enemy_playground.tscn (and tests). This script still does all spawning.
+var spawn_table: Array[StringName] = []
 
 var state: State = State.PLAYING
 var gate_hp: float = Tuning.GATE_HP
@@ -57,8 +68,8 @@ func reset() -> void:
 	_set_state(State.PLAYING)
 
 
-func spawn_scarecrow(at: Vector2) -> Scarecrow:
-	var s := SCARECROW_SCENE.instantiate() as Scarecrow
+func spawn_scarecrow(at: Vector2, type: StringName = &"scarecrow") -> Scarecrow:
+	var s := (ENEMY_SCENES[type] as PackedScene).instantiate() as Scarecrow
 	s.position = at
 	s.spawn_index = next_spawn_index
 	next_spawn_index += 1
@@ -86,7 +97,9 @@ func _physics_process(delta: float) -> void:
 		spawn_timer -= delta
 		if spawn_timer <= 0.0:
 			spawn_events += 1
-			if elapsed >= Tuning.PACK_START and spawn_events % Tuning.PACK_EVERY == 0:
+			if not spawn_table.is_empty():           # A10 run 2 preview only; empty by default
+				_spawn_from_table()
+			elif elapsed >= Tuning.PACK_START and spawn_events % Tuning.PACK_EVERY == 0:
 				_spawn_pack()
 			else:                                   # today's code path, unchanged (F7)
 				spawn_timer += spawn_interval()
@@ -95,12 +108,22 @@ func _physics_process(delta: float) -> void:
 
 ## A9 R9: PACK_SIZE scarecrows PACK_GAP apart at y -40, centred at one rng x drawn so that every member
 ## stays inside the x range a single spawn uses; the next spawn waits PACK_TIMER_SCALE intervals.
-func _spawn_pack() -> void:
+func _spawn_pack(type: StringName = &"scarecrow") -> void:
 	spawn_timer += spawn_interval() * Tuning.PACK_TIMER_SCALE
 	var half := Tuning.PACK_GAP * (Tuning.PACK_SIZE - 1) / 2.0
 	var cx := rng.randf_range(60.0 + half, Tuning.VIEW.x - 60.0 - half)
 	for k in Tuning.PACK_SIZE:
-		spawn_scarecrow(Vector2(cx - half + k * Tuning.PACK_GAP, -40.0))
+		spawn_scarecrow(Vector2(cx - half + k * Tuning.PACK_GAP, -40.0), type)
+
+
+## A10 run 2 (temporary, run 4 replaces it with the modes): one spawn event drawn from spawn_table.
+func _spawn_from_table() -> void:
+	var type: StringName = spawn_table[rng.randi_range(0, spawn_table.size() - 1)]
+	if type == &"slime":
+		_spawn_pack(type)                             # slimes come in packs of three (§2.4)
+	else:
+		spawn_timer += spawn_interval()
+		spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
 
 
 func _unhandled_input(event: InputEvent) -> void:

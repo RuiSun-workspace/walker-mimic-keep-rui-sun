@@ -9,11 +9,11 @@ extends Node2D
 ## What it draws, per live scarecrow (colours, for the README and the film):
 ##   CYAN line         - the velocity, as a 1-second line: where the scarecrow will be in 1 s.
 ##   ORANGE line       - the separation push from CrowdSteering.last_push, scaled to velocity units
-##                       as combine() scales it (push x STEER_SEP_WEIGHT x SCARECROW_SPEED), as a
-##                       1-second line. Only walking scarecrows have one.
-##   WHITE circle      - the separation radius STEER_RADIUS around a walking scarecrow.
-##   GREY circle       - the same radius around a scarecrow standing at the wall (it pushes only
-##                       sideways and no longer moves, so no velocity line is drawn for it).
+##                       as combine() scales it (push x STEER_SEP_WEIGHT x the enemy's speed_cap(),
+##                       A10 run 2), as a 1-second line. Only walking scarecrows have one.
+##   WHITE circle      - the enemy's own separation radius steer_radius() around a walking enemy.
+##   GREY circle       - the same radius around an enemy standing at the wall or frozen (it pushes
+##                       only sideways and does not move, so no velocity line is drawn for it).
 
 const VELOCITY_COLOR := Color(0.25, 0.9, 1.0, 0.95)    # cyan
 const PUSH_COLOR := Color(1.0, 0.55, 0.1, 0.95)        # orange
@@ -46,12 +46,19 @@ func _draw() -> void:
 			continue
 		var g := s.global_position
 		var p := to_local(g)
-		if s.at_wall:
-			draw_arc(p, Tuning.STEER_RADIUS, 0.0, TAU, CIRCLE_POINTS, WALL_RADIUS_COLOR, 1.0, true)
+		var r := s.steer_radius()
+		if s.at_wall or s.is_frozen():      # A10 run 2: a frozen enemy is drawn like a wall-stander
+			draw_arc(p, r, 0.0, TAU, CIRCLE_POINTS, WALL_RADIUS_COLOR, 1.0, true)
 			continue
-		draw_arc(p, Tuning.STEER_RADIUS, 0.0, TAU, CIRCLE_POINTS, RADIUS_COLOR, 1.0, true)
+		draw_arc(p, r, 0.0, TAU, CIRCLE_POINTS, RADIUS_COLOR, 1.0, true)
 		draw_line(p, to_local(g + xform.basis_xform(s.velocity)), VELOCITY_COLOR, LINE_WIDTH, true)
 		var id := s.get_instance_id()
 		if pushes.has(id):
-			var push: Vector2 = pushes[id] * (Tuning.STEER_SEP_WEIGHT * Tuning.SCARECROW_SPEED)
+			var push: Vector2 = pushes[id] * push_scale(s)
 			draw_line(p, to_local(g + xform.basis_xform(push)), PUSH_COLOR, LINE_WIDTH, true)
+
+
+## A10 run 2: the factor combine() used on this enemy's push, STEER_SEP_WEIGHT x its speed_cap()
+## (run 1 drew it with SCARECROW_SPEED, twice too long for a chilled scarecrow). Unchilled straw: 2 x 45.
+static func push_scale(s: Scarecrow) -> float:
+	return Tuning.STEER_SEP_WEIGHT * s.speed_cap()

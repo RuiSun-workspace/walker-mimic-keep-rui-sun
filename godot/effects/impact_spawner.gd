@@ -20,6 +20,13 @@ func _on_hit_taken(at: Vector2) -> void:
 	effects.add_child(burst)
 	burst.global_position = at   # set after add_child: does not assume World/Effects at the origin
 	var straw := burst.get_node("Straw") as GPUParticles2D
+	var flash := burst.get_node("Flash") as GPUParticles2D
+	if not (get_parent() as Scarecrow).raises_straw_chips():
+		# A10 run 2 (CHANGE-BRIEF.md Revision 2.4): iron and the slime show the flash only. The same
+		# burst scene, unchanged; Straw never starts, and the burst frees itself when the Flash ends.
+		flash.finished.connect(burst.queue_free)
+		flash.emitting = true
+		return
 	straw.finished.connect(burst.queue_free)
-	(burst.get_node("Flash") as GPUParticles2D).emitting = true
+	flash.emitting = true
 	straw.emitting = true

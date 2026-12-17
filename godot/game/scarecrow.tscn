@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/scarecrow.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://86c2ri1xw82o" path="res://assets/sprites/scarecrow_walk.png" id="2_tex"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://effects/burning_embers.tscn" id="6_embers"]
 [ext_resource type="Script" path="res://effects/burning_embers_driver.gd" id="7_embers_driver"]
 [ext_resource type="Script" path="res://game/scarecrow_walk_presenter.gd" id="8_presenter"]
+[ext_resource type="Script" path="res://effects/element_hit_spawner.gd" id="9_element_fx"]
+[ext_resource type="Script" path="res://game/status_view.gd" id="10_status"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_burn"]
 resource_local_to_scene = true
@@ -74,3 +76,10 @@ script = ExtResource("5_spawner")
 
 [node name="BurningEmbers" parent="." instance=ExtResource("6_embers")]
 script = ExtResource("7_embers_driver")
+
+[node name="ElementHitSpawner" type="Node" parent="."]
+script = ExtResource("9_element_fx")
+
+[node name="StatusView" type="Node2D" parent="."]
+z_index = 1
+script = ExtResource("10_status")
