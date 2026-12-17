@@ -86,3 +86,12 @@ Space presses before the archer is disabled, and reran all three rates; the "bef
   covered by run 2's scripted `test_enemy_steering` (x stayed in [60, 142.47] / [1137.53, 1220]).
 - Returning to the title in the middle of a fight: the title screen arrives in run 6. Rerun this audit
   then.
+
+## Rui's decisions (2026-12-17)
+
+- **F1: keep nearest-target aiming** (option a). To freeze the running slime the player has to move;
+  that is part of the tactic the instructor asked for (choosing the target). Run 4's bot comparison
+  for Encounter 1 counts moving as part of the right policy.
+- **F2: leave it for now.** It breaks no rule; it is recorded as a known limitation and looked at again
+  when the effects and looks are redone.
+- Rui's remark that "the numbers are a bit off" waits for the encounters of run 4 (brief §13 T3).

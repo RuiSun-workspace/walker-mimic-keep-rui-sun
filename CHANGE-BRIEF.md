@@ -443,3 +443,15 @@ shield's burn progress), as presentation only. The run-2 planning session
    through `enemy_type()` (Q8); the build run may run the import once (Q9).
 6. **Correction to the plan (Claude):** at 120 px/s², a chill takes a slime from 130 to 65 px/s in
    65 / 120 = **0.54 s**, not the 1.1 s the plan wrote (1.1 s is the full 130 → 0 or 0 → 130).
+
+### Revision 3 — 2026-12-17, after the §6 audit (`evidence/a10-audit/AUDIT.md`)
+
+1. **Aiming stays nearest-target** (Rui, audit F1). The audit measured that with ice held, 6.3 % of
+   shots went to an already frozen slime while another slime ran in the cone; §2.4's hand estimate,
+   that nearest-target aiming spreads the freezes by itself, is only partly true. Rui keeps the rule:
+   moving to aim at the runner is part of Encounter 1's right policy, and the §5 bot comparison
+   includes the archer's movement in it.
+2. **Slime overlap is a known limitation** (Rui, audit F2): a 130 px/s slime can pass through a slower
+   enemy on screen for up to about 1 s. Left until the looks are redone.
+3. Rui's remark after playing run 2 ("能分辨出来，但特效太粗糙了，以后再改，数值也有点问题") is recorded
+   in `prompts/a10/rui-playtest-notes.md`; effects polish and the numbers (§13 T3) wait for run 4.
