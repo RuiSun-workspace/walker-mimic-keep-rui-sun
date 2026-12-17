@@ -505,3 +505,35 @@ situation intact.
    did not change, only the table it is checked against. Full check set rerun: 65 rows, all as
    expected; with the bot's right policy Encounter 1 now loses 0 HP on every seed, and fire only still
    loses the gate on every seed.
+
+### Revision 6 — 2026-12-17, save-rule details before any save code (after the run-5 plan)
+
+Written before implementation, as §7 requires. The run-5 planning session
+(`sessions/a10/session-5-plan.md`) asked ten questions §7 did not settle. Rui had accepted §7 "as
+suggested"; Claude answers these details the same way, with the plan's recommendation unless noted.
+
+1. Best gate HP is stored as the exact float.
+2. A version-1 file with an unknown extra key is corrupt (every field is checked; a new field means a
+   new version).
+3. Contradictory fields (for example `cleared: false` with a best gate HP above 0) make the file corrupt.
+4. An existing `save.json.bad` is replaced; only the latest bad file is kept.
+5. If renaming a corrupt file to `save.json.bad` fails, saving is disabled for the session, so a file
+   that was never read is never overwritten.
+6. A file that exists but cannot be read (locked, no permission) is treated like a newer file: warn
+   once, defaults, saving disabled for the session.
+7. A leftover `save.json.tmp` is not recovered; it is overwritten by the next save. Documented as a
+   limitation: a crash between removing `save.json` and the rename (if the rename cannot overwrite on
+   Windows) loses the last save.
+8. The warning shows on the HUD for 10 s (until run 6 gives it a place on the title screen) and as one
+   `push_warning` line in the log.
+9. **"One test asserts the real save folder is unchanged"** (Claude, beyond the plan's answer): every
+   Godot run now gets a scratch user:// through `scripts/scratch-env.sh`, which also exports
+   `REAL_APPDATA`. `test_save_game` reads the real folder (read-only: list, sizes, SHA-256) at its start
+   and end and asserts nothing changed; outside Godot, Claude compares a full snapshot before the build
+   session and after the gate's full `run-all`.
+10. The play previews are not test sessions, so they save to the real `user://save.json` when Rui plays
+    them.
+11. **Run order (Claude):** before this revision, `scripts/run-all.sh` already exports the scratch
+    APPDATA, and the build session may start Godot only through `run-all.sh`, `run-one.sh` and
+    `import.sh`, never `run-test.sh` or `godot` directly, so the session itself cannot touch the real
+    folder.

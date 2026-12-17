@@ -1,0 +1,33 @@
+Approved. Read CHANGE-BRIEF.md "Revision 6 — 2026-12-17" first: it answers
+your Q1-Q10 and changes how you start Godot.
+
+- Q1-Q8, Q10: as you recommended (see Revision 6 for the exact wording).
+- Q9: keep G1 and the outside snapshot, AND add an in-test check:
+  scripts/scratch-env.sh now exports REAL_APPDATA (the real %APPDATA%).
+  test_save_game reads <REAL_APPDATA>/Godot/app_userdata/Mimic Keep
+  read-only at its start and end (relative path, size, SHA-256 of every
+  file; never opens a file for writing, never deletes) and asserts the two
+  listings are equal. If REAL_APPDATA is empty, print that and fail.
+- How to start Godot in this run (CLAUDE.md, Checks): Claude committed
+  scripts/scratch-env.sh, scripts/run-one.sh and scripts/import.sh, and
+  run-all.sh now sources scratch-env.sh. Use ./scripts/run-one.sh for a
+  single test (same arguments as run-test.sh), ./scripts/import.sh [log]
+  for the import, ./scripts/run-all.sh for everything. Never call
+  run-test.sh or godot directly; they are not allowed in this session.
+- Do not write scripts/snapshot-user-folder.sh; Claude takes the outside
+  snapshots at the gate.
+- Your opening run is ./scripts/run-all.sh <scratchpad>/pre-summary.txt;
+  expect rows identical to evidence/a10-e1-retune/summary-after.txt.
+- The test files' own save folder: under ../scratch-home/save-tests/, as
+  you proposed. Never under user:// or the real folder.
+- If any 4.7.2 detail you were unsure of behaves differently (full
+  precision JSON, rename over an existing file on Windows, JSON number
+  types, ERROR: lines from failed file calls), report what you measured
+  and the choice you made in HANDOFF.
+
+Implement only this task. Run ./scripts/run-all.sh evidence/a10-run5/summary.txt
+and paste its full output, plus the real output of each new suite at its
+rates. A run is clean only if every test exits 0 and its log has no
+"SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines; list
+any other "ERROR:" line and say what it means. Then write HANDOFF.md as
+CLAUDE.md says. Do not open a Godot window. Do not commit.
