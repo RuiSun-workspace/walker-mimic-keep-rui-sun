@@ -125,6 +125,25 @@ time scale and pause, gate damage, losing and winning. `test_input.gd` (14 check
 real keys through `Input.parse_input_event`. The suites of Assignments 5–7 and their counts are in
 TEST-REPORT.md (Assignment 7: A7.1 and A7.6). Every test prints one PASS/FAIL line per check and exits 1 on any failure.
 
+**Since Assignment 10 run 5, start Godot only through the wrappers** (`./scripts/run-all.sh`,
+`./scripts/run-one.sh <test.gd> <fps> [timeout]`, `./scripts/import.sh [log]`). They source
+`scripts/scratch-env.sh`, which points `APPDATA`, and so `user://`, at `../scratch-home`; a plain
+`godot` run on Windows writes into the player's real `%APPDATA%\Godot\app_userdata\Mimic Keep`.
+
+## Save file (Assignment 10 run 5)
+
+The game saves to `user://save.json` (Windows: `%APPDATA%\Godot\app_userdata\Mimic Keep\save.json`),
+JSON with `"version": 1`: for Level 1, Level 2 (slots ready before the levels exist), Encounter 1 and
+Encounter 2, whether it was cleared and the best gate HP left; the best Endless survival time; the master
+volume. `godot/game/save_store.gd` owns it; `main.gd` reports each finished run. It is written only for a
+new record (a better win, a longer Endless time) or a volume change, through `save.json.tmp` and a rename.
+A damaged file is kept as `save.json.bad` and the game starts fresh; a file from a newer version is never
+overwritten (no saving that session); a failed write keeps the results in memory. Each warning shows once
+at the bottom of the screen for 10 s. Rules: CHANGE-BRIEF.md §7 and Revision 6.
+A test session (`--script`) saves nothing unless the test injects a path (`Main.use_save_file()`);
+`test_save_file` (60) and `test_save_game` (30/60/144) check every rule, and `test_save_game` also checks
+that the player's real folder is unchanged.
+
 ## Assets
 
 One downloaded texture set: Poly Haven's **Wood Planks** (1K PNG, CC0) in

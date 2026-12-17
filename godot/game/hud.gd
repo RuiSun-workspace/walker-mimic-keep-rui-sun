@@ -8,6 +8,13 @@ extends CanvasLayer
 @onready var banner: Label = $Banner
 ## A10 run 1 stand-in for the element disk (CHANGE-BRIEF.md §2.7): reads game.archer.current_element only.
 @onready var element_label: Label = $Element
+## A10 run 5 (CHANGE-BRIEF.md §7, Revision 6.8): a save warning is shown here for NOTICE_TIME seconds,
+## until run 6 gives it a place on the title screen. Reads game.save_store only.
+@onready var save_notice: Label = $SaveNotice
+const NOTICE_TIME := 10.0
+var _notice_store: SaveStore = null
+var _notice_seen := 0
+var _notice_left := 0.0
 
 
 func _ready() -> void:
@@ -15,6 +22,9 @@ func _ready() -> void:
 	# Guarded: set only if this engine build has Control.accessibility_name (test_element_input prints which).
 	if "accessibility_name" in element_label:
 		element_label.set("accessibility_name", "Current arrow element")
+	if "accessibility_name" in save_notice:
+		save_notice.set("accessibility_name", "Save file notice")
+	save_notice.text = ""
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh_banner())
 	_refresh_banner()
 
@@ -26,7 +36,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_update_save_notice(delta)
 	var line := "Gate %d / %d     Time %s / %s     Burned down %d" % [
 		ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), _clock(Tuning.SURVIVE_TIME), game.kills]
 	# A10 run 4 (minimal; run 6 brings the designed HUD): PROTOTYPE keeps today's line unchanged; the
@@ -42,6 +53,22 @@ func _process(_delta: float) -> void:
 	var e: StringName = game.archer.current_element
 	element_label.text = "Arrow: %s" % String(e).to_upper()
 	element_label.add_theme_color_override("font_color", Tuning.ELEMENT_COLORS[e])
+
+
+## Shows each new save warning once, for NOTICE_TIME seconds (the store warns at most once per case).
+func _update_save_notice(delta: float) -> void:
+	var st := game.save_store
+	if st != _notice_store:
+		_notice_store = st
+		_notice_seen = 0
+	if st and st.warning_count() > _notice_seen:
+		_notice_seen = st.warning_count()
+		save_notice.text = st.warning_text()
+		_notice_left = NOTICE_TIME
+	elif _notice_left > 0.0:
+		_notice_left -= delta
+		if _notice_left <= 0.0:
+			save_notice.text = ""
 
 
 func _refresh_banner() -> void:

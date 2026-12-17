@@ -31,7 +31,11 @@ test_enemy_table:30 test_enemy_table:60 test_enemy_table:144
 test_enemy_steering:30 test_enemy_steering:60 test_enemy_steering:144
 test_element_effects:30 test_element_effects:60 test_element_effects:144
 test_modes:30:600 test_modes:60:600 test_modes:144:600
-test_encounter_bots:30:600 test_encounter_bots:60:600 test_encounter_bots:144:600"
+test_encounter_bots:30:600 test_encounter_bots:60:600 test_encounter_bots:144:600
+test_save_file:60
+test_save_game:30:600 test_save_game:60:600 test_save_game:144:600"
+# A10 run 5: test_save_file drives SaveStore directly (no frames), so it runs at 60 only;
+# test_save_game plays main.tscn, so it runs at 30, 60 and 144.
 # A10 run 4: an optional third field is the timeout in seconds passed to run-test.sh (default 120).
 # The two run-4 suites take well under a minute each (measured), so Revision 4.5 Q10's "60 only if slow"
 # fallback is not used: they run at 30, 60 and 144 like every frame-counted suite.

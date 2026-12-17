@@ -50,6 +50,12 @@ var rng := RandomNumberGenerator.new()
 
 var _schedule: Array = []          # encounters: [time, kind] in firing order; built in reset()
 var _next_event := 0
+## A10 run 5: the save file (CHANGE-BRIEF.md §7). Null in a test session unless the test calls
+## use_save_file(); written only by use_save_file(). Read it through save_store.
+var _save: SaveStore = null
+var save_store: SaveStore:
+	get:
+		return _save
 
 @onready var world: Node2D = $World
 @onready var enemies: Node2D = $World/Enemies
@@ -60,7 +66,31 @@ var _next_event := 0
 func _ready() -> void:
 	rng.randomize()
 	archer.arrows_parent = arrows
+	# A10 run 5: a game session saves to user://save.json. A test session is started with
+	# --script res://tests/<test>.gd, which makes the SceneTree an instance of the test script; a normal
+	# launch (game, editor, the play previews) has a plain SceneTree. A test session saves nothing unless
+	# the test calls use_save_file() with its own path.
+	if get_tree().get_script() == null:
+		use_save_file(SaveStore.DEFAULT_PATH)
 	reset()
+
+
+## A10 run 5: the only writer of the save store. Opens (and loads) the save file at `path`.
+func use_save_file(path: String) -> void:
+	_save = SaveStore.new(path)
+	_save.load_file()
+
+
+## The save slot of the current mode ("" = not recorded: the prototype wave).
+func save_slot() -> String:
+	match mode:
+		Mode.ENCOUNTER_1:
+			return "encounter_1"
+		Mode.ENCOUNTER_2:
+			return "encounter_2"
+		Mode.ENDLESS:
+			return SaveStore.ENDLESS_SLOT
+	return ""
 
 
 ## A10 run 4: the only way the mode changes. Starts a fresh run in `m` (reset() reseeds an encounter).
@@ -276,6 +306,8 @@ func _on_attacking_gate(amount: float) -> void:
 
 func _end(result: State) -> void:
 	world.process_mode = Node.PROCESS_MODE_DISABLED   # freeze the field; HUD shows the result
+	if _save:                                         # A10 run 5: a new record is saved, nothing else
+		_save.record_run(save_slot(), result == State.WON, gate_hp, elapsed)
 	_set_state(result)
 
 

@@ -1,0 +1,34 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO user:// is C:/Users/18500/Desktop/7270/Assignment5/scratch-home/Godot/app_userdata/Mimic Keep; the real folder is C:/Users/18500/AppData/Roaming/Godot/app_userdata/Mimic Keep
+PASS user:// is not the player's real folder (the scratch backstop is active)
+INFO real folder at start: 91 files
+FIXTURE archer disabled (never moves or fires) in every run; save files under C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_game
+PASS G1 in a test session main.tscn opens no save file (save_store is null)
+INFO user:// save files before: user://save.json=absent, user://save.json.tmp=absent, user://save.json.bad=absent
+PASS G1 after an Encounter 2 win and an Endless loss with no injected path, user:// save files are as before
+PASS G2 use_save_file() loads the injected file (encounter_1 best 50)
+FIXTURE G2 Encounter 1, gate damage off, archer disabled
+PASS G2 an Encounter 1 win saves the gate HP at state_changed(WON) as the new best (100.00 > 50)
+FIXTURE G3 Endless, rng.seed 3 after start_mode, gate damage on, archer disabled
+PASS G3 an Endless loss saves game.elapsed at state_changed(LOST) exactly as the best time (23.1333 s)
+PASS G3 the same Endless run again (same seed, same 23.1333 s) is no new record: no write, file unchanged
+FIXTURE G4 Encounter 2, gate damage on, archer disabled
+PASS G4 an Encounter 2 loss saves nothing (after 25.28 s)
+PASS G4 no warning was shown in G2-G4
+FIXTURE G5 PROTOTYPE, gate damage off, archer disabled, a corrupt save injected
+WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_game/corrupt/save.json)
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] _warn (res://game/save_store.gd:223)
+       [1] _corrupt (res://game/save_store.gd:206)
+       [2] load_file (res://game/save_store.gd:128)
+       [3] use_save_file (res://game/main.gd:81)
+       [4] _g5_warning_on_hud (res://tests/test_save_game.gd:252)
+       [5] _run (res://tests/test_save_game.gd:50)
+       [6] _g4_encounter_loss (res://tests/test_save_game.gd:241)
+       [7] _until_end (res://tests/test_save_game.gd:81)
+PASS G5 a corrupt save is announced once on the HUD (SaveNotice) and kept as save.json.bad
+PASS G5 the game keeps playing, and the notice is gone after 10 s (elapsed 11.02 s)
+PASS the player's real folder is unchanged from start to end (91 files: path, size, SHA-256)
+RESULT test_save_game: 12 passed, 0 failed

@@ -1,177 +1,202 @@
-# HANDOFF — A10 run 4 (Modes), 2026-12-17
+# HANDOFF — A10 run 5 (Save), 2026-12-17
 
-Written by the run-4 build session (Claude, Opus 5.5). Task: CHANGE-BRIEF.md §12 run 4 with Revision 4:
-a mode on Main, Encounter 1, Encounter 2, Endless (no cards, no saving), and the §5 bot strategy
-comparison as a test. Plan: `sessions/a10/session-4-plan.*`; Rui's answers are brief Revision 4.
-Nothing was committed. Run 2's handoff is at `git show HEAD:HANDOFF.md` (run 3 was the audit, no handoff).
+Written by the run-5 build session (Claude, Opus 5.5). Task: CHANGE-BRIEF.md §12 run 5, the save rules of
+§7 with Revision 6 (Rui's answers to the plan's Q1–Q10, plus the in-test check of the real folder).
+Plan: `sessions/a10/session-5-plan.*`. Not in this run: menus, the Settings screen, the volume control,
+the title screen, Level 1/2. Nothing was committed. Run 4's handoff: `git show HEAD:HANDOFF.md`.
 
-## Start-of-run check
+Godot was started only through `./scripts/run-all.sh`, `./scripts/run-one.sh` and `./scripts/import.sh`
+(scratch user:// at `../scratch-home`); never `run-test.sh` or `godot` directly.
 
-`./scripts/run-all.sh <scratchpad>/pre-summary.txt` before any edit: 59 rows, `not as expected: 0`,
-`diff` against `evidence/a10-run2/summary.txt` printed nothing, `git diff --stat -- logs/` listed no file
-(only git's CRLF warnings).
+## Start-of-run check, and one mistake in it (read this)
 
-## Deviations from the approved plan (read these first)
-
-1. **Q10 fallback not used.** `test_encounter_bots` takes 26–66 s of wall clock per rate (printed in its
-   log), so it is not slow: `run-all.sh` runs it at 30, 60 and 144 like every frame-counted suite,
-   rather than at 60 only. Its 30/144 logs are in `logs/` with the others.
-2. **One test fixture bug, caught and fixed.** The first `test_modes` run at 60 had 1 FAIL: Encounter 2
-   spawn #2 got x 1113.03759765625, want 1113.03765869141. An enemy's `position` is a `Vector2`, which
-   stores single-precision floats, so `cx + 400` loses digits; my expected value was double precision.
-   The check now rounds the independently computed expected x through `Vector2(x, 0).x` before the exact
-   comparison (same for the prototype check). The expected values still come from the test's own
-   RandomNumberGenerator, not from `main.gd`. After the fix: 26/26 at every rate.
-3. Files were written with the editor tools (a `cp` from the scratchpad was refused by the sandbox);
-   the content is what was drafted.
-4. `scripts/check-session.sh` needs the session's `.jsonl`, so I ran its git checks directly (below).
+1. I started `./scripts/run-all.sh <scratchpad>/pre-summary.txt` in the background, then **edited
+   `godot/game/main.gd` and created `godot/game/save_store.gd` while it was still running** (21 rows in).
+   The later rows could have run my unimported code, so that run does not count. I stopped it (TaskStop),
+   copied my two files to the scratchpad, restored `main.gd` with `git show HEAD:godot/game/main.gd >
+   godot/game/main.gd`, removed `save_store.gd`, and confirmed with `git status` that the `godot/` tree
+   matched HEAD.
+2. Then I reran the whole check on the unchanged tree:
+   `./scripts/run-all.sh <scratchpad>/pre-summary.txt`. Result: 65 rows, `not as expected: 0`; `diff`
+   against `evidence/a10-e1-retune/summary-after.txt` printed nothing. Tracked logs that changed: only
+   `test_encounter_bots` at 30 and 60, in the line `INFO wall clock`.
+3. The stopped run may have left a Godot process running briefly. I could not check this (`tasklist` needs
+   approval in this session). It ran under the scratch APPDATA either way.
 
 ## Files changed
 
 | File | Change |
 |---|---|
-| `godot/game/main.gd` | `enum Mode { PROTOTYPE, ENCOUNTER_1, ENCOUNTER_2, ENDLESS }`, `var mode` (default PROTOTYPE), `start_mode(m)` (the only writer: sets mode, calls `reset()`), `mode_name()`, `has_time_limit()`, static `encounter_schedule(m)`, `_encounter_tick()`, `_endless_tick()`, `_endless_type()`. `_spawn_pack()` now calls a new `_place_pack()` (same rng draw, same spawns). `reset()` seeds rng with the encounter's seed in ENCOUNTER_1/2 only. The PROTOTYPE branch of `_physics_process` is today's spawning block word for word, including `spawn_table` |
-| `godot/game/tuning.gd` | appended: `ENCOUNTER_1_SEED` 1, `ENC1_SCARECROW_FIRST` 1, `ENC1_SCARECROW_EVERY` 3, `ENC1_SLIME_PACK_TIMES` [10,30,50,70], `ENCOUNTER_2_SEED` 2, `ENC2_GROUP_TIMES` [1,26,51,76], `ENC2_SLIME_PACK_TIME` 45, `ENC2_IRON_X_MIN/MAX` 460/820, `ENC2_SHIELD_OFFSET` 400, and the Endless numbers, each commented "Claude's proposal" (Revision 4.4); `static func endless_interval(t)`. Nothing existing changed |
-| `godot/game/hud.gd` | PROTOTYPE: the status line and banners are unchanged. Encounters: `"Encounter 1     " + today's line`, win banner `"Encounter 1 cleared, gate 73 / 100"`. Endless: `"Endless     Gate g / 100     Survived m:ss     Burned down k"`, loss banner `"The gate fell after m:ss"` |
-| new `godot/previews/play_mode.gd` + `play_encounter_1.tscn`, `play_encounter_2.tscn`, `play_endless.tscn` | the temporary way to play each mode (main.tscn + `start_mode()`), until run 6's title screen |
-| new `godot/tests/encounter_bot.gd` | the bot; its header names every rule and every read, including the two reads beyond §4 that Rui allowed (`archer.position.x`, `archer.nearest_target()`) |
-| new `godot/tests/test_modes.gd` (26 checks), `godot/tests/test_encounter_bots.gd` (22 checks) | see below |
-| `scripts/run-all.sh` | optional third field `name:fps:timeout` (passed to `run-test.sh`; default 120, so the earlier rows call it exactly as before); the two new suites at 30/60/144 |
-| `README.md` | three launch lines for the mode previews (only those) |
-| new `evidence/a10-run4/summary.txt`, `evidence/a10-run4/import.log` | |
-| `logs/` | six new logs; **no tracked log changed** |
+| new `godot/game/save_store.gd` | `class_name SaveStore` (RefCounted): **the only code that reads or writes the save data and the save file.** Contents are listed below. |
+| `godot/game/main.gd` | `_save` (written only by `use_save_file(path)`), read-only `save_store` property, `save_slot()` (ENCOUNTER_1/2 → `"encounter_1"`/`"encounter_2"`, ENDLESS → `"endless"`, PROTOTYPE → `""`). `_ready()`: `if get_tree().get_script() == null: use_save_file(SaveStore.DEFAULT_PATH)`. `_end()`: one guarded line, `_save.record_run(save_slot(), result == State.WON, gate_hp, elapsed)`, before `_set_state`. Nothing else changed. |
+| `godot/game/main.tscn` | new `HUD/SaveNotice` Label at the bottom of the screen (y 640–670), empty by default |
+| `godot/game/hud.gd` | shows each new save warning in `SaveNotice` for 10 s (`NOTICE_TIME`); reads `game.save_store` only; sets `accessibility_name` "Save file notice" if the property exists |
+| new `godot/tests/test_save_file.gd` (38 checks, 60), new `godot/tests/test_save_game.gd` (12 checks, 30/60/144) | described below |
+| `scripts/run-all.sh` | 4 rows added: `test_save_file:60`, `test_save_game:{30,60,144}:600`. The scratch-env lines from Claude are unchanged. |
+| `README.md` | the wrapper rule after the Tests block, and a "Save file" section |
+| new `evidence/a10-run5/summary.txt`, `evidence/a10-run5/import.log` | |
+| `.uid` files from the one import (to commit) | `godot/game/save_store.gd.uid`, `godot/tests/test_save_file.gd.uid`, `godot/tests/test_save_game.gd.uid`. The import log has no `ERROR`, `WARNING` or `Failed` line. |
 
-**`.uid` files created by the one import** (`godot --headless --path godot --import >
-evidence/a10-run4/import.log 2>&1`; the log has no `ERROR`, `WARNING` or `Failed` line), all to commit:
-`godot/previews/play_mode.gd.uid`, `godot/tests/encounter_bot.gd.uid`,
-`godot/tests/test_encounter_bots.gd.uid`, `godot/tests/test_modes.gd.uid`, and
-**`godot/audit/audit_enemies_in_play.gd.uid`**: run 3's audit script was committed without its `.uid`, and
-this import created it. The new `.tscn` files got no `.uid` (scenes carry no uid header here, as in run 2).
+**What `save_store.gd` holds:**
+- the path (globalized)
+- `load_file()` → `LoadStatus` { NOT_LOADED, MISSING, OK, CORRUPT, NEWER, UNREADABLE }
+- `record_run(slot, won, gate_hp, elapsed) -> bool`
+- `set_master_volume(v) -> bool`
+- getters: `cleared`, `best_gate_hp`, `endless_best_time`, `master_volume`, `saving_enabled`, `last_load_status`, `warnings`, `warning_count`, `warning_text`, `last_write_ok`, `write_count`, `rename_fallbacks`, `path`, `tmp_path`, `bad_path`
+- static `defaults()`
+- the warning texts as constants
 
-Not touched (checked with `git diff --stat HEAD -- godot/shaders/ scripts/run-test.sh teach/
-godot/game/scarecrow.gd godot/game/archer.gd godot/game/arrow.gd godot/game/crowd_steering.gd
-godot/game/steering.gd godot/effects/ godot/previews/enemy_playground.gd`: empty; `git status --short --
-godot/shaders/ teach/`: empty): Rui's shaders, `run-test.sh`, `teach/`, every enemy script, archer,
-arrow, steering, effects, the A7 clips, the playground and `spawn_table` (kept, PROTOTYPE only, as planned).
+**Not touched** (`git diff --stat HEAD -- godot/shaders/ scripts/run-test.sh teach/ godot/game/scarecrow.gd
+godot/game/archer.gd godot/game/arrow.gd godot/game/crowd_steering.gd godot/game/steering.gd
+godot/game/tuning.gd` printed nothing): Rui's shaders, `run-test.sh`, `teach/`, every enemy script, the
+archer, arrows, steering and `tuning.gd`. The `Mode` enum is unchanged; there is no level mode yet.
+
+## The save file as built
+
+```json
+{"version": 1,
+ "records": {"level_1": {"cleared": false, "best_gate_hp": 0.0}, "level_2": {...},
+             "encounter_1": {...}, "encounter_2": {...}},
+ "endless": {"best_time": 0.0},
+ "settings": {"master_volume": 1.0}}
+```
+
+**Load, in order:**
+1. Missing → defaults, no warning, no file created.
+2. The file exists but can't be opened → UNREADABLE: warn, defaults, saving off (Revision 6.6).
+3. Not JSON, or the root isn't an object → CORRUPT.
+4. **The version, before any other field:**
+   - missing, not a number, not finite, or not a whole number → CORRUPT
+   - above 1 → NEWER: warn, defaults, saving off for the session, the file never written
+   - below 1 → CORRUPT
+5. Every field is checked into a fresh Dictionary:
+   - exact keys at every level; an extra key is corrupt (Revision 6.2)
+   - `cleared` is a bool and `best_gate_hp` a finite number in [0, 100]
+   - `cleared == (best_gate_hp > 0)`, because a won run always ends with gate HP above 0 (Revision 6.3)
+   - `best_time` is finite and ≥ 0; `master_volume` is in [0, 1]
+6. Only after every field passes does the data replace the live data, in one assignment.
+
+**Corrupt:** warn, defaults, rename to `save.json.bad`, replacing an older `.bad` (Revision 6.4). If that rename fails, saving is off for the session (Revision 6.5).
+
+**New record:**
+- encounter or level slot: a win that clears the slot for the first time, or with more gate HP than the best
+- Endless: `elapsed` at LOST longer than the best; an equal time is not a record
+- prototype and unknown slots: never
+- volume: only when the value changes
+
+**Write:** `save.json.tmp`, then `DirAccess.rename_absolute` over `save.json`. A failure warns once per store and keeps the values in memory; later saves try again. A leftover `.tmp` file is overwritten by the next save (Revision 6.7).
+
+**Warnings:** one `push_warning("Save: …")` line in the log (it prints `WARNING:`, not `ERROR:`) and the HUD notice for 10 s (Revision 6.8).
+
+## Measured 4.7.2 behaviour (questions the plan left open)
+
+From `logs/godot_test_save_file_60fps.log`:
+
+| Question | Measured | Choice |
+|---|---|---|
+| JSON number types | `1` and `1.5` both parse as `float` | the store accepts int or float wherever a number is expected; the version check is `v == floor(v)` and `v == 1` |
+| `JSON.stringify(x, "\t", false, true)` (full_precision) | exists; `61.28333333333333` is written in full and reloads `==` exactly (F1); Endless 23.1333 s reloads exactly (G3) | used for every write |
+| `DirAccess.rename_absolute` over an existing `save.json` on Windows | replaces it: `rename_fallbacks 0` in F7 | the remove-then-rename fallback stays in the code, counted by `rename_fallbacks()`, never used here |
+| `ERROR:` lines from failed file calls | none: `FileAccess.open` returning null, a failed rename and a failed remove printed nothing | – |
+| `1e999` in JSON | parses to `inf` with `WARNING: Exponent too high` (ustring.cpp), not an `ERROR:` | rejected by the `is_finite` check, so the file is corrupt (F3) |
+| `FileAccess.file_exists(<a folder>)` | false | a `save.json` that is a folder loads as MISSING; saving to it then fails as unwritable (F6c) |
+| `get_tree().get_script()` in a `--script` session | the test script (non-null), so `save_store == null` (G1). A normal launch would have a plain SceneTree; that is not checked headless here (see Unverified). | – |
 
 ## Exact commands and real results
 
 ```bash
-./scripts/run-all.sh evidence/a10-run4/summary.txt
-```
-65 rows, `not as expected: 0`, every row `errlines=0`. The 59 earlier rows and the last line are
-byte-identical to run 2: `grep -vE 'test_modes|test_encounter_bots' evidence/a10-run4/summary.txt | diff -
-evidence/a10-run2/summary.txt` printed nothing. New rows:
-
-```
-yes  godot     test_modes                     @30   exit=0 pass=26 fail=0 errlines=0 | RESULT test_modes: 26 passed, 0 failed
-yes  godot     test_modes                     @60   exit=0 pass=26 fail=0 errlines=0 | RESULT test_modes: 26 passed, 0 failed
-yes  godot     test_modes                     @144  exit=0 pass=26 fail=0 errlines=0 | RESULT test_modes: 26 passed, 0 failed
-yes  godot     test_encounter_bots            @30   exit=0 pass=22 fail=0 errlines=0 | RESULT test_encounter_bots: 22 passed, 0 failed
-yes  godot     test_encounter_bots            @60   exit=0 pass=22 fail=0 errlines=0 | RESULT test_encounter_bots: 22 passed, 0 failed
-yes  godot     test_encounter_bots            @144  exit=0 pass=22 fail=0 errlines=0 | RESULT test_encounter_bots: 22 passed, 0 failed
+./scripts/import.sh evidence/a10-run5/import.log
+./scripts/run-one.sh test_save_file.gd 60          # 38 passed, 0 failed (first run; then the %g fix, below)
+./scripts/run-one.sh test_save_game.gd 60 600      # 12 passed, 0 failed
+./scripts/run-all.sh evidence/a10-run5/summary.txt
 ```
 
-- **Across rates:** `test_modes` logs are byte-identical at 30/60/144. `test_encounter_bots` logs differ
-  only in the printed line `INFO wall clock` (60: 37.6 s, 30: 26.2 s, 144: 65.8 s).
-- **Error lines:** no file in `logs/` has `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or
-  any `ERROR:` line (Grep over `logs/` found none).
-- **Log diff against git:** `git diff --stat -- logs/` listed no file. Unlike runs 1 and 2,
-  `test_scarecrow_walk_readback`'s printed Sprite2D instance id did not move this time.
+**One test fix during the run:** my first `test_save_file` run printed two `ERROR: String formatting error:
+unsupported format character` lines. They came from `%.17g` in the test's own print strings; GDScript's
+`%` has no `g`. Those strings now use `%.14f` (two in `test_save_file`, one in `test_save_game`). No
+check or expected value changed.
 
-## The §5 claim: holds on every seed with the brief's numbers (Revision 4.3)
+**`run-all.sh evidence/a10-run5/summary.txt`:** 69 rows, `not as expected: 0`, every row `errlines=0`.
+- The 65 earlier rows and the last line are byte-identical to the Revision 5 result:
+  `grep -v test_save_ evidence/a10-run5/summary.txt | diff - evidence/a10-e1-retune/summary-after.txt`
+  printed nothing.
+- New rows:
 
-Gate loss per seed (`logs/godot_test_encounter_bots_60fps.log`; 100 = the gate fell):
+```
+yes  godot     test_save_file                 @60   exit=0 pass=38 fail=0 errlines=0 | RESULT test_save_file: 38 passed, 0 failed
+yes  godot     test_save_game                 @30   exit=0 pass=12 fail=0 errlines=0 | RESULT test_save_game: 12 passed, 0 failed
+yes  godot     test_save_game                 @60   exit=0 pass=12 fail=0 errlines=0 | RESULT test_save_game: 12 passed, 0 failed
+yes  godot     test_save_game                 @144  exit=0 pass=12 fail=0 errlines=0 | RESULT test_save_game: 12 passed, 0 failed
+```
 
-| | seed 1 | 2 | 3 | 4 | 5 | total |
-|---|---|---|---|---|---|---|
-| **E1 right** (slime-chase move; ice → lightning on slimes, else fire) | 0.00 | 29.17 | 7.17 | 9.25 | 0.83 | 46.42 |
-| **E1 wrong** = naive (chase, fire only) | 100 (36.87 s) | 100 (36.92 s) | 100 (36.45 s) | 100 (36.77 s) | 100 (36.45 s) | 500 |
-| E1 info: right move + fire only | 100 | 100 | 100 | 100 | 100 | 500 |
-| E1 info: chase + right elements | 4.53 | 30.83 | 36.90 | 8.00 | 83.70 | 163.97 |
-| **E2 right** (unlit shields → slimes → iron; fire/lightning, ice only on slimes) | 7.00 | 0.08 | 1.92 | 15.00 | 13.50 | 37.50 |
-| **E2 wrong** (stay on nearest shield; chilled → fire, else ice) | 100 (27.47 s) | 100 (27.47 s) | 100 (27.47 s) | 100 (27.47 s) | 100 (27.47 s) | 500 |
-| E2 info: right move + wrong elements | 100 | 100 | 100 | 100 | 100 (26.80 s) | 500 |
-| E2 info: wrong move + right elements | 100 (61.88 s) | 41.33 | 100 (62.00 s) | 38.33 | 43.92 | 323.58 |
-| E2 info: naive (chase, fire only) | 100 (38.08 s) | 100 | 100 | 100 | 100 | 500 |
+- **Error lines:** a Grep of `logs/` for `SCRIPT ERROR|SHADER ERROR|Failed loading resource|ERROR:` found
+  nothing. The new logs have `WARNING: Save: …` lines, which are the expected warnings, plus one
+  `WARNING: Exponent too high` from the `1e999` cases.
+- **Tracked logs:** `git diff --stat -- logs/` lists only `test_encounter_bots` at 30 and 60, and each
+  changed only in `INFO wall clock`. The new HUD Label did not move `test_scarecrow_walk_readback`'s
+  printed instance id. The four new logs are new files.
+- **Across rates:** the `test_save_game` logs are identical at 30/60/144 except for one printed number in
+  G5, the elapsed time when the notice check runs (11.03 / 11.02 / 11.00 s). The test waits two drawn
+  frames, then 660 physics ticks; at different rates two frames hold different numbers of ticks. The
+  check is "> 10.5 s and the notice is gone", so this does not affect the result.
 
-- **All 20 per-seed checks pass, and both determinism checks pass** (E1/E2 seed 1, right policy, twice: same
-  loss, kills, end time and event log).
-- **Tightest margin:** E1 seed 2, right 29.17 against a limit of 50. In E2 the largest right loss is 15.00.
-- **What the grid says:**
-  - In both encounters the element choice carries most of the difference: right movement with wrong
-    elements still loses the gate on every seed.
-  - Movement adds to it. In E1, the right elements with chase movement lose more on 4 of 5 seeds (seed 4
-    is the exception: 8.00 against 9.25), and on seed 5 they lose 83.70.
-- **E1 details:**
-  - Slimes that reached the wall: right 0–1 of 12; wrong 4–5 of the 6 that spawned before the gate fell.
-  - Hits on an already frozen slime under the right policy: 11–14 per run, of which 2–5 dealt 10 damage
-    (ice or fire on a frozen slime, the audit's F1 waste) and 8–9 dealt 20 (the intended lightning).
-- **E2 details:**
-  - Under the right policy both shields of every group fall 5.9–10.5 s after they spawn, and every iron
-    dies 7.4–10.3 s after it spawns.
-  - Under the wrong policy no shield ever falls (the O2 trap). The gate falls at 27.47 s on every seed,
-    because the seed only moves the formation sideways: the two chilled shields reach the wall at the
-    same time whatever their x, and 2 × 5 dps empties 100 HP in about 10 s. Not separately probed.
+### Each §7 rule and the check that covers it
+
+| Rule | Checks |
+|---|---|
+| format, version 1, round trip | F1 (two checks) |
+| missing: defaults, no warning, created on the first save | F2 (two) |
+| corrupt (18 kinds), each: warned once, defaults, kept byte for byte as `.bad`, saving works afterwards | F3 ×18. Kinds: not JSON; empty; an array; version "1", 0, 1.5 and true; a missing slot; a missing volume; cleared "yes"; best 101 and −1; best_time −1 and 1e999; volume 1.5; an extra key; cleared false with best 50; cleared true with best 0 |
+| an older `.bad` is replaced (Revision 6.4) | F3 old_bad |
+| the whole file is checked before live state changes | F3b: only the last field is bad, and nothing from the file is loaded |
+| newer version: warned once, defaults, never written, saving off for the session | F4 ×3 (the bytes and mtime stay the same after three would-be records, and no `.tmp` appears) |
+| version required | F5 |
+| unwritable: warned once, the game keeps going, results in memory | F6a (missing folder), F6b (`.tmp` is a folder; `save.json` stays byte for byte), F6c (`save.json` is a folder) |
+| tmp then rename | F7 (replaces an existing file; a leftover `.tmp` is gone afterwards) |
+| saved only for a new record | F8, 12 steps (each one prints whether it wrote) |
+| saved when the volume changes | F9 |
+| slots for levels that don't exist yet | F10 ×3 |
+| a test session saves nothing unless it injects a path | G1 ×2 (`save_store == null`; `user://save.json`, `.tmp` and `.bad` unchanged after an Encounter 2 win and an Endless loss) |
+| an encounter result from the game | G2 ×2 (the injected file loads; the win saves `gate_hp` at `state_changed(WON)`) |
+| Endless best time from `game.elapsed` at LOST | G3 ×2 (saved exactly; the same run again writes nothing) |
+| a loss saves nothing | G4 ×2 |
+| warn once on the HUD, the game stays playable | G5 ×2 |
+| **the player's real folder is unchanged** (Revision 6.9) | `test_save_game`, first and last check |
+
+**How the real-folder check works:** `test_save_game` reads `REAL_APPDATA` from `scripts/scratch-env.sh`. It fails if `REAL_APPDATA` is empty. It checks that `user://` is not inside the real folder. Then it lists `<REAL_APPDATA>/Godot/app_userdata/Mimic Keep` read-only (relative path, size, SHA-256) at its start and end, and asserts the two listings are equal.
+
+**Result:** 91 files, unchanged, in each of the three runs.
 
 ## What the next run may rely on
 
-- **Mode:**
-  - `Game.Mode`, `game.mode`, `game.start_mode(m)` (the only writer), `game.mode_name()`,
-    `game.has_time_limit()`.
-  - `main.tscn` with no mode set is PROTOTYPE, with today's rng calls; with seed 7 the spawn x values
-    match a fresh RNG seeded 7.
-  - R / Enter restarts the same mode, and an encounter replays its built-in seed (checked over the first
-    31 s).
-- **Encounters:**
-  - Spawns land on the tick of their table time (within half a tick) with exactly the rng x of the
-    Revision 4 tables: 42 spawns in E1, 15 in E2.
-  - Both are WON at 90 s.
-  - Note: `elapsed` at the win is 90.0167 s, one tick after 90, because a sum of 1/60 deltas lands just
-    under 90.0. The prototype has always done this; `test_rules` only checks for WON.
-- **Endless, for run 5 (save):**
-  - The time survived is `game.elapsed`, read when `state_changed` emits `Game.State.LOST` while
-    `game.mode == Game.Mode.ENDLESS`.
-  - After the loss it does not change (checked over 60 more ticks), and it stops while the game is
-    paused (physics time).
-  - There is no win in Endless.
-  - An encounter's result for the save (cleared, gate HP left) is `state == WON` and `gate_hp` at
-    `state_changed(WON)`.
-- **Endless spawning:** first event at 1 s; every gap is `endless_interval(t)` within one tick (×3 after a
-  slime pack); no type appears before its unlock.
+- **Save owner and API:**
+  - `Game.save_store` (read-only; null in a test session unless the test calls `use_save_file(path)`).
+  - `Game.use_save_file(path)` is the only writer.
+  - `Game.save_slot()`.
+  - SaveStore's API as listed above.
+- **For run 6:**
+  - The Settings screen calls `game.save_store.set_master_volume(v)` and reads `master_volume()`.
+  - The title screen can read `cleared(slot)`, `best_gate_hp(slot)` and `endless_best_time()`.
+  - The title screen can show `warning_text()` instead of the HUD notice.
+- **Level 1 and Level 2** need only a `save_slot()` mapping to `"level_1"` / `"level_2"`; their slots already exist and are validated.
+- **Test files** write under `../scratch-home/save-tests/<test>/` and remove only what they created there.
 
-## Unverified / for Rui
+## Unverified / for Rui and the gate
 
-- **How it looks and plays.** Nobody has played the three preview scenes; headless draws nothing. Check
-  whether the longer status line fits at 1280 px:
-  ```
-  godot --path godot res://previews/play_encounter_1.tscn
-  godot --path godot res://previews/play_encounter_2.tscn
-  godot --path godot res://previews/play_endless.tscn
-  ```
-- **Endless may be too hard (information only):** the "chase, fire only" bot lost the gate at 55.03,
-  66.22 and 81.13 s (seeds 1–3), soon after the iron (45 s) and slime (70 s) unlocks. The numbers are
-  Claude's proposals; tuning them is §13 T3.
-- **The bot is a stand-in, not a player.** The pass says the right tactic can protect the wall; whether a
-  new player finds it is §9's playtest.
-- **Not measured this run:** the cost scripts and the §6 audit (rerun it in run 6 when the title screen
-  exists). Shield gate damage of 5 /s is still Claude's assumption.
-- **The hit-on-frozen counter** cannot tell two hits on the same tick apart, and it does not count a
-  killing hit (so it stays the same at every rate).
+- **The outside snapshot (Revision 6.9):** Claude compares
+  `evidence/a10-run5/real-save-folder-before-build.txt` with a snapshot taken after the gate's full
+  `run-all`. I did not take snapshots.
+- **That a normal launch saves:** no window was opened. Two ways to check:
+  - Rui plays `godot --path godot res://previews/play_endless.tscn` until the gate falls; the real `%APPDATA%\Godot\app_userdata\Mimic Keep\save.json` should then hold the time.
+  - Claude runs the headless check from the plan through the scratch APPDATA. The wrappers only run `res://tests/` scripts, so this session could not.
+
+  Because the real preview saves, play it only after the outside snapshot is taken.
+- **How the notice looks:** text at the bottom of the screen, 1248 px wide, wrapping. Headless draws nothing.
+- **Not built:** UNREADABLE (a locked file) and a failed rename to `.bad` (Revision 6.5) are in the code but no test produces them. I know of no reliable way on Windows to make a file unreadable or un-renamable from inside Godot without process control.
+- **Not atomic if the fallback is ever used:** the remove-then-rename fallback can lose the last save if the game crashes between the two steps. It was never needed on this machine.
 
 ## Next run starts with
 
 ```bash
-./scripts/run-all.sh        # expect 65 rows, "not as expected: 0", rows equal to evidence/a10-run4/summary.txt
+./scripts/run-all.sh        # expect 69 rows, "not as expected: 0", rows equal to evidence/a10-run5/summary.txt
 ```
-
-## Addendum, 2026-12-17 (Claude, after Rui played the modes): brief Revision 5
-
-Rui could not clear Encounter 1 ("关卡一太难了，小稻草人出的太多了…"). Claude changed
-`Tuning.ENC1_SCARECROW_EVERY` 3.0 → 6.0 (15 scarecrows, not 30) and updated `test_modes.gd`'s
-expected Encounter 1 table to match (15 scarecrows from Revision 5; replay check 12 spawns in 31 s, not
-17). Sweep at 4/5/6/8 s and the failing first rerun are in `evidence/a10-e1-retune/`.
-`./scripts/run-all.sh evidence/a10-e1-retune/summary-after.txt` → 65 rows, `not as expected: 0`; only
-`test_modes` and `test_encounter_bots` logs changed (the new table and the new bot numbers). Encounter 1
-right policy: loss 0 on seeds 1–5; wrong policy: the gate falls on every seed. The next run starts with
-`./scripts/run-all.sh` and expects rows equal to `evidence/a10-e1-retune/summary-after.txt`.

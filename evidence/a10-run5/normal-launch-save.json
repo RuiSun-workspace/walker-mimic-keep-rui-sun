@@ -1,0 +1,27 @@
+{
+	"version": 1,
+	"records": {
+		"level_1": {
+			"cleared": false,
+			"best_gate_hp": 0.0
+		},
+		"level_2": {
+			"cleared": false,
+			"best_gate_hp": 0.0
+		},
+		"encounter_1": {
+			"cleared": false,
+			"best_gate_hp": 0.0
+		},
+		"encounter_2": {
+			"cleared": false,
+			"best_gate_hp": 0.0
+		}
+	},
+	"endless": {
+		"best_time": 36.683333333332534
+	},
+	"settings": {
+		"master_volume": 1.0
+	}
+}
