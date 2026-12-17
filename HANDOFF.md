@@ -164,3 +164,14 @@ Gate loss per seed (`logs/godot_test_encounter_bots_60fps.log`; 100 = the gate f
 ```bash
 ./scripts/run-all.sh        # expect 65 rows, "not as expected: 0", rows equal to evidence/a10-run4/summary.txt
 ```
+
+## Addendum, 2026-12-17 (Claude, after Rui played the modes): brief Revision 5
+
+Rui could not clear Encounter 1 ("关卡一太难了，小稻草人出的太多了…"). Claude changed
+`Tuning.ENC1_SCARECROW_EVERY` 3.0 → 6.0 (15 scarecrows, not 30) and updated `test_modes.gd`'s
+expected Encounter 1 table to match (15 scarecrows from Revision 5; replay check 12 spawns in 31 s, not
+17). Sweep at 4/5/6/8 s and the failing first rerun are in `evidence/a10-e1-retune/`.
+`./scripts/run-all.sh evidence/a10-e1-retune/summary-after.txt` → 65 rows, `not as expected: 0`; only
+`test_modes` and `test_encounter_bots` logs changed (the new table and the new bot numbers). Encounter 1
+right policy: loss 0 on seeds 1–5; wrong policy: the gate falls on every seed. The next run starts with
+`./scripts/run-all.sh` and expects rows equal to `evidence/a10-e1-retune/summary-after.txt`.

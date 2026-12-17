@@ -480,3 +480,28 @@ Rui's answers to the plan's questions; the plan's other proposals are accepted a
 6. **An extra information-only baseline (Claude):** besides the plan's 2 × 2 grid, the bot also plays
    each encounter as a "naive" player would start: chase the nearest enemy, fire only. Printed, not
    judged; it is the comparison the new-player test (§9) cares about.
+
+### Revision 5 — 2026-12-17, after Rui played the three modes (an inspect-and-revise cycle)
+
+Rui played Encounter 1, Encounter 2 and Endless at `1d0d664` and wrote: "关卡一太难了，小稻草人出的太多了，
+很难再处理冰史莱姆的同时处理那么多小稻草人，我无法通关，第二关的难度正常，无尽模式我大概能活60秒，考虑到可以选择加成这个强度可以接受"
+(Encounter 1 is too hard: too many scarecrows to handle while dealing with the slimes, and Rui could not
+clear it; Encounter 2's difficulty is fine; Rui survives about 60 s in Endless, which is acceptable
+given the cards to come).
+
+The bot had passed Encounter 1 with a loss of 0–29 HP: a scripted bot switches elements and moves with
+no reaction time, so it could not show that a person cannot do both jobs at once. Claude reran the
+bot comparison with the scarecrow every 4, 5, 6 and 8 s (logs in `evidence/a10-e1-retune/`): the right
+policy lost 0 HP on every seed at each spacing, and fire only lost the gate on every seed (35–55 s),
+because the slime packs alone decide the result. Fewer scarecrows therefore keep the instructor's
+situation intact.
+
+1. **Encounter 1: a scarecrow every 6 s** from 1 s (15 in all, half as many), Rui's choice. The slime
+   packs, the seed and the pass rule are unchanged. Encounter 2 and Endless are unchanged.
+2. Changed by Claude directly, not by an agent run: one constant in `tuning.gd`, and `test_modes.gd`'s
+   expected Encounter 1 table, which spelled out Revision 4.1's 30 scarecrows (the first run after the
+   change failed 2 checks, 42 spawns expected and 27 got; the test now builds 15 scarecrows from
+   Revision 5 and the replay check expects 12 spawns in the first 31 s, not 17). The rule being checked
+   did not change, only the table it is checked against. Full check set rerun: 65 rows, all as
+   expected; with the bot's right policy Encounter 1 now loses 0 HP on every seed, and fire only still
+   loses the gate on every seed.

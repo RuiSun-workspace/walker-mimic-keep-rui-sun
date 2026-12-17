@@ -4,37 +4,37 @@ FIXTURE seeds [1, 2, 3, 4, 5]; each run: start_mode(m), rng.seed = seed, then th
 FIXTURE archer starts at x 640; gate damage on; spawning on; no other write to the game
 FIXTURE cell = movement policy + element policy (see tests/encounter_bot.gd header)
 INFO E1 naive baseline (chase, fire only) is the wrong policy itself; not run twice
-RUN E1 seed 1 right          move=e1_right el=e1_right loss   0.00 kills  40 survived         space   51 | slimes reached wall 0/12 | hits on frozen slime 13 (10 dmg 4, 20 dmg 9)
-RUN E1 seed 1 wrong          move=chase    el=fire     loss 100.00 kills  11 gate fell 36.87 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 1 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  11 gate fell 36.87 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 1 wrongmove+rel  move=chase    el=e1_right loss   4.53 kills  40 survived         space   48 | slimes reached wall 2/12 | hits on frozen slime 13 (10 dmg 4, 20 dmg 9)
+RUN E1 seed 1 right          move=e1_right el=e1_right loss   0.00 kills  27 survived         space   45 | slimes reached wall 0/12 | hits on frozen slime 14 (10 dmg 5, 20 dmg 9)
+RUN E1 seed 1 wrong          move=chase    el=fire     loss 100.00 kills  10 gate fell 39.10 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 1 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  10 gate fell 39.10 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 1 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  27 survived         space   45 | slimes reached wall 0/12 | hits on frozen slime 13 (10 dmg 4, 20 dmg 9)
 PASS E1 seed 1: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E1 seed 1: wrong loss 100.00 >= 30
-RUN E1 seed 2 right          move=e1_right el=e1_right loss  29.17 kills  39 survived         space   54 | slimes reached wall 1/12 | hits on frozen slime 14 (10 dmg 5, 20 dmg 9)
-RUN E1 seed 2 wrong          move=chase    el=fire     loss 100.00 kills  13 gate fell 36.92 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 2 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  14 gate fell 38.82 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 2 wrongmove+rel  move=chase    el=e1_right loss  30.83 kills  39 survived         space   48 | slimes reached wall 5/12 | hits on frozen slime 11 (10 dmg 2, 20 dmg 9)
-PASS E1 seed 2: right loss 29.17 <= 0.5 x wrong loss 100.00 (= 50.00)
+RUN E1 seed 2 right          move=e1_right el=e1_right loss   0.00 kills  27 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 13 (10 dmg 5, 20 dmg 8)
+RUN E1 seed 2 wrong          move=chase    el=fire     loss 100.00 kills  10 gate fell 38.13 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 2 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  10 gate fell 38.13 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 2 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  27 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 12 (10 dmg 4, 20 dmg 8)
+PASS E1 seed 2: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E1 seed 2: wrong loss 100.00 >= 30
-RUN E1 seed 3 right          move=e1_right el=e1_right loss   7.17 kills  40 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 12 (10 dmg 4, 20 dmg 8)
-RUN E1 seed 3 wrong          move=chase    el=fire     loss 100.00 kills  12 gate fell 36.45 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 3 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  13 gate fell 37.42 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 3 wrongmove+rel  move=chase    el=e1_right loss  36.90 kills  39 survived         space   60 | slimes reached wall 1/12 | hits on frozen slime 11 (10 dmg 3, 20 dmg 8)
-PASS E1 seed 3: right loss 7.17 <= 0.5 x wrong loss 100.00 (= 50.00)
+RUN E1 seed 3 right          move=e1_right el=e1_right loss   0.00 kills  27 survived         space   36 | slimes reached wall 0/12 | hits on frozen slime 11 (10 dmg 4, 20 dmg 7)
+RUN E1 seed 3 wrong          move=chase    el=fire     loss 100.00 kills  15 gate fell 54.92 s space    0 | slimes reached wall 6/9 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 3 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  15 gate fell 54.92 s space    0 | slimes reached wall 6/9 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 3 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  27 survived         space   45 | slimes reached wall 0/12 | hits on frozen slime 11 (10 dmg 4, 20 dmg 7)
+PASS E1 seed 3: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E1 seed 3: wrong loss 100.00 >= 30
-RUN E1 seed 4 right          move=e1_right el=e1_right loss   9.25 kills  39 survived         space   48 | slimes reached wall 0/12 | hits on frozen slime 12 (10 dmg 4, 20 dmg 8)
-RUN E1 seed 4 wrong          move=chase    el=fire     loss 100.00 kills  12 gate fell 36.77 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 4 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  12 gate fell 36.77 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 4 wrongmove+rel  move=chase    el=e1_right loss   8.00 kills  40 survived         space   45 | slimes reached wall 2/12 | hits on frozen slime 10 (10 dmg 1, 20 dmg 9)
-PASS E1 seed 4: right loss 9.25 <= 0.5 x wrong loss 100.00 (= 50.00)
+RUN E1 seed 4 right          move=e1_right el=e1_right loss   0.00 kills  27 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 14 (10 dmg 5, 20 dmg 9)
+RUN E1 seed 4 wrong          move=chase    el=fire     loss 100.00 kills  16 gate fell 55.03 s space    0 | slimes reached wall 6/9 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 4 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  16 gate fell 55.03 s space    0 | slimes reached wall 6/9 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 4 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  27 survived         space   45 | slimes reached wall 0/12 | hits on frozen slime 13 (10 dmg 4, 20 dmg 9)
+PASS E1 seed 4: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E1 seed 4: wrong loss 100.00 >= 30
-RUN E1 seed 5 right          move=e1_right el=e1_right loss   0.83 kills  40 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 11 (10 dmg 2, 20 dmg 9)
-RUN E1 seed 5 wrong          move=chase    el=fire     loss 100.00 kills  12 gate fell 36.45 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 5 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  12 gate fell 37.23 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
-RUN E1 seed 5 wrongmove+rel  move=chase    el=e1_right loss  83.70 kills  39 survived         space   54 | slimes reached wall 3/12 | hits on frozen slime 12 (10 dmg 3, 20 dmg 9)
-PASS E1 seed 5: right loss 0.83 <= 0.5 x wrong loss 100.00 (= 50.00)
+RUN E1 seed 5 right          move=e1_right el=e1_right loss   0.00 kills  27 survived         space   39 | slimes reached wall 0/12 | hits on frozen slime 12 (10 dmg 3, 20 dmg 9)
+RUN E1 seed 5 wrong          move=chase    el=fire     loss 100.00 kills   9 gate fell 37.17 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 5 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills   9 gate fell 37.17 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 5 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  27 survived         space   42 | slimes reached wall 0/12 | hits on frozen slime 13 (10 dmg 4, 20 dmg 9)
+PASS E1 seed 5: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E1 seed 5: wrong loss 100.00 >= 30
-TOTAL E1 over seeds [1, 2, 3, 4, 5]: right 46.42, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 163.97
+TOTAL E1 over seeds [1, 2, 3, 4, 5]: right 0.00, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 0.00
 RUN E2 seed 1 right          move=e2_right el=e2_right loss   7.00 kills  15 survived         space   39 | shields fell ["7.5(1)", "9.8(1)", "31.9(26)", "33.6(26)", "58.1(51)", "60.4(51)", "81.9(76)", "83.6(76)"] | irons died ["8.4(1)", "32.8(26)", "60.2(51)", "82.8(76)"]
 RUN E2 seed 1 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   0 gate fell 27.47 s space   66 | shields fell [] | irons died ["alive(1)", "alive(26)"]
 RUN E2 seed 1 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 28.50 s space   68 | shields fell [] | irons died ["alive(1)", "alive(26)"]
@@ -71,7 +71,7 @@ RUN E2 seed 5 naive          move=chase    el=fire     loss 100.00 kills   2 gat
 PASS E2 seed 5: right loss 13.50 <= 0.5 x wrong loss 100.00 (= 50.00)
 PASS E2 seed 5: wrong loss 100.00 >= 30
 TOTAL E2 over seeds [1, 2, 3, 4, 5]: right 37.50, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 323.58, naive 500.00
-PASS E1 seed 1 right policy twice gives the same run (loss 0.0000/0.0000, kills 40/40, end 90.0167/90.0167 s)
+PASS E1 seed 1 right policy twice gives the same run (loss 0.0000/0.0000, kills 27/27, end 90.0167/90.0167 s)
 PASS E2 seed 1 right policy twice gives the same run (loss 7.0000/7.0000, kills 15/15, end 90.0167/90.0167 s)
-INFO wall clock 39.6 s
+INFO wall clock 37.0 s
 RESULT test_encounter_bots: 22 passed, 0 failed
