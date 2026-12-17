@@ -27,8 +27,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
-	status.text = "Gate %d / %d     Time %s / %s     Burned down %d" % [
+	var line := "Gate %d / %d     Time %s / %s     Burned down %d" % [
 		ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), _clock(Tuning.SURVIVE_TIME), game.kills]
+	# A10 run 4 (minimal; run 6 brings the designed HUD): PROTOTYPE keeps today's line unchanged; the
+	# other modes put their name first, and Endless shows the time survived instead of a limit.
+	match game.mode:
+		Game.Mode.PROTOTYPE:
+			status.text = line
+		Game.Mode.ENDLESS:
+			status.text = "%s     Gate %d / %d     Survived %s     Burned down %d" % [
+				game.mode_name(), ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), game.kills]
+		_:
+			status.text = "%s     %s" % [game.mode_name(), line]
 	var e: StringName = game.archer.current_element
 	element_label.text = "Arrow: %s" % String(e).to_upper()
 	element_label.add_theme_color_override("font_color", Tuning.ELEMENT_COLORS[e])
@@ -37,9 +47,16 @@ func _process(_delta: float) -> void:
 func _refresh_banner() -> void:
 	match game.state:
 		Game.State.WON:
-			banner.text = "Mimi is safe!\nR / Enter to play again"
+			if game.mode == Game.Mode.PROTOTYPE:
+				banner.text = "Mimi is safe!\nR / Enter to play again"
+			else:
+				banner.text = "%s cleared, gate %d / %d\nR / Enter to play again" % [
+					game.mode_name(), ceili(game.gate_hp), int(Tuning.GATE_HP)]
 		Game.State.LOST:
-			banner.text = "The gate fell...\nR / Enter to try again"
+			if game.mode == Game.Mode.ENDLESS:
+				banner.text = "The gate fell after %s\nR / Enter to try again" % _clock(game.elapsed)
+			else:
+				banner.text = "The gate fell...\nR / Enter to try again"
 		_:
 			banner.text = "Paused\nEsc / P to resume" if get_tree().paused else ""
 

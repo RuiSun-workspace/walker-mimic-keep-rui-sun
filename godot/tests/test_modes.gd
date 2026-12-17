@@ -1,0 +1,297 @@
+extends SceneTree
+## A10 run 4: the modes on Main (CHANGE-BRIEF.md §2.5, §11, Revision 4). Reads only main's mode, state,
+## elapsed, gate_hp and kills, each spawned enemy's enemy_type() and position (recorded when it enters
+## World/Enemies), and the HUD's Status and Banner label text. Writes only setup values the earlier tests
+## also write (spawning_enabled, gate_damage_enabled, rng.seed after a reset, the archer's process_mode)
+## and calls start_mode(). Expected spawn tables are written out here from the brief's numbers, with
+## their own RandomNumberGenerator, not taken from main.gd.
+## Player fixture (printed): the archer is disabled (never fires) except in the Endless info runs, where
+## tests/encounter_bot.gd plays "chase, fire only".
+##   ./scripts/run-test.sh test_modes.gd 60 600   (also 30 and 144)
+
+const MAIN := preload("res://game/main.tscn")
+const Bot := preload("res://tests/encounter_bot.gd")
+const TICK := 1.0 / 60.0
+const HALF_TICK := 0.5 / 60.0
+
+var passed := 0
+var failed := 0
+var game: Game
+var spawns: Array = []       # [elapsed, type, x] per enemy, in spawn order
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	game = MAIN.instantiate() as Game
+	root.add_child(game)
+	await process_frame
+	game.enemies.child_entered_tree.connect(func(n: Node) -> void:
+		var s := n as Scarecrow
+		if s:
+			spawns.append([game.elapsed, s.enemy_type(), s.position.x]))
+	print("FIXTURE archer disabled (never moves or fires) unless stated; gate damage off unless stated")
+
+	_check("main.tscn with no mode set is PROTOTYPE, with the 90 s limit",
+			game.mode == Game.Mode.PROTOTYPE and game.has_time_limit() and game.spawn_table.is_empty())
+	await _prototype_unchanged()
+	await _encounter_1()
+	await _encounter_2()
+	await _endless()
+	await _endless_bot_info()
+	game.start_mode(Game.Mode.PROTOTYPE)
+	_check("start_mode(PROTOTYPE) returns to the prototype wave", game.mode == Game.Mode.PROTOTYPE
+			and game.state == Game.State.PLAYING and game.elapsed == 0.0 and game.has_time_limit())
+	await _previews()
+
+	print("RESULT test_modes: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+func _check(name: String, ok: bool, detail: String = "") -> void:
+	if ok:
+		passed += 1
+		print("PASS %s" % name)
+	else:
+		failed += 1
+		print("FAIL %s  %s" % [name, detail])
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+## Runs physics ticks until the run ends or `seconds` of elapsed time have passed.
+func _until(seconds: float) -> void:
+	while game.state == Game.State.PLAYING and game.elapsed < seconds - HALF_TICK:
+		await physics_frame
+
+
+func _start(m: Game.Mode, archer_on: bool = false) -> void:
+	game.spawning_enabled = true
+	game.gate_damage_enabled = false
+	game.start_mode(m)
+	game.archer.process_mode = Node.PROCESS_MODE_INHERIT if archer_on else Node.PROCESS_MODE_DISABLED
+	spawns.clear()
+
+
+func _status() -> String:
+	return (game.get_node("HUD/Status") as Label).text
+
+
+func _banner() -> String:
+	return (game.get_node("HUD/Banner") as Label).text
+
+
+## [[time, type, x], ...] -> one string per spawn, for exact comparison and printing.
+func _fmt(list: Array) -> Array[String]:
+	var out: Array[String] = []
+	for e: Array in list:
+		out.append("%.4f %s %.6f" % [e[0], e[1], e[2]])
+	return out
+
+
+## Compares the recorded spawns with the expected [time, type, x] list: same count, same types and x
+## exactly (same rng draws), each time within half a tick of the table's time. An enemy's position is a
+## Vector2, which stores single-precision floats, so the expected x is rounded the same way first.
+func _compare(label: String, expected: Array) -> void:
+	var ok := spawns.size() == expected.size()
+	var first_bad := -1
+	if ok:
+		for i in expected.size():
+			var got: Array = spawns[i]
+			var want: Array = expected[i]
+			if absf(got[0] - want[0]) > HALF_TICK or got[1] != want[1] or got[2] != Vector2(want[2], 0.0).x:
+				ok = false
+				first_bad = i
+				break
+	_check("%s: %d spawns, each at its table time (+-half a tick), type and rng x" % [label, expected.size()], ok,
+			"got %d spawns; first mismatch #%d got %s want %s" % [spawns.size(), first_bad,
+			str(spawns[first_bad]) if first_bad >= 0 else "-", str(expected[first_bad]) if first_bad >= 0 else "-"])
+
+
+func _prototype_unchanged() -> void:
+	game.spawning_enabled = false
+	game.reset()
+	game.rng.seed = 7
+	game.gate_damage_enabled = false
+	game.archer.process_mode = Node.PROCESS_MODE_DISABLED
+	spawns.clear()
+	game.spawning_enabled = true
+	await _until(20.0)
+	var ref := RandomNumberGenerator.new()
+	ref.seed = 7
+	var ok := spawns.size() >= 6 and absf(spawns[0][0] - 1.0) <= HALF_TICK
+	for e: Array in spawns:
+		ok = ok and e[1] == &"scarecrow" and e[2] == Vector2(ref.randf_range(60.0, Tuning.VIEW.x - 60.0), 0.0).x
+	_check("PROTOTYPE, seed 7: first spawn at 1 s; every spawn in 20 s is a straw scarecrow at today's rng x (%d spawns)" % spawns.size(), ok)
+	await process_frame
+	_check("PROTOTYPE status line is today's format", _status().begins_with("Gate ") and _status().contains("Time ")
+			and _status().contains(" / 1:30") and _status().contains("Burned down"), _status())
+
+
+func _encounter_1() -> void:
+	_start(Game.Mode.ENCOUNTER_1)
+	# Revision 4.1: scarecrows at 1, 4, ..., 88 s; slime packs at 10, 30, 50, 70 s; seed 1; on a shared
+	# tick the scarecrow comes first.
+	var table: Array = []
+	for k in 30:
+		table.append([1.0 + 3.0 * k, 0, &"scarecrow"])
+	for t: float in [10.0, 30.0, 50.0, 70.0]:
+		table.append([t, 1, &"slime"])
+	table.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var ref := RandomNumberGenerator.new()
+	ref.seed = 1
+	var expected: Array = []
+	for e: Array in table:
+		if e[2] == &"scarecrow":
+			expected.append([e[0], &"scarecrow", ref.randf_range(60.0, 1220.0)])
+		else:
+			var cx := ref.randf_range(80.0, 1200.0)
+			for k in 3:
+				expected.append([e[0], &"slime", cx - 20.0 + 20.0 * k])
+	await process_frame
+	_check("Encounter 1 status line names the mode", _status().begins_with("Encounter 1     Gate ") and _status().contains(" / 1:30"), _status())
+	await _until(91.0)
+	_compare("Encounter 1 (built-in seed 1)", expected)
+	print("INFO Encounter 1 spawns: %s" % ", ".join(_fmt(spawns)))
+	_check("Encounter 1 is won at 90 s (+-1 tick)", game.state == Game.State.WON and absf(game.elapsed - 90.0) <= TICK,
+			"state %d elapsed %.4f" % [game.state, game.elapsed])
+	await process_frame
+	_check("Encounter 1 win banner names the mode and the gate", _banner().begins_with("Encounter 1 cleared, gate 100 / 100"), _banner())
+	var first := _fmt(spawns)
+	_key(KEY_R, true)
+	_key(KEY_R, false)
+	spawns.clear()
+	_check("R restarts in Encounter 1", game.state == Game.State.PLAYING and game.mode == Game.Mode.ENCOUNTER_1 and game.elapsed == 0.0)
+	await _until(31.0)
+	_check("after R the encounter replays the same spawns (first 31 s, %d spawns)" % spawns.size(),
+			spawns.size() == 17 and _fmt(spawns) == first.slice(0, spawns.size()), "%s" % [_fmt(spawns)])
+
+
+func _encounter_2() -> void:
+	_start(Game.Mode.ENCOUNTER_2)
+	# Revision 4.2: group (shield, iron, shield) at 1, 26, 51, 76 s, iron x in [460, 820], shields +-400;
+	# one slime pack at 45 s; no plain scarecrows; seed 2.
+	var ref := RandomNumberGenerator.new()
+	ref.seed = 2
+	var expected: Array = []
+	for t: float in [1.0, 26.0, 45.0, 51.0, 76.0]:
+		if t == 45.0:
+			var cx := ref.randf_range(80.0, 1200.0)
+			for k in 3:
+				expected.append([t, &"slime", cx - 20.0 + 20.0 * k])
+		else:
+			var ix := ref.randf_range(460.0, 820.0)
+			expected.append([t, &"shield", ix - 400.0])
+			expected.append([t, &"iron", ix])
+			expected.append([t, &"shield", ix + 400.0])
+	await _until(91.0)
+	_compare("Encounter 2 (built-in seed 2)", expected)
+	print("INFO Encounter 2 spawns: %s" % ", ".join(_fmt(spawns)))
+	var straw := spawns.filter(func(e: Array) -> bool: return e[1] == &"scarecrow")
+	_check("Encounter 2 has no plain scarecrow", straw.is_empty())
+	_check("Encounter 2 is won at 90 s (+-1 tick)", game.state == Game.State.WON and absf(game.elapsed - 90.0) <= TICK,
+			"state %d elapsed %.4f" % [game.state, game.elapsed])
+
+
+func _endless() -> void:
+	_check("endless_interval: 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 at 216 s and 400 s",
+			is_equal_approx(Tuning.endless_interval(0.0), 3.0) and is_equal_approx(Tuning.endless_interval(90.0), 2.0)
+			and is_equal_approx(Tuning.endless_interval(180.0), 1.0) and is_equal_approx(Tuning.endless_interval(216.0), 0.6)
+			and is_equal_approx(Tuning.endless_interval(400.0), 0.6))
+	_start(Game.Mode.ENDLESS)
+	game.rng.seed = 3
+	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
+	_check("Endless has no time limit", not game.has_time_limit())
+	await _until(100.0)
+	_check("Endless is still running after 90 s (100 s)", game.state == Game.State.PLAYING and game.elapsed >= 100.0 - TICK,
+			"state %d elapsed %.3f" % [game.state, game.elapsed])
+	await process_frame
+	_check("Endless status line says Survived", _status().begins_with("Endless     Gate ") and _status().contains("Survived 1:"), _status())
+	# Group spawns into events: a slime pack is three spawns on one tick.
+	var events: Array = []        # [time, type]
+	for e: Array in spawns:
+		if events.is_empty() or absf(events[-1][0] - e[0]) > HALF_TICK or e[1] != &"slime" or events[-1][1] != &"slime":
+			events.append([e[0], e[1]])
+	var first_seen := {}
+	for e: Array in events:
+		if not first_seen.has(e[1]):
+			first_seen[e[1]] = e[0]
+	print("INFO Endless seed 3: %d events, %d enemies in 100 s; first of each type %s" % [events.size(), spawns.size(), first_seen])
+	var unlock_ok := first_seen.size() == 4
+	for k: StringName in Tuning.ENDLESS_UNLOCK:
+		unlock_ok = unlock_ok and first_seen.has(k) and first_seen[k] >= float(Tuning.ENDLESS_UNLOCK[k]) - HALF_TICK
+	_check("Endless: all four types appear by 100 s, none before its unlock (shield 20, iron 45, slime 70 s)", unlock_ok, str(first_seen))
+	var gaps_ok := absf(events[0][0] - 1.0) <= HALF_TICK
+	var worst := 0.0
+	for i in range(1, events.size()):
+		var prev: Array = events[i - 1]
+		var want: float = Tuning.endless_interval(prev[0]) * (Tuning.PACK_TIMER_SCALE if prev[1] == &"slime" else 1.0)
+		var err := absf((events[i][0] - prev[0]) - want)
+		worst = maxf(worst, err)
+	gaps_ok = gaps_ok and worst < TICK + 1e-6
+	_check("Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst %.5f s)" % worst, gaps_ok)
+	game.gate_damage_enabled = true
+	await _until(1000.0)
+	var at_end := game.elapsed
+	_check("Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (after %.4f s)" % at_end,
+			game.state == Game.State.LOST and game.gate_hp == 0.0 and game.mode == Game.Mode.ENDLESS and at_end > 100.0)
+	await _ticks(60)
+	await process_frame
+	_check("after the loss, elapsed (the time survived) stays %.4f s" % at_end, game.elapsed == at_end, "%.4f" % game.elapsed)
+	_check("Endless loss banner gives the time survived", _banner().begins_with("The gate fell after %s" % _clock(at_end)), _banner())
+	_key(KEY_R, true)
+	_key(KEY_R, false)
+	_check("R restarts Endless", game.state == Game.State.PLAYING and game.mode == Game.Mode.ENDLESS and game.elapsed == 0.0)
+
+
+static func _clock(seconds: float) -> String:
+	var s := int(seconds)
+	return "%d:%02d" % [s / 60, s % 60]
+
+
+## The temporary launch scenes (Rui plays the modes with these until run 6's title screen).
+func _previews() -> void:
+	game.queue_free()
+	await process_frame
+	var cases := {"res://previews/play_encounter_1.tscn": Game.Mode.ENCOUNTER_1,
+		"res://previews/play_encounter_2.tscn": Game.Mode.ENCOUNTER_2,
+		"res://previews/play_endless.tscn": Game.Mode.ENDLESS}
+	for path: String in cases:
+		var p: Node = (load(path) as PackedScene).instantiate()
+		root.add_child(p)
+		await process_frame
+		var g := p.get_node("Main") as Game
+		_check("%s starts Main in mode %d, PLAYING" % [path, cases[path]], g.mode == cases[path] and g.state == Game.State.PLAYING)
+		p.queue_free()
+		await process_frame
+
+
+## Information only: how long the "chase, fire only" bot lasts in Endless (gate damage on, cap 600 s).
+func _endless_bot_info() -> void:
+	var times: Array[String] = []
+	for seed in [1, 2, 3]:
+		_start(Game.Mode.ENDLESS, true)
+		game.gate_damage_enabled = true
+		game.rng.seed = seed
+		var bot = Bot.new(game, self, &"chase", &"fire")
+		while game.state == Game.State.PLAYING and game.elapsed < 600.0:
+			bot.step()
+			await physics_frame
+		bot.release()
+		times.append("seed %d: %s at %.2f s, kills %d" % [seed, "LOST" if game.state == Game.State.LOST else "still running", game.elapsed, game.kills])
+		await process_frame
+	print("INFO Endless, chase + fire only bot (gate damage on): %s" % "; ".join(times))

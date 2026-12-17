@@ -23,14 +23,19 @@ test_element_input:30 test_element_input:60 test_element_input:144
 test_chill_steering:30 test_chill_steering:60 test_chill_steering:144
 test_enemy_table:30 test_enemy_table:60 test_enemy_table:144
 test_enemy_steering:30 test_enemy_steering:60 test_enemy_steering:144
-test_element_effects:30 test_element_effects:60 test_element_effects:144"
-# New suites are appended to EXTRA_GAME_RUNS (same "name:fps" form) as later runs add them.
+test_element_effects:30 test_element_effects:60 test_element_effects:144
+test_modes:30:600 test_modes:60:600 test_modes:144:600
+test_encounter_bots:30:600 test_encounter_bots:60:600 test_encounter_bots:144:600"
+# A10 run 4: an optional third field is the timeout in seconds passed to run-test.sh (default 120).
+# The two run-4 suites take well under a minute each (measured), so Revision 4.5 Q10's "60 only if slow"
+# fallback is not used: they run at 30, 60 and 144 like every frame-counted suite.
+# New suites are appended to EXTRA_GAME_RUNS (same "name:fps[:timeout]" form) as later runs add them.
 game="$game ${EXTRA_GAME_RUNS:-}"
 teach="check_ex1_seek check_ex2_separation check_ex3_steer check_ex4_order check_challenge_wall smoke_scenes"
 bad=0
-row() { # project expect test fps
-  local project="$1" expect="$2" t="$3" f="$4" ex log p fl err ok last
-  GODOT_PROJECT="$project" ./scripts/run-test.sh "$t.gd" "$f" > /dev/null 2>&1; ex=$?
+row() { # project expect test fps [timeout]
+  local project="$1" expect="$2" t="$3" f="$4" to="${5:-120}" ex log p fl err ok last
+  GODOT_PROJECT="$project" ./scripts/run-test.sh "$t.gd" "$f" "$to" > /dev/null 2>&1; ex=$?
   log="logs/$(basename "$project")_${t}_${f}fps.log"
   p=$(grep -cE '^\s*(\[)?PASS' "$log"); fl=$(grep -cE '^\s*(\[)?FAIL' "$log")
   err=$(grep -cE '^ERROR|ERROR:' "$log")
@@ -44,7 +49,10 @@ row() { # project expect test fps
   printf '%-4s %-9s %-30s @%-4s exit=%s pass=%s fail=%s errlines=%s | %s\n' \
     "$ok" "$(basename "$project")" "$t" "$f" "$ex" "$p" "$fl" "$err" "$last" | tee -a "$out"
 }
-for r in $game; do row godot pass "${r%%:*}" "${r##*:}"; done
+for r in $game; do
+  IFS=: read -r rt rf rto <<< "$r"
+  row godot pass "$rt" "$rf" "$rto"
+done
 for t in $teach; do row teach/solution pass "$t" 60; done
 for t in $teach; do
   if [ "$t" = smoke_scenes ]; then row teach/starter pass "$t" 60; else row teach/starter fail "$t" 60; fi

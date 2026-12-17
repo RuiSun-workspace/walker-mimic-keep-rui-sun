@@ -1,11 +1,16 @@
 class_name Game
 extends Node2D
-## One prototype run: survive SURVIVE_TIME seconds of scarecrows without losing the gate.
-## Owns the run state (gate HP, elapsed time, kills, win/lose). Restart with R/Enter at the end.
+## One run of Mimic Keep. Owns the run state (gate HP, elapsed time, kills, win/lose), the mode, spawning
+## and rng. Restart with R/Enter at the end (same mode; an encounter also gets its fixed seed back).
+## A10 run 4 (CHANGE-BRIEF.md §2.5, Revision 4): the mode. PROTOTYPE, the default, is today's 90 s wave
+## with exactly today's code path and rng calls (§11); ENCOUNTER_1/2 replay a fixed timed table from a
+## fixed seed and are won at SURVIVE_TIME; ENDLESS ramps and ends only when the gate falls.
 
 signal state_changed(new_state: State)
 
 enum State { PLAYING, WON, LOST }
+## A10 run 4. Written only by this script, through start_mode(); everyone else only reads it.
+enum Mode { PROTOTYPE, ENCOUNTER_1, ENCOUNTER_2, ENDLESS }
 
 const SCARECROW_SCENE := preload("res://game/scarecrow.tscn")
 ## A10 run 2: one scene per enemy type, by enemy_type(). Straw uses SCARECROW_SCENE, as before.
@@ -16,6 +21,9 @@ const ENEMY_SCENES := {
 	&"slime": preload("res://game/water_slime.tscn"),
 }
 const ARCHER_START := Vector2(640, 572)
+## A timed event fires on the first tick whose elapsed time is at least its time minus this (elapsed is a
+## sum of 1/60 s deltas and can land a hair under a whole second).
+const EVENT_EPSILON := 1e-6
 
 @export var spawning_enabled := true
 ## Test-only (A9 Step B): false = ignore the gate damage scarecrows report. Set only by the steering
@@ -23,19 +31,25 @@ const ARCHER_START := Vector2(640, 572)
 @export var gate_damage_enabled := true
 ## (start, end) spawn interval used instead of Tuning's when non-zero; only tools/balance_sim.gd sets it.
 var spawn_interval_override := Vector2.ZERO
-## A10 run 2, temporary until the modes of run 4: empty (the default) = today's prototype wave, exactly.
+## A10 run 2 preview (PROTOTYPE mode only): empty (the default) = today's prototype wave, exactly.
 ## Non-empty = every spawn event draws one entry with rng; &"slime" spawns a pack of PACK_SIZE slimes.
 ## Set only by previews/enemy_playground.tscn (and tests). This script still does all spawning.
 var spawn_table: Array[StringName] = []
 
+var mode: Mode = Mode.PROTOTYPE
 var state: State = State.PLAYING
 var gate_hp: float = Tuning.GATE_HP
+## Physics seconds since the run started. Stops when the run ends (World disabled, _physics_process
+## returns), so in ENDLESS it is the time survived once state is LOST.
 var elapsed := 0.0
 var kills := 0
 var spawn_timer := 0.0
 var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
 var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
 var rng := RandomNumberGenerator.new()
+
+var _schedule: Array = []          # encounters: [time, kind] in firing order; built in reset()
+var _next_event := 0
 
 @onready var world: Node2D = $World
 @onready var enemies: Node2D = $World/Enemies
@@ -46,6 +60,12 @@ var rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	rng.randomize()
 	archer.arrows_parent = arrows
+	reset()
+
+
+## A10 run 4: the only way the mode changes. Starts a fresh run in `m` (reset() reseeds an encounter).
+func start_mode(m: Mode) -> void:
+	mode = m
 	reset()
 
 
@@ -64,8 +84,33 @@ func reset() -> void:
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
 	archer.reset_element()
+	# A10 run 4: PROTOTYPE and ENDLESS make no rng call here (today's rng sequence is untouched).
+	match mode:
+		Mode.ENCOUNTER_1:
+			rng.seed = Tuning.ENCOUNTER_1_SEED
+		Mode.ENCOUNTER_2:
+			rng.seed = Tuning.ENCOUNTER_2_SEED
+	_schedule = encounter_schedule(mode)
+	_next_event = 0
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	_set_state(State.PLAYING)
+
+
+## A short name for the HUD (and later the menus).
+func mode_name() -> String:
+	match mode:
+		Mode.ENCOUNTER_1:
+			return "Encounter 1"
+		Mode.ENCOUNTER_2:
+			return "Encounter 2"
+		Mode.ENDLESS:
+			return "Endless"
+	return "Prototype"
+
+
+## Whether the run is won by surviving SURVIVE_TIME (every mode but ENDLESS).
+func has_time_limit() -> bool:
+	return mode != Mode.ENDLESS
 
 
 func spawn_scarecrow(at: Vector2, type: StringName = &"scarecrow") -> Scarecrow:
@@ -90,33 +135,45 @@ func _physics_process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	elapsed += delta
-	if elapsed >= Tuning.SURVIVE_TIME:
+	if has_time_limit() and elapsed >= Tuning.SURVIVE_TIME:
 		_end(State.WON)
 		return
-	if spawning_enabled:
-		spawn_timer -= delta
-		if spawn_timer <= 0.0:
-			spawn_events += 1
-			if not spawn_table.is_empty():           # A10 run 2 preview only; empty by default
-				_spawn_from_table()
-			elif elapsed >= Tuning.PACK_START and spawn_events % Tuning.PACK_EVERY == 0:
-				_spawn_pack()
-			else:                                   # today's code path, unchanged (F7)
-				spawn_timer += spawn_interval()
-				spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+	if not spawning_enabled:
+		return
+	match mode:
+		Mode.PROTOTYPE:
+			spawn_timer -= delta
+			if spawn_timer <= 0.0:
+				spawn_events += 1
+				if not spawn_table.is_empty():           # A10 run 2 preview only; empty by default
+					_spawn_from_table()
+				elif elapsed >= Tuning.PACK_START and spawn_events % Tuning.PACK_EVERY == 0:
+					_spawn_pack()
+				else:                                   # today's code path, unchanged (F7)
+					spawn_timer += spawn_interval()
+					spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+		Mode.ENDLESS:
+			_endless_tick(delta)
+		_:
+			_encounter_tick()
 
 
 ## A9 R9: PACK_SIZE scarecrows PACK_GAP apart at y -40, centred at one rng x drawn so that every member
 ## stays inside the x range a single spawn uses; the next spawn waits PACK_TIMER_SCALE intervals.
 func _spawn_pack(type: StringName = &"scarecrow") -> void:
 	spawn_timer += spawn_interval() * Tuning.PACK_TIMER_SCALE
+	_place_pack(type)
+
+
+## The pack shape alone (one rng draw, then PACK_SIZE spawns); the caller owns the timer.
+func _place_pack(type: StringName) -> void:
 	var half := Tuning.PACK_GAP * (Tuning.PACK_SIZE - 1) / 2.0
 	var cx := rng.randf_range(60.0 + half, Tuning.VIEW.x - 60.0 - half)
 	for k in Tuning.PACK_SIZE:
 		spawn_scarecrow(Vector2(cx - half + k * Tuning.PACK_GAP, -40.0), type)
 
 
-## A10 run 2 (temporary, run 4 replaces it with the modes): one spawn event drawn from spawn_table.
+## A10 run 2 (PROTOTYPE preview only): one spawn event drawn from spawn_table.
 func _spawn_from_table() -> void:
 	var type: StringName = spawn_table[rng.randi_range(0, spawn_table.size() - 1)]
 	if type == &"slime":
@@ -124,6 +181,84 @@ func _spawn_from_table() -> void:
 	else:
 		spawn_timer += spawn_interval()
 		spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
+
+
+# ---- A10 run 4: encounters and endless -------------------------------------------------------------
+
+## The timed table of an encounter (Revision 4.1, 4.2): [time, kind] sorted by time; on one tick a
+## scarecrow fires before a slime pack. Empty for PROTOTYPE and ENDLESS.
+static func encounter_schedule(m: Mode) -> Array:
+	var events: Array = []
+	match m:
+		Mode.ENCOUNTER_1:
+			var t := Tuning.ENC1_SCARECROW_FIRST
+			while t < Tuning.SURVIVE_TIME:
+				events.append([t, 0, &"scarecrow"])
+				t += Tuning.ENC1_SCARECROW_EVERY
+			for p: float in Tuning.ENC1_SLIME_PACK_TIMES:
+				events.append([p, 1, &"slime_pack"])
+		Mode.ENCOUNTER_2:
+			for g: float in Tuning.ENC2_GROUP_TIMES:
+				events.append([g, 0, &"group"])
+			events.append([Tuning.ENC2_SLIME_PACK_TIME, 1, &"slime_pack"])
+	events.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var out: Array = []
+	for e: Array in events:
+		out.append([e[0], e[2]])
+	return out
+
+
+func _encounter_tick() -> void:
+	while _next_event < _schedule.size() and elapsed >= float(_schedule[_next_event][0]) - EVENT_EPSILON:
+		var kind: StringName = _schedule[_next_event][1]
+		_next_event += 1
+		spawn_events += 1
+		match kind:
+			&"scarecrow":
+				spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
+			&"slime_pack":
+				_place_pack(&"slime")
+			&"group":
+				# Encounter 2's fixed formation: iron at cx, the shields ENC2_SHIELD_OFFSET either side.
+				var cx := rng.randf_range(Tuning.ENC2_IRON_X_MIN, Tuning.ENC2_IRON_X_MAX)
+				spawn_scarecrow(Vector2(cx - Tuning.ENC2_SHIELD_OFFSET, -40.0), &"shield")
+				spawn_scarecrow(Vector2(cx, -40.0), &"iron")
+				spawn_scarecrow(Vector2(cx + Tuning.ENC2_SHIELD_OFFSET, -40.0), &"shield")
+
+
+## Revision 4.4: one event whenever the timer runs out; the type is drawn by weight from the types
+## unlocked at this elapsed time, then (single enemies) the x. A slime event is a pack and the next event
+## waits PACK_TIMER_SCALE intervals.
+func _endless_tick(delta: float) -> void:
+	spawn_timer -= delta
+	if spawn_timer > 0.0:
+		return
+	spawn_events += 1
+	var type := _endless_type()
+	var interval := Tuning.endless_interval(elapsed)
+	if type == &"slime":
+		spawn_timer += interval * Tuning.PACK_TIMER_SCALE
+		_place_pack(&"slime")
+	else:
+		spawn_timer += interval
+		spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
+
+
+func _endless_type() -> StringName:
+	var total := 0.0
+	for k: StringName in Tuning.ENDLESS_TYPES:
+		if elapsed >= Tuning.ENDLESS_UNLOCK[k] - EVENT_EPSILON:
+			total += Tuning.ENDLESS_WEIGHT[k]
+	var r := rng.randf() * total
+	var chosen: StringName = &"scarecrow"
+	for k: StringName in Tuning.ENDLESS_TYPES:
+		if elapsed >= Tuning.ENDLESS_UNLOCK[k] - EVENT_EPSILON:
+			chosen = k
+			r -= Tuning.ENDLESS_WEIGHT[k]
+			if r < 0.0:
+				break
+	return chosen
 
 
 func _unhandled_input(event: InputEvent) -> void:

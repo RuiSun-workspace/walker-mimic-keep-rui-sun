@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE archer disabled (never moves or fires) unless stated; gate damage off unless stated
+PASS main.tscn with no mode set is PROTOTYPE, with the 90 s limit
+PASS PROTOTYPE, seed 7: first spawn at 1 s; every spawn in 20 s is a straw scarecrow at today's rng x (7 spawns)
+PASS PROTOTYPE status line is today's format
+PASS Encounter 1 status line names the mode
+PASS Encounter 1 (built-in seed 1): 42 spawns, each at its table time (+-half a tick), type and rng x
+INFO Encounter 1 spawns: 1.0000 scarecrow 442.288544, 4.0000 scarecrow 380.850037, 7.0000 scarecrow 651.379150, 10.0000 scarecrow 920.745178, 10.0000 slime 646.734863, 10.0000 slime 666.734863, 10.0000 slime 686.734863, 13.0000 scarecrow 115.046181, 16.0000 scarecrow 840.794495, 19.0000 scarecrow 912.225952, 22.0000 scarecrow 146.410339, 25.0000 scarecrow 1157.728516, 28.0000 scarecrow 943.965881, 30.0000 slime 1031.779053, 30.0000 slime 1051.779053, 30.0000 slime 1071.779053, 31.0000 scarecrow 146.468475, 34.0000 scarecrow 904.090332, 37.0000 scarecrow 932.191406, 40.0000 scarecrow 915.792175, 43.0000 scarecrow 1037.852051, 46.0000 scarecrow 863.341553, 49.0000 scarecrow 569.374878, 50.0000 slime 692.948303, 50.0000 slime 712.948303, 50.0000 slime 732.948303, 52.0000 scarecrow 1020.600098, 55.0000 scarecrow 660.621948, 58.0000 scarecrow 488.842987, 61.0000 scarecrow 353.741974, 64.0000 scarecrow 954.572693, 67.0000 scarecrow 743.221313, 70.0000 scarecrow 309.291443, 70.0000 slime 831.698425, 70.0000 slime 851.698425, 70.0000 slime 871.698425, 73.0000 scarecrow 884.158997, 76.0000 scarecrow 273.203552, 79.0000 scarecrow 850.904419, 82.0000 scarecrow 223.560822, 85.0000 scarecrow 1178.615479, 88.0000 scarecrow 174.383209
+PASS Encounter 1 is won at 90 s (+-1 tick)
+PASS Encounter 1 win banner names the mode and the gate
+PASS R restarts in Encounter 1
+PASS after R the encounter replays the same spawns (first 31 s, 17 spawns)
+PASS Encounter 2 (built-in seed 2): 15 spawns, each at its table time (+-half a tick), type and rng x
+INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 iron 713.037659, 1.0000 shield 1113.037598, 26.0000 shield 246.972229, 26.0000 iron 646.972229, 26.0000 shield 1046.972168, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 iron 805.056213, 51.0000 shield 1205.056152, 76.0000 shield 153.240540, 76.0000 iron 553.240540, 76.0000 shield 953.240540
+PASS Encounter 2 has no plain scarecrow
+PASS Encounter 2 is won at 90 s (+-1 tick)
+PASS endless_interval: 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 at 216 s and 400 s
+FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on
+PASS Endless has no time limit
+PASS Endless is still running after 90 s (100 s)
+PASS Endless status line says Survived
+INFO Endless seed 3: 38 events, 44 enemies in 100 s; first of each type { &"scarecrow": 1.0, &"shield": 21.2500000000001, &"iron": 47.5499999999986, &"slime": 77.6166666666635 }
+PASS Endless: all four types appear by 100 s, none before its unlock (shield 20, iron 45, slime 70 s)
+PASS Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst 0.01519 s)
+PASS Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (after 100.4833 s)
+PASS after the loss, elapsed (the time survived) stays 100.4833 s
+PASS Endless loss banner gives the time survived
+PASS R restarts Endless
+INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 55.03 s, kills 12; seed 2: LOST at 66.22 s, kills 16; seed 3: LOST at 81.13 s, kills 23
+PASS start_mode(PROTOTYPE) returns to the prototype wave
+play_mode: Encounter 1
+PASS res://previews/play_encounter_1.tscn starts Main in mode 1, PLAYING
+play_mode: Encounter 2
+PASS res://previews/play_encounter_2.tscn starts Main in mode 2, PLAYING
+play_mode: Endless
+PASS res://previews/play_endless.tscn starts Main in mode 3, PLAYING
+RESULT test_modes: 26 passed, 0 failed

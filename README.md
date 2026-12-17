@@ -48,6 +48,15 @@ spawn is a pack of three); `game/main.tscn` on its own still plays the straw-onl
 godot --path godot res://previews/enemy_playground.tscn
 ```
 
+To play the A10 modes before the title screen exists (A10 run 4, temporary until run 6). Each is the
+real game started in one mode; R / Enter restarts the same mode (an encounter replays its fixed seed):
+
+```bash
+godot --path godot res://previews/play_encounter_1.tscn   # "the fast enemy": scarecrows + slime packs at 10/30/50/70 s, survive 90 s
+godot --path godot res://previews/play_encounter_2.tscn   # "who first": shield, iron, shield at 1/26/51/76 s + a slime pack at 45 s
+godot --path godot res://previews/play_endless.tscn       # Endless: all four types, ramping, until the gate falls
+```
+
 ## Controls
 
 | Key | Action |

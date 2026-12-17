@@ -91,3 +91,35 @@ const PACK_EVERY := 3                  # every Nth spawn event, counted from the
 const PACK_SIZE := 3                   # scarecrows in a pack
 const PACK_GAP := 20.0                 # px between pack members at spawn
 const PACK_TIMER_SCALE := 3.0          # the next spawn waits this many normal intervals after a pack
+
+# A10 run 4 modes (CHANGE-BRIEF.md §2.5, §5, Revision 4). Both encounters last SURVIVE_TIME (90 s).
+# Encounter 1 "the fast enemy" (Revision 4.1, Rui's Q1): a scarecrow every 3 s from 1 s (1, 4, ..., 88:
+# 30 in all, no scarecrow packs), plus a slime pack (the PACK_SIZE/PACK_GAP shape) at 10, 30, 50, 70 s.
+const ENCOUNTER_1_SEED := 1
+const ENC1_SCARECROW_FIRST := 1.0
+const ENC1_SCARECROW_EVERY := 3.0
+const ENC1_SLIME_PACK_TIMES: Array[float] = [10.0, 30.0, 50.0, 70.0]
+# Encounter 2 "who first" (Revision 4.2): the group shield, iron, shield at 1, 26, 51, 76 s in a fixed
+# formation (iron at a random x in [460, 820], the shields 400 px either side), one slime pack at 45 s,
+# no plain scarecrows. "At the start" = 1 s and "the middle" = 45 s (Revision 4.5, Q2).
+const ENCOUNTER_2_SEED := 2
+const ENC2_GROUP_TIMES: Array[float] = [1.0, 26.0, 51.0, 76.0]
+const ENC2_SLIME_PACK_TIME := 45.0
+const ENC2_IRON_X_MIN := 460.0
+const ENC2_IRON_X_MAX := 820.0
+const ENC2_SHIELD_OFFSET := 400.0
+# Endless (Revision 4.4): every number below is CLAUDE'S PROPOSAL, kept by Rui "for now" and tuned with
+# §13 T3 after Rui plays it. Interval max(0.6, 3.0 - t/90) s (3.0 at 0 s, 2.0 at 90 s, 0.6 from 216 s);
+# each event draws one unlocked type by weight; a slime event is a pack (next event after PACK_TIMER_SCALE
+# intervals). Ends only when the gate falls.
+const ENDLESS_INTERVAL_START := 3.0    # Claude's proposal
+const ENDLESS_INTERVAL_DROP := 90.0    # s for the interval to drop by 1 s; Claude's proposal
+const ENDLESS_INTERVAL_MIN := 0.6      # Claude's proposal
+const ENDLESS_TYPES: Array[StringName] = [&"scarecrow", &"shield", &"iron", &"slime"]   # draw order
+const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 20.0, &"iron": 45.0, &"slime": 70.0}  # s; Claude's proposal
+const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
+
+
+## A10 run 4: the Endless spawn interval at elapsed time t (Revision 4.4, Claude's proposal).
+static func endless_interval(t: float) -> float:
+	return maxf(ENDLESS_INTERVAL_MIN, ENDLESS_INTERVAL_START - t / ENDLESS_INTERVAL_DROP)
