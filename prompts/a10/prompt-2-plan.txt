@@ -1,0 +1,94 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is run 1's. This
+  planning run may only read: instead of running the tests HANDOFF.md
+  lists, use evidence/a10-run2/pre-summary-claude.txt, which Claude
+  produced with ./scripts/run-all.sh at commit 4746105 just before this
+  run, as today's result. Say what you would run.
+
+- The brief's Revisions section overrides the original text above it
+  (for example fire on chilled is +15, not the +25 still written in the
+  §2.3 table; on iron the reaction is 15 x 0.2 = 3).
+
+- <one task from my brief> = CHANGE-BRIEF.md §12 run 2, "Enemies": the
+  wooden-shield scarecrow, iron and the water slime (§2.3 Frozen and
+  Conduction, §2.4, O1-O4, Revision 1), per-enemy steering speed, brake
+  zone and radius (§3 planned design), and the full damage table
+  (§4: 3 elements x 4 enemies, the shield before and after it falls).
+  Modes, encounters, cards and menus are later runs: do not build them.
+
+- Rui played the run-1 build on 2026-12-17 and wrote (verbatim):
+  "能看出来冰灭火，减速也能看清，但是冰和电的命中效果还没有，冰冻过后也
+  需要有状态显示"
+  (English: "You can see ice putting fire out, and the slowdown is easy
+  to see, but ice and lightning have no hit effect yet, and after a
+  freeze there also needs to be a status display.")
+  So this run also covers, as presentation only:
+  a. a hit effect for ice and one for lightning (and for conduction if
+     it should read differently). Fire's hit keeps the Assignment 6
+     impact burst exactly as today; test_impact_burst_config and
+     test_impact_burst_state must keep their counts and results.
+  b. a visible status display on the enemy for Chilled, Frozen and
+     freeze immunity, and for the shield (standing, burning, how much of
+     its 5 s is used). Read the shader uniforms in godot/shaders/ if you
+     want to use one, but never edit a shader file; a parameter value
+     set from a script is allowed, and if you set one, say which A5
+     test or controlled value it could affect.
+
+- Also cover in the plan:
+  1. How the three new types are built (subclasses of Scarecrow or one
+     class with a type), where each element rule lives, and the
+     read-only properties tests will read (§4: type, burning, chilled,
+     frozen, freeze-immune, shield standing, shield burn time left,
+     HP). The straw scarecrow's behaviour and every A5-A9 count stay
+     unchanged.
+  2. The look of each new enemy in this run. Iron's final look is
+     Rui's later decision (§13 T4), so propose a readable stand-in for
+     each type and label it a stand-in. A player must tell the four
+     apart at a glance in a crowd.
+  3. How Rui can play against the new enemies in this run without
+     changing what game/main.tscn does when no mode is set (§11). The
+     modes and encounters are run 4; propose the smallest temporary
+     way (for example a command-line user argument), say how Rui
+     launches it, and how it will be removed or kept later.
+  4. Steering per type (§3): each enemy's max speed and radius, Chilled
+     0.5 and Frozen 0 through the A9 force limit, a frozen enemy not
+     moved but still a neighbour, the brake zone computed from each
+     enemy's own max speed. What a lone 130 px/s slime does near the
+     bottom and the screen edges, and how a test states it without an
+     unnamed frame. The A9 pins and steering rules must stay green.
+  5. Gate damage per type (§2.4; the wooden shield's 5 /s is marked as
+     Claude's assumption) and how dying, burning and the A6 embers
+     work for each type (an iron or slime never burns; a burning shield
+     could use the existing embers).
+  6. Run 1's loose ends in HANDOFF.md: the per-type brake zone, the F3
+     debug push drawn 2x for a chilled enemy, and the untested order of
+     burning_ended before died.
+  7. Which earlier logs could change, and how you will show that every
+     earlier count is unchanged.
+  8. The new or extended tests, their rates (30/60/144 for
+     frame-counted tests), each assertion mapped to a brief rule, and
+     the full damage table pinned cell by cell, including O1-O4,
+     Revision 1, freeze 3 s + 2 s immunity, the shield's 5 s with ice
+     keeping progress, and conduction.
+  9. Anything in the brief that is ambiguous or contradicts the code;
+     ask instead of choosing.

@@ -1,0 +1,43 @@
+Approved, with Rui's answers to your questions. They are now CHANGE-BRIEF.md
+"Revision 2 — 2026-12-17"; read it before you start.
+
+- Q1: (a). Freezing sets the slime's velocity to 0 on the tick it is
+  frozen; this is the only exception to the force limit. After the thaw
+  it speeds up through the force limit. State the exception in
+  crowd_steering.gd and in the test (|dv| <= 2 + eps on every tick except
+  the freeze tick of a slime).
+- Q2: NOT refresh. Ice on a frozen slime deals 10 physical and the freeze
+  keeps its remaining time. Pin this cell in the damage table.
+- Q3: yes, +15 and the chill ends.
+- Q4: sideways only, like a wall-stander.
+- Q5: yes. A frozen slime deals no gate damage; a chilled enemy at the
+  wall still deals its normal gate damage. Test both.
+- Q6: confirmed, all three.
+- Q7: no straw chips on iron or the slime. A fire hit on them shows only
+  the flash; the straw burst stays on straw and the wooden shield. Choose
+  the smallest way to do this; the A6 suites (test_impact_burst_config,
+  test_impact_burst_state, test_embers_*) must keep their counts and
+  results, and do not edit effects/impact_burst.tscn.
+- Q8: enemy_type() is fine.
+- Q9: yes, run `godot --headless --path godot --import` once after adding
+  the PNGs, and keep its log; list every .uid it creates in HANDOFF.
+- Q10: your 1.1 s for a slime's chill is wrong: 130 -> 65 at 120 px/s^2
+  is 0.54 s. Derive every settle time in the tests from the rules, and
+  print the derivation.
+
+Other notes on your plan:
+- Your §2 stand-in looks, §3 preview scene and §6 status display are
+  accepted. Label every new sprite a stand-in in ATTRIBUTION.md; Rui
+  decides iron's look later (T4).
+- Logs are tracked in git: compare with `git diff --stat -- logs/` and
+  `git diff -- logs/<file>`, and explain every changed line.
+- Write the summary with `./scripts/run-all.sh evidence/a10-run2/summary.txt`
+  after adding your new suites to the game list. Keep README edits to the
+  rule lines for the new enemies and how to launch the preview scene.
+
+Implement only this task. Run ./scripts/run-all.sh and paste its full
+output, plus the real output of each new suite at 30, 60 and 144. A run is
+clean only if every test exits 0 and its log has no "SCRIPT ERROR",
+"SHADER ERROR" or "Failed loading resource" lines; list any other "ERROR:"
+line and say what it means. Then write HANDOFF.md as CLAUDE.md says.
+Do not open a Godot window. Do not commit.

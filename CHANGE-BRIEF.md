@@ -414,3 +414,32 @@ settle. Rui's answers change §2.3 as follows; the text above is kept as written
    (and back up when the chill ends). The A9 rule that velocity changes by at most 2 px/s per tick stays
    true for every enemy, with no exception for status changes.
 4. Frame-counted tests run at 30, 60 and 144 fps (§4), as the plan proposed.
+
+### Revision 2 — 2026-12-17, after Rui played run 1 and read the run-2 plan
+
+Rui played the run-1 build and wrote: "能看出来冰灭火，减速也能看清，但是冰和电的命中效果还没有，
+冰冻过后也需要有状态显示" (ice putting fire out and the slowdown are easy to see; ice and lightning have
+no hit effect yet; after a freeze there needs to be a status display). Run 2 therefore adds an ice hit
+effect, a lightning hit effect and a drawn status display (chilled, frozen, freeze immunity, the
+shield's burn progress), as presentation only. The run-2 planning session
+(`sessions/a10/session-2-plan.md`) asked ten questions; Rui's answers change §2.3, §3 and Revision 1.3:
+
+1. **Freezing stops a slime at once** (Rui, plan Q1). On the tick an ice hit freezes it, its velocity
+   becomes 0. This is the **only** exception to Revision 1.3's force limit; ramping down would slide a
+   130 px/s slime about 70 px over about 1.1 s. After it thaws it speeds up again through the force limit
+   (about 1.1 s from 0 to 130).
+2. **Ice on a frozen slime does not refresh the freeze** (Rui, Q2): the arrow deals its 10 physical and
+   the freeze keeps its remaining time. Refreshing would let one ice arrow every 0.6 s keep a slime
+   frozen for ever and make the 2 s immunity pointless.
+3. **A frozen slime deals no gate damage while frozen** (Rui, Q5). A chilled enemy at the wall still
+   deals its normal gate damage.
+4. **Fire hits on iron and the slime raise no straw chips** (Rui, Q7): the Assignment 6 straw burst
+   stays on the straw scarecrow and the wooden-shield scarecrow; on iron and the slime a fire hit shows
+   only the flash. The Assignment 6 tests, which use straw scarecrows, keep their counts.
+5. Accepted as the plan proposed (Rui: "as recommended"): fire on a slime chilled during its immunity
+   is +15 and ends the chill (Q3); a frozen slime pushes its neighbours only sideways, like an enemy
+   standing at the wall (Q4); when the shield falls the body is not burning, fire on an already burning
+   shield changes nothing, and `is_burning()` is the body's Burning only (Q6); the enemy's type is read
+   through `enemy_type()` (Q8); the build run may run the import once (Q9).
+6. **Correction to the plan (Claude):** at 120 px/s², a chill takes a slime from 130 to 65 px/s in
+   65 / 120 = **0.54 s**, not the 1.1 s the plan wrote (1.1 s is the full 130 → 0 or 0 → 130).
