@@ -1,0 +1,57 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet (it is written later in Assignment 10);
+  skip it. HANDOFF.md does not exist yet: this is run 1. Instead of
+  "every test HANDOFF.md lists", run ./scripts/run-all.sh once and
+  compare its lines with evidence/a10-baseline/summary.txt. This
+  planning run may only read: say what you would run, and use the
+  baseline file as today's result.
+
+- <one task from my brief> = CHANGE-BRIEF.md §12 run 1, "Elements":
+  the damage model (§2.2), the Space switch (§2.1, new input action
+  element_next, fire -> lightning -> ice -> fire, start on fire, element
+  taken at release), and the status effects that the existing straw
+  scarecrow can show (§2.3: Burning unchanged, Chilled, Fire on chilled
+  with O1 and O2; lightning has no effect on the scarecrow). Frozen,
+  conduction, the wooden shield, iron and the slime are run 2: do not
+  build them, but say where your design leaves room for them.
+
+- Also cover in the plan:
+  1. Where Chilled's speed change is applied, given CLAUDE.md's one
+     authority for enemy velocity (World/CrowdSteering) and brief §3's
+     planned design (a status multiplies the max speed). What a chilled
+     lone scarecrow's speed does tick by tick under the A9 force limit,
+     and how a test states that without depending on an unnamed frame.
+  2. How the player sees the current element in this run (the drawn
+     element disk of §2.7 comes later; propose the smallest readable
+     stand-in) and how arrows look per element, keeping fire's look
+     exactly as today.
+  3. How Space while paused or after the run ends is kept from
+     switching the element (the menus of §2.7 do not exist yet).
+  4. Which earlier logs could change (for example the new input action)
+     and how you will show that every count in the baseline is
+     unchanged.
+  5. The new test file(s), their rates (30/60/144 for frame-counted
+     tests), each assertion mapped to a brief rule, and the scarecrow
+     row of the damage table (§4) pinned cell by cell.
+  6. Anything in the brief that is ambiguous or contradicts the code;
+     ask instead of choosing.
