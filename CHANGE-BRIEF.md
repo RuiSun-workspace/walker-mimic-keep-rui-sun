@@ -1,511 +1,399 @@
-# CHANGE-BRIEF — Assignment 9: Teach One Game-AI Technique
+# CHANGE-BRIEF — Assignment 10: Final Project, From Brief to Export
 
 **Author:** Rui Sun
 **Course:** CSYE 7270, Fall 2026
 **Project:** Mimic Keep (`walker-mimic-keep-rui-sun`)
-**Engine:** Godot 4.7.2 (`4.7.2.stable.official.ed1daf0bf`), Forward+
-**Date:** 2026-12-12 (original). Revisions are added under "Revisions" with their dates.
+**Engine:** Godot 4.7.2 (`4.7.2.stable.official.ed1daf0bf`), Forward+, Windows 11
+**Date:** 2026-12-16 (original). Revisions are added under "Revisions" with their dates; nothing above
+that heading is rewritten after the first agent run.
 
-The Assignment 7 brief is preserved at tag `a7`. The Assignment 8 final pitch was not a teaching package
-or an AI system, so this assignment is not its first piece.
+Earlier briefs stay at their tags (`git show a9:CHANGE-BRIEF.md`, `a7`, `a6`, `a5`). The Assignment 8
+pitch is `pitch/PROJECT-BRIEF.md` at tag `a8`.
 
-**How this brief was written.**
+**How this brief was written.** Rui made every design decision in a Chinese questionnaire,
+`prompts/a10/brief-questions-zh.md` (committed with this brief; round 2 at its end records four answers
+Rui gave by clicking options in the chat). Claude translated those decisions into English, drafted the
+technical sections (test contract, save-rule wording, export, risks, run order) from Rui's choices, and
+proposed the starting numbers marked *suggested* in the questionnaire, which Rui accepted or changed.
+Rui's own predictions are §10.1–10.5, translated without additions. Items Rui chose to decide after
+seeing the first playable build are listed in §13 as **TBD**; they will be settled in dated revisions.
+Claude's additions that Rui did not write are labelled *(Claude)*.
 
-- **What Rui wrote.** The assignment reserves three things for Rui, in Rui's own words: the learning
-  objectives (§3), the exercise designs (§5) and the predicted learner challenges (§6). Rui also wrote
-  the learner (§2) and Q4 (§8). Rui answered in Chinese in `prompts/a9/brief-questions-zh.md`, and
-  Claude translated the answers into English without adding to them. That file is committed with this
-  brief, together with the concept notes Claude gave Rui beforehand
-  (`prompts/a9/brief-star-hints-zh.md`).
-- **Claude's review and the changes Rui adopted.** Claude reviewed Rui's answers and found that the
-  four exercises blocked each other in the starter. Claude proposed changes, and Rui adopted them
-  ("按建议改", 2026-12-12). They are recorded in "第 2 轮" at the end of the questionnaire. **The wording
-  of those changes is Claude's.** They concern objectives 2, 3 and 5, the starter versions and checks
-  in §5, and turning challenge 6 into the tutorial's challenge. Each place is marked *(review change)*.
-- **What Claude drafted.** Rui asked Claude to do every part the assignment allows. Claude Code drafted
-  the technique (§1), the implementation specification (§4), the implementation failure cases (§7) and
-  Q1–Q3, and Rui reviewed them (questionnaire part C: "无", nothing to change).
-- **Design choices.** Rui chose steering (2026-12-11), pack spawns (2026-12-12), the hybrid separation,
-  F3, and scarecrows that stay still at the wall (C1–C3).
-- **Numbers.** Every number in §4 comes from the probes in `evidence/a9-probes/` (summary.md §1–§5).
+---
 
-## 1. The technique
+## 1. What this assignment adds, and the comment it answers
 
-**What it is.** Steering behaviours (C. Reynolds, "Steering Behaviors For Autonomous Characters", Game
-Developers Conference 1999, which builds on his "Flocks, Herds, and Schools: A Distributed Behavioral
-Model", SIGGRAPH 1987). Each agent keeps a velocity. Every decision tick:
+The instructor's comment on the Assignment 8 pitch (from Canvas, pasted by Rui on 2026-12-16):
 
-1. Each behaviour proposes a *desired velocity*.
-2. The proposals are added with weights.
-3. The steering force is `desired − velocity`, truncated to a maximum force.
-4. The new velocity is truncated to a maximum speed.
+> A simple game is fine, but one elemental combo is not enough to show the depth needed for full marks.
+> Keep the controls and scope simple. Show at least two situations where different choices work: in one,
+> freezing a fast enemy buys time to stop it; in another, targeting a different enemy first protects the
+> wall better than repeating ice then fire. Give both encounters to a new player and see whether they
+> change tactics and can explain why.
 
-This build uses two behaviours: **seek**, and **separation** from nearby agents. The tutorial's
-challenge is the wall problem, where the textbook separation strands agents above the wall (§6, item 6).
+Mimic Keep today has one element (fire), one enemy (the straw scarecrow), one 90 s wave, no menu, no
+save and no sound. Assignment 10 adds, in this order of importance:
 
-**Why it is worth teaching.** The method is small enough to write in an afternoon, yet it uses the ideas
-most game AI depends on:
+1. **Depth with simple controls:** three arrow elements switched with one key, four enemy types that
+   answer to them differently, and two designed **encounters** that each reward a different choice.
+2. **The finishing layers the assignment requires:** a save file under the rules in §7, a keyboard-only
+   front door (§2.7), a Windows export (§8), a clean-clone reproduction, and the A9 steering technique
+   audited where it now meets new systems (§3).
+3. **Content and presentation:** two teaching levels, an endless mode with level-up cards, a designed
+   HUD, a chosen font, and generated sound.
 
-- vectors as decisions;
-- a fixed decision clock;
-- truncation as a physical limit;
-- several behaviours that pull against each other.
+## 2. The game
 
-It also contains a mistake that is easy to make and hard to see: every agent must decide from the
-same snapshot of the world before any agent moves. Its result shows on screen, because a crowd fans
-out, and it can be measured, because every distance, speed and tick can be counted.
+### 2.1 Controls
 
-**Where it does real work.** On the scarecrows, the enemies the player does not control.
-
-- **Today** each scarecrow only walks straight down at 45 px/s to y 530 (`godot/game/scarecrow.gd:68-69`)
-  and knows nothing about the others. Scarecrows that arrive at the wall together overlap, so two or
-  three threats read as one sprite.
-- **A9 adds pack spawns** (Rui's choice, §4.1 R9). From 30 s on, some spawns put three scarecrows
-  20 px apart. Without steering they would walk down as one overlapping blob.
-- **With steering**, each scarecrow seeks the wall point straight below it and separates from the
-  scarecrows near it. A pack fans out as it walks, and scarecrows that reach an occupied stretch of
-  wall slide aside instead of stacking.
-
-**What it replaces.** The fixed straight-down step in `scarecrow.gd`. A scarecrow now moves by its own
-`velocity`. A new decide-then-move node sets every scarecrow's velocity before any scarecrow moves.
-
-**The property that keeps the old game intact.** A scarecrow with no other scarecrow within the
-separation radius has a seek velocity of exactly (0, 45) px/s and a steering force of zero, so it walks
-exactly as it does today, tick for tick. The prototype sweep showed this for every radius tried
-(summary §4.1).
-
-## 2. The learner
-
-**Who.** A programmer who can write Godot 4 / GDScript but has never implemented game AI.
-
-**What they already know.** They can use nodes and scenes and `_physics_process`. They can add and
-subtract `Vector2` values and call `length()`. They can run a project and a check from a terminal.
-
-**What they don't know yet.**
-
-- steering behaviours;
-- combining several behaviours with weights;
-- using `limit_length` to cap speed and steering force;
-- why a multi-agent update has to compute everything first and then move;
-- how to use a check's failure message to locate a vector or unit mistake.
-
-## 3. Learning objectives
-
-After the tutorial, the learner can:
-
-1. Write seek's desired velocity from "target position minus current position", with the right
-   direction and a speed that does not exceed the cap. → **Exercise 1**, the single-agent movement check.
-2. Sum the separation vectors of the neighbours within the radius, so that the push points away from
-   each neighbour and grows stronger the closer the neighbour is. Handle two agents that sit on exactly
-   the same point. Add separation to seek with a weight to form the desired velocity.
-   → **Exercise 2**, the crowd spacing check. *(Review change: the weighted sum moved here from
-   objective 3.)*
-3. Compute the steering force as `desired − velocity`, and limit both the per-tick velocity change and
-   the final speed. → **Exercise 3**, the turn-around and speed-limit check. *(Review change.)*
-4. Use a two-phase update: save every position, compute every new velocity, then move them all
-   together, so that the result does not depend on node order. → **Exercise 4**, the forward/reversed
-   order check.
-5. Use the debug view and the checks' failure messages to tell whether a mistake comes from a vector's
-   direction, `delta`, a behaviour's weight or the update order, and explain why the fix works.
-   → **Exercises 1–4** and the real tryout. In the tryout, the thing to watch is whether the learner,
-   after reading a failure message, can name the likely cause *before* looking at the code. *(Review
-   change: the observation was added.)*
-
-## 4. Implementation specification
-
-### 4.0 Design and constants
-
-New constants go in `godot/game/tuning.gd`. The prototype values are listed here. The variant is the
-**hybrid** separation: Claude recommended it and Rui chose it (C3).
-
-| Name | Value | Meaning |
-|---|---|---|
-| max speed | `SCARECROW_SPEED` = 45 px/s | unchanged; the speed cap |
-| `STEER_RADIUS` | 56 px | separation acts on scarecrows closer than this (sprite width) |
-| `STEER_SEP_WEIGHT` | 2.0 | separation's weight against seek (weight 1) |
-| `STEER_MAX_FORCE` | 120 px/s² | largest change of velocity per second |
-| `STEER_EDGE_MARGIN` | 28 px | steering never pushes a scarecrow's x beyond [28, 1252] |
-| `PACK_START` | 30 s | packs only from this elapsed time on |
-| `PACK_EVERY` | 3 | every Nth spawn event after `PACK_START` is a pack |
-| `PACK_SIZE` | 3 | scarecrows in a pack |
-| `PACK_GAP` | 20 px | horizontal spacing inside a pack at spawn |
-| `PACK_TIMER_SCALE` | 3 | the next spawn waits this many normal intervals after a pack |
-
-**The decision, per walking scarecrow, per physics tick.** All of it is computed from positions at the
-start of the tick.
-
-- `seek` = the direction to (x, 530), times 45. That is always (0, 45) while walking.
-- `separation` = the sum, over every other live scarecrow closer than R, of `away × (R − d) / R`.
-  - For a **walking** neighbour, `away` is the 2-D unit vector pointing from the neighbour to this
-    scarecrow.
-  - For a neighbour **standing at the wall**, `away` is only its sideways part, (±1, 0).
-  - When two scarecrows are at exactly the same point, the tie is broken by spawn order: the later one
-    is pushed right.
-- `desired = (seek + W_SEP × 45 × separation)`, truncated to 45.
-- `velocity += (desired − velocity)`, truncated to `MAX_FORCE × delta`. The velocity is then truncated
-  to 45, its y set to `max(y, 0)` (never walk back up), and its x set to 0 if it would push past the
-  edge margin.
-
-**Why it is hybrid and not pure Reynolds.** With pure 2-D separation, a scarecrow directly above one at
-the wall is pushed up exactly as hard as seek pulls it down. It then hovers and never attacks the gate.
-The prototype left 4 of 12 crowd scarecrows stranded this way for 60 s (summary §4.2), a real
-gameplay change. Taking only the sideways part from scarecrows at the wall removes the upward push.
-
-**Nodes.**
-
-- `godot/game/steering.gd` (`class_name Steering`): pure functions (`seek`, `separation`, `combine`, `steer`).
-  These functions are what the learner writes in `teach/`.
-- `World/CrowdSteering` (`godot/game/crowd_steering.gd`): the first child of `World`. It runs after
-  `Main` spawns and before any scarecrow moves (summary §3). It reads every scarecrow's position and
-  `at_wall`, and writes only each walking scarecrow's `velocity`.
-- `scarecrow.gd`: gains `var velocity := Vector2(0, SCARECROW_SPEED)`. While walking it moves
-  `position.x += velocity.x * delta` and `position.y = minf(position.y + velocity.y * delta, 530)`. It
-  is still the only writer of its `position`.
-- `World/SteeringDebug` (`godot/game/steering_debug.gd`, Node2D, hidden by default): draws, per
-  scarecrow, the velocity (as a 1-second line), the separation circle of radius R, and the separation
-  push. It is toggled by the new input action `toggle_ai_debug` (F3). It only reads.
-- `main.gd`: the pack spawner (R9). `reset()` zeroes the spawn counter.
-
-**Scenarios** (more than one, as the assignment asks):
-
-- **S1, the game.** `main.tscn` with pack spawns.
-- **S2, crowd.** `godot/previews/crowd_preview.tscn`: 12 scarecrows spawned 10 px apart, archer off,
-  no gate loss.
-- **S3, wall arrival.** `godot/previews/wall_arrival_preview.tscn`: a row of scarecrows standing at the
-  wall, and walkers dropping straight onto them.
-
-The debug view toggles with F3 in every scenario.
-
-### 4.1 Observable rules
-
-The physics clock runs at the project's 60 ticks/s. The tests pin it with `--fixed-fps`.
-
-| # | Rule |
+| Key | Action |
 |---|---|
-| R1 | **Lone identity.** A scarecrow with no other scarecrow closer than R keeps its spawn x and moves down `45 × delta` per tick, reaching y 530 on the same tick as before A9, at 30, 60 and 144 fps. |
-| R2 | **Separation within one tick.** Two walking scarecrows placed side by side 20 px apart: on the first tick that `CrowdSteering` runs after both exist, the left one's `velocity.x` < 0, the right one's > 0, and the two are equal in size. Placed at the same point: they still separate (by spawn order), and every position stays finite. |
-| R3 | **A crowd fans out.** In S2 (12 scarecrows 10 px apart): from 3 s on, no two walking scarecrows are closer than 40 px; every scarecrow reaches the wall within 16 s; no scarecrow's y ever decreases. |
-| R4 | **Limits.** Every tick, for every scarecrow: speed ≤ 45 px/s, and the velocity change ≤ `MAX_FORCE × delta` (tolerance 1e-3). |
-| R5 | **The wall.** A scarecrow at the wall never moves again, and it deals `SCARECROW_GATE_DPS` as before. A walker dropped onto the exact x of a scarecrow at the wall reaches the wall at least 35 px to its side, and is never pushed upward (S3). |
-| R6 | **Decide, then move.** S2 run twice, once with the `Enemies` children in spawn order and once in reverse order, gives identical positions on every tick, matched by spawn index. |
-| R7 | **Determinism.** Two runs of S1 with the same seed and the same scripted input give identical scarecrow positions on every tick. |
-| R8 | **Edges.** A crowd spawned against a screen edge (x 40) never has a scarecrow's x pushed outside [28, 1252]. |
-| R9 | **Pack spawns.** Before `PACK_START`, spawning is exactly as today: first spawn at 1 s, the same interval, one scarecrow per event. From `PACK_START` on, every `PACK_EVERY`-th spawn event places `PACK_SIZE` scarecrows `PACK_GAP` apart at y −40, centred at an `rng` x. The next spawn then waits `PACK_TIMER_SCALE` intervals. |
-| R10 | **Packs fan out in play.** In S1 with steering, within 1.0 s of spawning, every pair in a pack is at least 40 px apart. With steering switched off (test-only flag), the same seed keeps them 20 px apart. That contrast is what the steering does. |
-| R11 | **The debug view.** Pressing F3 (`Input.parse_input_event`) flips `SteeringDebug.visible`; pressing it again flips it back. A seeded S1 run gives identical positions with the view on and with it off. |
+| A / D, ← / → | move the archer along the wall (unchanged) |
+| **Space** | **cycle the arrow element: fire → lightning → ice → fire** (new action `element_next`) |
+| Esc / P | pause (unchanged) |
+| R / Enter | restart after a run ends (unchanged) |
+| F3 | steering debug view (A9, unchanged) |
 
-### 4.2 Boundaries (must not change)
+- The run starts on **fire**, so a run in which Space is never pressed plays exactly as today.
+- The archer still aims automatically at the **nearest** enemy inside its 120° cone
+  (`godot/game/archer.gd:63`). The player chooses a target by moving; no targeting key is added.
+- An arrow takes **the element selected at the moment it is released**, including a switch made during
+  the 0.3 s draw (Rui, A2).
+- In menus and on the card screen, Space and Enter confirm (Godot's built-in `ui_accept`). A Space press
+  that confirms a menu or card must never also switch the element (Rui's prediction §10.5 #1).
 
-- **Player movement and input.** `archer.gd` and the four existing actions are untouched. `toggle_ai_debug`
-  is added; its only effect is the debug view's visibility.
-- **Collision and hits.** These are distance-based, as before (`arrow.gd`).
-- **Game-state authority (A7).** `main.gd` still owns the run state, spawning, `rng`, gate HP and the end.
-  The one gameplay change is R9. `CrowdSteering` reads positions and writes only `velocity`, and
-  `scarecrow.gd` remains the only writer of a scarecrow's `position`, which is the A7 one-authority
-  rule in `CLAUDE.md`. Game over still disables `World`, which freezes steering with it.
-- **Earlier effects and animations.** The A6 hit burst and embers, and the A7 walk and shot clips, are
-  unchanged. `WalkPresenter` still reads only `at_wall`.
-- **Earlier tests.** All 21 runs (`evidence/a9-baseline/summary.txt`) keep their counts and their logs.
-  The prototype sweep kept every log identical (summary §4.1, §5). Every test that spawns scarecrows
-  sets `spawning_enabled = false`, except `test_rules`' 1.1 s spawn check, which ends before
-  `PACK_START`.
-- **Difficulty.** The packs change balance, and that is intended. The stand-in results with and without
-  packs are in summary §5. Rui judges the result in play (TEST-REPORT, human check).
+### 2.2 Damage model
 
-### 4.3 Evidence split
+Every arrow deals **physical damage 10** (unchanged), the same for all three elements, plus the effect
+of its element on the enemy it hits (§2.4). Fire's effect is the existing Burning: 4 damage per second
+for 4 s, refreshed by a re-hit (`Tuning.BURN_DPS`, `BURN_DURATION`).
 
-| Rule | Machine check (headless, through `scripts/run-test.sh`) | Human check |
+### 2.3 Status effects
+
+| Effect | Rule | Source |
 |---|---|---|
-| R1 | `test_steering_rules.gd` at 30, 60, 144 fps, plus the 21 earlier runs unchanged | — |
-| R2, R4, R6, R8 | `test_steering_rules.gd` at 60 | — |
-| R3, R5 | `test_steering_scenarios.gd` at 60 (S2, S3) | watch S2 and S3 with F3 on: does the fan-out look like the numbers? |
-| R7, R9, R10 | `test_steering_game.gd` at 60 (S1, seeded, scripted A/D input through `Input.parse_input_event`) | play S1 several times: do the packs read as three threats? Is it fair? |
-| R11 | `test_steering_game.gd` (visibility flips; positions equal on/off) | with F3 on, do the lines show the decision the tests assert (push direction, velocity)? |
-| Budget | `cost_steering.gd` (§4.4) | — |
+| Burning | 4 dps for 4 s, refreshed on re-hit (existing) | GDD 6.3 |
+| **Chilled** | an ice hit sets speed to **50 %** for **3 s**; a re-hit refreshes the time; no stacking. Applies to the scarecrow, the wooden-shield scarecrow and iron | Rui, A4 |
+| **Frozen** | an ice hit on the **water slime** stops it (speed 0) for **3 s**; damage while frozen is normal; after it thaws the slime is **immune to freezing for 2 s** | Rui, A5 |
+| **Fire on chilled** | a fire arrow hitting a chilled enemy deals its 10 physical **plus 25 reaction damage**, and that arrow does **not** apply Burning | Rui, A7 + round 2 |
+| **Conduction** | a lightning hit on **iron** adds **20**, on the **water slime** adds **10**; no other enemy conducts; no chaining (a card may add chaining later, §2.6) | Rui, A6 |
 
-No test calls a `Steering` function or `CrowdSteering` directly. Every test spawns scarecrows through
-`Game.spawn_scarecrow()` or the real spawner and lets the physics loop run.
+Four edge rules (§13 O1–O4, Claude's proposals, accepted by Rui on 2026-12-16):
+- **O1.** The fire-on-chilled reaction **ends the chill**: the reaction uses the ice up, so one ice
+  arrow buys at most one +25.
+- **O2.** Reaction damage is treated like physical damage: a standing wooden shield **blocks it** (0),
+  and iron's armour **reduces it** by the same factor as physical (10 → 2, so 25 → 5). Ice then fire
+  on iron is therefore 2 + 2 + 5 = 9 per pair of arrows, against lightning's 22 per arrow, so
+  lightning stays iron's answer. Because a fire-on-chilled arrow applies no Burning, it also does not
+  ignite a shield: the first fire arrow on a chilled wooden-shield scarecrow is wasted (it deals 0,
+  ends the chill and lights nothing). With ice also putting a burning shield out (§2.4), repeating
+  ice then fire on a shield is the trap behind the instructor's comment.
+- **O3.** A frozen slime is **not** chilled; fire on it is 10 physical and nothing else (Rui: fire on
+  the slime never ignites).
+- **O4.** During the slime's 2 s freeze immunity an ice hit **chills** it (50 % for 3 s) instead.
 
-### 4.4 Budget
+### 2.4 Enemies
 
-- **Agent count.** At most 41 scarecrows can be alive at once: one 90 s wave with packs, with
-  nothing killed (summary §5). In play, the stand-ins peaked at 8.
-- **Target.** 60 fps, so a 16.7 ms frame.
-- **Budget.** Steering costs at most **10 µs per scarecrow per frame at 41 scarecrows**. That is
-  0.41 ms in total, 2.5 % of the frame, measured headless with the debug view off.
-- **Method.** The A6 cost-script method, in `godot/tests/cost_steering.gd`:
-  1. an empty-scene baseline;
-  2. 60 warm-up frames, then 300 timed frames;
-  3. three fresh processes at `--fixed-fps 60`;
-  4. cases "steering off" and "steering on" with the same scarecrows.
+| Enemy | HP | Speed | Gate damage | Fire | Ice | Lightning | Physical per arrow |
+|---|---|---|---|---|---|---|---|
+| Scarecrow (existing) | 40 | 45 px/s | 5 /s | ignites (Burning) | chills | no element effect | 10 |
+| **Wooden-shield scarecrow** | 40 (body) | 40 px/s; 45 once the shield falls | 5 /s *(Claude: assumed, TBD)* | ignites the **shield** | chills, and **puts out a burning shield** | no element effect | **0 while the shield stands** |
+| **Iron** | 120 | **20 px/s** | 10 /s | never ignites | chills | conduction +20 | **2** |
+| **Water slime** | 50 | **130 px/s** | 8 /s | never ignites (physical only) | **freezes** | conduction +10 | 10 |
 
-  The price is the difference between the two cases.
-- **Prototype measurement.** ≈ 7.1 µs per scarecrow at 41 (summary §4.3).
+The scarecrow keeps today's numbers (Rui, B4); it is the baseline for every earlier test.
 
-### 4.5 The teaching projects (structure)
+**Wooden shield (Rui, B1, all suggested values kept):**
+- A fire hit sets the shield burning. A burning shield **never goes out by itself**; it is destroyed
+  after **5 s** of accumulated burning.
+- An ice hit on a burning shield puts the fire out. The burning already done is **kept**; the next fire
+  hit continues from the time left.
+- While the shield stands, arrows deal 0 physical damage, and the body cannot burn.
+- When the shield falls, the enemy becomes an ordinary scarecrow: 40 HP, 45 px/s, can be ignited.
 
-- **`teach/solution/`.** A standalone Godot 4.7.2 project with greybox shapes only: circles for agents,
-  lines for the wall. It holds the same `steering.gd` and decide-then-move node as the game, one scene
-  per scenario, and the same debug drawing with its own F3 action.
-- **`teach/starter/`.** A copy of the solution in which each part the learner writes (§5) is replaced
-  by a version that parses and runs but is incomplete. *(Review change.)* Later parts are not empty:
-  they are deliberately naive, so an earlier exercise can be checked on its own. The naive versions are
-  wrong ways of doing the job, not the answer.
+**Iron (Rui, B2):** speed 20 (changed from the suggested 30). Rui expects to lower the damage numbers
+overall after playing the first build (§13 T3). Its look (iron-shielded scarecrow or all-iron small
+mob) is TBD (§13 T4).
 
-  | Part | Exercise | In the starter |
-  |---|---|---|
-  | `seek()` | 1 | returns `Vector2.ZERO` |
-  | `separation()` | 2 | returns `Vector2.ZERO` |
-  | `combine()` | 2 | returns the seek velocity unchanged, ignoring separation |
-  | `steer()` | 3 | returns the desired velocity: the velocity jumps there at once, with no limits |
-  | the coordinator | 4 | a one-pass loop that computes and moves each agent in turn |
+**Water slime (Rui, B3):** appears in packs of three. Rui asked whether, after three ice arrows freeze
+three slimes, there is still time to kill them. Claude's hand estimate (unsimulated; the encounter
+simulation in §5 replaces it):
+- Slimes spawn at y −40 and stop at y 530: 570 px, about **4.4 s** at 130 px/s.
+- Arrows leave every 0.6 s at 900 px/s; the first hit lands about 1 s after spawning.
+- Ice → freeze one slime per arrow: the three are frozen by about 2.2 s. The moving ones pass the frozen
+  one and become the nearest target, so nearest-target aiming spreads the freezes by itself.
+- Switching to lightning (10 + 10 per arrow), each frozen slime (40 HP left) needs 2 arrows, 6 arrows =
+  3.6 s. The first-frozen slime thaws at about 4 s, higher on screen, and is killed at about 5.8 s, before
+  it can reach the wall (about 7.4 s).
+- Lightning only (no freezing): 9 arrows, the last at about 6.4 s; about two slimes reach the wall first.
+- Fire only: 15 arrows; most reach the wall.
+- So the pack rule should hold, if the scarecrows around them do not take too many arrows. §5 tests it.
 
-  **Rule for every check:** it depends only on its own exercise and the ones before it, never on a later one.
-- **Separation at the wall.** The solution's separation takes only the sideways part from neighbours
-  standing at the wall, as the game does. The learner's version from exercise 2 is the textbook 2-D
-  version, so it strands agents above the wall in the wall scene. Fixing that is the tutorial's
-  challenge. The challenge may have its own check, but it is not one of the required exercises.
-- **The checks.** Each exercise's check lives as the same file in both projects' `tests/`. The same
-  wrapper runs it:
+### 2.5 Modes and structure
 
-  ```bash
-  GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60
-  GODOT_PROJECT=teach/starter ./scripts/run-test.sh <check>.gd 60
-  ```
+The title screen offers: **Level 1**, **Level 2**, **Encounter 1**, **Encounter 2**, **Endless**,
+**Settings** (volume), **Quit** (Rui, D1 + round 2).
 
-- **The licence.** `teach/` carries MIT for code and CC BY 4.0 for text.
+| Mode | Length / end | Enemies | Cards | Purpose |
+|---|---|---|---|---|
+| Level 1, Level 2 | survive 90 s | TBD (§13 T6) | TBD | teaching levels that introduce the mechanics (Rui, D3) |
+| Encounter 1 "the fast enemy" | survive 90 s | scarecrows throughout; a pack of 3 slimes at 10, 30, 50 and 70 s | no | freezing a fast enemy buys time to stop it |
+| Encounter 2 "who first" | survive 90 s | 2 wooden shields + 1 iron at the start, the same group every 25 s, one slime pack in the middle | no | igniting the shields once and turning to the iron beats repeating ice then fire |
+| Endless | until the gate falls | all four types, ramping | yes | the main game; best time saved (Rui, D2, D3) |
 
-## 5. Exercise plan
+- Before every mode, an **enemy card** shows each enemy it contains: its icon and one line of facts
+  (for example "Iron: fire and plain arrows barely hurt it"). It gives facts, never tactics, so the
+  playtest (§9) can see whether a player finds the tactic (Rui, D7 + round 2).
+- The two encounters' spawn tables use fixed seeds so a run can be repeated.
+- *(Claude)* `main.gd` gains a mode, set by the menu. Its default is **today's prototype wave**, so every
+  earlier test that instances `game/main.tscn` without setting a mode sees today's behaviour (§11).
 
-The *(review change)* items are Claude's wording, adopted by Rui. Every other item is Rui's answer in
-translation. The exact distances and times each check uses are set when the teaching projects are
-built (Step 3). If one of them differs from a number here, it is recorded as a revision.
+### 2.6 Level-up cards (Rui, C1–C5)
 
-### Exercise 1 — seek
+- Cards come from **kills**; the thresholds are TBD after the first build (§13 T1).
+- **Three cards, choose one;** the game pauses; A/D or ←/→ move the focus; Enter or Space confirms.
+- **Each card can be taken once.** Taking some cards unlocks a stronger second-tier card in later draws.
+- The card pool is TBD; Rui will design it after playing the first build (§13 T2). Every card has a
+  drawn icon (the instructor criticised cards with no design in another student's pitch).
+- **No cards in the two encounters** (they test tactical choice). Whether the teaching levels have
+  cards is TBD (§13 T6). Endless has cards.
 
-- **The starter provides.** One agent. At least two targets in different directions (for example up-left,
-  then right), set one after the other *(review change)*. The fixed physics-tick update. Movement and
-  stopping logic. A `seek` function that returns `Vector2.ZERO`, and the starter versions of the other
-  parts (§4.5).
-- **The learner writes.** The desired velocity pointing from the current position to the target. Also the
-  case where the current position equals the target.
-- **The check asserts.** For each target:
-  - the agent moves toward the target from the first tick;
-  - its speed never exceeds 45 px/s;
-  - it reaches the target within the set time.
+### 2.7 Front door, HUD, font, sound
 
-  When the agent is placed on its target, its velocity is zero and its coordinates are finite.
-  *(Review change: Rui's "x does not drift" was dropped, because a diagonal target must change x, and a
-  second direction was added, so a hard-coded `Vector2(0, 45)` fails.)*
-- **Failure message for a typical wrong answer.** `FAIL: agent moved away from the target after 60 ticks;
-  expected movement toward the target. Check whether seek uses target - position instead of
-  position - target.`
+- **Menus:** title (§2.5), pause (Resume, Restart, Settings, Quit to title), end of run (Retry, Title),
+  settings (master volume). Keyboard only: ↑/↓ (and ←/→ on the card row) move, Enter/Space confirm,
+  Esc goes back. Each screen grabs focus in code when it opens, for example
+  `$StartButton.grab_focus.call_deferred()`. Every control is a `Button` or `Label` with an
+  `accessibility_name`; no menu text is drawn with `draw_string`.
+- **HUD (Rui, E2):** a drawn gate health bar; a progress ring or clock for the time left (the instructor
+  asked whether "1/12" can be read as "1/12 of 3 minutes"); kills and kills until the next card.
+- **Element disk (Rui, A3):** not three icons in a row. The three element icons sit at the corners of a
+  triangle on a round disk; the current element is at the top, and the disk rotates when Space is
+  pressed. Arrow and bow-string tint follow the element (fire orange, lightning yellow, ice blue).
+- **Font (Rui, E1):** a free OFL cartoon font, Fredoka or Baloo 2; the choice and Rui's reason go into
+  SOURCES and README (§13 T5).
+- **Sound (Rui, E3):** a background music loop and effects (shot, the three element hits, burning,
+  freezing, conduction, gate hit, win, lose, menu move, menu confirm), generated with the Assignment 2
+  MusicGen pipeline on F:. Claude cannot hear audio; Rui picks every sound by ear.
 
-### Exercise 2 — separation, and combining it with seek by weight
+### 2.8 Earlier layers that are not in this repository (Rui, E4)
 
-- **The starter provides.** Seek (the learner's own from exercise 1; *review clarification*), a snapshot of the neighbours' positions, the separation radius, the
-  weight, a stable spawn index, and a crowd scene. `separation` returns a zero vector. `combine` returns
-  seek unchanged *(review change)*.
-- **The learner writes.** A loop over the neighbours within the radius that adds up a push away from each
-  one, strong when close and weak when far. Two agents at exactly the same point are handled with the
-  spawn index. *(Review change: the learner also writes `combine`, which is seek + weight × max speed ×
-  separation.)*
-- **The check asserts.**
-  - Two agents 20 px apart, with no target, get opposite sideways velocities after the first
-    computation, equal in size within 10 % *(review change: exact equality belongs to exercise 4)*.
-  - Two coincident agents still separate, and their coordinates stay finite.
-  - Twelve agents with no target are at least 40 px apart pairwise after 3 s.
-  - *(Review change)* An agent with a target straight below and a neighbour beside it moves down and
-    sideways at once. This assertion needs exercise 1 to be done.
-- **Failure message for a typical wrong answer.** `FAIL: closest pair is still 20 px after 180 ticks;
-  expected at least 40 px. Separation may be zero or pointing toward the neighbour—check
-  self_position - neighbour_position and the zero-distance tie-break.` *(Review change: when the last
-  assertion fails, the message adds "if the agent does not move down at all, finish exercise 1 first".)*
+Assignment 3's Blender assets were built in `walker-lamplight-rui-sun`, before the game changed to
+Mimic Keep at Assignment 5, and Assignment 4 was a Word GDD with no Godot scene. The README will say
+so: the 3D layer in this game is Assignment 5's shield room (`godot/showcase/shield_room.tscn`, a mesh
+generated by `godot/tools/make_shield_mesh.gd`), and no 3D collision interaction was built.
 
-### Exercise 3 — the steering force and its two limits
+## 3. The game-AI element: A9 steering in the finished game
 
-- **The starter provides.** *(Review change)* One agent that starts out moving right at 45 px/s, with its
-  target to its left. `steer` is the starter version (§4.5).
-- **The learner writes.** `desired - current_velocity` as the steering force. The velocity change is
-  limited to `max_force * delta`, and then the final speed is limited. *(Review change: the weighted
-  desired velocity moved to exercise 2.)*
-- **The check asserts, every tick.**
-  - The speed never exceeds 45 px/s.
-  - At 60 Hz, the velocity changes by no more than 2 px/s per tick.
-  - *(Review change)* The agent turns around and reaches its target within the set time, so a version
-    that simply returns the current velocity also fails.
+**Where it works (Rui, J1):** every scarecrow-type enemy in all four levels and in Endless, as in A9:
+seek straight down plus hybrid separation, decided for everyone, then moved (`crowd_steering.gd`,
+`steering.gd`). It does nothing on the title screen and while paused.
 
-  *(Review change: Rui's "all agents reach the wall within 16 s" was dropped, because it depends on
-  exercises 1 and 2.)*
-- **Failure message for a typical wrong answer.** `FAIL: speed reached 61.4 px/s and velocity changed
-  45 px/s in one tick; limits are 45 and 2. Subtract current velocity, apply max_force * delta, then
-  cap final speed.`
+**What changes when other systems are live around it** (Claude listed these; Rui: "start with these
+and look again while building", J2):
 
-### Exercise 4 — decide, then move
+1. The speed cap is one constant, `Tuning.SCARECROW_SPEED` (45). Each enemy type now has its own speed
+   (20 to 130 px/s), and chilling and freezing change it for a time.
+2. `STEER_BRAKE_ZONE` is derived from 45 px/s and `STEER_MAX_FORCE` (`tuning.gd`, A9 Revision 1). A
+   130 px/s slime breaks that assumption: its stopping distance is about eight times longer.
+3. A frozen slime has speed 0. Separation from its neighbours may push it anyway.
+4. Iron may be larger than the 56 px sprite that `STEER_RADIUS` was chosen for.
 
-- **The starter provides.** The list of agents, the earlier exercises' function interfaces, and the
-  movement method. The coordinator is the one-pass loop that computes and moves each agent in turn
-  *(review change; Rui's design had an empty two-phase skeleton)*. The agents in this check's scene use
-  a test-only simple behaviour, such as "move toward the neighbours' average x", so the check does not
-  depend on the learner's seek or separation *(review change)*.
-- **The learner writes.** First save every agent's position and state at the start of the tick, then
-  compute every new velocity from that one snapshot, then write them back and move all agents
-  together.
-- **The check asserts.**
-  - The same initial state is run twice, once in child order and once in reversed order. Compared tick
-    by tick by spawn index, the two runs must give exactly the same positions.
-  - *(Review change)* Two agents 20 px apart get velocities of exactly equal size after the first
-    computation.
-  - The agents really moved, so a version where nothing moves fails.
+**Planned design (Claude, for Rui's approval):** each enemy carries its own max speed and radius; a
+status multiplies the max speed (chilled 0.5, frozen 0); a frozen enemy is not moved by steering but
+still counts as a neighbour for others; the brake zone is computed from each enemy's own max speed.
+A lone scarecrow, unchilled, must still walk exactly as in A9 (the A9 pins stay green).
 
-  *(Review change: Rui's "spacing and speed limits still hold" was dropped, because the test-only
-  behaviour does not use the learner's separation or limits. Exercises 2 and 3 check those.)*
-- **Failure message for a typical wrong answer.** `FAIL: spawn #7 differs by 0.38 px at tick 24 after child
-  order was reversed. An agent may be reading a neighbour that already moved this tick—snapshot first,
-  then apply.`
+## 4. Test contract (Rui, J3: "as suggested")
 
-### The challenge (beyond the exercises)
+- Tests read only observable state: each enemy's `position`, `velocity`, **type**, and read-only status
+  properties (burning, chilled, frozen, freeze-immune, shield standing, shield burn time left, HP);
+  `main`'s gate HP, state, kills, elapsed time and mode; the archer's current element. They never read
+  private variables (names beginning with `_`).
+- The player moves only as a printed fixture (scripted key presses or a fixed archer x, stated in the
+  test's output), never as a hidden helper.
+- Frame-counted tests run at 30, 60 and 144 fps through `./scripts/run-test.sh`. A run is clean only if
+  every test exits 0 and its log has no `SCRIPT ERROR`, `SHADER ERROR` or `Failed loading resource`;
+  every other `ERROR:` line is listed and explained.
+- No test may depend on the frame on which something first happens unless the brief names that frame.
 
-Rui's challenge 6 (§6) becomes the tutorial's challenge *(review change)*. In the wall scene, agents
-using the learner's textbook 2-D separation get stuck above the wall. The task is to get every agent
-onto the wall. The game's answer is to take only the sideways part of a push from a neighbour that
-stands at the wall.
+**New tests planned:** the **damage table** (3 elements × 4 enemies, every cell pinned, including the
+shield before and after it falls); status timing (chill 3 s, freeze 3 s + 2 s immunity, shield 5 s,
+extinguish keeps progress, fire on chilled = 35 and no burn); element switching (release-time element,
+no switch on a menu or card confirm); the encounter strategy comparison (§5); save rules (§7); menus by
+keyboard (§2.7); the steering changes (§3); plus one audit of my own (§6).
 
-## 6. Predicted learner challenges
+## 5. The two encounters as testable claims (Rui, D4–D6)
 
-1. The learner may write seek as `position - target`, so the agent moves away from its target. Or they
-   may reverse separation's direction, so the crowd keeps getting tighter.
-2. When two agents sit on exactly the same point, the learner may still divide by the distance, which
-   gives invalid numbers. Or they may normalise the zero vector directly, so the two agents stay on top
-   of each other forever.
-3. The learner may read 120 px/s² as "the velocity can grow by 120 px/s every tick" and forget to
-   multiply by `delta`. Or they may multiply by `delta` twice. Either way, movement is about 60 times
-   too fast or too slow.
-4. The learner may add the raw seek and separation vectors without noticing that their units and sizes
-   differ, so one behaviour completely overpowers the other.
-5. The learner may compute and move each agent inside the same loop, believing that all of them still
-   use data from the same tick. Later agents then read neighbours that have already moved, and the
-   result changes when the node order is reversed.
-6. The learner may use plain 2-D separation, so the agents standing at the wall push upward. When that
-   push cancels seek, an agent approaching the wall stops above it. That is why this project keeps only
-   the sideways part of a wall neighbour's push. *(Review note: no required exercise reaches this
-   point, so it can be observed only if a learner attempts the challenge. The tryout report will say
-   so.)*
+A fixed-seed **bot** plays each encounter twice, once with each policy, in the same seed. The bot's
+movement and element choices are printed fixtures.
 
-## 7. Predicted failure cases in the implementation
-
-| # | Failure | The check that would catch it |
+| Encounter | Right policy | Wrong policy |
 |---|---|---|
-| F1 | Steering computes and moves in the same loop, so later scarecrows react to neighbours that have already moved this tick. The crowd then depends on child order. | R6 (reversed child order must give identical positions) |
-| F2 | The lone scarecrow changes. Possible causes: `velocity` starts at zero (the first tick is slow), an "arrive" slowdown near the wall, or moving with a float32 `Vector2` sum instead of today's float64 `minf`. | R1, and `test_pins_a7` (wall at frame 174) among the 21 earlier runs |
-| F3 | Pure 2-D push from scarecrows at the wall strands walkers above the wall. This happened in the prototype. | R3 (every scarecrow lands within the time limit), R5 |
-| F4 | `normalized()` of a zero vector when two scarecrows share a point (a pack or a test), giving no push or NaN. | R2's same-point case (separate, finite) |
-| F5 | The final speed truncation is missing, so separation adds speed and scarecrows reach the wall early. | R4 |
-| F6 | The debug view draws from stale data or writes state. Or a test counts pushes while nothing visible moves (counting is not watching). | R11 (positions equal with the view on and off), and the human debug-view check |
-| F7 | The pack spawner draws from `rng` or changes the timer before `PACK_START`, so early spawns and `test_rules` change. | R9, `test_rules` 23/0 unchanged |
+| 1, fast enemy | when a slime pack is on screen: ice until each slime is frozen, then lightning; otherwise fire | fire only |
+| 2, who first | fire each wooden shield once, then go to the iron with lightning; ice only on slimes | stay on the nearest wooden shield and alternate ice, fire, ice, fire |
 
-## 8. Answers
+**Pass (Rui, D6 "a"):** over the agreed seeds, the right policy's gate HP loss is **at most half** the
+wrong policy's, and the wrong policy loses **at least 30 HP**. If a claim fails, the numbers change in a
+dated revision with the failing log kept; the claim is not weakened to pass.
 
-**Q1. Is the technique built into Godot?** No. Godot 4.7 has no seek or separation behaviours. The
-closest built-in feature is velocity-based avoidance (RVO) in `NavigationAgent2D` and `NavigationServer2D`.
-It adjusts a velocity you supply so that agents avoid each other, but it gives you neither the
-behaviours nor the way they are combined. The tutorial names it once as the built-in alternative.
-Everything the learner writes is their own code.
+## 6. My audit
 
-**Q2. On which clock does the AI decide, and what does that cost?** On every physics tick (60 per
-second). `CrowdSteering._physics_process` runs before the scarecrows' own `_physics_process` in the same
-tick, which is the clock the walk has used since A5. This matters for the same reason as A7's two
-clocks: the movement is on the physics clock, so a decision on the render clock would lag it or repeat
-for no reason. The debug view draws on the render clock (`queue_redraw()` in `_process`) and only reads.
-The cost is O(n²) per tick: 41 scarecrows make 1640 pair checks. The prototype measured
-≈ 7.1 µs per scarecrow per frame at 41, within the 10 µs budget. The real figure comes from
-`cost_steering.gd`.
+Rui's predicted gap (§10.1): the single speed cap. The audit, written outside the build agent's runs in
+the style of Module 14's `audit/` scripts, measures rather than checks for errors:
 
-**Q3. What makes the behaviour deterministic enough to test?** Steering itself has no randomness. The
-only random input is the spawn x from `main.gd`'s `rng`, which tests seed after `reset()` as
-`tools/balance_sim.gd` does. Tests pin the clock with `--fixed-fps`, and input comes as scripted
-`Input.parse_input_event` calls. Ties between coincident scarecrows break by spawn order, not by chance.
-Decide-then-move removes any dependence on child order (R6). All runs happen on one machine with one
-Godot build, so floating-point results repeat bit for bit; R7 checks this.
+- for each enemy type, at its own speed and when chilled or frozen: the largest speed actually reached
+  versus its cap, the closest distance to the screen edge (does the A9 hard clamp ever fire?), and the
+  closest distance between two enemies;
+- a frozen slime inside a pack: how far it moves during its 3 s freeze (expected 0);
+- a restart and a return to the title in the middle of a pack: spawn counters and statuses reset.
 
-**Q4. Which objectives can a headless check verify, and which only a real learner?** Headless checks can
-verify what is observable in objectives 1–4:
+## 7. Save rules (Rui, F1–F4: all as suggested, plus volume)
 
-- whether an agent moves toward its target;
-- whether the crowd reaches the required spacing;
-- whether the speed and the per-tick velocity change stay within their limits;
-- whether coincident agents keep finite coordinates;
-- whether the trajectories are identical when the node order is reversed.
+- **Path:** `user://save.json` (on Windows `%APPDATA%\Godot\app_userdata\Mimic Keep\save.json`).
+  **Format:** JSON. **Version field:** `"version": 1`, read **before any other field**.
+- **Contents:** per level and encounter, cleared (bool) and best gate HP left (0–100); Endless best
+  survival time (seconds, finite, ≥ 0); settings: master volume (0–1).
+- **Validation:** the whole file is parsed and every field checked for type and range **before any live
+  state changes**. One bad field means the file is treated as corrupt.
 
-The checks can also reveal the mistakes that objective 5 is about. They cannot prove that the learner
-actually understood the failure message. Nor can they prove that the learner understands why
-`desired - velocity`, `delta` or "decide, then move" fixes the problem. The learner's diagnosis, their
-ability to explain it, and whether the debug view helped them form the right understanding can only
-be seen by watching a real tryout.
+| Case | Behaviour |
+|---|---|
+| Missing | defaults, no warning; created on the first save |
+| Corrupt (not JSON, missing field, wrong type, out of range) | warn once; defaults; the bad file is renamed `save.json.bad` and kept; saving works afterwards |
+| Newer version | warn once; defaults; **saving is disabled for the whole session**; the file is never overwritten |
+| Unwritable | warn once; the game keeps going; results stay in memory |
+| When saved | at the end of a run, only when there is a new record; and when the volume changes in Settings |
+| How written | write `save.json.tmp`, then rename it over `save.json` |
+
+In every case the game stays playable.
+
+**Test isolation:** the save path is injectable. A test-mode session saves nothing unless the test sets
+a path. One test asserts the real save folder is unchanged. As a backstop for older suites, every test
+run points `APPDATA` at `../scratch-home`; this is verified on Windows 11 before relying on it, and how it
+was verified is recorded in TEST-REPORT.
+
+## 8. Export target and renderer (Rui, G1–G3)
+
+- **Target: Windows Desktop. Renderer: Forward+**, the renderer the game was built on, so **no renderer
+  change**.
+- Features a renderer change would put at risk: none applies. *(Claude, checked 2026-12-16)* The
+  project uses no decals, no compute shaders, no particle trails and no particle SDF collision; its
+  shaders are `canvas_item` and the A5 spatial materials, which Forward+ draws as it does in the editor.
+- **Preset:** one preset, "Windows Desktop", excluding `tests/`, `tools/` and `previews/`, keeping
+  `showcase/`. `godot/export_presets.cfg` is committed; `.godot/export_credentials.cfg` never is.
+- **Templates:** Rui will install the 4.7.2 templates (about 1.3 GB) from Editor → Manage Export
+  Templates. **Expected claim: export-ready**, with evidence: the inspected `--export-pack` listing, the
+  `--export-release` output, the exported build launched and played, and its SHA-256. If the release
+  export fails, the claim is source-ready and the error is the evidence.
+
+## 9. New-player test (Rui, I1–I2)
+
+A person who has not played Mimic Keep (the A9 tryout classmate qualifies; the record will say they saw
+the steering teaching package). No explanation is given beyond the enemy cards. They play Encounter 1
+up to three times, then Encounter 2 up to three times; after each attempt the gate loss and the tactic
+used are written down. Afterwards they are asked "Did you change how you played?" and "Why?", and their
+words are recorded as said, quoted anonymously with consent. Rui's prediction of what they will do is
+§13 T7, written before the playtest.
+
+## 10. Predictions (Rui's, translated)
+
+1. **A gap the A9 tests do not cover:** the speed cap is the single `SCARECROW_SPEED`; it has to become
+   each enemy's own speed, and chilling and freezing change speed for a time.
+2. **Where the existing tests' saves will go once persistence exists:** Godot on Windows writes
+   `user://` to `%APPDATA%\Godot\app_userdata\<project name>\`, not under HOME. In Module 15, two old
+   tests wrote to the player's real save and left a "best" of 0.0667 s.
+3. **Files a fresh clone's import creates that are not committed:** the import caches `godot/.godot/`
+   and `teach/*/.godot/`, and `.uid` files for new scripts. `.godot/` is ignored; `.uid` files are not
+   ignored and must be committed.
+4. **Without templates:** `--export-pack` still writes the pack; `--export-release` fails, because it
+   needs templates for the exact engine version, here the `4.7.2.stable` folder.
+5. **Predicted failures and how I will check them:**
+   1. Space on the card screen may also switch the element. Open the card screen, press Space
+      repeatedly, and check that only a card is chosen and the current element has not changed.
+   2. After ice puts out a wooden shield, the fire effect may keep playing. Ignite a shield, put it out
+      with ice, and check that the flame effect, the burning state and the burn progress all stop
+      together.
+   3. After pausing or returning to the title, chill and freeze timers may keep running or survive.
+      Apply a status, pause and wait, then resume or restart, and check that the timers froze during the
+      pause and are cleared after a return to the title.
+
+*(Claude) Further failure cases the build runs will check:* earlier logs change because of the new
+input action or the new mode default (A9 saw a log differ only by a printed instance id after adding an
+input action); nearest-target aiming keeps firing at a frozen slime while another slime runs; a fixed
+encounter seed does not give the same result twice.
+
+## 11. What must not change
+
+- Every earlier suite (A5–A9 game tests, A9 `teach/` checks) passes with identical counts; any log
+  difference is explained before it is accepted.
+- `game/main.tscn` with no mode set plays today's prototype wave; fire is the starting element; the
+  scarecrow's numbers are unchanged.
+- Agents never edit `godot/shaders/` (Rui's hand-written shaders).
+- `teach/starter` and `teach/solution` are not touched.
+
+## 12. Run order (Tool Orchestration)
+
+Each agent run starts from CLAUDE.md and HANDOFF.md, reruns every listed test, and ends by writing
+HANDOFF.md (files changed, exact commands, real results, what the next run may rely on, what is
+unverified). Between runs: read the result event and the diff, import once, rerun every test through
+`./scripts/run-test.sh`, then commit.
+
+1. Elements: damage model, Space switch, status effects (chill, fire on chilled), damage-table test for
+   the scarecrow row.
+2. Enemies: wooden shield, iron, slime, per-enemy steering speed and radius; full damage table.
+3. Audit (§6), outside the agent's runs.
+4. Modes: the two encounters, Endless, the bot strategy comparison (§5).
+5. Save (§7).
+6. Front door and card screen (§2.7, §2.6 flow).
+7. Card pool and teaching levels, once Rui has designed them (§13).
+8. Export preset (§8).
+
+HUD, font and sound are worked in alongside 4–7. Content runs come before the save and menu runs, unlike
+the assignment's suggested order, because Rui needs to play the new enemies before setting the numbers
+§13 waits on.
+
+## 13. Open questions and items decided later
+
+**Rule questions O1–O4:** decided before this brief was committed (Rui accepted Claude's proposals
+on 2026-12-16); the rules are in §2.3.
+
+**Decided after the first playable build (Rui):**
+- T1. Card kill thresholds.
+- T2. The card pool and its second-tier cards.
+- T3. Lower damage numbers overall, especially iron.
+- T4. Iron's look.
+- T5. Fredoka or Baloo 2, and Rui's reason.
+- T6. What Level 1 and Level 2 teach, their enemies, and whether they have cards. *(Claude's proposal:
+  Level 1 = scarecrows and wooden shields, teaching fire, ice putting fire out, and fire on chilled;
+  Level 2 = iron and slimes, teaching lightning and freezing.)*
+- T7. Rui's prediction of the new player's tactics, written before the playtest.
+
+## 14. Pitch ledger, predicted (Rui, H: "as suggested for now", updated by D2 and G2)
+
+The "will exist" list from `pitch/PROJECT-BRIEF.md` (tag `a8`), word for word: "Ice and lightning; the
+two reactions; two more enemy types with resistances; level-up cards; title and end screens; endless
+mode; the pinned damage-table test; the extended balance simulation; a tuning log; a Windows export
+that a stranger can download and run."
+
+| A8 promise | Prediction |
+|---|---|
+| Ice and lightning | delivered |
+| the two reactions (fire on chilled; ice plus lightning stun) | changed: fire on chilled kept (+25); stun dropped; added the shield's fire and ice, conduction on iron and slime, and freezing the slime |
+| two more enemy types with resistances | changed: three (wooden shield, iron, water slime) |
+| level-up cards | delivered (Endless) |
+| title and end screens | delivered, with a pause screen and settings |
+| endless mode | delivered (Rui, D2) |
+| the pinned damage-table test | delivered (3 elements × 4 enemies) |
+| the extended balance simulation | delivered as the encounter strategy comparison (§5) |
+| a tuning log | delivered (TUNING.md, A10 section) |
+| a Windows export that a stranger can download and run | delivered if the release export works (§8); otherwise changed to source-ready |
+
+The pitch's "Out (deliberately)" list said "no save system"; Assignment 10 requires one, so the save
+file of §7 is a change, recorded in FRICTIONAL.md.
+
+---
 
 ## Revisions
 
-### Revision 1 — 2026-12-12: the edge rule brakes instead of stopping
-
-**Decided by** Rui ("改成提前刹车", 2026-12-12), choosing between two options Claude set out. The text is
-Claude's. The original rule in §4.0 is unchanged above, and this revision replaces it.
-
-**Why.** Step A implemented §4.0 literally: "its x set to 0 if it would push past the edge margin". R4
-then failed in the R8 edge scenario. The rule cut a sideways velocity of up to 44.05 px/s to 0 in one
-tick, against R4's limit of `MAX_FORCE × delta` = 2 px/s, and it did so on 9 ticks per side
-(`7a03c7e`, `logs/godot_test_steering_rules_60fps.log`). R8 itself passed. The other option, exempting
-edge ticks from R4, was rejected because it would make R4 untrue on some ticks. It would also break the
-idea the tutorial teaches, that every change of velocity goes through the force limit.
-
-**New rule (replaces the last clause of the decision in §4.0).**
-
-- **Brake zone.** `STEER_BRAKE_ZONE` = 45 px, set by this formula: `STEER_EDGE_MARGIN` +
-  2 × `SCARECROW_SPEED`² / (2 × `STEER_MAX_FORCE`) = 28 + 2 × 8.44 ≈ 45. The stopping distance
-  8.44 px is for braking that is purely sideways. It is doubled because the force limit is shared
-  between x and y, so a scarecrow that is also walking down brakes sideways more slowly.
-- **What changes in the zone.** For a walking scarecrow at x < 45, the desired velocity's x is set to
-  `max(desired.x, 0)`. At x > 1235, it is set to `min(desired.x, 0)`. This happens before `steer()`,
-  so the ordinary force limit does the braking.
-- **What does not change.** A scarecrow whose desired velocity does not point outward is untouched.
-  A lone scarecrow's desired x is 0, so R1 and the earlier tests are unaffected, including
-  `test_burning_tint`'s lone walker at x 1240.
-- **The old clamp becomes a safety net.** The hard `v.x = 0` at the margin stays, and it should
-  never fire. If it does, R4 reports it.
-
-**Rules.** R4 and R8 keep their wording and numbers. If R4 or R8 still fails with the 45 px zone, the
-measured number is reported and a further revision decides. Nobody widens the zone quietly just to
-make a test pass.
-
-### Revision 2 — 2026-12-12: S2 gets a small seeded jitter; the exact mirror layout stays as a known limit
-
-**Decided by** Rui ("抖动布局并保留对称用例", 2026-12-12), choosing between two options Claude set out. The
-text is Claude's. R3 in §4.1 and S2 in §4.0 are unchanged above; this revision amends them.
-
-**Why.** Step B's `test_steering_scenarios` failed R3 (`e2af44c`). The closest walking pair from 3 s on
-was 21.97 px against 40. A diagnosis (`e036414`, `evidence/a9-probes/summary.md` §7) found that S2's
-4x3 block is exactly mirror-symmetric about x 640. The middle pair stays mirrored: the standers below
-push each one inward with equal force, and their push on each other is purely sideways, so nothing
-breaks the tie. They slide together into the gap between two standers just before landing. With each
-spawn x moved by a seeded amount of up to ±0.5 px, the closest pair was 43.79–44.74 px in 12 of 12
-seeds. Lowering the threshold to 20 px was rejected, because it would let a real regression through.
-
-**S2, amended.** The 12 spawn points are the same 4x3 block, 10 px apart. Each point's x is moved by
-`rng.randf_range(-0.5, 0.5)` from one `RandomNumberGenerator` with a fixed seed, in spawn order. That
-seed is a constant in `crowd_preview.gd`, and the preview and the test use the same function, so the
-test measures what a human watches. R3 is asserted unchanged on this layout: 40 px from 3 s on, all
-at the wall within 16 s, y never decreases.
-
-**S2-mirror, a named known limit.** The exact symmetric layout (no jitter) stays in
-`test_steering_scenarios.gd` as its own case. The test does not hide it. It prints the measured closest
-walking pair (21.97 px today) and asserts:
-
-- every scarecrow reaches the wall within 16 s;
-- y never decreases, and positions stay `is_finite()`;
-- while both members of a pair are above y = `SCARECROW_STOP_Y` − `STEER_RADIUS` (474), they are
-  ≥ 40 px apart (measured 44.71 px).
-
-The last assertion is what still holds: the funnelling happens only within one radius of the wall.
-
-**Where else it goes.** This is a failure that really happened, so it is a candidate for
-`teach/DEBUGGING.md` (symmetric forces cancel and the agents slide together). Nothing in the game
-code changes.
+(none yet)
