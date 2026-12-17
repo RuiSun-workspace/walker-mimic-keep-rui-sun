@@ -1,0 +1,27 @@
+Thank you for stopping instead of loosening the check. Rui's decision is
+your option 1, now CHANGE-BRIEF.md "Revision 8 — 2026-12-17"; read it.
+
+Task (small, still run 6): in godot/game/save_store.gd, after every
+successful write, re-read the written file (or parse the exact text you
+wrote) and adopt the parsed values as live state, so memory always equals
+what the file reads back. Version-first reading, whole-file validation,
+tmp-then-rename and every §7 case stay exactly as they are.
+
+Tests:
+- test_save_file: add a regression check with 1.7166666666666655 (and one
+  more value you find that does not round-trip): after a record, memory
+  equals the reloaded file exactly, and the file text for the value is
+  JSON.stringify(value, "", false, true) of the value that was recorded.
+- test_front_door T6 stays as it is (memory == reload, exact).
+- test_save_game G3: keep "the saved time is game.elapsed at
+  state_changed(LOST)", stated as: the file text is the full-precision
+  decimal of game.elapsed, and the store's value equals the reloaded file.
+  Print both numbers.
+- Claude deleted a leftover scratch save.json; the test_save_game INFO
+  line will change once more. Explain it in HANDOFF.
+
+Then run ./scripts/run-all.sh evidence/a10-run6/summary.txt (overwrite the
+failing one only after copying it to evidence/a10-run6/summary-failing.txt),
+paste its full output, list every changed tracked log line, and update
+HANDOFF.md (record the failure, the decision and the fix). Start Godot
+only through run-all.sh, run-one.sh and import.sh. Do not commit.

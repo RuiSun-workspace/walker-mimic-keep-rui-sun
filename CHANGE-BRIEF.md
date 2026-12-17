@@ -555,3 +555,23 @@ suggested"; Claude answers these details the same way, with the plan's recommend
    Breather (next spawn 5 s later), Thick gate (25 % less gate damage) and Mend II (gate +40, after
    Mend), all labelled stand-ins until Rui designs T1/T2 (Q5); the volume is saved on every slider step
    that changes it (Q6).
+
+### Revision 8 — 2026-12-17, a save bug found by the run-6 tests
+
+The run-6 build session's `test_front_door` failed one check at 30 and 60 fps: the Endless best time
+in memory (1.71666666666666550) and the same value reloaded from `save.json` (1.71666666666666570)
+differed by about 2e-16 s. The file text was the correct full-precision decimal
+(`1.7166666666666655`); Godot 4.7.2's JSON parser reads some such texts back as the neighbouring
+double. Run 5's tests used values that happen to round-trip, so they never showed it. The session
+stopped and reported instead of changing the check (failing logs kept in `evidence/a10-run6/`).
+
+1. **After every successful write, SaveStore keeps the values as the file reads them back** (Claude,
+   the session's option 1). Memory and file then always agree, and the next run compares against what
+   the file actually holds. Revision 6.1 ("best gate HP is stored as the exact float") now reads: the
+   file holds the exact full-precision decimal of the value, and the session's value is what that text
+   reads back as (at most one double step, about 2e-16, from the measured value).
+2. Tests: the file text must be `JSON.stringify(value, "", false, true)` of the measured value (exact),
+   memory must equal the reloaded file (exact), and a regression check pins one value that does not
+   round-trip (1.7166666666666655).
+3. Claude removed a `save.json` it had left in the scratch user:// folder during the run-5 gate's
+   normal-launch check; `test_save_game` listed it in an INFO line.
