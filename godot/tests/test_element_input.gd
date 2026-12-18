@@ -1,7 +1,10 @@
 extends SceneTree
 ## A10 run 1: the Space element switch through real InputEventKey events (CHANGE-BRIEF.md §2.1, §2.7
 ## stand-in, §10.5 #1/#3). Reads only the archer's current_element, each fired arrow's element and its
-## sprite's modulate (how it looks), the HUD/Element label, main's state, and a scarecrow's statuses.
+## sprite's modulate (how it looks), the HUD element display, main's state, and a scarecrow's statuses.
+## A10 run 7 (Revision 10.1): the run-1 HUD/Element label became HUD/ElementDisk. The five checks that
+## read the label read the disk under the same rule: it follows each press, shows the element's colour
+## (its rim_color()), and has a readable name ("Arrow element: Fire/Lightning/Ice"). Count unchanged.
 ## Player fixtures (printed): the archer stands at x 640 unless stated; key presses as printed.
 ##   ./scripts/run-test.sh test_element_input.gd 30   (also 60 and 144)
 
@@ -11,7 +14,8 @@ const MAX_TICKS := 240
 var passed := 0
 var failed := 0
 var game: Game
-var label: Label
+var disk: Control             # HUD/ElementDisk (element_disk.gd, no class_name)
+const NAMES := {&"fire": "Fire", &"lightning": "Lightning", &"ice": "Ice"}
 var shots: Array = []          # one {element, current, modulate} per fired arrow, recorded in the signal
 
 
@@ -24,7 +28,7 @@ func _run() -> void:
 	game.spawning_enabled = false
 	root.add_child(game)
 	await process_frame
-	label = game.get_node("HUD/Element") as Label
+	disk = game.get_node("HUD/ElementDisk") as Control
 	game.archer.fired.connect(func(a: Arrow) -> void:
 		shots.append({"element": a.element, "current": game.archer.current_element,
 			"modulate": (a.get_node("Sprite") as Sprite2D).modulate}))
@@ -80,8 +84,12 @@ func _fresh() -> void:
 
 
 func _label_ok(e: StringName) -> bool:
-	return label.text == "Arrow: %s" % String(e).to_upper() \
-		and label.get_theme_color("font_color") == Tuning.ELEMENT_COLORS[e]
+	return disk.shown_element == e and disk.rim_color() == Tuning.ELEMENT_COLORS[e] \
+		and str(disk.get("accessibility_name")) == "Arrow element: %s" % NAMES[e]
+
+
+func _disk_text() -> String:
+	return "%s / %s" % [disk.shown_element, disk.get("accessibility_name")]
 
 
 func _probe_accessibility() -> void:
@@ -92,16 +100,16 @@ func _probe_accessibility() -> void:
 	print("INFO \"accessibility_name\" in ClassDB.class_get_property_list(\"Control\") = %s (Godot %s)" % [
 		has, Engine.get_version_info().string])
 	if has:
-		_check("HUD/Element has accessibility_name \"Current arrow element\"",
-			label.get("accessibility_name") == "Current arrow element", str(label.get("accessibility_name")))
+		_check("HUD/ElementDisk has accessibility_name \"Arrow element: Fire\" at the start of a run",
+			disk.get("accessibility_name") == "Arrow element: Fire", str(disk.get("accessibility_name")))
 
 
 func _start_and_cycle() -> void:
 	print("---- start and cycle: no enemies, Space tapped three times ----")
 	await _fresh()
 	await process_frame
-	_check("a run starts on fire, and the HUD label says so", game.archer.current_element == &"fire" and _label_ok(&"fire"),
-		"%s / %s" % [game.archer.current_element, label.text])
+	_check("a run starts on fire, and the HUD element disk says so", game.archer.current_element == &"fire" and _label_ok(&"fire"),
+		"%s / %s" % [game.archer.current_element, _disk_text()])
 	var want: Array[StringName] = [&"lightning", &"ice", &"fire"]
 	var seen := []
 	var ok := true
@@ -110,8 +118,8 @@ func _start_and_cycle() -> void:
 		await process_frame
 		seen.append(String(game.archer.current_element))
 		ok = ok and game.archer.current_element == e and _label_ok(e)
-	_check("Space cycles fire -> lightning -> ice -> fire, the HUD label follows each press (text and colour)", ok,
-		"seen %s, label %s" % [str(seen), label.text])
+	_check("Space cycles fire -> lightning -> ice -> fire, the HUD element disk follows each press (element, colour, name)", ok,
+		"seen %s, disk %s" % [str(seen), _disk_text()])
 
 
 ## Fixture: one scarecrow at (640, 200), archer at x 640, no movement keys. Arrow 1 leaves on fire;
@@ -209,6 +217,6 @@ func _no_switch_after_loss() -> void:
 	_tap(KEY_R)
 	await process_frame
 	await process_frame
-	_check("R restarts the run on fire, and the HUD label says so",
+	_check("R restarts the run on fire, and the HUD element disk says so",
 		game.state == Game.State.PLAYING and game.archer.current_element == &"fire" and _label_ok(&"fire"),
-		"state %d element %s label %s" % [game.state, game.archer.current_element, label.text])
+		"state %d element %s disk %s" % [game.state, game.archer.current_element, _disk_text()])

@@ -1,0 +1,96 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO Godot 4.7.2-stable (official); fixture: archer at x 640, no movement keys; hits by Enemy.hit(10, element)
+---- P1 disk: Space tapped three times, then R after a lost run ----
+PASS P1 HUD/Element (the run-1 label) is gone; HUD/ElementDisk replaces it
+PASS P1 a run starts on fire: the disk shows fire at rest, named "Arrow element: Fire"
+PASS P1 each press: the disk's element, rim colour and accessibility_name follow current_element
+PASS P1 a restart snaps the disk to fire with no turn (angle 0, not turning)
+PASS P1 the disk's key hint is a Label with an accessibility_name
+---- P2 disk turn: one press, then five presses on five consecutive frames ----
+INFO one press: turning true, settled after 0.1667 s of process time (frame 0.0333 s, TURN_TIME 0.20 s)
+PASS P2 one press turns the disk and it settles within TURN_TIME + 2 frames, at the resting angle of lightning
+PASS P2 five fast presses: the element and the disk's name are right at once (ice)
+INFO five presses: settled 0.2000 s after the last press frame
+PASS P2 five fast presses: the disk settles within TURN_TIME + 2 frames of the last press, at the resting angle of ice
+---- P3 the disk overlaps nothing on the HUD ----
+INFO disk rect [P: (1132.0, 10.0), S: (132.0, 150.0)]; archer band [P: (0.0, 532.0), S: (1280.0, 200.0)]
+PASS P3 the disk is inside the 1280 x 720 view, overlaps no HUD label, and stays above the archer's band
+---- P4 arrows: scarecrow at (640, 150), archer x 640; one arrow of each element ----
+INFO fire: trail fire head fire, trail 60.0 px; lightning: trail lightning head lightning, trail 60.0 px; ice: trail ice head ice, trail 60.0 px
+PASS P4 every arrow carries Trail (under the sprite) and Head (over it) with its own element; the trail is 0-88 px and goes with the arrow
+---- P5 bow string: Space tapped three times ----
+PASS P5 the bow string's self_modulate follows the element, three different colours
+PASS P5 the string's modulate (the AnimationTree's side) is untouched (1, 1, 1, 1)
+---- P6 what one hit adds under World/Effects and World/HitFx ----
+PASS P6 World/HitFx is a Node2D in group "hitfx", after World/Effects; SteeringDebug stays World's last child
+PASS P6 scarecrow hit by fire: 1 new A6 burst in Effects; HitFx: 1 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 shield hit by fire: 1 new A6 burst in Effects; HitFx: 1 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 iron hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 1 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 slime hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 1 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 scarecrow hit by ice: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 iron hit by lightning: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 scarecrow (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 1 steam, at the enemy; signals reacted, hit_taken, struck
+PASS P6 shield (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 1 steam, at the enemy; signals reacted, hit_taken, struck
+PASS P6 iron (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 1 steam, at the enemy; signals reacted, hit_taken, struck
+---- P6 every new effect frees itself; paused and after game over it freezes ----
+INFO 12 effects (3 in HitFx: fire, fizzle, steam; 9 in Effects: A6 bursts, ice, bolts) all freed after 0.867 s of process time
+PASS P6 fire, fizzle and steam (HitFx) and every Effects child all free themselves within 1.2 s
+PASS P6 120 paused frames: the fire effect is still there and its age did not move (0.0667 s)
+PASS P6 after the loss (World disabled) a new effect does not age (60 frames)
+PASS P6 after R the frozen effect runs out and World/HitFx is empty within 1.2 s (0.567 s)
+INFO particles allocated per effect: fire_hit.tscn 10 (cap 20), fizzle_hit.tscn 0 (cap 20), steam_hit.tscn 8 (cap 20), ice_hit.tscn 24 (cap 26), lightning_hit.tscn 36 (cap 36)
+PASS P6 no new hit effect allocates more particles than its cap
+---- P7/P8 fonts and text fit: the title (front/app.tscn), the enemy card (Endless), Settings, a title-started Endless run (HUD, pause menu, card row) ----
+FIT ok   /root/App/Title/Root/GameTitle size 64: needs 321.0 px, has 800.0 px
+FIT ok   /root/App/Title/Root/Subtitle size 20: needs 296.0 px, has 800.0 px
+FIT ok   /root/App/Title/Root/Menu/Level1Row/Level1 size 22: needs 220.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/Level2Row/Level2 size 22: needs 224.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/Encounter1Row/Encounter1 size 22: needs 283.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/Encounter2Row/Encounter2 size 22: needs 226.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/EndlessRow/Endless size 22: needs 85.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/SettingsRow/Settings size 22: needs 86.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Menu/QuitRow/Quit size 22: needs 51.0 px, has 380.0 px
+FIT ok   /root/App/Title/Root/Hint size 16: needs 318.0 px, has 1200.0 px
+FIT ok   /root/App/Title/Root/SaveWarning size 18: needs 300.0 px, has 1200.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Heading size 40: needs 139.0 px, has 800.0 px
+FIT ok   /root/App/EnemyCard/Root/Sub size 20: needs 189.0 px, has 800.0 px
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_scarecrow/Text/Name size 24: needs 114.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_scarecrow/Text/Fact size 20: needs 173.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_shield/Text/Name size 24: needs 280.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_shield/Text/Fact size 20: needs 450.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_iron/Text/Name size 24: needs 42.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_iron/Text/Fact size 20: needs 548.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_slime/Text/Name size 24: needs 129.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_slime/Text/Fact size 20: needs 725.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Buttons/Start size 22: needs 58.0 px, has 200.0 px
+FIT ok   /root/App/EnemyCard/Root/Buttons/Back size 22: needs 56.0 px, has 200.0 px
+FIT ok   /root/App/Settings/Root/SettingsTitle size 34: needs 122.0 px, has 500.0 px
+FIT ok   /root/App/Settings/Root/VolumeName size 22: needs 147.0 px, has 260.0 px
+FIT ok   /root/App/Settings/Root/VolumeValue size 22: needs 57.0 px, has 120.0 px
+FIT ok   /root/App/Settings/Root/Back size 22: needs 56.0 px, has 200.0 px
+FIT ok   /root/App/Main/HUD/Controls size 16: needs 657.0 px, has 884.0 px
+FIT ok   /root/App/Main/HUD/ElementDisk/Key size 15: needs 41.0 px, has 132.0 px
+FIT ok   /root/App/Main/RunMenus/Pause/Resume size 22: needs 85.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Pause/Restart size 22: needs 81.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Pause/Settings size 22: needs 86.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Pause/QuitToTitle size 22: needs 123.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/End/Retry size 22: needs 62.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/End/Title size 22: needs 54.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/CardTitle size 34: needs 216.0 px, has 800.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card0/Name size 22: needs 119.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card0/Text size 18: needs 346.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Name size 22: needs 119.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Text size 18: needs 346.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Name size 22: needs 119.0 px, has 240.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Text size 18: needs 346.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/HUD/Status size 22: needs 667.0 px, has 884.0 px
+FIT ok   /root/App/Main/HUD/Status size 22: needs 613.0 px, has 884.0 px
+FIT ok   /root/App/Main/HUD/Status size 22: needs 524.0 px, has 884.0 px
+FIT ok   /root/App/Main/HUD/Banner size 40: needs 640.0 px, has 800.0 px
+FIT ok   /root/App/Main/HUD/Banner size 40: needs 432.0 px, has 800.0 px
+INFO 51 Labels and Buttons read
+PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, card row) uses Fredoka: weight 600 for [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"Banner"], 500 for the rest
+PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
+PASS P9 no new run-7 script (nor hud.gd) calls draw_string (7 files read)
+RESULT test_presentation: 30 passed, 0 failed

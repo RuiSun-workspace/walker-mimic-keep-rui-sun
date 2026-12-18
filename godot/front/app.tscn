@@ -1,6 +1,7 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://front/app.gd" id="1_app"]
+[ext_resource type="FontVariation" path="res://assets/fonts/fredoka_heading.tres" id="5_heading"]
 [ext_resource type="Script" path="res://front/title_screen.gd" id="2_title"]
 [ext_resource type="Script" path="res://front/enemy_card_screen.gd" id="3_card"]
 [ext_resource type="Script" path="res://front/settings_panel.gd" id="4_settings"]
@@ -38,6 +39,7 @@ offset_left = 240.0
 offset_top = 50.0
 offset_right = 1040.0
 offset_bottom = 130.0
+theme_override_fonts/font = ExtResource("5_heading")
 theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
 theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
 theme_override_constants/outline_size = 10
@@ -207,6 +209,7 @@ offset_left = 240.0
 offset_top = 50.0
 offset_right = 1040.0
 offset_bottom = 110.0
+theme_override_fonts/font = ExtResource("5_heading")
 theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
 theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
 theme_override_constants/outline_size = 8
@@ -292,6 +295,7 @@ offset_left = 390.0
 offset_top = 236.0
 offset_right = 890.0
 offset_bottom = 286.0
+theme_override_fonts/font = ExtResource("5_heading")
 theme_override_colors/font_color = Color(1, 0.86, 0.55, 1)
 theme_override_font_sizes/font_size = 34
 text = "Settings"

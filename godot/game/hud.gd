@@ -10,8 +10,8 @@ signal paused_changed(is_paused: bool)
 @onready var game: Game = get_node(game_path)
 @onready var status: Label = $Status
 @onready var banner: Label = $Banner
-## A10 run 1 stand-in for the element disk (CHANGE-BRIEF.md §2.7): reads game.archer.current_element only.
-@onready var element_label: Label = $Element
+## A10 run 7 (Revision 10.1): the run-1 HUD/Element label is gone; HUD/ElementDisk (element_disk.gd)
+## shows the current element and reads game.archer.current_element itself.
 ## A10 run 5 (CHANGE-BRIEF.md §7, Revision 6.8): a save warning is shown here for NOTICE_TIME seconds,
 ## until run 6 gives it a place on the title screen. Reads game.save_store only.
 @onready var save_notice: Label = $SaveNotice
@@ -24,8 +24,6 @@ var _notice_left := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Guarded: set only if this engine build has Control.accessibility_name (test_element_input prints which).
-	if "accessibility_name" in element_label:
-		element_label.set("accessibility_name", "Current arrow element")
 	if "accessibility_name" in save_notice:
 		save_notice.set("accessibility_name", "Save file notice")
 	save_notice.text = ""
@@ -60,9 +58,6 @@ func _process(delta: float) -> void:
 				game.mode_name(), ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), game.kills]
 		_:
 			status.text = "%s     %s" % [game.mode_name(), line]
-	var e: StringName = game.archer.current_element
-	element_label.text = "Arrow: %s" % String(e).to_upper()
-	element_label.add_theme_color_override("font_color", Tuning.ELEMENT_COLORS[e])
 
 
 ## Shows each new save warning once, for NOTICE_TIME seconds (the store warns at most once per case).

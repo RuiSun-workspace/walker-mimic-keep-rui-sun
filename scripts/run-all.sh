@@ -35,7 +35,10 @@ test_encounter_bots:30:600 test_encounter_bots:60:600 test_encounter_bots:144:60
 test_save_file:60
 test_save_game:30:600 test_save_game:60:600 test_save_game:144:600
 test_front_door:30:600 test_front_door:60:600 test_front_door:144:600
-test_cards:30:600 test_cards:60:600 test_cards:144:600"
+test_cards:30:600 test_cards:60:600 test_cards:144:600
+test_presentation:30:300 test_presentation:60:300 test_presentation:144:300"
+# A10 run 7: the presentation checks (element disk, arrow looks, bow string, hit effects, fonts) count
+# frames, so they run at 30, 60 and 144.
 # A10 run 6: the front door (front/app.tscn) and the card flow drive real key presses through frames,
 # so both run at 30, 60 and 144.
 # A10 run 5: test_save_file drives SaveStore directly (no frames), so it runs at 60 only;

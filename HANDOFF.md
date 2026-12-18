@@ -1,317 +1,245 @@
-# HANDOFF — A10 run 6 (Front door and card screen), 2026-12-17
+# HANDOFF — A10 run 7 (presentation), 2026-12-17
 
-Written by the run-6 build session (Claude, Opus 5.5).
-- **Task:** CHANGE-BRIEF.md §12 run 6, the menus of §2.7, the enemy card of §2.5 and the card flow of
-  §2.6, built to Revision 7 (Rui's answers to the run-6 plan).
-- **Plan:** `sessions/a10/session-6-plan.*`.
-- **Not in this run:** the real card pool and thresholds (stand-ins only), Level 1/2 content, the HUD
-  disk/ring/bar, the font, sound, the export preset.
-- Nothing was committed. Run 5's handoff: `git show HEAD:HANDOFF.md`.
+Written by the run-7 build session (Claude, Opus 5.5).
+
+**Task and scope**
+- **Task:** CHANGE-BRIEF.md Revision 9.2, run 7, built to Revision 10, Rui's answers to the run-7 plan:
+  - arrows that look different per element;
+  - the element disk;
+  - better hit effects, including the steam burst of Revision 10.3;
+  - Fredoka as the game's font.
+- **Plan:** `sessions/a10/session-7-plan.*`.
+- **Not in this run:** cards, teaching levels, sound, the export preset, any game rule or number.
+- **Not done by this session:**
+  - nothing was committed;
+  - the capture script was not run (Claude runs it with a window);
+  - no Godot window was opened.
+- **Previous handoff:** run 6's, `git show HEAD:HANDOFF.md`.
 
 Godot was started only through `./scripts/run-all.sh`, `./scripts/run-one.sh` and `./scripts/import.sh`.
 
 ## Result in one line
 
-**Clean: 75 rows (69 earlier + 6 new), `not as expected: 0`, every row `errlines=0`** (`evidence/a10-run6/summary.txt`),
-after the Revision 8 fix (section "Revision 8" below).
-
-The first full run of this session was **not clean** (`not as expected: 2`, kept as
-`evidence/a10-run6/summary-failing.txt` plus the two failing logs
-`evidence/a10-run6/godot_test_front_door_{30,60}fps-failing.log`). `test_front_door` failed "the save
-file reloads the Endless best exactly (Revision 6.1)" at 30 and at 60: a defect in run 5's save file that
-the new test exposed. I stopped and reported instead of loosening the check. Rui chose option 1, recorded
-as CHANGE-BRIEF.md Revision 8.
-
-## Revision 8: the failure, the decision, the fix
-
-**Failure.**
-- **What failed:** the Endless best in memory was `game.elapsed` (for example `1.71666666666666550`).
-  The file text held its exact full-precision decimal, `1.7166666666666655`.
-- **Why:** Godot 4.7.2's JSON parser reads that text back as the neighbouring double,
-  `1.71666666666666570`.
-- **Rates:** at 30 the same happened with `1.7499999999999987`. The 144 value, `1.6999999999999988`,
-  happens to round-trip.
-- **Why run 5 missed it:** its values (`61.28333333333333`, `23.1333333333333`) happen to round-trip.
-
-**Decision (Rui, Revision 8.1).** After every successful write, the store keeps the values as the file
-reads them back.
-
-**Fix.** `godot/game/save_store.gd`, `_write()`: after `_write_tmp_then_rename()` succeeds, the new
-`_adopt_written()` runs.
-- It re-reads `save.json` from disk, parses it and runs the same `_validate_v1()` as `load_file()`.
-- If that passes, the parsed values become `_data`.
-- If the file cannot be read back or fails the check (not expected), memory stays as it was.
-- Unchanged: version-first reading, whole-file validation, tmp then rename, every §7 case.
-
-**Measured consequence (for Rui):**
-- The file holds the exact decimal of a recorded value **right after that record's write**.
-- At the store's next write (any field, for example the volume), the value is written again from memory,
-  which now holds the read-back double. The text moves one step, for example `…655` → `…657`. From then
-  on it is stable: `…657` reads back as itself.
-- Memory and the file are equal at every moment, and that is what the tests check.
-- A possible consequence, not seen here: if a text ever reads back *lower* than the measured value, an
-  equal-time Endless run would count as a new record once. Both measured cases read back higher.
-
-**Tests changed:**
-- **`test_save_file` F11** (new, 6 checks, total 38 → 44). Two values, built as sums of 103 and 105 steps
-  of 1/60 s, which is how the game builds `elapsed`. For each:
-  - a regression pin that the value does not round-trip through Godot's JSON (and that its text is the
-    measured `1.7166666666666655` / `1.7499999999999987`);
-  - right after each record the file text is exactly `JSON.stringify(value, "", false, true)`, for
-    `best_time` and for `best_gate_hp`;
-  - the store equals the reloaded file, exactly.
-- **Why the values are built as sums:** a GDScript literal cannot be used. My first F11 run wrote
-  `1.7166666666666655` as a literal, and the script parser turned it into `…657` too, so the two pin
-  checks failed. Also, my first version read the file only after both records, so it saw the moved
-  `best_time` text. Both corrected; each text is now read right after its own write.
-- **`test_save_game` G3:** "the saved time is `game.elapsed` at `state_changed(LOST)`" now reads: the
-  file holds `JSON.stringify(game.elapsed, "", false, true)`, and the store equals the reloaded file. Both
-  numbers are printed. Count unchanged (12).
-- **`test_front_door` T6.** Rui's note assumed T6 already checked memory == reload; it compared with
-  `game.elapsed`. Three checks (count unchanged, 58) are restated the same way as G3:
-  - "the Endless loss saved its time": the file holds its full-precision decimal, the store equals the
-    reloaded file;
-  - "the title shows the session's best": the label is the clock of the store's best, and that equals
-    the clock of the best run;
-  - "the store equals the reloaded file exactly, and the file holds a run's full-precision decimal".
-
-  No expected value was loosened beyond what Revision 8.1 and 8.2 restate.
+**Clean.**
+- 78 rows: 75 earlier rows plus `test_presentation` at 30, 60 and 144.
+- `not as expected: 0`, and every row shows `errlines=0`.
+- Summary file: `evidence/a10-run7/summary.txt`.
+- The 75 earlier rows are byte-identical to `evidence/a10-rev9/summary.txt`: a `diff` with
+  `test_presentation` filtered out printed nothing.
 
 ## Start-of-run check
 
-- `./scripts/run-all.sh <scratchpad>/pre-summary.txt` ran to the end **before any edit**: 69 rows,
-  `not as expected: 0`; `diff` against `evidence/a10-run5/summary.txt` printed nothing.
-- Tracked logs changed by that run:
-  - `test_encounter_bots`: the `INFO wall clock` line.
-  - `test_save_game` ×3: the line `INFO user:// save files before:`. It now shows a `user://save.json` in
-    the **scratch** folder (`../scratch-home/Godot/app_userdata/Mimic Keep/save.json`, Endless best
-    36.68 s, written before this session; most likely by the gate's headless normal-launch check from
-    run 5's handoff). G1 compares before with after, so it still passes. Nothing outside the scratch
-    folder is involved.
+`./scripts/run-all.sh <scratchpad>/pre-summary.txt` ran to the end **before any edit**.
+- Result: 75 rows, `not as expected: 0`. A `diff` against `evidence/a10-rev9/summary.txt` printed nothing.
+- Tracked logs changed: only the three `test_encounter_bots` `INFO wall clock` lines (67.0 → 65.7,
+  26.7 → 26.8, 38.3 → 37.5 s).
 
 ## Files changed
 
 | File | Change |
 |---|---|
-| new `godot/front/app.tscn`, `app.gd` | **the new `run/main_scene`**. Owns the session's one `SaveStore` (`use_save_file(path)`, created in a normal launch only, as in Main). Starts a run with: instantiate `main.tscn`, `menus_enabled = true`, `use_save_store()`, `add_child`, connect `title_requested` / `settings_requested`, `start_mode(m)`. On `title_requested` it frees Main and shows the title. Read-only: `save_store`, `game` (null at the title), `screen()` (`title` / `enemy_card` / `game` / `settings`). |
-| new `godot/front/title_screen.gd` | title, records, save warning (`store.warning_text()`), Level 1/2 disabled with `FOCUS_NONE` |
-| new `godot/front/enemy_card_screen.gd`, `enemy_icon.gd` | enemy card; Revision 7.2's lines word for word; icons reuse `scarecrow_walk.png` and `enemy_body.gd` |
-| new `godot/front/settings_panel.gd` | master volume; **the only writer of the Master bus** (volume and mute); every step that changes the value is saved via `set_master_volume()` |
-| new `godot/front/menu_util.gd` | focus chains that wrap and never leave a screen, `focus_later()` (deferred grab, only if still shown), `close()`, `name_it()` |
-| new `godot/front/card_icon.gd` | stand-in card icons drawn in `_draw()` (shapes, no text) |
-| new `godot/game/run_menus.tscn`, `run_menus.gd` | pause menu, end buttons, card screen; `screen()` (`pause` / `end` / `cards` / `""`), `card_guard_left` |
-| `godot/game/main.gd` | additions below; existing lines unchanged except `_ready`'s store guard and one factor in `_on_attacking_gate` |
-| `godot/game/hud.gd` | `set_paused()` + `paused_changed` (still the **only** writer of `get_tree().paused`); Esc/P ignored while a card offer is open; no "Paused" banner over the cards; in a title-started run the HUD notice counts only warnings made during the run |
-| `godot/game/tuning.gd` | `CARD_STANDIN_*`, `CARD_OFFER_SIZE`, `CARD_INPUT_GUARD`, `CARD_STANDIN_POOL`, all marked stand-ins |
-| `godot/game/enemy_body.gd` | one condition: with no Scarecrow parent (the card icon) the shield is drawn. In game, `_enemy` is never null, so nothing in play changes. |
-| `godot/project.godot` | `run/main_scene="res://front/app.tscn"` only |
-| new `godot/tests/test_front_door.gd` (58 checks), `test_cards.gd` (23 checks) | 30/60/144 |
-| `godot/game/save_store.gd` (Revision 8) | `_adopt_written()` after each successful write; nothing else changed |
-| `godot/tests/test_save_file.gd`, `test_save_game.gd` (Revision 8) | F11 added (38 → 44); G3 restated (12) |
-| `scripts/run-all.sh` | 6 rows: `test_front_door` and `test_cards` at 30/60/144 (timeout 600) |
-| `README.md`, `godot/assets/sprites/ATTRIBUTION.md` | title, menus, routing, tests; the stand-in card icons (no new image) |
-| `.uid` files from the import (to commit) | `godot/front/*.gd.uid` (7), `godot/game/run_menus.gd.uid`, `godot/tests/test_front_door.gd.uid`, `godot/tests/test_cards.gd.uid` |
-| new `evidence/a10-run6/summary.txt`, `import.log` | the import log has no `ERROR`, `WARNING` or `Failed` line |
+| new `godot/game/element_disk.gd` | `HUD/ElementDisk`. Read-only: `shown_element`, `angle`, `target_angle`, `is_turning()`, `rim_color()`, `accessibility_name` ("Arrow element: Fire/Lightning/Ice"). One 0.2 s TRANS_BACK Tween per change; a new press kills the running Tween and turns from the current angle. A restart (elapsed goes back) snaps to fire. It reads the archer only in `_process`: Main's `@onready archer` is null in this child's `_ready`. The static `draw_icon()` draws the three icons. |
+| new `godot/game/arrow_look.gd` | the arrow's `Trail` (index 0, under the sprite) and `Head` (after the sprite). Read-only: `element`, `trail_length()` (the distance flown, capped at 88 px). Fixed flicker and zigzag tables, no rng. |
+| new `godot/game/string_tint.gd` | `Archer/StringTint`, the only writer of `Rig/BowPivot/String.self_modulate`: white lerped 0.8 towards `ELEMENT_COLORS`. Static `tint_for(e)`. |
+| new `godot/effects/hit_fx.gd`, `fire_hit.tscn`, `fizzle_hit.tscn`, `steam_hit.tscn` | FIRE (flash ring and 6 flame tongues, plus `Embers` with 10 particles; 0.55 s), FIZZLE (grey puffs and 3 dark sparks, no particles; 0.4 s), STEAM (white pop, two rings and 8 billowing clouds, plus `Wisps` with 8 particles; 0.65 s). Each frees itself after `life`, counted in `_process`. |
+| new `godot/effects/hit_fx_spawner.gd` | `HitFxSpawner` in `scarecrow.tscn`, so all four types get it. `reacted` → STEAM, and the `struck(fire)` that follows in the same `hit()` adds nothing. `struck(fire)` → FIRE on straw or a shield, FIZZLE on iron or the slime. Places effects under `World/HitFx` (group `hitfx`). |
+| `godot/effects/element_hit.gd` | redrawn. Ice (`spikes`): flash, ring, 6 spikes. Lightning: 3 flickering zigzags with glow, outline and core, plus a star flash. Conducting: branches and 3 crawling arcs. `life`, `bolt`, `conducted` and `Ring` are unchanged, so `test_element_effects` reads them as before. |
+| `godot/effects/ice_hit.tscn` | `spikes = true`; Shards 14 → 16 |
+| `godot/effects/lightning_hit.tscn` | Sparks 12 → 16 |
+| `godot/game/scarecrow.gd` | **presentation only:** `signal reacted(position)`, emitted on the reaction line (`chill_time_left = 0.0`, O1), after the damage and before `hit_taken` / `struck`, whose order and arguments are unchanged. No damage or status line changed. |
+| `godot/game/scarecrow.tscn` | `HitFxSpawner` node (after `ElementHitSpawner`); load_steps 16 → 17 |
+| `godot/game/arrow.tscn`, `arrow.gd` | `Trail` / `Head` nodes; `arrow.gd` only its header comment |
+| `godot/game/archer.tscn` | `StringTint` node (last child); load_steps 14 → 15. No clip, track or state-machine change. |
+| `godot/game/main.tscn` | `HUD/Element` removed. `HUD/ElementDisk` at (1132, 10) to (1264, 160), with its `Key` Label ("Space", 15 px). `World/HitFx` added between `Effects` and `SteeringDebug` (still the last child). The Banner uses the heading font. |
+| `godot/game/hud.gd` | `element_label` and its two uses removed; nothing else changed |
+| new `godot/assets/fonts/fredoka_body.tres`, `fredoka_heading.tres` | FontVariation, `variation_opentype = {2003265652 ("wght"): 500 / 600}` |
+| `godot/project.godot` | `[gui] theme/custom_font="res://assets/fonts/fredoka_body.tres"` |
+| `godot/front/app.tscn`, `godot/game/run_menus.tscn` | `theme_override_fonts/font` = heading font on GameTitle, EnemyCard Heading, SettingsTitle, CardTitle |
+| `godot/tests/test_element_input.gd` | the 5 label checks restated to read the disk (Revision 10.1); count 14 unchanged |
+| new `godot/tests/test_presentation.gd` (30 checks) | below |
+| `godot/tests/cost_effects.gd` | new case `R7`; the cases empty, off, A and B are unchanged |
+| new `godot/tools/capture_run7.gd` | the capture script (not run) |
+| `scripts/run-all.sh` | `test_presentation:30/60/144:300` |
+| `README.md`, `godot/assets/fonts/ATTRIBUTION.md` | run-7 section; which resources use the font |
+| from the import (to commit) | `godot/assets/fonts/Fredoka-Variable.ttf.import`; `.uid` for `element_disk`, `arrow_look`, `string_tint`, `hit_fx`, `hit_fx_spawner`, `test_presentation`, `capture_run7` |
+| new `evidence/a10-run7/summary.txt`, `import.log` | — |
 
-**Additions to `main.gd`:**
-- `menus_enabled` (false by default)
-- the signals `title_requested`, `settings_requested(return_focus)` and `card_offered`
-- `use_save_store()`, `quit_to_title()` (disables World and Main, then emits) and `request_settings()`
-- `cards_enabled()` (Endless and menus on), `available_cards()`, `take_card()`
-- the card state, all public and written only by Main: `card_offer`, `cards_taken`, `next_card_kills`,
-  `gate_damage_factor`
-- `reset()` clears the card state
-- `_ready` loads `run_menus.tscn` only when `menus_enabled`, at runtime, so `main.tscn` alone never loads
-  it.
-
-**Not touched** (`git diff --stat HEAD --` printed nothing for these):
+**Not touched** (`git diff --stat HEAD --` printed nothing):
 - `godot/shaders/`, `scripts/run-test.sh`, `teach/`
-- `main.tscn`, `godot/previews/`
-- `save_store.gd` was untouched until the Revision 8 fix.
-- `scarecrow.gd`, `archer.gd`, `arrow.gd`, `crowd_steering.gd`, `steering.gd`
-
-## How input is routed (one key press does one thing)
-
-- **Main alone has no menus.** `main.tscn` on its own and the previews build none of the new screens
-  (Revision 7.1; `test_cards` C0 checks this). So no earlier test sees a focused button.
-- **Focus is set when a screen opens and stays inside it.** Every screen grabs focus on open, deferred.
-  Focus neighbours are explicit and wrap, so ↑/↓ (←/→ on the card row) never leave the screen.
-- **Hiding a screen drops focus.** During play nothing is focused, so Space reaches the archer
-  (`element_next`).
-- **Measured in this run: a focused Button does not mark Space/Enter handled.** In 4.7.2 it acts on
-  `ui_accept` but lets the event go on. The first `test_front_door` run showed it: Enter on the end
-  screen's Title button also reached Main's `restart` and restarted the run first.
-  - First fix tried: accepting the event in the button's `gui_input` signal. That does not work, because
-    Godot emits the signal *before* the control's own handling and skips that handling once the event is
-    accepted.
-  - Fix kept: `run_menus.gd._unhandled_input` marks `ui_accept` handled while one of its screens is open.
-    It runs after the GUI pass and before HUD, the archer and Main, since it is Main's last child and
-    `_unhandled_input` goes in reverse tree order.
-  - R still restarts on the end screen.
-- **The archer gets no input in a menu.** It is under World, so it receives nothing while the tree is
-  paused (pause menu, cards, Settings over a pause) or after a run ends (World disabled).
-- **Card screen:** for `CARD_INPUT_GUARD` (0.5 s) after it opens, its `_input` swallows every key. A/D
-  and ←/→ are handled once in `_input`. P/Esc do nothing while an offer is open.
-- **Settings:** its `_input` takes Esc and P, so they close the panel and never resume the run.
+- `effects/impact_burst.tscn`, `effects/impact_spawner.gd`
+- `game/tuning.gd`, `game/archer.gd`, `game/save_store.gd`, `godot/previews/`
+- The enemy subclass scripts and `crowd_steering.gd` / `steering.gd` were not edited either.
 
 ## Exact commands and real results
 
 ```bash
-./scripts/run-all.sh <scratchpad>/pre-summary.txt   # before any edit: 69 rows, not as expected: 0, = run-5 summary
-./scripts/import.sh evidence/a10-run6/import.log    # once; no ERROR/WARNING/Failed
-./scripts/run-one.sh test_cards.gd 60 600           # 23 passed, 0 failed (first run)
-./scripts/run-one.sh test_front_door.gd 60 600      # see "During the run"
-./scripts/run-one.sh test_front_door.gd {30,60,144} 600 ; ./scripts/run-one.sh test_cards.gd {30,60,144} 600
-./scripts/run-all.sh evidence/a10-run6/summary.txt   # first full run: not as expected 2 -> summary-failing.txt
-# Revision 8 (same session; the tree was unchanged since that full run, so it is this part's start state):
-cp evidence/a10-run6/summary.txt evidence/a10-run6/summary-failing.txt   # plus the two failing front_door logs
-./scripts/run-one.sh test_save_file.gd 60          # 42/2 (literal parsed to ...657), 42/2 (text read too late), then 44 passed, 0 failed
-./scripts/run-one.sh test_save_game.gd 60 600      # 12 passed, 0 failed
-./scripts/run-all.sh evidence/a10-run6/summary.txt # not as expected 2: test_front_door T6 still compared with game.elapsed (3 checks at 30/60)
-./scripts/run-one.sh test_front_door.gd {30,60,144} 600   # after T6 restated: 58 passed, 0 failed at each rate
-./scripts/run-all.sh evidence/a10-run6/summary.txt # final: 75 rows, not as expected: 0
+./scripts/run-all.sh <scratchpad>/pre-summary.txt      # before any edit: 75 rows, not as expected: 0, = rev9
+./scripts/import.sh evidence/a10-run7/import.log       # once; 5 ERROR lines, explained below
+./scripts/run-one.sh test_presentation.gd 60 300       # 1st: parse error (untyped `started`; TextServer.name_to_tag is not static)
+                                                       # 2nd: parse error (weakref() returns Variant)
+                                                       # 3rd: 27 passed, 3 failed (my disk _ready bug, and P9 tripped by a comment), see below
+                                                       # 4th: 30 passed, 0 failed
+./scripts/run-one.sh test_presentation.gd 30 300       # 30 passed, 0 failed
+./scripts/run-one.sh test_presentation.gd 144 300      # 30 passed, 0 failed
+./scripts/run-one.sh test_element_input.gd 60          # 14 passed, 0 failed
+./scripts/run-one.sh test_element_effects.gd 60        # 27 passed, 0 failed
+./scripts/run-one.sh test_impact_burst_state.gd 60     # 29 passed, 0 failed
+./scripts/run-one.sh cost_effects.gd 60 300            # measurement, below
+./scripts/run-all.sh evidence/a10-run7/summary.txt     # 78 rows, not as expected: 0
 ```
 
-**Final `run-all.sh evidence/a10-run6/summary.txt`:** 75 rows, `not as expected: 0`, every row
-`errlines=0`.
-- The 68 earlier rows other than `test_save_file` are byte-identical to `evidence/a10-run5/summary.txt`
-  (a `diff` with `test_save_file`, `test_front_door` and `test_cards` filtered out printed nothing).
-- `test_save_file` is 38 → 44: Revision 8 added F11.
-- New rows: `test_front_door` 58/0 at 30, 60 and 144; `test_cards` 23/0 at 30, 60 and 144.
-- **Error lines:** a Grep of `logs/` for `SCRIPT ERROR|SHADER ERROR|Failed loading resource|ERROR:` found
-  nothing. Expected `WARNING: Save: …` lines only (T8 and the save tests load damaged files on purpose).
-- **Tracked logs changed in the final run** (`git diff --stat -- logs/` against HEAD), every line:
-  - `test_encounter_bots` @30 and @144: `INFO wall clock` (64.7 → 64.8 s, 24.3 → 24.4 s). Known.
-  - `test_save_file` @60:
-    - 34 backtrace lines of expected warnings move one line, for example `test_save_file.gd:199` →
-      `:200` and `save_store.gd:271` → `:272`. One call line was added to `_run()`, and one line to
-      `_write()`.
-    - `RESULT 38 passed` → 13 new F11 lines (6 PASS, 6 INFO) and `RESULT 44 passed`.
-  - `test_save_game` ×3:
-    - The G3 PASS line is replaced by the new INFO line (`game.elapsed … 23.13333333333330100, written as
-      "best_time": 23.1333333333333; store …, reloaded file …`) and the restated PASS line.
-    - Backtrace lines `main.gd:81` → `:102` (`main.gd` grew) and `test_save_game.gd:252/241` → `:260/249`
-      (G3 grew).
-  - **`test_save_game`'s `INFO user:// save files before:` line no longer differs from HEAD.** Earlier in
-    this session it listed a scratch `save.json`; Claude has since deleted that leftover file (Revision
-    8.3), so the line is back to `save.json=absent` as committed. It changed twice in this session and
-    ends where it started.
-  - No other tracked log changed. `test_scarecrow_walk_readback`'s printed instance id did not move.
+**Failures during the run and what changed:**
+1. **`test_presentation`'s third run, 3 FAILs.**
+   - **The bug:** `element_disk.gd` read `game.archer` in `_ready`, before Main's `@onready archer` exists.
+     This gave a SCRIPT ERROR, a name that was never set, and the same error again in a title-started run.
+   - **The fix:** the disk reads the archer only in `_process`, as `hud.gd` does, and shows fire until then.
+   - **The other FAIL:** P9 found the word `draw_string` in a comment of mine. The comment was reworded;
+     the check itself is unchanged.
+2. No earlier suite failed at any point.
 
-### During the run (failures and changes to the new tests)
+**Error lines:** a Grep of `logs/*.log` for `SCRIPT ERROR|SHADER ERROR|Failed loading resource|ERROR:`
+after the final run-all found nothing.
 
-1. **First `test_front_door` run: a parse error.** I had written `var esc_paused := …` with an untyped
-   value. Fixed to `var esc_paused: bool`.
-2. **Second run: 6 failures.**
-   - T6 Retry expected `elapsed == 0.0` two drawn frames after the press. Two frames hold 0–4 physics
-     ticks depending on the rate, so this was my wrong expected value: the brief names no frame. It is now
-     "a new run: elapsed < 0.1 s and < the first run's time".
-   - The other 5 came from the Enter routing bug above, a real bug in my code: after it, the test never
-     left the run. Fixed in `run_menus.gd`. After the fix those checks pass.
-3. **The Revision 6.1 check.** Separated from the title check so each says one thing; neither was
-   loosened. Measured:
+The import log has 5 `ERROR:` lines (`evidence/a10-run7/import.log`):
+- "No loader found for resource: res://assets/fonts/Fredoka-Variable.ttf"
+- two `[ext_resource] referenced non-existent resource`
+- "Failed loading resource: res://assets/fonts/fredoka_body.tres"
+- "Error loading custom project font"
 
-| rate | Endless best in memory | written in save.json | reloads as | exact? |
-|---|---|---|---|---|
-| 30 | 1.74999999999999870 | 1.7499999999999987 | 1.74999999999999890 | no |
-| 60 | 1.71666666666666550 | 1.7166666666666655 | 1.71666666666666570 | no |
-| 144 | 1.69999999999999880 | 1.6999999999999988 | 1.69999999999999880 | yes |
+What they mean:
+- The engine loads `gui/theme/custom_font` at startup (`theme_db.cpp:84`), before that first import has
+  imported the newly added `.ttf`. The same log then imports `Fredoka-Variable.ttf` (line 42).
+- Every later start is clean, including all 78 runs.
+- **Consequence for the clean-clone reproduction:** the first `./scripts/import.sh` on a fresh clone (no
+  `godot/.godot/`) will print these same 5 lines. A second import, or the first test run, is clean. This
+  is unverified on a fresh clone. The gate should check it, and TEST-REPORT should explain it.
 
-   The written text is the correct 17-digit form of the value in memory. Godot 4.7.2's JSON parse returns
-   the neighbouring double. Run 5's `test_save_file` F1 and G3 used values that happen to round-trip, so
-   it passes. The times differ by rate because the fixture spawns the 12 scarecrows two drawn frames
-   after Retry. No check depends on that time.
+**Tracked logs changed in the final run** (`git diff -- logs/`), every line:
+- `test_element_input` ×3: the 4 restated PASS lines, with new names (count unchanged).
+- `test_encounter_bots` ×3: `INFO wall clock` only.
+- `test_scarecrow_walk_readback`: the two printed Sprite2D instance ids. This is the known A9 kind of
+  diff: `scarecrow.tscn` has one more node, so ids shift.
+- `test_element_effects` did not change: the ice and lightning lifetimes are the same.
 
-   After Revision 8 (final run): at 30 and 60, the store holds the read-back double, the same as the
-   reloaded file (`1.74999999999999890`, `1.71666666666666570`). At 144 it holds `1.69999999999999880`.
+New logs: `test_presentation` ×3 and `cost_effects` @60.
 
-### Each run-6 rule and the check that covers it
+## Each run-7 rule and the check that covers it (`test_presentation`, 30 checks, same at 30/60/144)
 
-| Rule | Checks |
+| Rule | Check |
 |---|---|
-| focus on open, every screen | T1 title, T2 enemy card, T3 pause, T4 Settings, T6 end, C1 cards |
-| every control has an accessibility_name | T1, T2, T6 (×2 cards), T3, T4, T6 end, C1; every control printed as `A11Y …` |
-| focus order, printed as `FOCUS …` | title (Down ×5, Up ×2), enemy card, pause, Settings, end, card row (D, →, →, A, ←, ←, ↑, ↓) |
-| Level 1/2 shown, disabled, skipped | T1 |
-| keyboard path title → encounter → pause → resume → quit to title → endless → lose → end → retry / title | T2–T6 |
-| Space confirms a menu or card and never switches the element (§10.5 #1) | T2 (Start), T3 (Resume), T6 (Retry), C1 (a card), then Space in play switches (T2, C1) |
-| Enter on a menu does not also restart | T6 (Enter on Title reaches the title) |
-| Esc: back on the enemy card and Settings; nothing on the title and end screen; resumes from pause | T1, T2, T4, T6, T3 |
-| pause freezes the run, including statuses (§10.5 #3) | T3: elapsed, position, HP, chill time unchanged for 120 ticks; the chill runs again after resuming |
-| quit to title mid-fight clears everything; an abandoned run saves nothing | T5 (Main, enemies, arrows, effects freed; group empty; no write) |
-| Restart from pause saves nothing | T4 |
-| volume saved on each changing step, Master bus follows, no write without a change | T4 (two writes, −0.915150 dB), T7, T8 (a loaded file's volume applied) |
-| title shows records and the save warning | T1 (empty), T6 (Endless best), T8 (cleared 62 / 100, 1:23, the damaged-file warning) |
-| no `draw_string` in menu/HUD scripts | T9 |
-| card offer every 10 kills, game paused and frozen, three cards | C1 |
-| 0.5 s guard: Space ×5, D, Enter, P, Esc inside it do nothing; Space after it takes one card | C1 |
-| each card once; Mend unlocks Mend II; fewer than 3 left shows fewer; none left offers nothing | C2–C5 |
-| stand-in effects exact (Mend +20, Mend II +40 capped, Thick gate 3.75/s, Breather +5 s) | C1–C4 |
-| restart clears the card state; no cards in either encounter; no menus in main.tscn alone | C6, C7, C0 |
-| real folder unchanged (Revision 6.9) | `test_front_door`, first and last check (91 files) |
+| `HUD/Element` gone; disk starts on fire, rim colour, name; follows each press; R snaps to fire with no turn; key hint has a name | P1 ×5 |
+| one press settles within 0.2 s + 2 frames at the exact resting angle; 5 presses on 5 frames: name right at once, settles 0.2 s after the last | P2 ×3 (measured: 0.1833 s and 0.2000 s at 60) |
+| disk inside the view, overlapping no Status/Controls/Banner/SaveNotice, above the archer band | P3 (rect (1132, 10, 132, 150)) |
+| every arrow has Trail (under the sprite) and Head (over it) with its element; trail 0–88 px, freed with the arrow | P4 (60 px at 4 ticks for each element) |
+| string `self_modulate` follows the element, 3 colours; its `modulate` (the AnimationTree side) stays white | P5 ×2 |
+| HitFx after Effects, SteeringDebug last; per hit: one A6 burst in Effects (unchanged), and FIRE / FIZZLE / STEAM in HitFx at the enemy; signal order `hit_taken, struck`, plus `reacted` first only on a reaction (straw, shield, iron chilled) | P6 ×10 |
+| every effect frees itself (12 effects, 0.817 s); 120 paused frames: age frozen; after a loss (World disabled) age frozen; after R empty in 0.55 s | P6 ×4 |
+| particles per effect within cap: fire 10, fizzle 0, steam 8, ice 24, lightning 36 with Ring | P6 |
+| every Label/Button (51) uses Fredoka, 600 on the headings, 500 elsewhere | P7 |
+| every judged text fits | P8 |
+| no `draw_string` in the run-7 scripts or `hud.gd` | P9 |
 
-## The decision that was open (settled)
+**Fit, measured at 60** (FIT lines in the log). No text overflows, so **no font size was changed**
+(Revision 10.5 allowed up to 2 px).
 
-The first full run's 2 NO rows asked how Revision 6.1 ("best gate HP is stored as the exact float")
-should hold with Godot's JSON parser. The options were:
-1. after each write, keep what the file reads back;
-2. write numbers nudged until they parse back exactly;
-3. revise 6.1 to a tolerance.
+| Text | Needs | Has |
+|---|---|---|
+| HUD Status, Encounter 1 worst case | 667 px | 884 px |
+| HUD Status, Endless | 613 px | 884 px |
+| Banner | 640 px | 800 px |
+| Controls | 657 px | 884 px |
+| widest title button | 283 px | 380 px |
 
-Rui chose **1** (CHANGE-BRIEF.md Revision 8). It is implemented and tested as described in "Revision 8"
-above.
+Two wrapped texts are printed but not judged, because they wrap by design:
+- the slime's fact line (725 px on one line, in a 708 px autowrapped label, so it wraps to two lines);
+- the stand-in card text.
+
+## cost_effects.gd @60 (headless, dummy renderer: CPU side only, no GPU simulation or drawing)
+
+| case | frame µs mean | sd | median | particles alloc | live effects |
+|---|---|---|---|---|---|
+| empty | 6.5 | 3.2 | 6.0 | 0 | – |
+| off | 321.0 | 45.1 | 308.0 | 0 | – |
+| A (A6 burst, 3 live) | 339.0 | 43.5 | 326.0 | 44–66 | 2–3 |
+| B (A6 embers, 10 sets) | 373.9 | 47.9 | 362.0 | 260 | – |
+| **R7** (run-7 effects, 3 live: fire / ice / lightning in turn) | **435.5** | 84.3 | 430.0 | 24–70 | 1–3 |
+
+**Comparisons:**
+- off → A: +17.9 µs
+- off → B: +52.8 µs
+- **off → R7: +114.5 µs** (noise 8.9 µs)
+- A → R7: +96.5 µs
+
+All are DIFFERENT, and R7 is +0.11 ms of a 16.7 ms frame.
+
+**Why R7 is the dearest on the CPU:** the new effects draw in `_draw()` and call `queue_redraw()` every
+frame. Ice and lightning now redraw for their whole life, not only during the bolt, and short lifetimes
+mean more instancing.
+
+**Caveat:** `TIME_PROCESS` and `TIME_PHYSICS` for R7 print the very same numbers as B (17.1760 / 3.6110),
+and `off` prints 0. These monitors are not separating the cases here, so use the frame µs, not them.
 
 ## What the next run may rely on
 
-- **Save store (Revision 8):** after every successful write, `SaveStore`'s getters return what
-  `save.json` reads back, so they can differ from the recorded value by one double step. Compare a run's
-  value with the store through the file text (`JSON.stringify(v, "", false, true)`), never with `==`.
+- **Where effects go:**
+  - `World/HitFx` (group `hitfx`) holds the run-7 fire, fizzle and steam effects.
+  - `World/Effects` keeps the A6 bursts and embers and the ice and lightning effects.
+  - The A6 tests count only `World/Effects`.
+- **The reaction signal:** `Scarecrow.reacted(position)` is presentation-only. Sound (run 8 or later) can
+  hook the reaction there.
+- **The element disk:**
+  - Its icons can be reused anywhere through `element_disk.gd`'s static `draw_icon(canvas_item, element,
+    pos, scale, alpha)`.
+  - Its readable state is `shown_element`, `rim_color()` and `accessibility_name`.
+- **The font:**
+  - Fredoka is the project default (500).
+  - A new heading needs `theme_override_fonts/font = fredoka_heading.tres` and its node name added to
+    `test_presentation.HEADINGS`. Otherwise P7 fails, which is intended.
+- **Next run starts with:**
+  ```bash
+  ./scripts/run-all.sh   # expect 78 rows, "not as expected: 0", rows equal to evidence/a10-run7/summary.txt
+  ```
 
-- **Entry points:** `front/app.tscn` is the game. App API: `use_save_file(path)` (the only store writer),
-  `save_store`, `game`, `screen()`, `start_run(mode)`. Title-started runs have
-  `Main.menus_enabled == true`.
-- **Level 1 / Level 2 (run 7):**
-  - Enable the two buttons in `title_screen.gd`: remove the `disabled` / `FOCUS_NONE` loop and add them to
-    the chain.
-  - Add their modes to `enemy_card_screen.gd` (`ENEMIES`, `HEADINGS`) and to `Main.save_slot()`.
-- **Real cards (T1/T2):**
-  - Replace `CARD_STANDIN_*` and `CARD_STANDIN_POOL` in `tuning.gd` and the `match` in `Main.take_card()`.
-  - Replace the icons in `card_icon.gd`.
-  - The flow, guard and tests carry over; `test_cards` C1–C5 name the stand-in effects and change with
-    the pool.
-- **For the audit's NOT TESTED line ("return to the title in the middle of a fight"):**
-  - Instance `front/app.tscn`, start a run with `app.start_run(mode)` or the keys, and keep references
-    to the enemies, arrows and `World/Effects` children.
-  - Then quit: `app.game.quit_to_title()` (or P, ↓×3, Enter).
-  - Check `is_instance_valid` a frame later, and `app.game == null`. T5 does this.
+## Unverified, for Rui and the gate
 
-## Unverified / for Rui and the gate
+- **How anything looks.** Headless draws nothing. Every shape, colour, size and timing is unseen:
+  - the arrow trails at 900 px/s against the meadow;
+  - the disk and its turn;
+  - the flames, fizzle, steam, spikes and bolts;
+  - Fredoka's weights.
 
-- **How every screen looks.** Headless draws nothing: layout, the readability of the record labels, and
-  the drawn icons need a human look. Launch with `godot --path godot` *after* the outside save-folder
-  snapshot, because a normal launch reads and writes the real `user://save.json`.
-- **The HUMAN CHECK "quit, relaunch, confirm":** play a mode to a record, quit, relaunch; the title
-  should show it. Not done (no window).
-- **Mouse:** not designed for and not tested. Buttons are clickable by default.
-- **The real Quit button:** it calls `get_tree().quit()`. No test presses it, because it would end the
-  test.
-- **Audio:** the bus volume is checked by reading back `AudioServer.get_bus_volume_db(0)` under the
-  headless dummy driver. There is no sound yet to hear.
-- **The outside snapshot (Revision 6.9):** Claude compares `evidence/a10-run6/real-save-folder-before-build.txt`
-  with a snapshot after the gate. I took no snapshot. In-test listings: 91 files, unchanged in every
-  `test_front_door` and `test_save_game` run.
+  Run `source scripts/scratch-env.sh && godot --path godot --script res://tools/capture_run7.gd`. It
+  writes `evidence/a10-run7/captures/`:
+  - `01`–`16` PNGs, plus zoom crops of the arrows and the disk;
+  - steam captures: `15_steam_chilled_fire_f2/_f6`, `16_steam_chilled_shield_f2/_f6`;
+  - `captures.txt`.
 
-## Next run starts with
+  The script was not run, so it may need fixes, for example its timings. It saves nothing to user://.
+- **"Nothing hides an enemy for more than a fraction of a second":**
+  - by design, the opaque parts are gone or have moved off the body within about 0.2–0.25 s (steam
+    clouds billow out by 0.25 s and rise);
+  - fire tongues fade by 0.45 s;
+  - not measured in pixels.
+- **The first-import font errors on a fresh clone** (above).
+- **Font weight:** whether the `wght` axis actually renders differently at 500 and 600. P7 checks only
+  the resource values.
+- **My choices inside Revision 10:**
+  - the result **Banner** counts as a "heading" (600);
+  - the key hint under the disk reads "Space".
 
-```bash
-./scripts/run-all.sh   # expect 75 rows, "not as expected: 0", rows equal to evidence/a10-run6/summary.txt
-```
+  Rui can change either.
+- **`cost_effects` R7** is a new case of a measurement script, not a pass/fail check, and it is CPU only.
 
-## Addendum, 2026-12-17 (Claude): brief Revision 9
+## Addendum, 2026-12-17 (Claude, run-7 gate): captures
 
-`Tuning.ENC1_SCARECROW_EVERY` 6.0 → 5.0 after Rui's playtest, and `test_modes.gd`'s expected Encounter 1
-table to match (18 scarecrows; 13 spawns in the first 31 s). `./scripts/run-all.sh
-evidence/a10-rev9/summary.txt` → 75 rows, `not as expected: 0`; changed logs: `test_modes` and
-`test_encounter_bots` (new table, new bot numbers), `test_front_door` and `test_save_game` (the real
-folder's file count printed, 91 → 94, because Rui played the game; still unchanged within each run).
-The next run starts with `./scripts/run-all.sh` and expects rows equal to `evidence/a10-rev9/summary.txt`.
+`./scripts/import.sh` clean; `./scripts/run-all.sh evidence/a10-run7/summary-claude-rerun.txt` → 78 rows,
+identical to the session's summary; real user:// folder unchanged before the session and after the gate
+and captures (`evidence/a10-run7/real-save-folder-*.txt`). Claude ran
+`source scripts/scratch-env.sh && godot --path godot --script res://tools/capture_run7.gd` with a window
+(viewport images only) and looked at every image. Two bugs in the capture script itself, not the game,
+were fixed and the captures rerun: (1) `05_arrow_ice.png` showed no arrow, because the target had died
+during the lightning capture and the ice arrow was never fired; each arrow now gets a fresh target;
+(2) `12_disk_mid_rotation.png` was taken 4 frames into the 0.2 s turn, when it was already 84 % done;
+now 2 frames (still 97 % done at this window's frame rate, so the image shows the disk nearly settled).
+The three arrows, the hit effects, the steam, the fizzle, the disk, the pause menu and the card screen
+are in `evidence/a10-run7/captures/`; how they look in play is Rui's check.

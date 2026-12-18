@@ -19,6 +19,10 @@ signal attacking_gate(amount: float)
 signal hit_taken(position: Vector2)
 ## A10 run 2, presentation only (ElementHitSpawner): emitted after hit_taken on every hit.
 signal struck(position: Vector2, element: StringName, conducted: bool)
+## A10 run 7, presentation only (HitFxSpawner, Revision 10.3): a fire hit on a chilled enemy (the +15
+## reaction). Emitted inside hit() on the line where the reaction uses the chill up, before hit_taken and
+## struck, whose order and arguments are unchanged. Damage and statuses are already applied when it fires.
+signal reacted(position: Vector2)
 
 const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burnt out (also used for the chill)
 
@@ -132,6 +136,7 @@ func hit(damage: float, element: StringName) -> void:
 	hp -= dealt * physical_factor() + bonus
 	if reaction:
 		chill_time_left = 0.0     # O1: the reaction uses the ice up; and no element effect from this arrow
+		reacted.emit(global_position)     # A10 run 7: presentation only (steam)
 	else:
 		_apply_element(element)
 	hit_taken.emit(global_position)

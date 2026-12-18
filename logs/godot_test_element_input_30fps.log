@@ -1,10 +1,10 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 INFO "accessibility_name" in ClassDB.class_get_property_list("Control") = true (Godot 4.7.2-stable (official))
-PASS HUD/Element has accessibility_name "Current arrow element"
+PASS HUD/ElementDisk has accessibility_name "Arrow element: Fire" at the start of a run
 ---- start and cycle: no enemies, Space tapped three times ----
-PASS a run starts on fire, and the HUD label says so
-PASS Space cycles fire -> lightning -> ice -> fire, the HUD label follows each press (text and colour)
+PASS a run starts on fire, and the HUD element disk says so
+PASS Space cycles fire -> lightning -> ice -> fire, the HUD element disk follows each press (element, colour, name)
 ---- release-time element: scarecrow at (640, 200), archer x 640; Space 27 ticks after arrow 1, 6 ticks after arrow 2 ----
 INFO arrows: ["fire", "lightning", "ice"]
 PASS arrow 1 is fire and its sprite modulate is (1, 1, 1, 1), the look of today's arrow
@@ -19,5 +19,5 @@ PASS Space after resuming switches again (lightning)
 ---- after a loss: Space twice (ice), 12 scarecrows at the wall, Space after the loss, then R ----
 PASS (setup) the run is lost
 PASS Space after the run ended does not switch (still ice)
-PASS R restarts the run on fire, and the HUD label says so
+PASS R restarts the run on fire, and the HUD element disk says so
 RESULT test_element_input: 14 passed, 0 failed

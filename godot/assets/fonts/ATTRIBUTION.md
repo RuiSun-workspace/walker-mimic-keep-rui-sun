@@ -6,3 +6,7 @@
 
 Chosen by Rui on 2026-12-17 from a side-by-side sample (`evidence/a10-fonts/font-compare.png`, Fredoka vs
 Baloo 2). Rui's reason: *(to be written by Rui)*. The font is used unmodified.
+
+A10 run 7 uses it through two FontVariation resources written by hand, which set only the `wght` axis:
+`fredoka_body.tres` (500, the project's `gui/theme/custom_font`) and `fredoka_heading.tres` (600, the
+title, the screen headings and the result banner).

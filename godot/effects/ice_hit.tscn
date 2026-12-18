@@ -53,11 +53,12 @@ color_ramp = SubResource("GradientTexture1D_frost")
 [node name="IceHit" type="Node2D"]
 script = ExtResource("1_script")
 life = 0.6
+spikes = true
 
 [node name="Shards" type="GPUParticles2D" parent="."]
 material = SubResource("CanvasItemMaterial_add")
 emitting = false
-amount = 14
+amount = 16
 texture = ExtResource("2_dot")
 lifetime = 0.45
 one_shot = true

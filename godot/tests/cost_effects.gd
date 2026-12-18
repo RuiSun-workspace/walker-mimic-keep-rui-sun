@@ -6,6 +6,10 @@ extends SceneTree
 ##   A       - the same game with Effect A only, held at 3 live bursts (CHANGE-BRIEF §4 A3, §9: 66 particles).
 ##   B       - the same game with Effect B only, 10 sets at amount_ratio 1.0 (§9: 8 burning + 2 fading
 ##             tails = 10 x 26 = 260 allocated particles; held as 10 burning sets so the load is steady).
+##   R7      - A10 run 7: the same game with neither A6 effect, held at 3 live element hit effects (fire
+##             flames in World/HitFx, the ice and lightning effects in World/Effects), started by emitting
+##             the scarecrow's `struck` signal for fire, ice, lightning in turn (the spawners' only input).
+##             Added in run 7; the four cases above are unchanged.
 ## Every game case runs identical gameplay: spawning off, archer not processing (no arrows), the same
 ## 10 scarecrows ignited at frame 0 with burn_time_left held at 4.0 (the brief lets a test set it), so
 ## the only difference between off, A and B is the effect nodes.
@@ -25,6 +29,9 @@ const FRAMES_PER_RUN := 100        # 60 + 5 x 100 = 560 frames = 9.3 s < 10 s fo
 const SCARECROWS := 10
 const A_BURSTS := 3
 const START_Y := 80.0              # walks 45 px/s: y 500 after 9.3 s, short of the wall at 530
+const CASES := ["empty", "off", "A", "B", "R7"]
+const R7_LIVE := 3
+const R7_ELEMENTS: Array[StringName] = [&"fire", &"ice", &"lightning"]
 
 var results := {}                  # case -> Dictionary
 
@@ -38,7 +45,7 @@ func _run() -> void:
 		Engine.get_version_info()["string"], DisplayServer.get_name(),
 		RenderingServer.get_video_adapter_name(), Engine.physics_ticks_per_second])
 	print("warmup %d frames, %d runs x %d frames per case" % [WARMUP_FRAMES, RUNS, FRAMES_PER_RUN])
-	for c in ["empty", "off", "A", "B"]:
+	for c in CASES:
 		await _measure(c)
 	_report()
 	quit(0)
@@ -59,6 +66,7 @@ func _build(c: String) -> Dictionary:
 	ctx["root"] = game
 	ctx["game"] = game
 	ctx["effects"] = game.get_node("World/Effects")
+	ctx["hitfx"] = game.get_node("World/HitFx")
 	(game.get_node("World/Archer") as Node).process_mode = Node.PROCESS_MODE_DISABLED
 	for i in SCARECROWS:
 		var s := game.spawn_scarecrow(Vector2(100.0 + i * 120.0, START_Y))
@@ -82,6 +90,21 @@ func _tick(c: String, ctx: Dictionary) -> void:
 			var s: Scarecrow = ctx["scarecrows"][ctx["next_hit"] % SCARECROWS]
 			ctx["next_hit"] += 1
 			s.hit_taken.emit(s.global_position)
+	if c == "R7":
+		var live := _live_bursts(ctx) + _live_in(ctx["hitfx"])
+		if live < R7_LIVE:                          # top up one per frame, fire / ice / lightning in turn
+			var s: Scarecrow = ctx["scarecrows"][ctx["next_hit"] % SCARECROWS]
+			var e: StringName = R7_ELEMENTS[ctx["next_hit"] % R7_ELEMENTS.size()]
+			ctx["next_hit"] += 1
+			s.struck.emit(s.global_position, e, false)
+
+
+func _live_in(n: Node) -> int:
+	var k := 0
+	for b in n.get_children():
+		if not b.is_queued_for_deletion():
+			k += 1
+	return k
 
 
 func _live_bursts(ctx: Dictionary) -> int:
@@ -138,7 +161,7 @@ func _measure(c: String) -> void:
 			load_min = Vector2i(mini(load_min.x, ld.x), mini(load_min.y, ld.y))
 			load_max = Vector2i(maxi(load_max.x, ld.x), maxi(load_max.y, ld.y))
 			if ctx["effects"] != null:
-				var nb := _live_bursts(ctx)
+				var nb := _live_bursts(ctx) + (_live_in(ctx["hitfx"]) if c == "R7" else 0)
 				bursts_min = mini(bursts_min, nb)
 				bursts_max = maxi(bursts_max, nb)
 		run_means.append(_mean(run))
@@ -180,7 +203,7 @@ func _median(a: Array[float]) -> float:
 func _report() -> void:
 	print("")
 	print("case   frame us: mean      sd   median     min      max | run means sd | TIME_PROCESS ms mean | TIME_PHYSICS ms mean | particles alloc (min-max), emitting nodes | bursts live | scarecrows alive")
-	for c in ["empty", "off", "A", "B"]:
+	for c in CASES:
 		var r: Dictionary = results[c]
 		var f: Array[float] = r["frame_us"]
 		var b: Vector2i = r["bursts"]
@@ -188,9 +211,9 @@ func _report() -> void:
 			c, _mean(f), _sd(f), _median(f), f.min(), f.max(), _sd(r["run_means"]),
 			_mean(r["proc_ms"]), _mean(r["phys_ms"]),
 			r["load_min"].x, r["load_max"].x, r["load_min"].y, r["load_max"].y,
-			("%d-%d" % [b.x, b.y]) if c == "A" else "-",
+			("%d-%d" % [b.x, b.y]) if c == "A" or c == "R7" else "-",
 			(str(r["alive"]) + "/" + str(SCARECROWS)) if r["game"] else "-"])
-	for c in ["empty", "off", "A", "B"]:
+	for c in CASES:
 		var rm: Array[float] = results[c]["run_means"]
 		var parts: PackedStringArray = []
 		for v in rm:
@@ -198,7 +221,7 @@ func _report() -> void:
 		print("run means us %-6s %s" % [c, ", ".join(parts)])
 	print("")
 	# Pairs that should differ. "Same" = mean difference within 2 x the larger run-to-run sd.
-	for pair in [["empty", "off"], ["off", "A"], ["off", "B"], ["A", "B"]]:
+	for pair in [["empty", "off"], ["off", "A"], ["off", "B"], ["A", "B"], ["off", "R7"], ["A", "R7"]]:
 		var a: Dictionary = results[pair[0]]
 		var b: Dictionary = results[pair[1]]
 		var d := _mean(b["frame_us"]) - _mean(a["frame_us"])
@@ -206,7 +229,7 @@ func _report() -> void:
 		var verdict := "DIFFERENT" if absf(d) > noise else "SAME within noise: the script may be measuring itself"
 		print("compare %-5s -> %-5s frame mean diff %+8.1f us (noise 2 x run sd = %.1f us): %s" % [
 			pair[0], pair[1], d, noise, verdict])
-	for pair in [["empty", "off"], ["off", "A"], ["off", "B"]]:
+	for pair in [["empty", "off"], ["off", "A"], ["off", "B"], ["off", "R7"]]:
 		var pa: float = _mean(results[pair[0]]["proc_ms"])
 		var pb: float = _mean(results[pair[1]]["proc_ms"])
 		if is_equal_approx(pa, pb):

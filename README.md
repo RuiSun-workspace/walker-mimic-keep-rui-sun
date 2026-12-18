@@ -178,6 +178,35 @@ that the player's real folder is unchanged.
 control's accessibility name and every focus order is printed; the real save folder is unchanged) and
 `test_cards` (the card flow, the 0.5 s input guard, the stand-in effects, no cards in the encounters).
 
+## Presentation (Assignment 10 run 7)
+
+Revision 9.2 and Revision 10 of CHANGE-BRIEF.md. All of it is drawn in code (no new image files);
+nothing here changes a rule or a number.
+- **Element disk** (`game/element_disk.gd`, `HUD/ElementDisk`, top right): the three element icons on a
+  round disk, the current one at the top. It turns 120° per Space press (0.2 s), and it replaces the
+  run-1 "Arrow: FIRE" label. Its accessibility name is "Arrow element: Fire/Lightning/Ice".
+- **Arrows** (`game/arrow_look.gd`, the arrow's `Trail` and `Head` children):
+  - fire: a flickering flame ribbon and a flame head;
+  - lightning: a zigzag trail and a bolt head;
+  - ice: twin frost lines with flakes, and a crystal head.
+  The arrow sprite and its tint are unchanged.
+- **Bow string** (`game/string_tint.gd`, `Archer/StringTint`): tinted with the current element.
+- **Hit effects.** The Assignment 6 straw burst is unchanged.
+  - New, in `World/HitFx` (`effects/hit_fx.gd`, placed by `effects/hit_fx_spawner.gd`):
+    - fire flames on straw and the shield;
+    - a grey fizzle on iron and the slime;
+    - a steam burst when fire hits a chilled enemy (the +15 reaction; `Scarecrow.reacted`, presentation only).
+  - Redrawn in place, still in `World/Effects` (`effects/element_hit.gd`):
+    - ice: a flash and six ice spikes;
+    - lightning: a flickering bolt and a star flash;
+    - conducting lightning: bigger, with branches and arcs crawling round the enemy.
+- **Font:** Fredoka (SIL OFL 1.1, `godot/assets/fonts/`, Rui's choice; Rui's reason still to come).
+  - It is the project's default font (`gui/theme/custom_font` = `fredoka_body.tres`, weight 500).
+  - The title, the screen headings and the result banner use `fredoka_heading.tres` (weight 600).
+- **Tests:** `test_presentation` at 30, 60 and 144.
+- **Captures:** `godot/tools/capture_run7.gd` saves viewport images to `evidence/a10-run7/captures/`.
+  It must run with a window.
+
 ## Assets
 
 One downloaded texture set: Poly Haven's **Wood Planks** (1K PNG, CC0) in

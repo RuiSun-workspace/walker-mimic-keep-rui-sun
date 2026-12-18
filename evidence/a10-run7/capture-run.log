@@ -1,0 +1,29 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+Run-7 captures, 2026-12-17, Godot 4.7.2-stable (official), renderer=forward_plus
+01_title.png (frame 9) 
+02_enemy_card_encounter2.png (frame 15) 
+03_arrow_fire.png (frame 217) arrow at (640, 368) (shot seen true, element fire)
+04_arrow_lightning.png (frame 489) arrow at (640, 368) (shot seen true, element lightning)
+05_arrow_ice.png (frame 763) arrow at (640, 368) (shot seen true, element ice)
+06_hit_fire_f2.png (frame 893) scarecrow fire
+06_hit_fire_f6.png (frame 897) 
+07_hit_ice_f2.png (frame 942) scarecrow ice
+07_hit_ice_f6.png (frame 946) 
+08_hit_lightning_f2.png (frame 991) scarecrow lightning
+08_hit_lightning_f6.png (frame 995) 
+09_hit_conduct_iron_f2.png (frame 1039) iron lightning
+09_hit_conduct_iron_f6.png (frame 1043) 
+10_hit_fire_on_iron_f2.png (frame 1090) iron fire
+10_hit_fire_on_iron_f6.png (frame 1094) 
+15_steam_chilled_fire_f2.png (frame 1262) scarecrow after ice, fire
+15_steam_chilled_fire_f6.png (frame 1266) 
+16_steam_chilled_shield_f2.png (frame 1433) shield after ice, fire
+16_steam_chilled_shield_f6.png (frame 1437) 
+11_disk_fire.png (frame 1480) 
+11_disk_lightning.png (frame 1510) 
+11_disk_ice.png (frame 1540) 
+12_disk_mid_rotation.png (frame 1542) angle -6.221 target -6.283
+13_pause_menu.png (frame 1576) 
+14_card_screen.png (frame 1636) card_offer [&"mend", &"breather", &"thick_gate"]

@@ -2,7 +2,8 @@ class_name Arrow
 extends Node2D
 ## An arrow: flies straight, hits the first scarecrow within ARROW_HIT_RADIUS and calls
 ## hit(ARROW_DAMAGE, element). The element is set by the archer at release (A10, CHANGE-BRIEF.md §2.1).
-## A fire arrow looks exactly as before; lightning and ice tint the sprite (Tuning.ELEMENT_COLORS).
+## The sprite is untinted for fire; lightning and ice tint it (Tuning.ELEMENT_COLORS). A10 run 7: the
+## children Trail and Head (arrow_look.gd) draw each element's own trail and head; this script is unchanged.
 
 var velocity := Vector2.ZERO
 var element: StringName = &"fire"
