@@ -136,12 +136,8 @@ func _draw() -> void:
 ## One element icon, about 20 px tall at s = 1. Static so other drawn UI can reuse it.
 static func draw_icon(ci: CanvasItem, e: StringName, p: Vector2, s: float, alpha: float) -> void:
 	match e:
-		&"fire":
-			var outer := _drop(p + Vector2(0, 2) * s, 8.0 * s, 13.0 * s)
-			var inner := _drop(p + Vector2(0, 5) * s, 4.5 * s, 7.5 * s)
-			ci.draw_colored_polygon(outer, Color(1.0, 0.42, 0.1, alpha))
-			ci.draw_polyline(_closed(outer), Color(OUTLINE, alpha), 1.5, true)
-			ci.draw_colored_polygon(inner, Color(1.0, 0.86, 0.3, alpha))
+		&"fire":                            # Revision 11.2: the shared flame shape, not a teardrop
+			FlameShape.draw(ci, p + Vector2(0, 11) * s, 9.0 * s, 22.0 * s, alpha, 1.0, 0.0, 1.5)
 		&"lightning":
 			var pts := PackedVector2Array()
 			for v: Vector2 in [Vector2(2, -11), Vector2(-6, 1), Vector2(-0.5, 1), Vector2(-3, 11),
@@ -165,14 +161,6 @@ static func draw_icon(ci: CanvasItem, e: StringName, p: Vector2, s: float, alpha
 			ci.draw_circle(p, 2.5 * s, Color(1, 1, 1, alpha))
 
 
-## A teardrop pointing up: round bottom of radius w at `base`, tip h above it.
-static func _drop(base: Vector2, w: float, h: float) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	pts.append(base + Vector2(0, -h - w * 0.6))
-	for k in 13:
-		var t := PI * 0.0 + k * PI / 12.0     # right side round to the left side, through the bottom
-		pts.append(base + Vector2(cos(t), sin(t)) * w)
-	return pts
 
 
 static func _closed(pts: PackedVector2Array) -> PackedVector2Array:

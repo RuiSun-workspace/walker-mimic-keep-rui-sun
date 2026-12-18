@@ -24,8 +24,8 @@ PASS P5 the bow string's self_modulate follows the element, three different colo
 PASS P5 the string's modulate (the AnimationTree's side) is untouched (1, 1, 1, 1)
 ---- P6 what one hit adds under World/Effects and World/HitFx ----
 PASS P6 World/HitFx is a Node2D in group "hitfx", after World/Effects; SteeringDebug stays World's last child
-PASS P6 scarecrow hit by fire: 1 new A6 burst in Effects; HitFx: 1 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
-PASS P6 shield hit by fire: 1 new A6 burst in Effects; HitFx: 1 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 scarecrow hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
+PASS P6 shield hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
 PASS P6 iron hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 1 fizzle, 0 steam, at the enemy; signals hit_taken, struck
 PASS P6 slime hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 1 fizzle, 0 steam, at the enemy; signals hit_taken, struck
 PASS P6 scarecrow hit by ice: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 0 steam, at the enemy; signals hit_taken, struck
@@ -34,12 +34,12 @@ PASS P6 scarecrow (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fir
 PASS P6 shield (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 1 steam, at the enemy; signals reacted, hit_taken, struck
 PASS P6 iron (chilled) hit by fire: 1 new A6 burst in Effects; HitFx: 0 fire, 0 fizzle, 1 steam, at the enemy; signals reacted, hit_taken, struck
 ---- P6 every new effect frees itself; paused and after game over it freezes ----
-INFO 12 effects (3 in HitFx: fire, fizzle, steam; 9 in Effects: A6 bursts, ice, bolts) all freed after 0.812 s of process time
-PASS P6 fire, fizzle and steam (HitFx) and every Effects child all free themselves within 1.2 s
-PASS P6 120 paused frames: the fire effect is still there and its age did not move (0.0139 s)
+INFO 11 effects (2 in HitFx: fizzle, steam; 9 in Effects: A6 bursts, ice, bolts) all freed after 0.812 s of process time
+PASS P6 fizzle and steam (HitFx) and every Effects child all free themselves within 1.2 s
+PASS P6 120 paused frames: the fizzle effect is still there and its age did not move (0.0139 s)
 PASS P6 after the loss (World disabled) a new effect does not age (60 frames)
-PASS P6 after R the frozen effect runs out and World/HitFx is empty within 1.2 s (0.556 s)
-INFO particles allocated per effect: fire_hit.tscn 10 (cap 20), fizzle_hit.tscn 0 (cap 20), steam_hit.tscn 8 (cap 20), ice_hit.tscn 24 (cap 26), lightning_hit.tscn 36 (cap 36)
+PASS P6 after R the frozen effect runs out and World/HitFx is empty within 1.2 s (0.653 s)
+INFO particles allocated per effect: fizzle_hit.tscn 0 (cap 20), steam_hit.tscn 8 (cap 20), ice_hit.tscn 24 (cap 26), lightning_hit.tscn 36 (cap 36)
 PASS P6 no new hit effect allocates more particles than its cap
 ---- P7/P8 fonts and text fit: the title (front/app.tscn), the enemy card (Endless), Settings, a title-started Endless run (HUD, pause menu, card row) ----
 FIT ok   /root/App/Title/Root/GameTitle size 64: needs 321.0 px, has 800.0 px
@@ -92,5 +92,5 @@ FIT ok   /root/App/Main/HUD/Banner size 40: needs 432.0 px, has 800.0 px
 INFO 51 Labels and Buttons read
 PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, card row) uses Fredoka: weight 600 for [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"Banner"], 500 for the rest
 PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
-PASS P9 no new run-7 script (nor hud.gd) calls draw_string (7 files read)
+PASS P9 no new run-7 script (nor hud.gd) calls draw_string (9 files read)
 RESULT test_presentation: 30 passed, 0 failed

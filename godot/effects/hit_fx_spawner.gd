@@ -4,11 +4,11 @@ extends Node
 ## count World/Effects, see exactly what they saw before. Reads the parent enemy's signals only:
 ##   reacted (fire on a chilled enemy, the +15 reaction) -> STEAM; the struck(fire) that follows it in
 ##                                                         the same hit() adds nothing more
-##   struck(fire) on straw or a shield                   -> FIRE (flames)
+##   struck(fire) on straw or a shield                   -> nothing here (Revision 11.1: the A6 straw burst
+##                                                         and the burning look are the fire hit)
 ##   struck(fire) on iron or the slime                   -> FIZZLE (they never burn)
 ## Ice and lightning keep their run-2 effects in World/Effects (ElementHitSpawner).
 
-const FIRE_HIT := preload("res://effects/fire_hit.tscn")
 const FIZZLE_HIT := preload("res://effects/fizzle_hit.tscn")
 const STEAM_HIT := preload("res://effects/steam_hit.tscn")
 
@@ -32,7 +32,8 @@ func _on_struck(at: Vector2, element: StringName, _conducted: bool) -> void:
 	if _reaction_this_hit:              # reacted is emitted earlier in the same hit(): the steam is shown
 		_reaction_this_hit = false
 		return
-	_place(FIRE_HIT if (get_parent() as Scarecrow).raises_straw_chips() else FIZZLE_HIT, at)
+	if not (get_parent() as Scarecrow).raises_straw_chips():
+		_place(FIZZLE_HIT, at)
 
 
 func _place(scene: PackedScene, at: Vector2) -> void:

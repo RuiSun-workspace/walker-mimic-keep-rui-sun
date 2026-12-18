@@ -13,7 +13,7 @@ extends SceneTree
 const MAIN := preload("res://game/main.tscn")
 const APP := preload("res://front/app.tscn")
 const BURST := "res://effects/impact_burst.tscn"
-const FIRE := "res://effects/fire_hit.tscn"
+const FIRE := "res://effects/fire_hit.tscn"   # removed in run 7b (Revision 11.1); counted to prove 0
 const FIZZLE := "res://effects/fizzle_hit.tscn"
 const STEAM := "res://effects/steam_hit.tscn"
 const ICE := "res://effects/ice_hit.tscn"
@@ -23,9 +23,10 @@ const HEADINGS := [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"B
 const NAMES := {&"fire": "Fire", &"lightning": "Lightning", &"ice": "Ice"}
 const TURN_TIME := 0.2                 # s, the disk's turn (the run-7 plan, section 2)
 ## Most particles one hit may add (the plan's caps); the A6 burst is not counted.
-const PARTICLE_CAP := {FIRE: 20, FIZZLE: 20, STEAM: 20, ICE: 26, BOLT: 36}
+const PARTICLE_CAP := {FIZZLE: 20, STEAM: 20, ICE: 26, BOLT: 36}    # fire_hit.tscn removed (Revision 11.1)
 const NEW_SCRIPTS := ["res://game/element_disk.gd", "res://game/arrow_look.gd", "res://game/string_tint.gd",
-	"res://effects/hit_fx.gd", "res://effects/hit_fx_spawner.gd", "res://effects/element_hit.gd", "res://game/hud.gd"]
+	"res://effects/hit_fx.gd", "res://effects/hit_fx_spawner.gd", "res://effects/element_hit.gd", "res://game/hud.gd",
+	"res://game/flame_shape.gd", "res://game/status_view.gd"]
 
 var passed := 0
 var failed := 0
@@ -310,8 +311,8 @@ func _hit_fx() -> void:
 		and game.world.get_child(game.world.get_child_count() - 1).name == &"SteeringDebug")
 	# type, first element (or none), element, bursts, fire, fizzle, steam
 	var rows := [
-		[&"scarecrow", &"", &"fire", 1, 1, 0, 0],
-		[&"shield", &"", &"fire", 1, 1, 0, 0],
+		[&"scarecrow", &"", &"fire", 1, 0, 0, 0],    # Revision 11.1: no run-7 flames on straw or shields
+		[&"shield", &"", &"fire", 1, 0, 0, 0],
 		[&"iron", &"", &"fire", 1, 0, 1, 0],
 		[&"slime", &"", &"fire", 1, 0, 1, 0],
 		[&"scarecrow", &"", &"ice", 1, 0, 0, 0],
@@ -359,7 +360,7 @@ func _hit_fx_lifetimes() -> void:
 	var d := game.spawn_scarecrow(Vector2(640, 60), &"slime")
 	await physics_frame
 	c.hit(Tuning.ARROW_DAMAGE, &"ice")
-	a.hit(Tuning.ARROW_DAMAGE, &"fire")         # FIRE
+	a.hit(Tuning.ARROW_DAMAGE, &"fire")         # A6 burst only (Revision 11.1)
 	b.hit(Tuning.ARROW_DAMAGE, &"fire")         # FIZZLE
 	c.hit(Tuning.ARROW_DAMAGE, &"fire")         # STEAM
 	b.hit(Tuning.ARROW_DAMAGE, &"lightning")    # conducting bolt (Effects)
@@ -374,19 +375,19 @@ func _hit_fx_lifetimes() -> void:
 		t += game.get_process_delta_time()
 		cap -= 1
 	var gone := refs.filter(func(n) -> bool: return is_instance_valid(n)).is_empty()
-	print("INFO %d effects (%d in HitFx: fire, fizzle, steam; %d in Effects: A6 bursts, ice, bolts) all freed after %.3f s of process time" % [
+	print("INFO %d effects (%d in HitFx: fizzle, steam; %d in Effects: A6 bursts, ice, bolts) all freed after %.3f s of process time" % [
 		start, in_hitfx, start - in_hitfx, t])
-	_check("P6 fire, fizzle and steam (HitFx) and every Effects child all free themselves within 1.2 s",
-		in_hitfx == 3 and gone and t <= 1.2, "hitfx %d start %d t %.3f" % [in_hitfx, start, t])
+	_check("P6 fizzle and steam (HitFx) and every Effects child all free themselves within 1.2 s",
+		in_hitfx == 2 and gone and t <= 1.2, "hitfx %d start %d t %.3f" % [in_hitfx, start, t])
 	# paused
 	await _fresh(false)
-	var s := game.spawn_scarecrow(Vector2(640, 200))
-	await physics_frame
+	var s := game.spawn_scarecrow(Vector2(640, 200), &"iron")   # Revision 11.1: fire on straw adds no HitFx now,
+	await physics_frame                                           # so the fixture is a fizzle on iron
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")
 	await _frames(3)
 	var fx := _live(hitfx)
 	if fx.is_empty():
-		_check("P6 (setup) a fire effect exists", false)
+		_check("P6 (setup) a fizzle effect exists", false)
 		return
 	paused = true
 	await process_frame
@@ -394,7 +395,7 @@ func _hit_fx_lifetimes() -> void:
 	await _frames(120)
 	var age1: float = fx[0].age if is_instance_valid(fx[0]) else -1.0
 	paused = false
-	_check("P6 120 paused frames: the fire effect is still there and its age did not move (%.4f s)" % age0,
+	_check("P6 120 paused frames: the fizzle effect is still there and its age did not move (%.4f s)" % age0,
 		is_instance_valid(fx[0]) and age1 == age0, "age %f -> %f" % [age0, age1])
 	# game over: World disabled by main.gd at the loss
 	await _fresh(false)
@@ -411,6 +412,7 @@ func _hit_fx_lifetimes() -> void:
 	if game.state != Game.State.LOST or w == null:
 		_check("P6 (setup) the run is lost with an enemy left", false, "state %d" % game.state)
 		return
+	w.hit(Tuning.ARROW_DAMAGE, &"ice")          # Revision 11.1: ice then fire gives the steam effect in HitFx
 	w.hit(Tuning.ARROW_DAMAGE, &"fire")
 	await _frames(2)
 	var g := _live(hitfx)

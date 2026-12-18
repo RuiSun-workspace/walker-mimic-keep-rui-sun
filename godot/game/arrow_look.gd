@@ -1,5 +1,5 @@
 extends Node2D
-## A10 run 7 (Revision 9.2): how an arrow of each element looks in flight, drawn in code. Two instances
+## A10 run 7 (Revision 9.2; fire head and trail redrawn in run 7b, Revision 11.2): how an arrow of each element looks in flight, drawn in code. Two instances
 ## per arrow: "Trail" (before the Sprite, so it is drawn under the shaft) draws the trail and the glow;
 ## "Head" (after the Sprite) draws the element head over the tip. Presentation only: reads the parent
 ## arrow's element (once) and position; writes nothing but its own drawing. The arrow's Sprite and its
@@ -16,6 +16,8 @@ const OUTLINE := Color(0.07, 0.06, 0.12, 0.85)
 const ZIG := [0.0, 5.0, -4.0, 5.5, -5.0, 3.5, -2.0, 0.0]
 const ZIG_B := [0.0, -4.5, 5.0, -3.0, 5.5, -4.0, 2.5, 0.0]
 const FLICKER := [1.0, 0.82, 1.12, 0.9, 1.05, 0.78]
+const SWAY := [0.0, 0.35, -0.2, 0.25, -0.35, 0.1]
+const FIRE_TRAIL_MAX := 36.0               # px of the fire trail actually drawn (Revision 11.2)
 
 @export var part: Part = Part.TRAIL
 
@@ -53,15 +55,14 @@ func _draw() -> void:
 func _draw_trail(len_px: float) -> void:
 	match element:
 		&"fire":
+			# Revision 11.2: a short, faint trail (at most FIRE_TRAIL_MAX drawn) and a soft glow at the head
 			var f: float = FLICKER[(_frame >> 1) % FLICKER.size()]
-			# glow round the head
-			draw_circle(Vector2(0, -14), 13.0, Color(1.0, 0.45, 0.1, 0.22))
-			draw_circle(Vector2(0, -14), 8.0, Color(1.0, 0.7, 0.2, 0.3))
-			if len_px < 4.0:
+			draw_circle(Vector2(0, -18), 11.0, Color(1.0, 0.5, 0.12, 0.18))
+			var l := minf(len_px, FIRE_TRAIL_MAX)
+			if l < 4.0:
 				return
-			draw_colored_polygon(_ribbon(4.0, len_px * f, 7.0), Color(0.85, 0.15, 0.05, 0.55))
-			draw_colored_polygon(_ribbon(4.0, len_px * 0.8 * f, 5.0), Color(1.0, 0.5, 0.1, 0.85))
-			draw_colored_polygon(_ribbon(4.0, len_px * 0.45, 2.6), Color(1.0, 0.92, 0.45, 1.0))
+			draw_colored_polygon(_ribbon(6.0, l * f, 4.0), Color(1.0, 0.45, 0.1, 0.4))
+			draw_colored_polygon(_ribbon(6.0, l * 0.55 * f, 2.0), Color(1.0, 0.85, 0.4, 0.55))
 		&"lightning":
 			draw_circle(Vector2(0, -14), 12.0, Color(1.0, 0.95, 0.3, 0.25))
 			if len_px < 4.0:
@@ -92,11 +93,10 @@ func _draw_trail(len_px: float) -> void:
 func _draw_head() -> void:
 	match element:
 		&"fire":
-			var f: float = FLICKER[((_frame >> 1) + 3) % FLICKER.size()]
-			var outer := _drop(Vector2(0, -13), 6.0, 9.0 * f)
-			draw_colored_polygon(outer, Color(1.0, 0.4, 0.08, 1.0))
-			draw_polyline(_closed(outer), OUTLINE, 1.5, true)
-			draw_colored_polygon(_drop(Vector2(0, -12), 3.2, 5.0 * f), Color(1.0, 0.92, 0.45, 1.0))
+			# Revision 11.2: a flame (FlameShape), not a teardrop, flickering and swaying from fixed tables
+			var k := (_frame >> 1) + 3
+			FlameShape.draw(self, Vector2(0, -9), 6.5, 19.0, 1.0, FLICKER[k % FLICKER.size()],
+				SWAY[k % SWAY.size()], 1.3)
 		&"lightning":
 			var pts := PackedVector2Array([Vector2(1.5, -27), Vector2(-5, -17), Vector2(-0.5, -17),
 				Vector2(-3, -9), Vector2(5, -20), Vector2(0.5, -20), Vector2(3, -27)])
@@ -119,13 +119,6 @@ static func _diamond(c: Vector2, hw: float, hh: float) -> PackedVector2Array:
 	return PackedVector2Array([c + Vector2(0, -hh), c + Vector2(hw, 0), c + Vector2(0, hh), c + Vector2(-hw, 0)])
 
 
-## A teardrop pointing up: round bottom of radius w centred at `base`, tip h above it.
-static func _drop(base: Vector2, w: float, h: float) -> PackedVector2Array:
-	var pts := PackedVector2Array([base + Vector2(0, -w - h)])
-	for k in 13:
-		var t := k * PI / 12.0
-		pts.append(base + Vector2(cos(t), sin(t)) * w)
-	return pts
 
 
 static func _closed(pts: PackedVector2Array) -> PackedVector2Array:

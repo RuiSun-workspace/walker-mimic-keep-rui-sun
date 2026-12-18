@@ -1,0 +1,21 @@
+Run-7b captures, 2026-12-18, Godot 4.7.2-stable (official), renderer=forward_plus
+01_arrow_fire.png (frame 200) arrow at (640, 368) (shot seen true, element fire)
+02_arrow_lightning.png (frame 474) arrow at (640, 368) (shot seen true, element lightning)
+03_arrow_ice.png (frame 746) arrow at (640, 368) (shot seen true, element ice)
+04_hit_fire_straw_f2.png (frame 876) scarecrow fire
+04_hit_fire_straw_f6.png (frame 880) 
+05_hit_ice_f2.png (frame 925) scarecrow ice
+05_hit_ice_f6.png (frame 929) 
+06_hit_lightning_f2.png (frame 975) scarecrow lightning
+06_hit_lightning_f6.png (frame 979) 
+07_hit_conduct_iron_f2.png (frame 1025) iron lightning
+07_hit_conduct_iron_f6.png (frame 1029) 
+08_hit_conduct_slime_f2.png (frame 1075) slime lightning
+08_hit_conduct_slime_f6.png (frame 1079) 
+09_status_chill_chill_frozen.png (frame 1217) scarecrow chilled, iron chilled, slime frozen (full)
+10_status_part_run.png (frame 1431) after 100 ticks: chill 0.92 s left, freeze 0.92 s left
+11_status_immune.png (frame 1616) slime freeze-immune 1.75 s left
+12_disk_fire.png (frame 1659) 
+12_disk_lightning.png (frame 1689) 
+12_disk_ice.png (frame 1719) 
+13_disk_mid_rotation.png (frame 1721) angle -6.109 target -6.283

@@ -614,3 +614,29 @@ and in play and can change any of them.
    the run may drop that text by up to 2 px and must report each change.
 6. New hit effects that the Assignment 6 tests must not count go in a new `World/HitFx`; ice and
    lightning effects stay in `World/Effects`, where their tests read them.
+
+### Revision 11 — 2026-12-18, after Rui played run 7 (`b0e1c9e`)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md` (2026-12-18 rows). Presentation only; no rule,
+number, signal or save field changes. Done in this interactive Claude Code session ("run 7b"), not a
+`claude -p` run, because each change needs a look at a window capture before the next.
+
+1. **Fire hit on straw and shields goes back to the pre-run-7 look.** No run-7 flame tongues or flash
+   ring: a fire hit shows the Assignment 6 straw burst plus the existing burning tint and embers. The
+   grey fizzle (fire on iron or the slime) and the steam (the +15 reaction) stay. `fire_hit.tscn` and
+   `HitFx.Kind.FIRE` are removed; `test_presentation` P6 now expects 0 fire effects in `World/HitFx`
+   (a changed spec, not a loosened check; the earlier expectation is in the run-7 logs).
+2. **Fire arrow head and the disk's fire icon become a flame (火苗) shape**, not a teardrop: a round base,
+   a tall centre tongue and two shorter side tongues, with a yellow core, flickering from a fixed
+   table. One shared shape (`game/flame_shape.gd`). The fire arrow keeps a short, fainter trail (drawn
+   at most 36 px; `trail_length()` and its 0-88 px range are unchanged).
+3. **Ice and lightning arrows are unchanged** (Rui: "冰和电的标记都没问题").
+4. **Ice hit, chill display and frozen display are redrawn** (Rui picked all three): no dark outlines,
+   no big white disc; frost shards and sparkles for the hit; frost crust on the enemy and small
+   snowflakes instead of the ring for chill (the crust shrinks as the chill runs out); a faceted ice
+   chunk that melts down from the top for frozen; a few pale sparkles instead of the dashed ring for
+   freeze immunity. `StatusView.display_state()` is unchanged, so its tests read the same values.
+5. **Lightning hit becomes current jumping over the enemy** (Rui's choice "电流在敌人身上跳"): no bolt
+   from above; a small flash at the hit and thin jagged arcs that jump across the body, re-shaped from
+   fixed tables every few frames. A conducting hit (iron, slime) has more, brighter arcs that last
+   longer and the spark ring, so it still reads as different. Scene files, `bolt` and `conducted` stay.
