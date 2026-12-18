@@ -1,0 +1,14 @@
+Your previous build turn was stopped by Rui (Rui wanted to play the game) while your
+opening ./scripts/run-all.sh was still running; you had not edited anything. The
+tracked logs were restored to the last commit and the partial
+evidence/a10-run8/baseline-summary.txt was removed. Nothing else changed except
+CHANGE-BRIEF.md, which now has Revision 14 item 7: read it first. It corrects
+Overload: a standing shield caught in the burst is blown off at once (the shield
+falls; that burst does 0 to the body), and iron takes 50 % of the burst instead of
+the 0.2 physical factor; slime and straw take it in full. Melt is unchanged.
+
+Then do the approved task exactly as in my previous message (prompts/a10/prompt-8-approve.txt),
+with item 7 applied and tested (a shield in the burst falls and its body HP is
+unchanged; iron loses exactly 50 % of the burst at each level). Start again with
+./scripts/run-all.sh and edit nothing until it has finished. Same rules, same
+report, same HANDOFF.md. Do not open a Godot window. Do not commit.
