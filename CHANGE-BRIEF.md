@@ -750,3 +750,13 @@ it was not built. The two encounters (the instructor's two situations) are unaff
    plain lightning hit). The burst is reaction damage, so it follows O2 (a standing shield blocks it,
    iron's armour scales it) and Melt's rule for the reaction applies unchanged otherwise. The pool is now
    15 cards plus Storm.
+6. *Claude's answers to the re-plan's eight questions (Rui asked for a first build to play, "你先做出来，
+   玩完了再调吧"; Rui may overrule any of these after playing):* Multishot Lv 1 = two parallel arrows 12 px
+   apart, Lv 2 = 0° and ±8°, Lv 3 = 0°, ±8°, ±16°. Homing turns at most 270°/s; every arrow of a volley homes
+   on the locked target; if that target dies first, the arrow homes on the live enemy nearest to it.
+   High Voltage's shock hits straw scarecrows and shield scarecrows whose shield has fallen; a standing
+   shield blocks it (O2); the shock scales with the level like conduction (5, 7.5, 10); a shocked scarecrow
+   starts a chain like a conducting hit. Wildfire counts a fallen-shield scarecrow as straw and skips
+   chilled scarecrows. Storm does not trigger Chain Lightning, shows a pale screen flash, and its 6 s timer
+   starts when the card is taken. Each conducting hit of a piercing arrow starts its own chain. The
+   Repairer stands on the wall walk at about x 700.

@@ -1,0 +1,35 @@
+Approved, with additions. Read CHANGE-BRIEF.md Revision 14 items 5 and 6 first
+(written after your re-plan): item 5 adds two reaction cards, item 6 answers your
+eight questions. Build your revised plan plus these:
+
+- Melt (Lv 1/2/3): the existing ice-then-fire reaction deals +25/+35/+45 instead
+  of +15 (a RunMods getter that returns Tuning's constant at level 0; O2 still
+  applies: a standing shield blocks it, iron's armour scales it).
+- Overload (Lv 1/2/3): with the card only, a lightning arrow hit on an enemy whose
+  body is burning or whose shield is burning bursts: 20/30/40 reaction damage to
+  every live enemy within 60/80/100 px of the struck one (centre to centre,
+  inclusive, the struck one included), through each target's public method so O2
+  applies per target; a burning body stops burning, a burning shield keeps
+  burning. Without the card, today's rule. Display: a small orange burst drawn in
+  World/HitFx (presentation only). Icons: Melt = a snowflake and a flame, Overload
+  = a bolt and a flame. Test both at every level, the radius edge, O2 per target,
+  and "no card = no burst".
+- The pool is 15 cards plus Storm; P8 fit-checks the longest real text.
+
+Rules for this run:
+- Start with ./scripts/run-all.sh and edit nothing until it finishes.
+- Start Godot only through ./scripts/run-all.sh, ./scripts/run-one.sh and
+  ./scripts/import.sh (CLAUDE.md); never run-test.sh or godot directly.
+- Never delete or weaken an earlier assertion. A run-6 stand-in check that
+  Revision 14 replaces is rewritten to the new spec and named as such in HANDOFF.
+- Logs are tracked: compare with `git diff --stat -- logs/` and explain every
+  changed line.
+- Run the cost script and paste its numbers.
+
+Implement only this task. Run ./scripts/run-all.sh evidence/a10-run8/summary.txt and
+paste its full output, plus the real output of each new or changed suite at its
+rates. A run is clean only if every test exits 0 and its log has no "SCRIPT
+ERROR", "SHADER ERROR" or "Failed loading resource" lines; list any other
+"ERROR:" line and say what it means. Then write HANDOFF.md as before (files,
+exact commands and real results, what the next run may rely on, what is
+unverified). Do not open a Godot window. Do not commit.
