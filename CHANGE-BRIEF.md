@@ -702,3 +702,40 @@ the rules not named in those options (marked *Claude*) are proposals the run-8 p
    cards, and is open from the start (no unlock). Their spawn tables are the run-8 plan's proposal for Rui.
    They save a cleared flag and best gate HP in the save's existing level slots; the title enables their
    buttons and shows their records; each shows the enemy fact card for its two enemy types first.
+
+### Revision 14 — 2026-12-18, a larger pool of cards with levels; Endless is the main mode
+
+Rui's words (two messages during the run-8 plan session) are in `prompts/a10/rui-playtest-notes.md`. Claude
+turned them into the pool below; Rui approved it as shown ("按这个做") and chose "先做卡牌，教学关有时间再做".
+This replaces Revision 13 §2 (the nine-card pool). Revision 13 §1 (thresholds) stands. Revision 13 §3
+(teaching levels) is **deferred**: done only if time is left before submission; otherwise the README says
+it was not built. The two encounters (the instructor's two situations) are unaffected.
+
+1. **Endless is the game's main mode** (Rui: "我认为这个游戏的主模式就应该是这个无尽模式"). Cards stay Endless-only.
+2. **Cards have levels.** Taking a card you already hold raises it one level, up to its maximum. An offer
+   draws three cards at random (the card RNG, separate from the spawn RNG) from the cards not yet at their
+   maximum and whose requirement is met; fewer when fewer are left; none when none are left. The card shows
+   its next level ("Lv 2") and what that level does.
+3. **The pool (numbers are the first build's; Rui tunes them after playing):**
+   | Card | Lv 1 | Lv 2 | Lv 3 |
+   |---|---|---|---|
+   | Pierce (穿透) | passes through 1 enemy | 2 | 3 |
+   | Multishot (多重) | 2 arrows | 3 in a fan | 5 in a fan |
+   | Homing (追踪) | arrows turn towards their target (one level only) | — | — |
+   | Quick Shot (快射) | 0.52 s between arrows | 0.45 s | 0.38 s |
+   | Sharp Arrows (利箭) | physical 12 | 14 | 16 |
+   | Blaze (烈火) | burning 5 s | 6 s | 7 s |
+   | Wildfire (野火) | a burning straw scarecrow sets other straw scarecrows within 50 px alight, checked every 1 s | 70 px | 90 px |
+   | Frost (寒霜) | chill and freeze 3.5 s | 4 s | 4.5 s |
+   | High Voltage (高压) | lightning also shocks scarecrows (+5, the "电击伤害" Rui asked for) | conduction +50 % | conduction +100 % |
+   | Chain Lightning (连锁闪电) | the conduction jumps once, 120 px | twice, 160 px | three times, 200 px |
+   | Storm (雷暴) | offered only after High Voltage Lv 3 and Chain Lightning Lv 3: every 6 s a discharge strikes every enemy on screen for its conduction (scarecrows: the shock) — the "满屏放电" (one level) | — | — |
+   | Repairer (修理工) | a little worker on the wall repairs the gate 1 HP/s, capped at 100 | 1.5 HP/s | 2 HP/s |
+   | Thick Gate (厚门) | the gate takes 15 % less damage | 25 % | 35 % |
+   Mend and Mend II are dropped (Rui: replace them with a summoned helper that keeps repairing the wall).
+   Chain Lightning no longer needs High Voltage (Rui: "可以做成平行的"); with High Voltage Lv 1 it may also
+   jump to scarecrows. Every card has a drawn icon.
+4. *Claude's working answers to the plan session's questions (Rui may overrule):* chain range is measured
+   from the struck enemy's centre, inclusive, on-screen enemies only; a lethal hit still chains; the
+   burning, chill and freeze displays divide by the run's current duration (identical without cards);
+   the title keeps its current focus; the HUD shows "kills until the next card" in Endless (§2.7).
