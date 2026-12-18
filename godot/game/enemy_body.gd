@@ -6,7 +6,11 @@ extends Node2D
 ##   iron    - a squat, boxy dark-steel figure with rivets and red eyes (the straw Sprite is hidden)
 ##   slime   - a low, wide, translucent teal-blue blob that squashes (the straw Sprite is hidden)
 ##   shield  - a round plank shield with an iron rim held over the straw scarecrow's body; drawn only
-##             while the parent's is_shield_standing(), so a fallen shield leaves an ordinary scarecrow
+##             while the parent's is_shield_standing(), so a fallen shield leaves an ordinary scarecrow.
+##             Revision 12: only the SHIELD shows its burning. The planks char from the rim inward as the
+##             accumulated burning grows (1 - shield_burn_left / SHIELD_BURN_TO_BREAK), with a glowing
+##             front and cracks and small flames on the rim while it burns; after ice the char stays, the
+##             glow and flames go out and a wisp of smoke rises for 1 s. The straw body is never tinted.
 ## The pose follows the sibling Sprite's `frame` (0..3), which Scarecrow/AnimationPlayer keeps writing
 ## from the A7 walk/hold clips: this node only reads it. It writes nothing but its own drawing.
 ## Coordinates are the 64x80 walk cell's, centred like the Sprite (cell (32, 40) is local (0, 0)).
@@ -24,6 +28,18 @@ const WHITE := Color("f7f3e8")
 const PLANK := Color("9c6b3c")
 const PLANK_DARK := Color("6e4626")
 const RIM := Color("5b6168")
+const CHAR := Color("2a1b12")
+const CHAR_EDGE := Color("4a3324")
+const EMBER := Color(1.0, 0.45, 0.1)
+const EMBER_HOT := Color(1.0, 0.82, 0.35)
+const SMOKE := Color(0.82, 0.82, 0.8)
+const SHIELD_R := 15.0
+const CHAR_SEGS := 28
+## Rim flames: angle (deg, 0 = right, -90 = top) and a size factor.
+const RIM_FLAMES := [Vector2(-160, 0.8), Vector2(-118, 1.0), Vector2(-62, 0.95), Vector2(-20, 0.75)]
+## Cracks in the char: start angle (deg), start radius fraction, end offset (shield px).
+const CRACKS := [Vector3(-135, 0.9, 0), Vector3(-40, 0.85, 1), Vector3(70, 0.95, 2), Vector3(160, 0.9, 3)]
+const QUENCH_TIME := 1.0
 
 ## Iron, per frame: [body dy, stepping leg (-1 right lifted, 1 left lifted, 0 none)].
 const IRON_POSES := [[0, 0], [-2, 1], [0, 0], [-2, -1]]
@@ -34,14 +50,20 @@ const SHIELD_DY := [0, -3, 1, -3]
 
 var _enemy: Scarecrow
 var _sprite: Sprite2D
+var _t := 0.0
+var _quench_left := 0.0
 
 
 func _ready() -> void:
 	_enemy = get_parent() as Scarecrow
 	_sprite = get_node_or_null("../Sprite") as Sprite2D
+	if _enemy != null and _enemy.has_signal(&"shield_extinguished"):
+		_enemy.connect(&"shield_extinguished", func() -> void: _quench_left = QUENCH_TIME)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_t += delta
+	_quench_left = maxf(_quench_left - delta, 0.0)
 	queue_redraw()
 
 
@@ -128,3 +150,80 @@ func _draw_shield(f: int) -> void:
 		draw_line(at + Vector2(-w, y), at + Vector2(w, y), RIM, 2.0)
 	_disc(at, 4, RIM)                                              # boss
 	draw_rect(Rect2(at - Vector2(1, 1), Vector2(2, 2)), Color("c9ced3"), true)
+	var burnt := _shield_burnt()
+	var burning := _enemy != null and _enemy.is_shield_burning()
+	if burnt > 0.0:
+		_draw_char(at, burnt, burning)
+	if burning:
+		_draw_rim_flames(at, burnt)
+	if _quench_left > 0.0:
+		_draw_quench_smoke(at)
+
+
+## 0 = fresh planks, 1 = burnt through (read from the parent; never written here).
+func _shield_burnt() -> float:
+	if _enemy == null or not ("shield_burn_left" in _enemy):
+		return 0.0
+	return clampf(1.0 - float(_enemy.get("shield_burn_left")) / Tuning.SHIELD_BURN_TO_BREAK, 0.0, 1.0)
+
+
+static func _hash(i: float) -> float:
+	return fposmod(sin(i * 12.9898 + 78.233) * 43758.5453, 1.0)
+
+
+## Inner edge of the char at angle a: ragged, the same shape every frame.
+func _char_radius(a: float, burnt: float) -> float:
+	var n := 0.55 * sin(3.0 * a + 0.7) + 0.3 * sin(7.0 * a + 2.1) + 0.15 * sin(11.0 * a)
+	var depth := burnt * (1.0 + 0.35 * n)
+	return clampf(SHIELD_R * (1.0 - depth), 0.0, SHIELD_R)
+
+
+func _draw_char(at: Vector2, burnt: float, burning: bool) -> void:
+	var inner := PackedVector2Array()
+	for k in CHAR_SEGS + 1:
+		var a := TAU * k / CHAR_SEGS
+		inner.append(at + Vector2(cos(a), sin(a)) * _char_radius(a, burnt))
+	for k in CHAR_SEGS:
+		var a0 := TAU * k / CHAR_SEGS
+		var a1 := TAU * (k + 1) / CHAR_SEGS
+		var quad := PackedVector2Array([at + Vector2(cos(a0), sin(a0)) * SHIELD_R,
+			at + Vector2(cos(a1), sin(a1)) * SHIELD_R, inner[k + 1], inner[k]])
+		draw_colored_polygon(quad, CHAR)
+	var pulse := 0.65 + 0.35 * sin(_t * 9.0)
+	for cv in CRACKS:                                              # cracks across the charred planks
+		var c: Vector3 = cv
+		var a := deg_to_rad(c.x)
+		var r0 := SHIELD_R * c.y
+		var r1 := _char_radius(a, burnt) + 1.5
+		if r1 >= r0:
+			continue
+		var mid: Vector2 = at + Vector2(cos(a), sin(a)) * (r0 + r1) * 0.5 + Vector2(-sin(a), cos(a)) * (_hash(c.z) - 0.5) * 4.0
+		var col := Color(EMBER, 0.9 * pulse) if burning else CHAR_EDGE
+		draw_polyline(PackedVector2Array([at + Vector2(cos(a), sin(a)) * r0, mid,
+			at + Vector2(cos(a), sin(a)) * r1]), col, 1.0)
+	if burnt < 0.999:                                              # the front between char and wood
+		if burning:
+			draw_polyline(inner, Color(EMBER, 0.75 * pulse), 2.0)
+			draw_polyline(inner, Color(EMBER_HOT, 0.8 * pulse), 1.0)
+		else:
+			draw_polyline(inner, CHAR_EDGE, 1.0)
+
+
+func _draw_rim_flames(at: Vector2, burnt: float) -> void:
+	var step := int(_t * 12.0)
+	for i in RIM_FLAMES.size():
+		var f: Vector2 = RIM_FLAMES[i]
+		var a := deg_to_rad(f.x)
+		var base := at + Vector2(cos(a), sin(a)) * (SHIELD_R + 1.0)
+		var flick := 0.85 + 0.3 * _hash(float(step * 7 + i))
+		var sway := (_hash(float(step * 13 + i * 3)) - 0.5) * 0.8
+		var h := (7.0 + 7.0 * burnt) * f.y
+		FlameShape.draw(self, base, h * 0.38, h, 0.95, flick, sway, 1.0)
+
+
+func _draw_quench_smoke(at: Vector2) -> void:
+	var k := 1.0 - _quench_left / QUENCH_TIME                      # 0 -> 1 over the wisp's life
+	for i in 3:
+		var rise := k * 22.0 + i * 6.0
+		var p := at + Vector2(sin(k * 5.0 + i * 2.0) * 4.0 + (i - 1) * 5.0, -SHIELD_R - rise)
+		draw_circle(p, 3.0 + k * 4.0 + i, Color(SMOKE, 0.45 * (1.0 - k)))

@@ -73,5 +73,5 @@ PASS E2 seed 5: wrong loss 100.00 >= 30
 TOTAL E2 over seeds [1, 2, 3, 4, 5]: right 37.50, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 323.58, naive 500.00
 PASS E1 seed 1 right policy twice gives the same run (loss 0.0000/0.0000, kills 30/30, end 90.0167/90.0167 s)
 PASS E2 seed 1 right policy twice gives the same run (loss 7.0000/7.0000, kills 15/15, end 90.0167/90.0167 s)
-INFO wall clock 57.1 s
+INFO wall clock 59.4 s
 RESULT test_encounter_bots: 22 passed, 0 failed

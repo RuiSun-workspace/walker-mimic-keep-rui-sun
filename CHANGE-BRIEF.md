@@ -640,3 +640,34 @@ number, signal or save field changes. Done in this interactive Claude Code sessi
    from above; a small flash at the hit and thin jagged arcs that jump across the body, re-shaped from
    fixed tables every few frames. A conducting hit (iron, slime) has more, brighter arcs that last
    longer and the spark ring, so it still reads as different. Scene files, `bolt` and `conducted` stay.
+
+### Revision 12 — 2026-12-18, after Rui accepted run 7b (`eca215e`)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md` (2026-12-18 rows): "可以，继续 Run 8", then before run
+8 started: "先不要做任务八，先把盾牌燃烧的特效做一下吧，要跟普通的燃烧有区别，我希望是盾牌的部分燃烧，同时我还想改一下游戏的基础画面，
+城墙和宝箱在2d平面的呈现太蠢了". Rui's answers to Claude's three questions: shield "盾面烧焦 + 边缘火苗"; wall and
+gate "Blender 建模再渲染成图"; Mimi "城墙后的院子里". Presentation only; no rule, number, signal, timer or save
+field changes. Done interactively in this Claude Code session (each step needed a look at a render or a
+window capture). Run 8 (cards, teaching levels) and run 9 (export) move back by one step.
+
+1. **Only the wooden shield shows its burning.** The planks char from the rim inward as the accumulated
+   burning grows (`1 - shield_burn_left / SHIELD_BURN_TO_BREAK`, read, never written), with a glowing
+   front and glowing cracks and small flames (the shared `FlameShape`) on the upper rim while it burns.
+   After ice the char stays (the progress is kept, Revision 2.5), the glow and the flames go out, and a
+   wisp of smoke rises for 1 s. The straw body is never tinted while the shield stands. The shield's
+   particle set (`ShieldEmbers`, the A6 burning-embers scene) keeps its smoke at full rate and its embers
+   at 35 %, so the straw-style sparks no longer carry the look. `ShieldEmbers.is_emitting()` and every
+   check on it are unchanged. Drawn in `game/enemy_body.gd`; damping in `effects/shield_embers_driver.gd`.
+2. **The castle wall, the gate and Mimi are modelled and rendered in Blender 5.1.2** by
+   `tools/blender/build_keep_art.py` (headless, re-runnable, everything built from code; the scene is also
+   saved as `blender/keep_art.blend`). Camera: orthographic, from the courtyard side, 50° down, 60 px = 1 m;
+   the walkway lands on game y 578-607 under the archer (y 572), the merlon tops near y 545, the inner
+   face's ground line on y 700. Freestyle draws the game's dark outline (2b2b2b). Outputs in
+   `godot/assets/sprites/keep/`: the wall strip (1280 x 200, placed at y 520), two damaged-gate crops laid
+   exactly over it (shown below 66 % and below 33 % gate HP), and Mimi open / blinking.
+3. **Mimi sits in the courtyard right behind the gate**, only the top showing above the bottom edge
+   (centre 640, 710); it blinks every 2.5-4.5 s and trembles while the gate is below 33 %. `game/keep_view.gd`
+   reads `gate_hp` and writes only its own sprites; `game/background.gd` now draws the meadow only.
+4. **What this does and does not settle for the course.** These are new Blender assets made for Mimic
+   Keep in Assignment 10, not Assignment 3's (those stay in `walker-lamplight-rui-sun`, §2.7); the README
+   will say both. No 3D collision interaction is added; the Assignment 5 shield room stays the 3D scene.

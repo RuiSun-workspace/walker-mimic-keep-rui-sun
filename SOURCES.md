@@ -62,6 +62,12 @@ repository:
 | `godot/assets/textures/shield_scorch_mask.png` | `godot/tools/make_scorch_mask.gd` (seeded FastNoiseLite FBM plus an edge ramp; 512×512 grayscale data) |
 | meadow, wall and gate | drawn at runtime by `godot/game/background.gd` |
 
+## Blender renders (Assignment 10, CHANGE-BRIEF.md Revision 12)
+
+| Files | Made by | Notes |
+|---|---|---|
+| `godot/assets/sprites/keep/keep_wall.png`, `keep_gate_1.png`, `keep_gate_2.png`, `mimi_keep_0.png`, `mimi_keep_1.png` | `tools/blender/build_keep_art.py`, run headless in Blender 5.1.2 (portable, `F:/7270/blender-5.1.2-windows-x64`), Cycles CPU, Freestyle outline | Every mesh, material and light is built by the script from boxes, prisms, spheres and cones; nothing downloaded, traced or model-generated. Re-running the script rewrites the PNGs; the scene is saved as `blender/keep_art.blend`. Rui chose Blender and the courtyard place for Mimi; Claude Code wrote the script and checked the renders. |
+
 ## Engine and fonts
 
 - Godot Engine 4.7.2, MIT licence. The HUD uses Godot's built-in default font.

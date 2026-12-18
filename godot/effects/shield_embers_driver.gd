@@ -6,6 +6,8 @@ extends Node2D
 ## falls. Reads the enemy only; writes only its own emitters (never `amount`). The body's Burning keeps
 ## the Assignment 6 BurningEmbers and its driver, untouched.
 
+const EMBER_RATIO := 0.35
+
 var _enemy: Scarecrow
 var _emitters: Array[GPUParticles2D] = []
 
@@ -30,4 +32,6 @@ func _apply() -> void:
 	for e in _emitters:
 		if e.emitting != on:
 			e.emitting = on
-		e.amount_ratio = 1.0 if on else 0.0
+		# Revision 12: the shield's own look (enemy_body.gd char and rim flames) carries the burning, so
+		# the straw-style embers run at a third of their rate here; the smoke stays full.
+		e.amount_ratio = (EMBER_RATIO if e == _emitters[0] else 1.0) if on else 0.0

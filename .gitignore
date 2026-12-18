@@ -11,3 +11,6 @@ teach/*/.godot/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Blender backups
+*.blend1
