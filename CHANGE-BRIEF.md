@@ -739,3 +739,14 @@ it was not built. The two encounters (the instructor's two situations) are unaff
    from the struck enemy's centre, inclusive, on-screen enemies only; a lethal hit still chains; the
    burning, chill and freeze displays divide by the run's current duration (identical without cards);
    the title keeps its current focus; the HUD shows "kills until the next card" in Endless (§2.7).
+5. **Two reaction cards (Rui, same day, during the re-plan: add the lightning-fire and ice-fire
+   reactions to the cards; "强化数值给的是有一点保守了 ... 你先做出来，玩完了再调吧").** The numbers in item 3
+   stay for the first build; Rui tunes them, with the Endless late-game spawn strength, after playing.
+   | Card | Lv 1 | Lv 2 | Lv 3 |
+   |---|---|---|---|
+   | Melt (融化, ice then fire) | the existing reaction deals +25 instead of +15 | +35 | +45 |
+   | Overload (超载, lightning on fire) | a lightning hit on a burning enemy (body burning, or its shield burning) bursts: 20 to every enemy within 60 px, the struck one included; a burning body stops burning, a burning shield keeps burning | 30, 80 px | 40, 100 px |
+   *Claude:* Overload exists only with the card (no card = today's rules, lightning on a burning enemy is a
+   plain lightning hit). The burst is reaction damage, so it follows O2 (a standing shield blocks it,
+   iron's armour scales it) and Melt's rule for the reaction applies unchanged otherwise. The pool is now
+   15 cards plus Storm.

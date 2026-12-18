@@ -1,0 +1,26 @@
+Not approved yet: the task changed while you were planning. Read CHANGE-BRIEF.md
+"Revision 14 — 2026-12-18" first; it replaces Revision 13's nine-card pool, keeps
+Revision 13's thresholds, and DEFERS the teaching levels (drop §5 and every level
+test from the plan). It also answers your six questions in its item 4.
+
+Still read-only: do not edit. Give a revised plan for run 8 = Revision 14 only:
+1. Card levels: the data shape in tuning.gd (one table, the numbers per level), how
+   Game keeps each card's level, take_card() raising a level, the draw from cards
+   below their maximum whose requirement is met (Storm), separate seeded card RNG,
+   and that a run without cards is bit-for-bit today's game.
+2. Each card's effect on its rule, where it lives, and its display. In particular:
+   Pierce (which enemies an arrow may still hit after the first, never the same
+   one twice), Multishot (fan angles, each arrow full damage and element), Homing
+   (turn rate; what happens if the target dies), Wildfire (the spread check, straw
+   only, shields standing never catch from it), High Voltage Lv 1 shock on
+   scarecrows, Chain Lightning jumps (count, range, never the same enemy twice in
+   one chain), Storm (every 6 s, on-screen enemies, what it deals, its effect),
+   Repairer (a small worker drawn on the wall near the gate, the repair per
+   second, cap), Thick Gate levels.
+3. Icons for 13 cards in front/card_icon.gd (drawn, no text), the card's name with
+   its next level, its one-line text and accessibility_name.
+4. Performance: Multishot Lv 3 x Quick Shot Lv 3 means many arrows; Storm strikes
+   every enemy. Say how cost_effects.gd or a new cost check measures it.
+5. Tests and rates, each assertion mapped to Revision 14; which run-6 card checks
+   change (a changed spec, not a loosened check); which earlier logs could change.
+6. Anything ambiguous: ask, do not choose.
