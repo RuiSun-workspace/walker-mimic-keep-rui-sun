@@ -306,3 +306,12 @@ above.
 ```bash
 ./scripts/run-all.sh   # expect 75 rows, "not as expected: 0", rows equal to evidence/a10-run6/summary.txt
 ```
+
+## Addendum, 2026-12-17 (Claude): brief Revision 9
+
+`Tuning.ENC1_SCARECROW_EVERY` 6.0 → 5.0 after Rui's playtest, and `test_modes.gd`'s expected Encounter 1
+table to match (18 scarecrows; 13 spawns in the first 31 s). `./scripts/run-all.sh
+evidence/a10-rev9/summary.txt` → 75 rows, `not as expected: 0`; changed logs: `test_modes` and
+`test_encounter_bots` (new table, new bot numbers), `test_front_door` and `test_save_game` (the real
+folder's file count printed, 91 → 94, because Rui played the game; still unchanged within each run).
+The next run starts with `./scripts/run-all.sh` and expects rows equal to `evidence/a10-rev9/summary.txt`.

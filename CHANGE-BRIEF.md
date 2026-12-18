@@ -575,3 +575,24 @@ stopped and reported instead of changing the check (failing logs kept in `eviden
    round-trip (1.7166666666666655).
 3. Claude removed a `save.json` it had left in the scratch user:// folder during the run-5 gate's
    normal-launch check; `test_save_game` listed it in an INFO line.
+
+### Revision 9 — 2026-12-17, after Rui played the run-6 build (title, menus, save)
+
+Rui's remarks are in `prompts/a10/rui-playtest-notes.md`. The persistence HUMAN CHECK passed ("重开后记录还在":
+the real save file then held Encounter 1 cleared with 99.7 and Encounter 2 cleared with 35); the
+keyboard-only path was "都顺利、看得清". Rui picked **Fredoka** (§13 T5; Rui's reason still to come).
+
+1. **Encounter 1: a scarecrow every 5 s** (18 in all). Rui: "关卡一的出怪还是有些少了，史莱姆出现前经常打完稻草人了"
+   (at 6 s the scarecrows were often gone before the slimes came; at 3 s there were too many). The
+   earlier sweep had already measured 5 s (`evidence/a10-e1-retune/every-5.0s.log`); after the change
+   the bot comparison again holds on every seed (right 0 HP lost; fire only loses the gate at 37–55 s),
+   `test_modes`' expected table now builds 18 scarecrows (13 spawns in the first 31 s), and
+   `run-all.sh` gives 75 rows, all as expected (`evidence/a10-rev9/summary.txt`). Changed by Claude.
+2. **New order (Rui: "先不要纠结卡了，现在我认为需要先提升一下UI质量").** Run 7 becomes a presentation run:
+   - the three arrows look clearly different, not only tinted (fire, lightning, ice);
+   - the element disk of §2.7 replaces the run-1 "Arrow: FIRE" label;
+   - better hit effects for all three elements (the Assignment 6 straw burst and its pinned
+     configuration stay as they are; anything new is added beside it);
+   - Fredoka as the game's font.
+   The card pool and thresholds (T1/T2; Rui so far: "越往后越难拿") and the teaching levels (T6) move to
+   run 8; the export preset to run 9.

@@ -2,7 +2,7 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 INFO user:// is C:/Users/18500/Desktop/7270/Assignment5/scratch-home/Godot/app_userdata/Mimic Keep; the real folder is C:/Users/18500/AppData/Roaming/Godot/app_userdata/Mimic Keep
 PASS user:// is not the player's real folder (the scratch backstop is active)
-INFO real folder at start: 91 files
+INFO real folder at start: 94 files
 FIXTURE archer disabled (never moves or fires) in every run; save files under C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_game
 PASS G1 in a test session main.tscn opens no save file (save_store is null)
 INFO user:// save files before: user://save.json=absent, user://save.json.tmp=absent, user://save.json.bad=absent
@@ -31,5 +31,5 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [7] _until_end (res://tests/test_save_game.gd:81)
 PASS G5 a corrupt save is announced once on the HUD (SaveNotice) and kept as save.json.bad
 PASS G5 the game keeps playing, and the notice is gone after 10 s (elapsed 11.00 s)
-PASS the player's real folder is unchanged from start to end (91 files: path, size, SHA-256)
+PASS the player's real folder is unchanged from start to end (94 files: path, size, SHA-256)
 RESULT test_save_game: 12 passed, 0 failed

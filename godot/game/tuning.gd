@@ -93,12 +93,13 @@ const PACK_GAP := 20.0                 # px between pack members at spawn
 const PACK_TIMER_SCALE := 3.0          # the next spawn waits this many normal intervals after a pack
 
 # A10 run 4 modes (CHANGE-BRIEF.md §2.5, §5, Revision 4). Both encounters last SURVIVE_TIME (90 s).
-# Encounter 1 "the fast enemy" (Revision 4.1, Rui's Q1; spacing changed by Revision 5 after Rui's
-# playtest): a scarecrow every 6 s from 1 s (1, 7, ..., 85: 15 in all, no scarecrow packs; was every 3 s,
-# 30 in all), plus a slime pack (the PACK_SIZE/PACK_GAP shape) at 10, 30, 50, 70 s.
+# Encounter 1 "the fast enemy" (Revision 4.1, Rui's Q1; spacing changed after Rui's playtests: every 3 s
+# was too many (Revision 5: 6 s), every 6 s too few (Revision 9)): a scarecrow every 5 s from 1 s
+# (1, 6, ..., 86: 18 in all, no scarecrow packs), plus a slime pack (the PACK_SIZE/PACK_GAP shape) at
+# 10, 30, 50, 70 s.
 const ENCOUNTER_1_SEED := 1
 const ENC1_SCARECROW_FIRST := 1.0
-const ENC1_SCARECROW_EVERY := 6.0
+const ENC1_SCARECROW_EVERY := 5.0
 const ENC1_SLIME_PACK_TIMES: Array[float] = [10.0, 30.0, 50.0, 70.0]
 # Encounter 2 "who first" (Revision 4.2): the group shield, iron, shield at 1, 26, 51, 76 s in a fixed
 # formation (iron at a random x in [460, 820], the shields 400 px either side), one slime pack at 45 s,

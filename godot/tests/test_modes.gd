@@ -144,11 +144,11 @@ func _prototype_unchanged() -> void:
 
 func _encounter_1() -> void:
 	_start(Game.Mode.ENCOUNTER_1)
-	# Revision 4.1 with Revision 5 (Rui's playtest: scarecrow every 6 s, was 3 s): scarecrows at 1, 7, ...,
-	# 85 s (15); slime packs at 10, 30, 50, 70 s; seed 1; on a shared tick the scarecrow comes first.
+	# Revision 4.1 with Revision 9 (Rui's playtests: every 3 s too many, every 6 s too few): scarecrows at
+	# 1, 6, ..., 86 s (18); slime packs at 10, 30, 50, 70 s; seed 1; on a shared tick the scarecrow first.
 	var table: Array = []
-	for k in 15:
-		table.append([1.0 + 6.0 * k, 0, &"scarecrow"])
+	for k in 18:
+		table.append([1.0 + 5.0 * k, 0, &"scarecrow"])
 	for t: float in [10.0, 30.0, 50.0, 70.0]:
 		table.append([t, 1, &"slime"])
 	table.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and a[1] < b[1]))
@@ -178,7 +178,7 @@ func _encounter_1() -> void:
 	_check("R restarts in Encounter 1", game.state == Game.State.PLAYING and game.mode == Game.Mode.ENCOUNTER_1 and game.elapsed == 0.0)
 	await _until(31.0)
 	_check("after R the encounter replays the same spawns (first 31 s, %d spawns)" % spawns.size(),
-			spawns.size() == 12 and _fmt(spawns) == first.slice(0, spawns.size()), "%s" % [_fmt(spawns)])
+			spawns.size() == 13 and _fmt(spawns) == first.slice(0, spawns.size()), "%s" % [_fmt(spawns)])
 
 
 func _encounter_2() -> void:

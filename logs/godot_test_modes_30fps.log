@@ -5,12 +5,12 @@ PASS main.tscn with no mode set is PROTOTYPE, with the 90 s limit
 PASS PROTOTYPE, seed 7: first spawn at 1 s; every spawn in 20 s is a straw scarecrow at today's rng x (7 spawns)
 PASS PROTOTYPE status line is today's format
 PASS Encounter 1 status line names the mode
-PASS Encounter 1 (built-in seed 1): 27 spawns, each at its table time (+-half a tick), type and rng x
-INFO Encounter 1 spawns: 1.0000 scarecrow 442.288544, 7.0000 scarecrow 380.850037, 10.0000 slime 630.986755, 10.0000 slime 650.986755, 10.0000 slime 670.986755, 13.0000 scarecrow 920.745178, 19.0000 scarecrow 667.689697, 25.0000 scarecrow 115.046181, 30.0000 slime 813.870544, 30.0000 slime 833.870544, 30.0000 slime 853.870544, 31.0000 scarecrow 912.225952, 37.0000 scarecrow 146.410339, 43.0000 scarecrow 1157.728516, 49.0000 scarecrow 943.965881, 50.0000 slime 1031.779053, 50.0000 slime 1051.779053, 50.0000 slime 1071.779053, 55.0000 scarecrow 146.468475, 61.0000 scarecrow 904.090332, 67.0000 scarecrow 932.191406, 70.0000 slime 886.282104, 70.0000 slime 906.282104, 70.0000 slime 926.282104, 73.0000 scarecrow 1037.852051, 79.0000 scarecrow 863.341553, 85.0000 scarecrow 569.374878
+PASS Encounter 1 (built-in seed 1): 30 spawns, each at its table time (+-half a tick), type and rng x
+INFO Encounter 1 spawns: 1.0000 scarecrow 442.288544, 6.0000 scarecrow 380.850037, 10.0000 slime 630.986755, 10.0000 slime 650.986755, 10.0000 slime 670.986755, 11.0000 scarecrow 920.745178, 16.0000 scarecrow 667.689697, 21.0000 scarecrow 115.046181, 26.0000 scarecrow 840.794495, 30.0000 slime 882.838867, 30.0000 slime 902.838867, 30.0000 slime 922.838867, 31.0000 scarecrow 146.410339, 36.0000 scarecrow 1157.728516, 41.0000 scarecrow 943.965881, 46.0000 scarecrow 1066.485596, 50.0000 slime 143.486816, 50.0000 slime 163.486816, 50.0000 slime 183.486816, 51.0000 scarecrow 904.090332, 56.0000 scarecrow 932.191406, 61.0000 scarecrow 915.792175, 66.0000 scarecrow 1037.852051, 70.0000 slime 835.640137, 70.0000 slime 855.640137, 70.0000 slime 875.640137, 71.0000 scarecrow 569.374878, 76.0000 scarecrow 715.553650, 81.0000 scarecrow 1020.600098, 86.0000 scarecrow 660.621948
 PASS Encounter 1 is won at 90 s (+-1 tick)
 PASS Encounter 1 win banner names the mode and the gate
 PASS R restarts in Encounter 1
-PASS after R the encounter replays the same spawns (first 31 s, 12 spawns)
+PASS after R the encounter replays the same spawns (first 31 s, 13 spawns)
 PASS Encounter 2 (built-in seed 2): 15 spawns, each at its table time (+-half a tick), type and rng x
 INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 iron 713.037659, 1.0000 shield 1113.037598, 26.0000 shield 246.972229, 26.0000 iron 646.972229, 26.0000 shield 1046.972168, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 iron 805.056213, 51.0000 shield 1205.056152, 76.0000 shield 153.240540, 76.0000 iron 553.240540, 76.0000 shield 953.240540
 PASS Encounter 2 has no plain scarecrow
