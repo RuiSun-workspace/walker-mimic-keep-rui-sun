@@ -596,3 +596,21 @@ keyboard-only path was "都顺利、看得清". Rui picked **Fredoka** (§13 T5;
    - Fredoka as the game's font.
    The card pool and thresholds (T1/T2; Rui so far: "越往后越难拿") and the teaching levels (T6) move to
    run 8; the export preset to run 9.
+
+### Revision 10 — 2026-12-17, run-7 presentation decisions (after `sessions/a10/session-7-plan.md`)
+
+Claude's answers to the run-7 plan's questions, all on looks; Rui judges the result from the captures
+and in play and can change any of them.
+
+1. The run-1 `HUD/Element` label is replaced by the element disk (top right); `test_element_input`'s
+   label checks are restated to read the disk under the same rule (follows each press, shows the
+   element's colour, has a readable name, now "Arrow element: Fire/Lightning/Ice").
+2. A fire hit on iron or the slime shows a grey fizzle, not flames (fire never ignites them).
+3. **Fire on a chilled enemy (+15) gets its own steam burst**, so the reaction, and the Encounter 2
+   trap, can be seen. This needs a presentation-only signal from `scarecrow.gd` (a reaction is not
+   signalled today); the damage rules do not change, and the damage-table tests keep their counts.
+4. `Archer/StringTint` is the one writer of the bow string's `self_modulate`.
+5. Fredoka at weight 500 for body text and 600 for the title and headings. If a fixed box overflows,
+   the run may drop that text by up to 2 px and must report each change.
+6. New hit effects that the Assignment 6 tests must not count go in a new `World/HitFx`; ice and
+   lightning effects stay in `World/Effects`, where their tests read them.

@@ -1,0 +1,37 @@
+Approved. Read CHANGE-BRIEF.md "Revision 10 — 2026-12-17" first.
+
+- Q1: yes, remove HUD/Element and restate test_element_input's 5 label
+  checks to read the disk (same rule, count stays 14).
+- Q2: yes, grey fizzle for fire on iron and the slime.
+- Q3: NOW, not later: a steam burst for fire on a chilled enemy. Add a
+  presentation-only signal in scarecrow.gd (for example `reacted(position)`
+  emitted where the +15 reaction already happens); do not change any
+  damage, status or order of existing signals. The damage-table suites
+  (test_elements, test_enemy_table) must keep their counts and results.
+  Put the steam in World/HitFx. Add the steam to the captures (a chilled
+  scarecrow hit by fire, 2 and 6 frames after).
+- Q4: yes.
+- Q5: weight 500 for body text, 600 for the title and screen headings. If
+  a fixed box overflows, you may drop that text by up to 2 px; report each
+  change and the measured widths.
+- Q6: top right.
+- Q7: yes, World/HitFx.
+
+Notes:
+- Make it look good, not only correct: Rui called run 2's effects rough.
+  Prefer bold, readable shapes and clear silhouettes over many faint
+  particles; nothing may hide an enemy for more than a fraction of a
+  second.
+- Run cost_effects.gd through ./scripts/run-one.sh (not run-test.sh) and
+  report its numbers next to the a6 numbers it prints, so PERFORMANCE.md
+  can use them later.
+- Start Godot only through run-all.sh, run-one.sh and import.sh. Do not
+  run the capture script; Claude runs it with a window after the build.
+- Run ./scripts/run-all.sh first and edit nothing until it has finished.
+
+Implement only this task. Run ./scripts/run-all.sh evidence/a10-run7/summary.txt
+and paste its full output, plus the real output of each new suite at its
+rates. A run is clean only if every test exits 0 and its log has no
+"SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines; list
+any other "ERROR:" line and say what it means. Then write HANDOFF.md as
+CLAUDE.md says. Do not open a Godot window. Do not commit.
