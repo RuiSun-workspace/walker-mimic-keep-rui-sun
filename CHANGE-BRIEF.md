@@ -671,3 +671,34 @@ window capture). Run 8 (cards, teaching levels) and run 9 (export) move back by 
 4. **What this does and does not settle for the course.** These are new Blender assets made for Mimic
    Keep in Assignment 10, not Assignment 3's (those stay in `walker-lamplight-rui-sun`, §2.7); the README
    will say both. No 3D collision interaction is added; the Assignment 5 shield room stays the 3D scene.
+
+### Revision 13 — 2026-12-18, Rui's card and teaching-level answers (T1, T2, T6)
+
+Rui's answers are in `prompts/a10/rui-playtest-notes.md` (2026-12-18). They replace the run-6 stand-ins
+(Revision 7.3). The exact effects below are Claude's wording of Rui's picks (the option texts Rui chose);
+the rules not named in those options (marked *Claude*) are proposals the run-8 plan must show to Rui.
+
+1. **T1, card thresholds (Rui: "10/25/45/70/100"):** offers at 10, 25, 45, 70, 100 kills; after that each
+   gap is 5 more than the last (135, 175, 220 ...). Endless only, as before.
+2. **T2, the pool (Rui picked all eight options; nine cards, each taken once):**
+   | Card | Effect | Tier |
+   |---|---|---|
+   | Blaze (烈火) | Burning lasts 6 s instead of 4 (the shield's burn-to-break time is unchanged) | 1 |
+   | Frost (寒霜) | Chill and the slime's freeze last 4.5 s instead of 3 (freeze immunity stays 2 s) | 1 |
+   | High Voltage (高压) | Conduction +50 % (iron 20 → 30, slime 10 → 15) | 1 |
+   | Chain Lightning (连锁闪电) | A conducting lightning hit also conducts into the nearest other iron or slime within 160 px, once, for its conduction bonus only (no physical damage, no further jump) *Claude: range and once* | 2, needs High Voltage |
+   | Quick Shot (快射) | 0.5 s between arrows instead of 0.6 | 1 |
+   | Sharp Arrows (利箭) | Physical damage 13 instead of 10 per arrow (iron still takes 0.2 of it) | 1 |
+   | Mend (修墙) | Gate +20 HP, capped at 100 | 1 |
+   | Mend II (修墙 II) | Gate +40 HP, capped at 100 | 2, needs Mend |
+   | Thick Gate (厚门) | The gate takes 25 % less damage | 1 |
+   The run-6 stand-in "Breather" is dropped (Rui did not pick it). *Claude:* the three cards on offer are
+   drawn at random from the available cards by the run's own card RNG, separate from the spawn RNG, so the
+   Endless spawn sequence stays exactly as it is; a test can set the card seed. Every card keeps a drawn
+   icon (`front/card_icon.gd`).
+3. **T6, teaching levels (Rui: "按建议"):** Level 1 has only straw and wooden-shield scarecrows and teaches
+   fire, ice putting a burn out, and the ice-then-fire reaction. Level 2 has only iron and water slimes
+   and teaches lightning and the freeze. Each lasts 90 s, is easier than the two encounters, has no
+   cards, and is open from the start (no unlock). Their spawn tables are the run-8 plan's proposal for Rui.
+   They save a cleared flag and best gate HP in the save's existing level slots; the title enables their
+   buttons and shows their records; each shows the enemy fact card for its two enemy types first.

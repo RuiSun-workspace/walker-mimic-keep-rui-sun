@@ -16,3 +16,5 @@ stay in `my-observations.txt`.
 | 2026-12-18 | run 7, `b0e1c9e` | (follow-up, same session) "轮盘上的火苗标记也要改" | run 7b: see brief Revision 11 |
 | 2026-12-18 | run 7b, `eca215e` (normal launch) | "可以，继续 Run 8"; then, before run 8 started: "先不要做任务八，先把盾牌燃烧的特效做一下吧，要跟普通的燃烧有区别，我希望是盾牌的部分燃烧，同时我还想改一下游戏的基础画面，城墙和宝箱在2d平面的呈现太蠢了" | run 7b accepted; run 8 postponed; shield-burn look and wall/chest presentation come first |
 | 2026-12-18 | `eca215e` (Claude's questions, with the current-look capture `evidence/a10-look/before/01_full.png`) | shield burn: "盾面烧焦 + 边缘火苗"; wall and gate: "Blender 建模再渲染成图"; Mimi: "城墙后的院子里" | brief Revision 12 |
+| 2026-12-18 | Revision 12, `dd8df01` (normal launch) | "可以，继续 Run 8" | shield burn look and Blender wall, gate, Mimi accepted; run 8 starts |
+| 2026-12-18 | `dd8df01` (Claude's questions) | card thresholds: "10/25/45/70/100"; element cards: "烈火：燃烧更久, 寒霜：冻得更久, 高压：导电更痛, 连锁闪电（第二级）"; general cards: "快射：射得更快, 利箭：物理伤害更高, 修墙 + 修墙 II, 厚门：城门减伤"; teaching levels: "按建议" | brief Revision 13; run 8 |
