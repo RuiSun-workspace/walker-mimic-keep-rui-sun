@@ -1,0 +1,87 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is run 6's plus two
+  Claude addenda (Revision 8 fix, Revision 9). This planning run may only
+  read: use evidence/a10-rev9/summary.txt (75 rows, all as expected;
+  Claude, commit 82772e5) as today's result. Say what you would run.
+  Godot is started only through ./scripts/run-all.sh,
+  ./scripts/run-one.sh and ./scripts/import.sh (CLAUDE.md), never
+  run-test.sh or godot directly.
+
+- The brief's Revisions override the text above them; read Revision 9.
+
+- <one task from my brief> = Revision 9.2, run 7, presentation:
+  a. the three arrows look clearly different, not only tinted;
+  b. the element disk of §2.7 (three element icons at the corners of a
+     triangle on a round disk, the current element at the top, the disk
+     rotates when Space is pressed), replacing the run-1 HUD/Element
+     label; bow-string tint following the element if the A7 tests allow;
+  c. better hit effects for fire, lightning and ice (Rui: "命中特效也需要
+     做的更好"); the Assignment 6 straw burst (effects/impact_burst.tscn)
+     and its pinned configuration are not edited, anything new is added
+     beside it;
+  d. Fredoka as the game's font: godot/assets/fonts/Fredoka-Variable.ttf
+     (SIL OFL 1.1, OFL.txt and ATTRIBUTION.md beside it, added by Claude).
+  NOT in this run: cards, teaching levels, sound, the export preset, game
+  rules or numbers.
+
+- Rui's words that started this run (verbatim, prompts/a10/rui-playtest-notes.md):
+  "现在我认为需要先提升一下UI质量，需要区分冰火雷三种箭的显示效果，同时把那个
+  切换元素的轮盘做出来，然后命中特效也需要做的更好"; earlier, of run 2's
+  effects: "特效太粗糙了". So quality is judged by eye. Headless draws
+  nothing; the agent cannot open a window.
+
+- Also cover in the plan:
+  1. Each arrow's look (shape, colour, trail or particles, glow), how it
+     reads at 900 px/s against the background and the enemies, and what
+     stays the same so earlier arrow and archer tests hold (name them).
+     Prefer drawing in code or particles over new image files; if you
+     want a new image, say how it is generated without running a Godot
+     tool script (run 2 could not run one).
+  2. The element disk: node structure (Control or Node2D under HUD),
+     where it sits so it overlaps nothing (archer, gate bar, status line,
+     save notice, menus), its size, the rotation (a Tween, how long, does
+     it keep up with fast Space presses), how each element icon is drawn,
+     the accessibility_name (the current element must be readable), and
+     what replaces every reader of HUD/Element (tests included). Is the
+     disk visible on the title screen? (Recommend no.)
+  3. Hit effects for each element and for conduction: what each one
+     shows, sizes, lifetimes, colours, and that every effect still frees
+     itself and freezes while paused. Effects on fire hits must not
+     change what test_impact_burst_* see. Cost: how many particles per
+     hit at most.
+  4. Fredoka: how it becomes the font everywhere (a project Theme or
+     gui/theme/custom_font), which weight (variable font variation), text
+     sizes on the title, HUD, menus and cards, and whether any text no
+     longer fits. Say which earlier test reads anything about fonts or
+     text width.
+  5. A capture script Claude will run WITH a window after the build
+     (in the style of godot/tools/capture_in_play.gd; viewport images
+     only, never a screen grab): the title, an enemy card, play with each
+     arrow type in flight, each element's hit effect a few frames after
+     impact, a conducting hit, the disk mid-rotation, the pause menu and a
+     card screen. Name the output files under evidence/a10-run7/captures/.
+     Also a short headless test for what can be checked without drawing
+     (disk state follows current_element, the disk's accessibility_name,
+     every effect frees itself, the font is applied to every Label/Button).
+  6. What must not change, and which earlier logs could change (75 rows).
+  7. Anything ambiguous; ask instead of choosing.
