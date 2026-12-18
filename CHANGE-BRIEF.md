@@ -760,3 +760,10 @@ it was not built. The two encounters (the instructor's two situations) are unaff
    chilled scarecrows. Storm does not trigger Chain Lightning, shows a pale screen flash, and its 6 s timer
    starts when the card is taken. Each conducting hit of a piercing arrow starts its own chain. The
    Repairer stands on the wall walk at about x 700.
+7. **Overload, corrected by Rui during the run-8 build** ("立着的木盾会被炸掉吧，铁怪的护甲对爆炸可以有抗性，但不应该有
+   物抗那么高，百分之五十吧"). This replaces item 5's "follows O2" for the Overload burst only: a standing
+   shield caught in the burst is blown off at once (the shield falls, as when its burning reaches 5 s);
+   *Claude's reading:* that burst's damage goes into the shield, so the body takes 0 from it; later hits
+   treat it as a straw scarecrow. Iron takes **50 %** of the burst (not the 0.2 physical factor). The slime
+   and straw take it in full. Melt is unchanged (O2 as before). Applied as a follow-up to run 8, since the
+   build session had already started.
