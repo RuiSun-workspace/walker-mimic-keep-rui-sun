@@ -1,0 +1,82 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- GDD.md does not exist yet; skip it. HANDOFF.md is Revision 12's
+  (dd8df01, Claude, interactive). This planning run may only read: use
+  evidence/a10-look/summary.txt (78 rows, all as expected) as today's
+  result. Say what you would run. CLAUDE.md "Checks": Godot is started
+  only through ./scripts/run-all.sh, ./scripts/run-one.sh and
+  ./scripts/import.sh (scratch user:// folder), never run-test.sh or
+  godot directly.
+
+- The brief's Revisions section overrides the original text above it.
+  Revision 13 is this run's specification.
+
+- <one task from my brief> = run 8, "Cards and teaching levels":
+  CHANGE-BRIEF.md Revision 13 (T1 thresholds, T2 nine-card pool, T6
+  Level 1 and Level 2), replacing the run-6 stand-ins of Revision 7.3.
+  NOT in this run: any change to the four enemies' rules or numbers,
+  the two encounters, the Endless spawn ramp, the save format (the
+  level slots already exist; say if they do not), sound, export, art.
+
+- Also cover in the plan:
+  1. Cards: where the nine cards' numbers live (tuning.gd, replacing
+     CARD_STANDIN_*), and how each effect reaches the rule it changes
+     without breaking any earlier test: burn duration (Blaze), chill
+     and freeze duration (Frost; immunity unchanged), conduction x1.5
+     (High Voltage), Chain Lightning, fire interval (Quick Shot),
+     physical damage (Sharp Arrows; iron's 0.2 factor still applies),
+     Mend / Mend II, Thick Gate. A run without cards (every encounter,
+     every test that takes none) must behave bit-for-bit as today.
+     Say where the per-run card modifiers live and that a restart or a
+     return to the title clears them.
+  2. Chain Lightning exactly: which hit triggers it, how the nearest
+     other iron or slime within 160 px is found (from public positions
+     only), what it deals (the conduction bonus, with High Voltage's
+     x1.5 if taken, no physical damage), that it jumps once only, and
+     how it is shown (reuse the conduction lightning effect on the
+     second enemy). Ask if anything is ambiguous.
+  3. The draw: three cards at random from the available ones by a card
+     RNG separate from the spawn RNG (the Endless spawn sequence must
+     stay identical; prove it), seeded so a test can set it; fewer than
+     three offered when fewer are left; no offer when none are left.
+     Thresholds 10, 25, 45, 70, 100, then each gap 5 more (135, 175,
+     220 ...); show how a test checks the sequence.
+  4. Icons: one drawn icon per card in front/card_icon.gd (no image
+     files, no text in the icon); "(stand-in)" disappears from names.
+     The card's on-screen name and one-line text, and its
+     accessibility_name.
+  5. Teaching levels: propose the Level 1 and Level 2 spawn tables
+     (90 s each, easier than the encounters, only their two enemy
+     types each, no cards), the mode ids and save slots they use, the
+     title buttons enabled with their records and accessibility names
+     (replacing "coming soon"), and the enemy fact card each shows.
+     Give the numbers as a table for Rui to approve.
+  6. Tests, their rates, each assertion mapped to Revision 13: every
+     card's effect on its rule (read through public state only), the
+     threshold sequence, the draw (seeded, separate RNG, tiers locked
+     until their requirement), restart clearing, Chain Lightning
+     (range, once, damage), the two levels' spawn tables and that they
+     never offer cards, the title path to each level by real key
+     events. Which run-6 checks of the stand-ins change (a changed
+     spec, not a loosened check) and which earlier logs could change.
+  7. Anything ambiguous or contradicting the code; ask instead of
+     choosing.
