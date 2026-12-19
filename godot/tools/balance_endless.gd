@@ -18,7 +18,7 @@ const PICKS := {
 		&"repairer", &"thick_gate", &"melt", &"frost", &"high_voltage", &"chain_lightning", &"homing", &"storm",
 		&"brittle", &"frost_nova"],
 	# A10 run 8c (Revision 17.4): the ice build; its arrows follow the bot's "ice_build" element policy.
-	&"ice": [&"frost_nova", &"brittle", &"frost", &"multishot", &"quick_shot", &"melt", &"pierce", &"sharp_arrows",
+	&"ice": [&"frost_nova", &"melt", &"brittle", &"multishot", &"quick_shot", &"frost", &"pierce", &"sharp_arrows",
 		&"repairer", &"thick_gate", &"high_voltage", &"chain_lightning", &"blaze", &"wildfire", &"overload", &"homing", &"storm"],
 	&"random": [],
 }
@@ -47,7 +47,11 @@ func _run() -> void:
 	var seeds := int(args[1]) if args.size() > 1 else 3
 	print("Endless balance, Godot %s, cap %.0f s, card thresholds %s" % [Engine.get_version_info().string, cap,
 		str(range(10).map(func(i: int) -> int: return Tuning.card_threshold(i)))])
+	var only := StringName(args[2]) if args.size() > 2 else &""
+	var trace_from := float(args[3]) if args.size() > 3 else INF    # print a line a second from this time
 	for policy: StringName in [&"lightning", &"fire", &"ice", &"random"]:
+		if only != &"" and policy != only:
+			continue
 		var times: Array[float] = []
 		var cards: Array[int] = []
 		for seed in range(1, seeds + 1):
@@ -63,12 +67,51 @@ func _run() -> void:
 			pick_rng.seed = seed
 			var bot = Bot.new(g, self, &"e2_right", ELEMENT_POLICY[policy])
 			var got: Array[String] = []
+			var boss_log: Array[String] = []
+			var seen := {}
 			while g.state == Game.State.PLAYING and g.elapsed < cap:
+				# Revision 18 (Claude): a player marks a boss with the mouse; the bot does the same, so the
+				# archer shoots the boss whenever it is in the cone (aim_target()), else the nearest enemy.
+				for e in get_nodes_in_group("enemies"):
+					var b := e as Scarecrow
+					if b == null or not b.is_boss() or seen.has(b.get_instance_id()):
+						continue
+					seen[b.get_instance_id()] = true
+					var kind := b.enemy_type()
+					var t0 := g.elapsed
+					boss_log.append("%s@%.0f" % [kind, t0])
+					b.died.connect(func() -> void: boss_log.append("killed %s in %.0f s" % [kind, g.elapsed - t0]))
+				# ...but, like a player, lets go of the boss while an ordinary enemy is close to the wall.
+				var threat := false
+				var boss: Scarecrow = null
+				for e in get_nodes_in_group("enemies"):
+					var b := e as Scarecrow
+					if b == null or b.is_dead():
+						continue
+					if b.is_boss():
+						if b.position.y > 0.0:
+							boss = b
+					elif b.position.y >= Tuning.SCARECROW_STOP_Y - 150.0:
+						threat = true
+				if threat or boss == null:
+					if g.archer.has_live_mark():
+						g.archer.clear_mark()
+				elif g.archer.marked_target != boss:
+					g.archer._set_mark(boss)
 				if not g.card_offer.is_empty():
 					var id := _pick(policy, g.card_offer)
 					g.take_card(id)
 					got.append("%s@%.0f" % [id, g.elapsed])
 				bot.step()
+				if g.elapsed >= trace_from and Engine.get_physics_frames() % 60 == 0:
+					var line := "  t=%.0f gate=%.0f el=%s aim=%s |" % [g.elapsed, g.gate_hp, g.archer.current_element,
+						g.archer.locked_target.enemy_type() if is_instance_valid(g.archer.locked_target) else "-"]
+					for e in get_nodes_in_group("enemies"):
+						var b := e as Scarecrow
+						if b and b.is_boss():
+							line += " %s hp=%.0f y=%.0f frozen=%s chilled=%s burn=%s" % [b.enemy_type(), b.hp, b.position.y,
+								b.is_frozen(), b.is_chilled(), b.is_burning()]
+					print(line)
 				await physics_frame
 			bot.release()
 			var alive := {}
@@ -83,6 +126,7 @@ func _run() -> void:
 			print("RUN %-9s seed %d: %s at %6.1f s, kills %4d, cards %2d, bosses %d | %s" % [policy, seed,
 				"LOST" if g.state == Game.State.LOST else "CAP ", g.elapsed, g.kills, g.cards_taken.size(),
 				g.bosses_spawned, ", ".join(got)])
+			print("    bosses: %s" % ", ".join(boss_log))
 			g.queue_free()
 			await process_frame
 		times.sort()

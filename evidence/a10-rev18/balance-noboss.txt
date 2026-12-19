@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Endless balance, Godot 4.7.2-stable (official), cap 600 s, card thresholds [5, 12, 20, 30, 42, 56, 72, 90, 110, 132]
+    alive at the end: { "shield@wall": 1, "scarecrow@wall": 1, "shield": 1, "iron": 3, "slime@wall": 3, "scarecrow": 1 }
+RUN lightning seed 1: LOST at  245.2 s, kills   87, cards  7, bosses 0 | sharp_arrows@19, high_voltage@46, quick_shot@72, chain_lightning@104, chain_lightning@141, sharp_arrows@174, sharp_arrows@208
+    bosses: 
+    alive at the end: { "shield@wall": 2, "scarecrow@wall": 2, "iron": 6, "shield": 5, "scarecrow": 9 }
+RUN lightning seed 2: LOST at  262.3 s, kills   97, cards  8, bosses 0 | high_voltage@19, chain_lightning@45, blaze@79, blaze@109, chain_lightning@139, quick_shot@183, sharp_arrows@212, high_voltage@244
+    bosses: 
+    alive at the end: { "iron": 5, "shield": 9, "slime@wall": 4, "slime": 5, "scarecrow": 5 }
+RUN lightning seed 3: LOST at  365.0 s, kills  323, cards 16, bosses 0 | sharp_arrows@19, quick_shot@45, multishot@72, high_voltage@103, multishot@133, pierce@173, multishot@207, quick_shot@241, chain_lightning@259, high_voltage@278, sharp_arrows@290, high_voltage@305, quick_shot@323, frost@338, pierce@349, blaze@359
+    bosses: 
+    alive at the end: { "shield@wall": 1, "slime@wall": 1, "iron": 1, "shield": 3, "scarecrow": 4, "slime": 3 }
+RUN lightning seed 4: LOST at  281.6 s, kills  128, cards  9, bosses 0 | high_voltage@19, chain_lightning@47, multishot@78, thick_gate@104, quick_shot@139, quick_shot@174, quick_shot@207, pierce@239, repairer@261
+    bosses: 
+    alive at the end: { "shield@wall": 1, "scarecrow@wall": 1, "iron": 1, "scarecrow": 1, "shield": 1, "slime@wall": 3, "slime": 5 }
+RUN lightning seed 5: LOST at  267.7 s, kills  114, cards  9, bosses 0 | thick_gate@19, repairer@49, high_voltage@76, overload@111, multishot@145, chain_lightning@171, pierce@212, chain_lightning@242, high_voltage@262
+    bosses: 
+SUM lightning median time 267.7 s (min 245.2, max 365.0), median cards 9
+    alive at the end: { "shield@wall": 1, "iron": 2, "scarecrow@wall": 1, "shield": 4, "slime": 3, "scarecrow": 1 }
+RUN fire      seed 1: LOST at  243.8 s, kills   83, cards  7, bosses 0 | sharp_arrows@19, sharp_arrows@46, blaze@72, pierce@104, frost@142, blaze@175, wildfire@211
+    bosses: 
+    alive at the end: { "shield@wall": 3, "iron": 6, "scarecrow@wall": 2, "scarecrow": 6, "shield": 3, "slime": 3 }
+RUN fire      seed 2: LOST at  268.8 s, kills  108, cards  8, bosses 0 | sharp_arrows@19, melt@45, blaze@75, blaze@105, pierce@138, blaze@178, multishot@209, repairer@240
+    bosses: 
+    alive at the end: { "iron": 5, "slime@wall": 3, "scarecrow": 2, "shield": 3 }
+RUN fire      seed 3: LOST at  265.9 s, kills  112, cards  9, bosses 0 | sharp_arrows@19, quick_shot@45, blaze@72, wildfire@104, multishot@136, wildfire@173, multishot@206, pierce@242, wildfire@264
+    bosses: 
+    alive at the end: { "shield@wall": 1, "scarecrow": 2, "slime@wall": 4, "iron": 1, "shield": 2 }
+RUN fire      seed 4: LOST at  274.5 s, kills  119, cards  9, bosses 0 | blaze@19, blaze@47, multishot@78, blaze@104, wildfire@139, quick_shot@174, sharp_arrows@207, pierce@239, sharp_arrows@262
+    bosses: 
+    alive at the end: { "shield@wall": 1, "iron": 1, "shield": 1, "slime": 3 }
+RUN fire      seed 5: LOST at  166.9 s, kills   50, cards  5, bosses 0 | thick_gate@19, wildfire@49, melt@76, overload@111, wildfire@145
+    bosses: 
+SUM fire      median time 265.9 s (min 166.9, max 274.5), median cards 8
+    alive at the end: { "shield@wall": 1, "scarecrow@wall": 1, "shield": 1, "scarecrow": 3 }
+RUN ice       seed 1: LOST at   72.0 s, kills   14, cards  2, bosses 0 | frost_nova@19, frost_nova@54
+    bosses: 
+    alive at the end: { "scarecrow@wall": 3, "scarecrow": 1, "iron": 1, "shield": 1 }
+RUN ice       seed 2: LOST at  211.6 s, kills   69, cards  6, bosses 0 | sharp_arrows@19, melt@45, melt@82, frost@106, pierce@138, frost_nova@179
+    bosses: 
+    alive at the end: { "shield@wall": 1, "shield": 2, "slime@wall": 1, "scarecrow": 1, "iron": 2 }
+RUN ice       seed 3: LOST at  232.1 s, kills   79, cards  7, bosses 0 | melt@19, frost_nova@45, multishot@73, pierce@103, frost@135, frost_nova@173, multishot@206
+    bosses: 
+    alive at the end: { "scarecrow@wall": 3, "iron": 2, "shield": 4, "slime@wall": 4, "scarecrow": 1 }
+RUN ice       seed 4: LOST at  260.9 s, kills   99, cards  8, bosses 0 | melt@19, high_voltage@46, multishot@78, frost_nova@107, frost_nova@138, frost_nova@175, melt@208, melt@243
+    bosses: 
+    alive at the end: { "scarecrow@wall": 1, "shield@wall": 1, "shield": 2, "scarecrow": 3 }
+RUN ice       seed 5: LOST at  106.9 s, kills   24, cards  3, bosses 0 | frost_nova@19, repairer@51, frost@77
+    bosses: 
+SUM ice       median time 211.6 s (min 72.0, max 260.9), median cards 6
+    alive at the end: { "iron@wall": 1, "shield@wall": 2, "iron": 4, "scarecrow@wall": 1, "shield": 3, "slime@wall": 3, "scarecrow": 1 }
+RUN random    seed 1: LOST at  245.9 s, kills   82, cards  7, bosses 0 | frost_nova@19, sharp_arrows@48, thick_gate@73, pierce@104, homing@143, repairer@178, thick_gate@214
+    bosses: 
+    alive at the end: { "scarecrow@wall": 1, "scarecrow": 3, "slime": 3 }
+RUN random    seed 2: LOST at  205.6 s, kills   66, cards  6, bosses 0 | sharp_arrows@19, melt@45, melt@75, blaze@105, chain_lightning@138, frost_nova@178
+    bosses: 
+    alive at the end: { "scarecrow@wall": 2, "iron": 5, "scarecrow": 2, "shield": 1, "slime@wall": 3, "slime": 3 }
+RUN random    seed 3: LOST at  262.0 s, kills  103, cards  8, bosses 0 | melt@19, frost_nova@45, repairer@75, pierce@109, quick_shot@139, frost_nova@178, multishot@211, pierce@243
+    bosses: 
+    alive at the end: { "iron@wall": 1, "scarecrow@wall": 3, "shield@wall": 1, "iron": 2, "scarecrow": 2, "slime@wall": 4, "shield": 2, "slime": 3 }
+RUN random    seed 4: LOST at  256.5 s, kills   93, cards  8, bosses 0 | blaze@19, high_voltage@47, quick_shot@78, thick_gate@108, repairer@140, frost_nova@177, frost@213, homing@252
+    bosses: 
+    alive at the end: { "iron@wall": 1, "shield@wall": 3, "scarecrow": 3, "shield": 1, "slime": 3 }
+RUN random    seed 5: LOST at  210.3 s, kills   64, cards  6, bosses 0 | thick_gate@19, repairer@49, frost@76, thick_gate@111, frost_nova@145, overload@180
+    bosses: 
+SUM random    median time 245.9 s (min 205.6, max 262.0), median cards 7

@@ -120,12 +120,12 @@ const ENC2_SHIELD_OFFSET := 400.0
 # each event draws one unlocked type by weight; a slime event is a pack (next event after PACK_TIMER_SCALE
 # intervals). Ends only when the gate falls.
 const ENDLESS_INTERVAL_START := 4.0    # Claude's proposal
-const ENDLESS_INTERVAL_DROP := 100.0    # s for the interval to drop by 1 s; Claude's proposal
+const ENDLESS_INTERVAL_DROP := 120.0    # s for the interval to drop by 1 s; Claude's proposal
 const ENDLESS_INTERVAL_MIN := 0.45      # Claude's proposal
 # Revision 17.3 (replaces Revision 16.4's HP growth): each Endless spawn event brings endless_spawn_count(t)
 # enemies: 1 before COUNT_START s, then one more every COUNT_STEP s (first numbers, Claude).
-const ENDLESS_COUNT_START := 150.0
-const ENDLESS_COUNT_STEP := 90.0
+const ENDLESS_COUNT_START := 330.0
+const ENDLESS_COUNT_STEP := 120.0
 const ENDLESS_TYPES: Array[StringName] = [&"scarecrow", &"shield", &"iron", &"slime"]   # draw order
 const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 30.0, &"iron": 90.0, &"slime": 110.0}  # s; Claude's proposal
 const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
@@ -171,9 +171,9 @@ const CARDS := {
 		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 6 s"]},
 	# Revision 17.2 (first numbers): Brittle = extra damage share a chilled enemy takes (x2 when frozen);
 	# Frost Nova = the radius (px) an ice hit chills (and freezes slimes) around the struck enemy.
-	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.2, 0.35, 0.5],
+	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.7, 1.0],
 		"text": ["Chilled enemies take 20 % more damage", "Chilled enemies take 35 % more damage", "Chilled enemies take 50 % more damage"]},
-	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [70.0, 100.0, 130.0],
+	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [90.0, 130.0, 170.0],
 		"text": ["Ice hits chill enemies within 70 px", "Ice hits chill enemies within 100 px", "Ice hits chill enemies within 130 px"]},
 	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.75, 2.5],
 		"text": ["Lightning shocks scarecrows for 8", "Conduction +75 %, shock 14", "Conduction +150 %, shock 20"]},
@@ -211,7 +211,7 @@ static func card_threshold(i: int) -> int:
 # A10 run 8c bosses (CHANGE-BRIEF.md Revision 17.6, 17.8). Every number is a first number, tuned later with
 # tools/balance_endless.gd. Endless only: one boss every BOSS_EVERY s, drawn by Main's own boss_rng, never the
 # same kind twice in a row; the n-th boss has its base HP x BOSS_HP_GROWTH^(n-1).
-const BOSS_EVERY := 120.0
+const BOSS_EVERY := 150.0
 const BOSS_KINDS: Array[StringName] = [&"straw_giant", &"iron_colossus", &"slime_mother"]
 const BOSS_HP_GROWTH := 1.6
 const BOSS_SCALE := 2.2                           # the body is drawn at 2.2x its minion's
@@ -224,27 +224,27 @@ const BOSS_PICK_RADIUS := 28.0 * BOSS_SCALE                   # 61.6 px, the mou
 const BOSS_SUMMON_SIDE := 80.0          # Straw Giant: straw at x -/+ this and one at y - BOSS_SUMMON_UP
 const BOSS_SUMMON_UP := 90.0
 const BOSS_IRON_SIDE := 90.0            # Iron Colossus: one iron at x - this, then x + this, alternating
-const GIANT_HP := 600.0
+const GIANT_HP := 350.0
 const GIANT_SPEED := 15.0
-const GIANT_GATE_DPS := 25.0
+const GIANT_GATE_DPS := 20.0
 const GIANT_BURN_FACTOR := 3.0          # its burning deals 3 x BURN_DPS
 const GIANT_SUMMON_EVERY := 8.0
 const GIANT_SUMMON_COUNT := 3
-const COLOSSUS_HP := 900.0
+const COLOSSUS_HP := 500.0
 const COLOSSUS_SPEED := 10.0
-const COLOSSUS_GATE_DPS := 40.0
+const COLOSSUS_GATE_DPS := 25.0
 const COLOSSUS_PHYSICAL_FACTOR := 0.1
 const COLOSSUS_CONDUCTION := 40.0
 const COLOSSUS_CHILL_CONDUCTION := 2.0  # conduction x2 while chilled (after High Voltage; also Chain and Storm)
 const COLOSSUS_SUMMON_EVERY := 12.0
-const MOTHER_HP := 500.0
-const MOTHER_SPEED := 70.0
-const MOTHER_GATE_DPS := 30.0
+const MOTHER_HP := 300.0
+const MOTHER_SPEED := 40.0
+const MOTHER_GATE_DPS := 20.0
 const MOTHER_FREEZE_SCALE := 0.5        # her freeze is 0.5 x the slime's: 1.5 s, or 2 / 2.5 / 3 s with Frost
 const MOTHER_IMMUNITY := 4.0
 const MOTHER_FROZEN_DAMAGE := 2.0       # x2 from every source while frozen (multiplies Brittle's factor)
 const MOTHER_CONDUCTION := 20.0
-const MOTHER_SUMMON_EVERY := 10.0
+const MOTHER_SUMMON_EVERY := 12.0
 
 
 ## Revision 17.6: the n-th boss's HP multiplier (n from 1).

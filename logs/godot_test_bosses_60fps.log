@@ -4,14 +4,14 @@ FIXTURE archer disabled except in B8; enemies at y 530 stand at the wall; minion
 ---- B1 draw_boss and boss_hp_scale ----
 PASS B1 200 seeded draws: never the same boss twice in a row; all three kinds appear
 PASS B1 the n-th boss has base HP x 1.6^(n-1): 1, 1.6, 2.56, 4.096
----- B1 Endless 245 s, spawn seed 3, boss_rng seed 5 (then seed 6), gate damage off, archer disabled ----
-INFO boss at 120.0000 s: slime_mother x 186.99 hp 500.0 / 500.0
-INFO boss at 240.0000 s: straw_giant x 421.09 hp 960.0 / 960.0
-PASS B1 exactly two bosses in 245 s, one at 120 s and one at 240 s (+-1 tick), none before 120 s
+---- B1 Endless 305 s, spawn seed 3, boss_rng seed 5 (then seed 6), gate damage off, archer disabled ----
+INFO boss at 150.0000 s: slime_mother x 186.99 hp 300.0 / 300.0
+INFO boss at 300.0000 s: straw_giant x 421.09 hp 560.0 / 560.0
+PASS B1 exactly two bosses in 305 s, one at 150 s and one at 300 s (+-1 tick), none before 150 s (Revision 18)
 PASS B1 their kinds and x are boss_rng's seeded draw (slime_mother then straw_giant), never the same twice
-PASS B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 245 s (the first does not delay the second)
-INFO seed 6 bosses: ["iron_colossus@120.00", "slime_mother@240.00"]
-PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (136 spawns): bosses never touch the spawn rng
+PASS B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 305 s (the first does not delay the second)
+INFO seed 6 bosses: ["iron_colossus@150.00", "slime_mother@300.00"]
+PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (121 spawns): bosses never touch the spawn rng
 ---- B2 each boss: the three elements on a fresh boss at the wall; radii; top speed; gate damage ----
 INFO straw_giant: [10.0, true, 10.0, true, false, 0.0, 10.0, true, "Straw Giant", 123.2, 57.2, 61.6, true]
 INFO iron_colossus: [1.0, false, 1.0, true, false, 0.0, 41.0, true, "Iron Colossus", 123.2, 57.2, 61.6, true]
@@ -20,12 +20,12 @@ PASS B2 Straw Giant: fire 10 and burning, ice 10 and chilled, lightning 10 (no e
 PASS B2 Iron Colossus: 10 % of physical (fire 1, never burning; ice 1 and chilled), lightning 1 + 40
 PASS B2 Slime Mother: fire 10 and never burning; ice 10 and frozen for 1.5 s (not chilled); lightning 10 + 20
 PASS B2 every boss: is_boss(), full base HP at spawn, names (Straw Giant, Iron Colossus, Slime Mother), steering radius 123.2, arrow hit radius 57.2, mouse pick radius 61.6
-INFO straw_giant: top speed 15.0000 (now 15.0000), gate loss in 60 ticks 25.000000
-PASS B2 straw_giant walks at 15 px/s (never faster) and takes 25 gate HP per second at the wall
-INFO iron_colossus: top speed 10.0000 (now 10.0000), gate loss in 60 ticks 40.000000
-PASS B2 iron_colossus walks at 10 px/s (never faster) and takes 40 gate HP per second at the wall
-INFO slime_mother: top speed 70.0000 (now 70.0000), gate loss in 60 ticks 30.000000
-PASS B2 slime_mother walks at 70 px/s (never faster) and takes 30 gate HP per second at the wall
+INFO straw_giant: top speed 15.0000 (now 15.0000), gate loss in 60 ticks 20.000000
+PASS B2 straw_giant walks at 15 px/s (never faster) and takes 20 gate HP per second at the wall
+INFO iron_colossus: top speed 10.0000 (now 10.0000), gate loss in 60 ticks 25.000000
+PASS B2 iron_colossus walks at 10 px/s (never faster) and takes 25 gate HP per second at the wall
+INFO slime_mother: top speed 40.0000 (now 40.0000), gate loss in 60 ticks 20.000000
+PASS B2 slime_mother walks at 40 px/s (never faster) and takes 20 gate HP per second at the wall
 ---- B3 Straw Giant at the wall: lit at 7 s (summon due at 8 s) ----
 INFO Giant entered at 0.0333 s: burning took 12.000000 in 60 ticks; summons by 11 s 0; first summon at 12.0167 s
 PASS B3 Straw Giant: while burning its burning deals 3 x 4 = 12 per second
@@ -34,30 +34,30 @@ PASS B3 Straw Giant: no summon while burning (due 8 s after it entered, lit at 7
 INFO Colossus entered at 0.0333 s: chilled lightning 81.0000; summons by 14 s 0; first summon at 15.0167 s
 PASS B3 Iron Colossus: a lightning arrow on it while chilled deals 1 + 80 (conduction doubled)
 PASS B3 Iron Colossus: no summon while chilled (11-14 s); it summons 15 s after it entered (+-2 ticks)
----- B3 Slime Mother at the wall: frozen at 9 s (summon due 10 s after it entered), gate damage on from 9 s ----
-INFO Mother entered at 0.0333 s: freeze 1.5000 s, frozen lightning 60.0000, gate loss while frozen 0.000000, immunity at thaw 4.0000, gate loss per s after the thaw 30.000000, chilled during immunity true, first summon 11.5167 s
+---- B3 Slime Mother at the wall: frozen at 9 s (summon due 12 s after it entered), gate damage on from 9 s ----
+INFO Mother entered at 0.0333 s: freeze 1.5000 s, frozen lightning 60.0000, gate loss while frozen 0.000000, immunity at thaw 4.0000, gate loss per s after the thaw 20.000000, chilled during immunity true, first summon 13.5167 s
 PASS B3 Slime Mother: an ice arrow freezes it for 1.5 s; frozen it takes double: lightning (10 + 20) x 2 = 60; it deals no gate damage while frozen
-PASS B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 30 per second
-PASS B3 Slime Mother: no summon while frozen (9-10.5 s); it summons 11.5 s after it entered (+-2 ticks)
+PASS B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 20 per second (Revision 18)
+PASS B3 Slime Mother: no summon while frozen (9-10.5 s); its summon due 12 s after it entered comes at 13.5 s (+-2 ticks) (Revision 18)
 ---- B4 Straw Giant at (250, 300), Iron Colossus at (640, 200), Slime Mother at (1030, 200), walking, to 24.2 s ----
 INFO B4 bosses entered at 0.0333 s; expected summon times are relative to it
 INFO summons: straw 9, iron 2, slime 6
 PASS B4 Straw Giant: 3 straw scarecrows every 8 s (8, 16, 24 s +-2 ticks) at (x-80, y), (x+80, y), (x, y-90) of the giant
 PASS B4 Iron Colossus: 1 iron every 12 s (12, 24 s), first at x - 90, then x + 90
-PASS B4 Slime Mother: a pack of 3 slimes every 10 s (10, 20 s), centred on it 90 px up, 20 px apart (y kept 20 px above the wall line)
+PASS B4 Slime Mother: a pack of 3 slimes every 12 s (12, 24 s), centred on it 90 px up, 20 px apart (y kept 20 px above the wall line)
 PASS B4 every summoned enemy has summoned = true and is not a boss; the bosses are not summoned
 ---- B5 HUD/BossBar ----
-INFO bar rows [["Straw Giant", 600.0, 600.0]] / [["Straw Giant", 590.0, 600.0]]; names "Boss: Straw Giant, 600 of 600 HP" then "Boss: Straw Giant, 590 of 600 HP"
-PASS B5 hidden with no boss; with the Straw Giant: one row, "Boss: Straw Giant, 600 of 600 HP", then 590 of 600 after a 10 hit (fill 590/600)
-PASS B5 a second boss adds a second row below (the second boss has 900 x 1.6 = 1440 HP): "Boss: Iron Colossus, 1440 of 1440 HP"
+INFO bar rows [["Straw Giant", 350.0, 350.0]] / [["Straw Giant", 340.0, 350.0]]; names "Boss: Straw Giant, 350 of 350 HP" then "Boss: Straw Giant, 340 of 350 HP"
+PASS B5 hidden with no boss; with the Straw Giant: one row, "Boss: Straw Giant, 350 of 350 HP", then 340 of 350 after a 10 hit (fill 340/350) (Revision 18)
+PASS B5 a second boss adds a second row below (the second boss has 500 x 1.6 = 800 HP): "Boss: Iron Colossus, 800 of 800 HP" (Revision 18)
 PASS B5 after a restart the bar is hidden (no boss)
 ---- B8 mark a Straw Giant at (640, 200) with the archer on; then the bot among the three bosses ----
 PASS B8 a left click 60 px from a boss's centre marks it (pick radius 61.6); 63 px marks nothing
-INFO bot e2_right: 4 Space presses; boss HP [600.0, 899.0, 250.0]
-INFO bot ice_build: 7 Space presses; boss HP [600.0, 899.0, -1.0]
+INFO bot e2_right: 4 Space presses; boss HP [350.0, 499.0, 50.0]
+INFO bot ice_build: 10 Space presses; boss HP [340.0, 417.0, -1.0]
 PASS B8 the bot (e2_right, then ice_build elements) plays 300 ticks each among the three bosses: it switches elements, the run goes on, a boss is hurt
 ---- B6 Endless with the menus: a boss kill opens an extra offer; the kill thresholds do not move ----
-INFO after the boss kill: kills 1, offer [&"high_voltage", &"overload", &"repairer"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
+INFO after the boss kill: kills 1, offer [&"wildfire", &"melt", &"chain_lightning"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
 PASS B6 a boss kill (1 kill) opens an offer at once, marked as a boss offer; offers_made stays 0 and the next card is still at 5 kills
 PASS B6 during the boss offer the experience bar shows its real progress: "Next card: 1 of 5 kills"
 PASS B6 Enter takes a card from the boss offer: level 1, play resumes, thresholds unchanged
@@ -75,7 +75,7 @@ PASS B7 Wildfire sets the Straw Giant alight like straw (within 100 px, at the 1
 PASS B7 Frost Nova puts the Straw Giant's fire out and chills it, and freezes the Slime Mother for 1.5 s
 PASS B7 Frost Lv 1 (4 s) scales the Slime Mother's freeze to 4 x 0.5 = 2 s; its immunity stays 4 s
 ---- B7 Brittle Lv 1: a frozen Slime Mother struck by lightning ----
-PASS B7 Brittle and the frozen x2 multiply: (10 + 20) x (1 + 2 x 0.20) x 2 = 84.0
+PASS B7 Brittle and the frozen x2 multiply: (10 + 20) x (1 + 2 x 0.40) x 2 = 108.0
 ---- B7 Storm: High Voltage 3, Chain Lightning 3, Storm; two Colossi at the wall, one chilled just before a discharge ----
 INFO Storm on Colossi: plain 100.0000, chilled 200.0000
 PASS B7 Storm strikes the Iron Colossus for 40 x 2.5 = 100, doubled while it is chilled (High Voltage first, then the chill)

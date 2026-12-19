@@ -175,6 +175,9 @@ func _wanted(n: Scarecrow) -> StringName:
 		&"ice_build":
 			# A10 run 8c (Revision 17.8, for tools/balance_endless.gd): ice on any N neither chilled nor frozen;
 			# otherwise fire on straw and shields, lightning on iron and slimes.
+			# Revision 18 (Claude): a standing shield gets fire (ice would put its fire out), as in e2_right.
+			if n.enemy_type() == &"shield" and n.is_shield_standing():
+				return &"fire"
 			if not n.is_chilled() and not n.is_frozen():
 				return &"ice"
 			match n.enemy_type():
@@ -187,7 +190,9 @@ func _wanted(n: Scarecrow) -> StringName:
 func _switch_element() -> void:
 	if element_policy == &"fire":
 		return
-	var n := game.archer.nearest_target()
+	# Revision 18 (Claude): the element is chosen for the enemy the archer will shoot. With no mouse mark
+	# (every test) aim_target() is exactly nearest_target(), so the encounter bots are unchanged.
+	var n := game.archer.aim_target()
 	if n == null:
 		return
 	var want := _wanted(n)

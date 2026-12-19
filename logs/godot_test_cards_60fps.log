@@ -75,7 +75,7 @@ FIXTURE card seeds 1 and 2 (first offers start with different cards)
 INFO spawn run menus=false card seed 1: 16 spawns, 16 kills, cards taken []
 INFO spawn run menus=true card seed 1: 16 spawns, 16 kills, cards taken [&"frost_nova", &"sharp_arrows"]
 INFO spawn run menus=true card seed 2: 16 spawns, 16 kills, cards taken [&"high_voltage", &"melt"]
-INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8662 5.0000", "2 scarecrow 936.5927 8.9500", "3 scarecrow 287.9043 12.8667"]
+INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8662 5.0000", "2 scarecrow 936.5927 8.9667", "3 scarecrow 287.9043 12.8833"]
 PASS C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards
 PASS C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)
 RESULT test_cards: 46 passed, 0 failed

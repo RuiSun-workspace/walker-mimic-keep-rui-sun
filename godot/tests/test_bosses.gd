@@ -155,7 +155,7 @@ func _b1_pure() -> void:
 			and _near(Tuning.boss_hp_scale(4), 4.096))
 
 
-## Endless to 245 s, spawn rng seed 3, boss_rng seed `seed`; every non-boss enemy hit for 1000 each tick.
+## Endless to 305 s (Revision 18; was 245 s), spawn rng seed 3, boss_rng seed `seed`; every non-boss enemy hit for 1000 each tick.
 ## Returns [bosses [t, type, x, hp, max], plain spawns "type x t", bosses alive at the end].
 func _boss_run(seed: int) -> Array:
 	paused = false
@@ -176,7 +176,7 @@ func _boss_run(seed: int) -> Array:
 		elif not s.summoned:
 			plain.append("%s %.4f %.4f" % [s.enemy_type(), s.position.x, game.elapsed])
 	game.enemies.child_entered_tree.connect(rec)
-	while game.state == Game.State.PLAYING and game.elapsed < 245.0 - HALF_TICK:
+	while game.state == Game.State.PLAYING and game.elapsed < 305.0 - HALF_TICK:
 		await physics_frame
 		for e in game.enemies.get_children():
 			var s := e as Scarecrow
@@ -190,7 +190,7 @@ func _boss_run(seed: int) -> Array:
 
 
 func _b1_live() -> void:
-	print("---- B1 Endless 245 s, spawn seed 3, boss_rng seed 5 (then seed 6), gate damage off, archer disabled ----")
+	print("---- B1 Endless 305 s, spawn seed 3, boss_rng seed 5 (then seed 6), gate damage off, archer disabled ----")
 	var a := await _boss_run(5)
 	var ref := RandomNumberGenerator.new()
 	ref.seed = 5
@@ -203,13 +203,14 @@ func _b1_live() -> void:
 		print("INFO boss at %.4f s: %s x %.2f hp %.1f / %.1f" % [b[0], b[1], b[2], b[3], b[4]])
 	var ok := bs.size() == 2
 	if ok:
-		ok = absf(bs[0][0] - 120.0) <= TICK and absf(bs[1][0] - 240.0) <= TICK and bs[0][0] >= 120.0 - TICK
-	_check("B1 exactly two bosses in 245 s, one at 120 s and one at 240 s (+-1 tick), none before 120 s", ok)
+		ok = absf(bs[0][0] - 150.0) <= TICK and absf(bs[1][0] - 300.0) <= TICK and bs[0][0] >= 150.0 - TICK
+	# Revision 18 (changed spec; was 120 s and 240 s in 245 s, Revision 17.6).
+	_check("B1 exactly two bosses in 305 s, one at 150 s and one at 300 s (+-1 tick), none before 150 s (Revision 18)", ok)
 	var kinds_ok: bool = bs.size() == 2 and bs[0][1] == k1 and bs[1][1] == k2 and absf(bs[0][2] - x1) < 1e-3 and absf(bs[1][2] - x2) < 1e-3
 	_check("B1 their kinds and x are boss_rng's seeded draw (%s then %s), never the same twice" % [k1, k2], kinds_ok and k1 != k2)
 	var hp_ok: bool = bs.size() == 2 and bs[0][3] == BASE_HP[bs[0][1]] and bs[0][4] == BASE_HP[bs[0][1]] \
 			and _near(bs[1][3], BASE_HP[bs[1][1]] * 1.6, 1e-6) and _near(bs[1][4], BASE_HP[bs[1][1]] * 1.6, 1e-6)
-	_check("B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 245 s (the first does not delay the second)",
+	_check("B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 305 s (the first does not delay the second)",
 			hp_ok and a[2] == 2)
 	var b := await _boss_run(6)
 	print("INFO seed 6 bosses: %s" % str((b[0] as Array).map(func(e: Array) -> String: return "%s@%.2f" % [e[1], e[0]])))
@@ -322,7 +323,7 @@ func _b3() -> void:
 	_check("B3 Iron Colossus: no summon while chilled (11-14 s); it summons 15 s after it entered (+-2 ticks)",
 			during == 0 and absf(t_s - (e0 + 15.0)) <= 2.0 * TICK)
 
-	print("---- B3 Slime Mother at the wall: frozen at 9 s (summon due 10 s after it entered), gate damage on from 9 s ----")
+	print("---- B3 Slime Mother at the wall: frozen at 9 s (summon due 12 s after it entered), gate damage on from 9 s ----")
 	await _fresh()
 	var m := _at(640, &"slime_mother")
 	e0 = game.elapsed
@@ -349,17 +350,18 @@ func _b3() -> void:
 	var gate_after := (g1 - game.gate_hp) * 2.0
 	m.hit(0.0, &"ice")
 	var immune_chill := m.is_chilled() and not m.is_frozen()
-	await _until(11.9)
+	await _until(13.9)
 	game.enemies.child_entered_tree.disconnect(rec)
 	t_s = sums[0][0] if not sums.is_empty() else -1.0
 	print("INFO Mother entered at %.4f s: freeze %.4f s, frozen lightning %.4f, gate loss while frozen %.6f, immunity at thaw %.4f, gate loss per s after the thaw %.6f, chilled during immunity %s, first summon %.4f s" % [
 		e0, fz, frozen_l, gate_frozen, immune, gate_after, immune_chill, t_s])
 	_check("B3 Slime Mother: an ice arrow freezes it for 1.5 s; frozen it takes double: lightning (10 + 20) x 2 = 60; it deals no gate damage while frozen",
 			fz == 1.5 and _near(frozen_l, 60.0) and gate_frozen == 0.0)
-	_check("B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 30 per second",
-			_near(immune, 4.0, 1e-9) and immune_chill and _near(gate_after, 30.0, 1e-3))
-	_check("B3 Slime Mother: no summon while frozen (9-10.5 s); it summons 11.5 s after it entered (+-2 ticks)",
-			during == 0 and absf(t_s - (e0 + 11.5)) <= 2.0 * TICK)
+	# Revision 18 (changed spec; was 30 per second and a summon every 10 s, so 11.5 s, Revision 17.6).
+	_check("B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 20 per second (Revision 18)",
+			_near(immune, 4.0, 1e-9) and immune_chill and _near(gate_after, 20.0, 1e-3))
+	_check("B3 Slime Mother: no summon while frozen (9-10.5 s); its summon due 12 s after it entered comes at 13.5 s (+-2 ticks) (Revision 18)",
+			during == 0 and absf(t_s - (e0 + 13.5)) <= 2.0 * TICK)
 
 
 # ---- B4 summons: who, where, how often ------------------------------------------------------------------------
@@ -401,8 +403,9 @@ func _b4() -> void:
 	for k in mini(sl.size(), 6):
 		var e: Array = sl[k]
 		var b: Vector2 = e[3][&"slime_mother"]
-		m_ok = m_ok and e[2] == Game.summon_position(b + Vector2(-20.0 + 20.0 * (k % 3), -90.0)) and absf(e[0] - e0 - 10.0 * (k / 3 + 1)) <= 2.0 * TICK
-	_check("B4 Slime Mother: a pack of 3 slimes every 10 s (10, 20 s), centred on it 90 px up, 20 px apart (y kept 20 px above the wall line)", m_ok)
+		m_ok = m_ok and e[2] == Game.summon_position(b + Vector2(-20.0 + 20.0 * (k % 3), -90.0)) and absf(e[0] - e0 - 12.0 * (k / 3 + 1)) <= 2.0 * TICK
+	# Revision 18 (changed spec; was every 10 s, Revision 17.6).
+	_check("B4 Slime Mother: a pack of 3 slimes every 12 s (12, 24 s), centred on it 90 px up, 20 px apart (y kept 20 px above the wall line)", m_ok)
 	var flags := true
 	for e in game.enemies.get_children():
 		var s := e as Scarecrow
@@ -428,14 +431,15 @@ func _b5() -> void:
 	var n1: String = bar.row_name(0)
 	var r1: Array = bar.rows()
 	print("INFO bar rows %s / %s; names \"%s\" then \"%s\"" % [r0, r1, n0, n1])
-	_check("B5 hidden with no boss; with the Straw Giant: one row, \"Boss: Straw Giant, 600 of 600 HP\", then 590 of 600 after a 10 hit (fill 590/600)",
-			hidden0 and shown and r0.size() == 1 and n0 == "Boss: Straw Giant, 600 of 600 HP" and n1 == "Boss: Straw Giant, 590 of 600 HP"
-			and r1[0][1] == 590.0 and r1[0][2] == 600.0)
+	# Revision 18 (changed spec; the giant had 600 HP and the colossus 900, Revision 17.6).
+	_check("B5 hidden with no boss; with the Straw Giant: one row, \"Boss: Straw Giant, 350 of 350 HP\", then 340 of 350 after a 10 hit (fill 340/350) (Revision 18)",
+			hidden0 and shown and r0.size() == 1 and n0 == "Boss: Straw Giant, 350 of 350 HP" and n1 == "Boss: Straw Giant, 340 of 350 HP"
+			and r1[0][1] == 340.0 and r1[0][2] == 350.0)
 	game.spawn_boss(&"iron_colossus", Vector2(900, 200))
 	await _frames(2)
 	var r2: Array = bar.rows()
-	_check("B5 a second boss adds a second row below (the second boss has 900 x 1.6 = 1440 HP): \"%s\"" % bar.row_name(1),
-			r2.size() == 2 and r2[0][0] == "Straw Giant" and r2[1][0] == "Iron Colossus" and bar.row_name(1) == "Boss: Iron Colossus, 1440 of 1440 HP")
+	_check("B5 a second boss adds a second row below (the second boss has 500 x 1.6 = 800 HP): \"%s\" (Revision 18)" % bar.row_name(1),
+			r2.size() == 2 and r2[0][0] == "Straw Giant" and r2[1][0] == "Iron Colossus" and bar.row_name(1) == "Boss: Iron Colossus, 800 of 800 HP")
 	game.start_mode(Game.Mode.ENDLESS)
 	await _frames(3)
 	_check("B5 after a restart the bar is hidden (no boss)", not bar.visible and (bar.rows() as Array).is_empty())

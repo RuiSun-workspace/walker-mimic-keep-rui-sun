@@ -878,3 +878,30 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`: the numbers are "还是�
      - A boss-kill offer shows the experience bar's real progress.
      - The bot gets boss branches.
      - Boss kills and summoned minions count as normal kills.
+
+### Revision 18 — 2026-12-19, Endless, ice cards and bosses tuned by simulation (Claude)
+
+Rui asked Claude to pick the ice numbers by testing ("易伤和群体减速都可以在强化卡中加，你自己测试一下数值看看什么比例合适") and approved the boss design with first numbers to be tuned. Claude measured with `tools/balance_endless.gd` (7 seeds, cap 900 s, the e2_right bot; runs in `evidence/a10-rev18/`).
+
+1. **What the first numbers did** (`balance-first.txt`): every build died around 2.5–3 min (median 162–176 s). Two causes, each isolated: with bosses off (`balance-noboss.txt`) all builds died just after 240 s, when spawn count 2 began; with bosses on, the Slime Mother at 120 s (speed 70, 500 HP) reached the wall in about 8 s.
+2. **Two bot faults fixed first** (tools only, no test changes behaviour):
+   - The bot chose its element for `nearest_target()` while the archer shot the mouse mark, so it fired fire arrows at the Slime Mother. It now chooses for `aim_target()`, which equals `nearest_target()` whenever nothing is marked, so the encounter bots and every test are unchanged.
+   - The `ice_build` policy put ice on burning shields (the designed trap). It now uses fire on a standing shield, as e2_right does.
+   - The balance tool marks a boss like a player would, but lets go while an ordinary enemy is within 150 px of the wall. Picks for the ice build: Frost Nova, Melt, Brittle, Multishot, ...
+3. **New numbers:**
+
+   | | Revision 17 (first) | Revision 18 |
+   |---|---|---|
+   | First boss / every | 120 s / 120 s | 150 s / 150 s |
+   | Spawn count 2 from / +1 every | 150 s / 90 s | 330 s / 120 s |
+   | Interval drop (s per 1 s) | 100 | 120 (0.45 s reached at 426 s) |
+   | Straw Giant HP / gate dps | 600 / 25 | 350 / 20 |
+   | Iron Colossus HP / gate dps | 900 / 40 | 500 / 25 |
+   | Slime Mother HP / speed / gate dps / summons | 500 / 70 / 30 / every 10 s | 300 / 40 / 20 / every 12 s |
+   | Brittle Lv 1/2/3 | +20 / 35 / 50 % | +40 / 70 / 100 % (frozen: x2 of that) |
+   | Frost Nova Lv 1/2/3 radius | 70 / 100 / 130 px | 90 / 130 / 170 px |
+
+   HP growth per boss (x1.6) and the boss weaknesses are unchanged.
+4. **Result** (`balance-final.txt`, medians over 7 seeds): lightning 359 s (13 cards), fire 351 s (13), ice 322 s (10), random picks 294 s (9). Rui's target was 5–6 min and 8–10 cards with a sensible build: met by all three builds; random picks are about 30–65 s shorter. Longest run 472 s; none reached the 900 s cap. Ice is still the weakest build by about 30 s; Rui's play decides whether that matters.
+5. **Changed specs** (first failures kept in `evidence/a10-rev18/first-failures/`; each check rewritten to the new number, none loosened): `test_modes` endless_interval, endless_spawn_count and the Endless count fixture (now to 462 s, so events of 1, 2 and 3 members occur); `test_bosses` B1 (bosses at 150 and 300 s in a 305 s run), B3 (Mother 20 gate dps; summon at 13.5 s), B4 (Mother every 12 s), B5 (350 and 800 HP rows).
+6. **Not checked:** how any of this feels to a person; the boss, crown, boss bar, mark ring and Frost Nova looks beyond Claude's scripted captures.

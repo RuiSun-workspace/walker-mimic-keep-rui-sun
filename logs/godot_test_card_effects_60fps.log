@@ -135,33 +135,33 @@ PASS O Overload Lv 3: one burst is drawn in World/HitFx
 ---- BR Brittle: ice first (chills, or freezes the slime), then lightning (fire for Melt), at the wall ----
 INFO Brittle Lv 0: lost [10.0, 20.0, 22.0, 0.0, 30.0, 25.0, 10.0]
 PASS BR no Brittle: chilled straw 10, frozen slime 10 + 10, chilled iron 2 + 20, chilled shield 0 (durability 30), Melt 25: exactly the run-8b numbers (==)
-INFO Brittle Lv 1 (+20 %): lost [12.0, 28.0, 26.4, 0.0, 30.0, 30.0, 10.0]
-PASS BR Brittle Lv 1: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.20, a frozen slime (10 + 10) x 1.40 (twice the bonus), a chilled iron (2 + 20) x 1.20
-PASS BR Brittle Lv 1: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.20 (judged before the reaction ends the chill)
-INFO Brittle Lv 2 (+35 %): lost [13.5, 34.0, 29.7, 0.0, 30.0, 33.75, 10.0]
-PASS BR Brittle Lv 2: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.35, a frozen slime (10 + 10) x 1.70 (twice the bonus), a chilled iron (2 + 20) x 1.35
-PASS BR Brittle Lv 2: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.35 (judged before the reaction ends the chill)
-INFO Brittle Lv 3 (+50 %): lost [15.0, 40.0, 33.0, 0.0, 30.0, 37.5, 10.0]
-PASS BR Brittle Lv 3: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.50, a frozen slime (10 + 10) x 2.00 (twice the bonus), a chilled iron (2 + 20) x 1.50
-PASS BR Brittle Lv 3: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.50 (judged before the reaction ends the chill)
-INFO Brittle Lv 3: slime chilled during immunity true, lightning lost 30.0000
-PASS BR Brittle Lv 3: a slime chilled during its freeze immunity takes (10 + 10) x 1.50 (the single bonus, not the frozen double)
-INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron 30.0000; burst on a chilled straw 45.0000
-PASS BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 1.50; an Overload burst on a chilled straw deals 30 x 1.50
-INFO Brittle Lv 3 + Storm: plain iron lost 50.0000, chilled iron lost 75.0000
-PASS BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x 2.5 and a chilled iron that x 1.50
+INFO Brittle Lv 1 (+40 %): lost [14.0, 36.0, 30.8, 0.0, 30.0, 35.0, 10.0]
+PASS BR Brittle Lv 1: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.40, a frozen slime (10 + 10) x 1.80 (twice the bonus), a chilled iron (2 + 20) x 1.40
+PASS BR Brittle Lv 1: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.40 (judged before the reaction ends the chill)
+INFO Brittle Lv 2 (+70 %): lost [17.0, 48.0, 37.4, 0.0, 30.0, 42.5, 10.0]
+PASS BR Brittle Lv 2: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.70, a frozen slime (10 + 10) x 2.40 (twice the bonus), a chilled iron (2 + 20) x 1.70
+PASS BR Brittle Lv 2: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.70 (judged before the reaction ends the chill)
+INFO Brittle Lv 3 (+100 %): lost [20.0, 60.0, 44.0, 0.0, 30.0, 50.0, 10.0]
+PASS BR Brittle Lv 3: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 2.00, a frozen slime (10 + 10) x 3.00 (twice the bonus), a chilled iron (2 + 20) x 2.00
+PASS BR Brittle Lv 3: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 2.00 (judged before the reaction ends the chill)
+INFO Brittle Lv 3: slime chilled during immunity true, lightning lost 40.0000
+PASS BR Brittle Lv 3: a slime chilled during its freeze immunity takes (10 + 10) x 2.00 (the single bonus, not the frozen double)
+INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron 40.0000; burst on a chilled straw 60.0000
+PASS BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 2.00; an Overload burst on a chilled straw deals 30 x 2.00
+INFO Brittle Lv 3 + Storm: plain iron lost 50.0000, chilled iron lost 100.0000
+PASS BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x 2.5 and a chilled iron that x 2.00
 ---- FN Frost Nova: at the wall, A struck by ice at x 400; B straw at +R, C straw at -(R+1), D burning straw at +R/2, E burning standing shield at -R/2, F slime at +R/4, G slime frozen 30 ticks earlier at -R/4, I iron at +3R/4, K straw at +1.9R (within R of B only) ----
 PASS FN no Frost Nova: an ice hit chills only the enemy it hits; nothing is drawn in World/HitFx
-INFO Frost Nova Lv 1 (R 70): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 1: the straw exactly 70 px away is chilled, the one 71 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 1 (R 90): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 1: the straw exactly 90 px away is chilled, the one 91 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 1: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 1: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
-INFO Frost Nova Lv 2 (R 100): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 2: the straw exactly 100 px away is chilled, the one 101 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 2 (R 130): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 2: the straw exactly 130 px away is chilled, the one 131 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 2: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 2: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
-INFO Frost Nova Lv 3 (R 130): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 3: the straw exactly 130 px away is chilled, the one 131 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 3 (R 170): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 3: the straw exactly 170 px away is chilled, the one 171 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 3: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 3: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
 PASS FN Frost Nova: fire and lightning hits make no nova; a lethal ice hit still makes one (its neighbour 20 px away is chilled)

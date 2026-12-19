@@ -1,0 +1,67 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Endless balance, Godot 4.7.2-stable (official), cap 900 s, card thresholds [5, 12, 20, 30, 42, 56, 72, 90, 110, 132]
+    alive at the end: { "iron_colossus": 1, "scarecrow@wall": 1, "shield@wall": 2, "shield": 2, "iron": 2, "slime@wall": 3, "scarecrow": 1 }
+RUN lightning seed 1: LOST at  263.5 s, kills   86, cards  8, bosses 2 | sharp_arrows@19, high_voltage@46, quick_shot@73, chain_lightning@106, chain_lightning@135, sharp_arrows@146, sharp_arrows@177, chain_lightning@212
+    bosses: straw_giant@120, killed straw_giant in 15 s, iron_colossus@240
+    alive at the end: { "straw_giant": 1, "shield@wall": 1, "scarecrow": 6, "shield": 1 }
+RUN lightning seed 2: LOST at  255.6 s, kills   89, cards  8, bosses 2 | high_voltage@19, chain_lightning@46, blaze@79, blaze@110, chain_lightning@150, quick_shot@151, sharp_arrows@175, high_voltage@212
+    bosses: iron_colossus@120, killed iron_colossus in 31 s, straw_giant@240
+    alive at the end: { "shield@wall": 1, "iron": 4, "slime@wall": 2, "shield": 8, "slime": 3, "scarecrow": 2 }
+RUN lightning seed 3: LOST at  457.8 s, kills  499, cards 23, bosses 3 | sharp_arrows@19, quick_shot@45, multishot@73, high_voltage@106, multishot@126, pierce@137, multishot@180, quick_shot@215, chain_lightning@248, high_voltage@252, sharp_arrows@288, high_voltage@315, quick_shot@328, frost@345, pierce@368, blaze@375, repairer@383, chain_lightning@397, pierce@410, repairer@426, sharp_arrows@434, repairer@443, overload@451
+    bosses: straw_giant@120, killed straw_giant in 6 s, slime_mother@240, killed slime_mother in 8 s, straw_giant@360, killed straw_giant in 15 s
+    alive at the end: { "iron": 4, "shield@wall": 1, "slime_mother@wall": 1, "scarecrow": 6, "shield": 3, "slime": 7, "slime@wall": 1 }
+RUN lightning seed 4: LOST at  378.2 s, kills  210, cards 15, bosses 3 | high_voltage@19, chain_lightning@47, multishot@79, thick_gate@106, quick_shot@131, quick_shot@137, quick_shot@177, pierce@216, repairer@249, pierce@249, high_voltage@286, blaze@316, repairer@336, multishot@356, wildfire@378
+    bosses: straw_giant@120, killed straw_giant in 11 s, iron_colossus@240, killed iron_colossus in 9 s, slime_mother@360
+    alive at the end: { "iron": 2, "shield@wall": 1, "slime_mother": 1, "slime@wall": 4, "slime": 2 }
+RUN lightning seed 5: LOST at  134.3 s, kills   33, cards  4, bosses 1 | thick_gate@19, repairer@49, high_voltage@77, overload@111
+    bosses: slime_mother@120
+SUM lightning median time 263.5 s (min 134.3, max 457.8), median cards 8
+    alive at the end: { "shield@wall": 3, "iron_colossus": 1, "iron": 3, "scarecrow@wall": 1, "shield": 4, "slime": 3 }
+RUN fire      seed 1: LOST at  258.3 s, kills   85, cards  8, bosses 2 | sharp_arrows@19, sharp_arrows@46, blaze@73, pierce@106, frost@134, blaze@139, wildfire@172, thick_gate@214
+    bosses: straw_giant@120, killed straw_giant in 14 s, iron_colossus@240
+    alive at the end: { "scarecrow@wall": 2, "iron": 2, "shield@wall": 1, "scarecrow": 3, "shield": 5, "slime": 3 }
+RUN fire      seed 2: LOST at  334.5 s, kills  152, cards 12, bosses 2 | sharp_arrows@19, melt@45, blaze@76, blaze@107, pierce@150, blaze@151, multishot@180, repairer@213, quick_shot@254, wildfire@254, overload@287, quick_shot@319
+    bosses: iron_colossus@120, killed iron_colossus in 31 s, straw_giant@240, killed straw_giant in 14 s
+    alive at the end: { "shield@wall": 1, "scarecrow@wall": 1, "iron": 5, "shield": 4, "scarecrow": 7 }
+RUN fire      seed 3: LOST at  329.9 s, kills  143, cards 12, bosses 2 | sharp_arrows@19, quick_shot@45, blaze@73, wildfire@106, multishot@130, wildfire@138, multishot@177, pierce@215, wildfire@248, melt@255, quick_shot@291, quick_shot@319
+    bosses: straw_giant@120, killed straw_giant in 10 s, slime_mother@240, killed slime_mother in 8 s
+    alive at the end: { "scarecrow@wall": 2, "shield@wall": 2, "iron": 3, "shield": 2, "scarecrow": 1, "slime": 1 }
+RUN fire      seed 4: LOST at  376.3 s, kills  213, cards 16, bosses 3 | blaze@19, blaze@47, multishot@79, blaze@106, wildfire@131, quick_shot@139, sharp_arrows@177, pierce@216, sharp_arrows@249, pierce@250, repairer@286, sharp_arrows@316, quick_shot@336, multishot@355, frost@370, wildfire@375
+    bosses: straw_giant@120, killed straw_giant in 11 s, iron_colossus@240, killed iron_colossus in 9 s, slime_mother@360, killed slime_mother in 10 s
+    alive at the end: { "iron": 2, "shield": 1, "slime_mother": 1, "slime@wall": 4, "slime": 2 }
+RUN fire      seed 5: LOST at  132.9 s, kills   33, cards  4, bosses 1 | thick_gate@19, wildfire@49, melt@77, overload@111
+    bosses: slime_mother@120
+SUM fire      median time 329.9 s (min 132.9, max 376.3), median cards 12
+    alive at the end: { "slime@wall": 1, "scarecrow@wall": 1, "scarecrow": 5, "shield": 3 }
+RUN ice       seed 1: LOST at  145.0 s, kills   40, cards  5, bosses 1 | frost_nova@19, frost_nova@46, quick_shot@74, brittle@106, frost@142
+    bosses: straw_giant@120, killed straw_giant in 22 s
+    alive at the end: { "straw_giant": 1, "shield@wall": 1, "slime@wall": 1, "scarecrow@wall": 1, "shield": 3, "scarecrow": 6 }
+RUN ice       seed 2: LOST at  260.7 s, kills   89, cards  8, bosses 2 | sharp_arrows@19, melt@45, melt@74, frost@108, pierce@132, frost_nova@142, frost@182, brittle@217
+    bosses: iron_colossus@120, killed iron_colossus in 12 s, straw_giant@240
+    alive at the end: { "shield@wall": 1, "slime_mother": 1, "iron": 3, "shield": 1, "slime@wall": 3, "slime": 3, "scarecrow": 1 }
+RUN ice       seed 3: LOST at  257.1 s, kills   84, cards  8, bosses 2 | melt@19, frost_nova@45, multishot@73, pierce@106, frost@129, frost_nova@138, multishot@179, frost@215
+    bosses: straw_giant@120, killed straw_giant in 9 s, slime_mother@240
+    alive at the end: { "iron_colossus": 1, "iron": 1, "slime@wall": 2, "shield": 2, "scarecrow": 3 }
+RUN ice       seed 4: LOST at  259.5 s, kills   86, cards  8, bosses 2 | melt@19, high_voltage@46, multishot@77, frost_nova@108, frost_nova@130, frost_nova@139, melt@178, melt@217
+    bosses: straw_giant@120, killed straw_giant in 10 s, iron_colossus@240
+    alive at the end: { "iron": 2, "shield@wall": 1, "slime_mother": 1, "slime@wall": 2, "slime": 5 }
+RUN ice       seed 5: LOST at  136.5 s, kills   35, cards  4, bosses 1 | frost_nova@19, repairer@48, frost@76, repairer@109
+    bosses: slime_mother@120
+SUM ice       median time 257.1 s (min 136.5, max 260.7), median cards 8
+    alive at the end: { "shield@wall": 4, "iron": 4, "iron_colossus": 1, "scarecrow@wall": 1, "shield": 3, "slime@wall": 3 }
+RUN random    seed 1: LOST at  261.6 s, kills   84, cards  8, bosses 2 | frost_nova@19, sharp_arrows@48, thick_gate@73, pierce@106, homing@136, repairer@143, thick_gate@172, chain_lightning@213
+    bosses: straw_giant@120, killed straw_giant in 16 s, iron_colossus@240
+    alive at the end: { "straw_giant": 1, "shield": 2, "slime@wall": 1, "scarecrow": 4 }
+RUN random    seed 2: LOST at  252.8 s, kills   87, cards  8, bosses 2 | sharp_arrows@19, melt@45, melt@76, blaze@107, chain_lightning@150, frost_nova@153, sharp_arrows@183, high_voltage@215
+    bosses: iron_colossus@120, killed iron_colossus in 33 s, straw_giant@240
+    alive at the end: { "shield@wall": 2, "scarecrow@wall": 1, "iron": 5, "scarecrow": 10, "shield": 2, "slime": 3 }
+RUN random    seed 3: LOST at  332.4 s, kills  144, cards 12, bosses 2 | melt@19, frost_nova@46, repairer@76, pierce@110, quick_shot@134, frost_nova@143, multishot@182, pierce@215, wildfire@248, chain_lightning@256, melt@287, chain_lightning@321
+    bosses: straw_giant@120, killed straw_giant in 14 s, slime_mother@240, killed slime_mother in 8 s
+    alive at the end: { "iron_colossus": 1, "iron": 3, "slime@wall": 2, "shield": 2, "scarecrow": 3 }
+RUN random    seed 4: LOST at  262.2 s, kills   86, cards  8, bosses 2 | blaze@19, high_voltage@47, quick_shot@79, thick_gate@109, repairer@140, frost_nova@142, frost@182, homing@219
+    bosses: straw_giant@120, killed straw_giant in 20 s, iron_colossus@240
+    alive at the end: { "iron": 2, "shield@wall": 1, "slime_mother@wall": 1, "slime@wall": 5, "slime": 4 }
+RUN random    seed 5: LOST at  135.6 s, kills   33, cards  4, bosses 1 | thick_gate@19, repairer@49, frost@77, thick_gate@111
+    bosses: slime_mother@120
+SUM random    median time 261.6 s (min 135.6, max 332.4), median cards 8

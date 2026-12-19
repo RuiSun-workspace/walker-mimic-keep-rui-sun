@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Endless balance, Godot 4.7.2-stable (official), cap 900 s, card thresholds [5, 12, 20, 30, 42, 56, 72, 90, 110, 132]
+    alive at the end: { "shield@wall": 2, "shield": 6, "scarecrow": 7, "iron": 1 }
+RUN ice       seed 1: LOST at  344.1 s, kills  150, cards 12, bosses 2 | frost_nova@19, frost_nova@46, quick_shot@74, brittle@106, frost@146, sharp_arrows@163, sharp_arrows@181, frost@211, multishot@256, multishot@283, melt@310, brittle@315
+    bosses: straw_giant@150, killed straw_giant in 13 s, iron_colossus@300, killed iron_colossus in 10 s
+    alive at the end: { "shield@wall": 1, "scarecrow@wall": 1, "iron": 2, "straw_giant": 1, "scarecrow": 6, "shield": 2 }
+RUN ice       seed 2: LOST at  310.3 s, kills  116, cards 10, bosses 2 | sharp_arrows@19, melt@45, melt@74, frost@108, pierce@142, frost_nova@163, frost@182, brittle@217, quick_shot@255, brittle@302
+    bosses: iron_colossus@150, killed iron_colossus in 13 s, straw_giant@300
+    alive at the end: { "scarecrow@wall": 3, "iron": 3, "shield": 1, "slime": 4 }
+RUN ice       seed 3: LOST at  295.7 s, kills  108, cards  9, bosses 1 | melt@19, frost_nova@45, multishot@73, pierce@106, multishot@139, frost_nova@160, melt@174, frost@207, pierce@252
+    bosses: straw_giant@150, killed straw_giant in 10 s
+    alive at the end: { "iron_colossus": 1, "shield": 3, "slime@wall": 1, "scarecrow": 3, "iron": 1, "slime": 3 }
+RUN ice       seed 4: LOST at  322.4 s, kills  126, cards 10, bosses 2 | melt@19, high_voltage@46, multishot@77, frost_nova@108, frost_nova@143, frost_nova@163, melt@179, melt@217, frost@254, frost@291
+    bosses: straw_giant@150, killed straw_giant in 13 s, iron_colossus@300
+    alive at the end: { "iron@wall": 1, "shield@wall": 1, "iron": 1, "shield": 3 }
+RUN ice       seed 5: LOST at  199.1 s, kills   59, cards  7, bosses 1 | frost_nova@19, repairer@48, melt@76, repairer@108, frost_nova@145, high_voltage@157, pierce@191
+    bosses: slime_mother@150, killed slime_mother in 7 s
+    alive at the end: { "scarecrow@wall": 2, "iron": 7, "scarecrow": 5, "shield": 1, "slime": 2 }
+RUN ice       seed 6: LOST at  359.5 s, kills  170, cards 13, bosses 2 | frost_nova@19, quick_shot@50, frost_nova@75, brittle@106, frost_nova@143, quick_shot@163, quick_shot@177, multishot@215, brittle@253, melt@290, melt@303, pierce@319, brittle@347
+    bosses: iron_colossus@150, killed iron_colossus in 13 s, slime_mother@300, killed slime_mother in 3 s
+    alive at the end: { "iron": 2, "scarecrow": 7, "slime@wall": 3, "shield": 3, "slime": 6 }
+RUN ice       seed 7: LOST at  398.2 s, kills  240, cards 16, bosses 2 | brittle@19, quick_shot@47, frost_nova@74, pierce@106, sharp_arrows@141, high_voltage@154, multishot@177, sharp_arrows@215, brittle@253, blaze@288, melt@305, brittle@320, melt@344, pierce@365, frost@382, frost_nova@398
+    bosses: slime_mother@150, killed slime_mother in 4 s, iron_colossus@300, killed iron_colossus in 5 s
+SUM ice       median time 322.4 s (min 199.1, max 398.2), median cards 10
