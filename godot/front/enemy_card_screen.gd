@@ -24,7 +24,7 @@ const NAMES := {
 ## Revision 7.2 (Rui), exactly.
 const FACTS := {
 	&"scarecrow": "Straw. Catches fire.",
-	&"shield": "Its shield stops arrows until the shield burns away.",
+	&"shield": "Arrows chip its shield; fire burns it faster.",     # Revision 15.4 (was Revision 7.2's line)
 	&"iron": "Fire and plain arrows barely hurt it. Lightning runs through it.",
 	&"slime": "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it.",
 }

@@ -4,7 +4,7 @@ extends SceneTree
 ##   source scripts/scratch-env.sh && godot --path godot --script res://tools/capture_shield_burn.gd
 ## Four shields side by side: just lit, 40 % burnt, 80 % burnt, and 60 % burnt then put out by ice; a
 ## burning straw scarecrow on the right for comparison. The progress is set through the capture only
-## (shield_burn_left), the way a fixture would; these are scripted captures, not play.
+## (shield_durability since run 8b), the way a fixture would; these are scripted captures, not play.
 
 const OUT := "res://../evidence/a10-look/shield/"
 const MAIN := preload("res://game/main.tscn")
@@ -21,7 +21,7 @@ func _run() -> void:
 	root.add_child(g)
 	for i in 3:
 		await process_frame
-	var full := Tuning.SHIELD_BURN_TO_BREAK
+	var full := Tuning.SHIELD_DURABILITY           # A10 run 8b: Revision 15.1 durability (was 5 s of burning)
 	var lit := g.spawn_scarecrow(Vector2(240, 300), &"shield")
 	var mid := g.spawn_scarecrow(Vector2(440, 300), &"shield")
 	var late := g.spawn_scarecrow(Vector2(640, 300), &"shield")
@@ -30,9 +30,9 @@ func _run() -> void:
 	for s in [lit, mid, late, out, straw]:
 		s.set_physics_process(false)               # hold them in place for the picture
 		s.hit(Tuning.ARROW_DAMAGE, &"fire")
-	mid.set("shield_burn_left", full * 0.6)
-	late.set("shield_burn_left", full * 0.2)
-	out.set("shield_burn_left", full * 0.4)
+	mid.set("shield_durability", full * 0.6)
+	late.set("shield_durability", full * 0.2)
+	out.set("shield_durability", full * 0.4)
 	for i in 30:
 		await physics_frame
 	out.hit(Tuning.ARROW_DAMAGE, &"ice")

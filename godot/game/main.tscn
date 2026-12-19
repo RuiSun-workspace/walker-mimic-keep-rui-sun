@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://game/element_disk.gd" id="8_disk"]
 [ext_resource type="FontVariation" path="res://assets/fonts/fredoka_heading.tres" id="9_heading"]
 [ext_resource type="Script" path="res://game/card_fx_view.gd" id="12_cardfx"]
+[ext_resource type="Script" path="res://game/card_bar.gd" id="13_cardbar"]
 
 [node name="Main" type="Node2D" unique_id=1354834422]
 script = ExtResource("1_main")
@@ -131,3 +132,27 @@ theme_override_constants/outline_size = 6
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="CardBar" type="Control" parent="HUD" unique_id=1894407214]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_top = 708.0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("13_cardbar")
+
+[node name="Badge" type="Label" parent="HUD/CardBar" unique_id=1894407215]
+layout_mode = 0
+offset_left = 6.0
+offset_top = -24.0
+offset_right = 36.0
+offset_bottom = 6.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.168627, 0.168627, 0.168627, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1

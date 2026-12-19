@@ -4,11 +4,14 @@ extends SceneTree
 ## Statuses change only through the enemy's public hit() (the call an arrow makes). Reads only
 ## enemy_type(), hp, the status queries (is_burning/is_chilled/is_frozen/is_freeze_immune/
 ## is_shield_standing/is_shield_burning), the time-left variables (burn_time_left, chill_time_left,
-## freeze_time_left, freeze_immune_left, shield_burn_left), base_speed(), signals, main's gate_hp, and
+## freeze_time_left, freeze_immune_left, shield_durability), base_speed(), signals, main's gate_hp, and
 ## (for the burning_ended/died order) the A6 BurningEmbers emitters. Each table cell starts from a new
 ## enemy and applies all its hits between two physics ticks, so no timer runs in between. The straw row
 ## is test_elements.gd's and is not repeated here, except as the fallen-shield row.
 ## Fixture: archer disabled (no arrows), spawning off, hits by enemy.hit(10, element).
+## A10 run 8b (changed spec, Revision 15.1): the shield's "5 s of accumulated burning" is now durability 40,
+## chipped 0.5 x 10 = 5 by every arrow and 8 per second by burning; the shield cells and timing below are
+## rewritten to that rule (old and new expected values are listed in HANDOFF.md).
 ##   ./scripts/run-test.sh test_enemy_table.gd 30   (also 60 and 144)
 
 const MAIN := preload("res://game/main.tscn")
@@ -43,8 +46,8 @@ func _run() -> void:
 	tick = probe.delta
 	print("INFO physics tick %.17f s; fixture: archer disabled (no arrows), spawning off, hits by Enemy.hit(%.0f, element)" % [
 		tick, Tuning.ARROW_DAMAGE])
-	print("INFO numbers: physical %.0f; reaction +%.0f (Revision 1.1); shield physical factor 0 while standing, %.0f s to break;" % [
-		Tuning.ARROW_DAMAGE, Tuning.FIRE_ON_CHILL_DAMAGE, Tuning.SHIELD_BURN_TO_BREAK])
+	print("INFO numbers: physical %.0f; reaction +%.0f (Revision 1.1); shield physical factor 0 while standing, durability %.0f, chip %.1f x damage, burning %.0f/s;" % [
+		Tuning.ARROW_DAMAGE, Tuning.FIRE_ON_CHILL_DAMAGE, Tuning.SHIELD_DURABILITY, Tuning.SHIELD_CHIP_FACTOR, Tuning.SHIELD_BURN_DPS])
 	print("INFO   iron HP %.0f, armour x%.1f (10 -> 2, reaction 15 -> 3), conduction +%.0f; slime HP %.0f, conduction +%.0f, freeze %.0f s, immunity %.0f s" % [
 		Tuning.IRON_HP, Tuning.IRON_PHYSICAL_FACTOR, Tuning.IRON_CONDUCTION, Tuning.SLIME_HP, Tuning.SLIME_CONDUCTION,
 		Tuning.FREEZE_DURATION, Tuning.FREEZE_IMMUNITY])
@@ -103,7 +106,7 @@ func _snap(s: Scarecrow) -> Dictionary:
 		"frozen": s.is_frozen(), "freeze_left": float(s.get("freeze_time_left")) if s.get("freeze_time_left") != null else 0.0,
 		"immune": s.is_freeze_immune(),
 		"shield": s.is_shield_standing(), "shield_burning": s.is_shield_burning(),
-		"shield_left": float(s.get("shield_burn_left")) if s.get("shield_burn_left") != null else 0.0,
+		"durability": float(s.get("shield_durability")) if s.get("shield_durability") != null else 0.0,
 		"dead": s.is_dead(),
 	}
 
@@ -114,7 +117,7 @@ func _base(type: StringName, fallen := false) -> Dictionary:
 	var standing := type == &"shield" and not fallen
 	return {"hp": hp, "burning": false, "burn_left": 0.0, "chilled": false, "chill_left": 0.0, "frozen": false,
 		"freeze_left": 0.0, "immune": false, "shield": standing, "shield_burning": false,
-		"shield_left": Tuning.SHIELD_BURN_TO_BREAK if standing else 0.0, "dead": false}
+		"durability": Tuning.SHIELD_DURABILITY if standing else 0.0, "dead": false}
 
 
 func _same(a: Dictionary, b: Dictionary) -> bool:
@@ -178,28 +181,34 @@ func _types() -> void:
 # ---- 1. the damage table, cell by cell ---------------------------------------------------------------
 
 func _shield_row() -> void:
-	print("---- wooden shield, shield standing (40 HP, physical x0, reaction x0) ----")
-	var S := Tuning.SHIELD_BURN_TO_BREAK
+	print("---- wooden shield, shield standing (40 HP, physical x0, reaction x0; durability 40, each arrow chips 5) ----")
+	var D1 := Tuning.SHIELD_DURABILITY - Tuning.SHIELD_CHIP_FACTOR * Tuning.ARROW_DAMAGE          # 35 after one arrow
+	var D2 := Tuning.SHIELD_DURABILITY - 2.0 * Tuning.SHIELD_CHIP_FACTOR * Tuning.ARROW_DAMAGE    # 30 after two
 	var C := Tuning.CHILL_DURATION
-	await _cell(&"shield", [&"fire"], {"shield_burning": true}, "fire ignites the shield, never the body; 0 damage")
-	await _cell(&"shield", [&"lightning"], {}, "no element effect, 0 damage")
-	await _cell(&"shield", [&"ice"], {"chilled": true, "chill_left": C}, "chills, 0 damage")
-	await _cell(&"shield", [&"ice", &"fire"], {}, "O2 trap: reaction blocked (0), chill used up (O1), nothing lit")
-	await _cell(&"shield", [&"ice", &"lightning"], {"chilled": true, "chill_left": C}, "lightning leaves the chill")
-	await _cell(&"shield", [&"ice", &"ice"], {"chilled": true, "chill_left": C}, "re-hit refreshes, no stacking")
-	await _cell(&"shield", [&"fire", &"fire"], {"shield_burning": true, "shield_left": S}, "fire on a burning shield changes nothing (Revision 2.5)")
-	await _cell(&"shield", [&"fire", &"lightning"], {"shield_burning": true}, "lightning leaves the shield burning")
-	await _cell(&"shield", [&"fire", &"ice"], {"shield_burning": false, "shield_left": S, "chilled": true, "chill_left": C},
-		"ice puts the shield out, progress kept, then chills")
+	await _cell(&"shield", [&"fire"], {"shield_burning": true, "durability": D1}, "fire ignites the shield, never the body; 0 damage; chips 5")
+	await _cell(&"shield", [&"lightning"], {"durability": D1}, "no element effect, 0 damage; chips 5")
+	await _cell(&"shield", [&"ice"], {"chilled": true, "chill_left": C, "durability": D1}, "chills, 0 damage; chips 5")
+	await _cell(&"shield", [&"ice", &"fire"], {"durability": D2}, "O2 trap: reaction blocked (0), chill used up (O1), nothing lit; the Melt arrow chips too (Revision 15.1)")
+	await _cell(&"shield", [&"ice", &"lightning"], {"chilled": true, "chill_left": C, "durability": D2}, "lightning leaves the chill")
+	await _cell(&"shield", [&"ice", &"ice"], {"chilled": true, "chill_left": C, "durability": D2}, "re-hit refreshes, no stacking")
+	await _cell(&"shield", [&"fire", &"fire"], {"shield_burning": true, "durability": D2}, "fire on a burning shield changes nothing but the chip (Revision 2.5, 15.1)")
+	await _cell(&"shield", [&"fire", &"lightning"], {"shield_burning": true, "durability": D2}, "lightning leaves the shield burning")
+	await _cell(&"shield", [&"fire", &"ice"], {"shield_burning": false, "durability": D2, "chilled": true, "chill_left": C},
+		"ice puts the shield out, durability lost stays lost, then chills")
 
 
-## A wooden shield whose shield has fallen: fire, then exactly SHIELD_BURN_TO_BREAK s of burning.
+## Seconds a shield chipped by one arrow (35 left) burns before it falls: 35 / 8 = 4.375 s (Revision 15.1).
+func _burn_after_one_arrow() -> float:
+	return (Tuning.SHIELD_DURABILITY - Tuning.SHIELD_CHIP_FACTOR * Tuning.ARROW_DAMAGE) / Tuning.SHIELD_BURN_DPS
+
+
+## A wooden shield whose shield has fallen: one fire hit (chip 5), then burning until it falls (4.375 s).
 func _fallen_shield() -> Scarecrow:
 	await _fresh()
 	var s := await _spawn(&"shield")
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")
 	var n := 0
-	while s.is_shield_standing() and n < roundi(Tuning.SHIELD_BURN_TO_BREAK / tick) + 30:
+	while s.is_shield_standing() and n < roundi(_burn_after_one_arrow() / tick) + 30:
 		await physics_frame
 		n += 1
 	return s
@@ -223,8 +232,8 @@ func _shield_fallen_row() -> void:
 	for c in cells:
 		var s := await _fallen_shield()
 		var start := _base(&"shield", true)
-		_check("shield fell after one fire hit + %.0f s, at full HP, body not burning, speed %.0f (Revision 2.5, §2.4)" % [
-			Tuning.SHIELD_BURN_TO_BREAK, Tuning.SCARECROW_SPEED],
+		_check("shield fell after one fire hit + %.3f s of burning, at full HP, body not burning, speed %.0f (Revision 2.5, 15.1, §2.4)" % [
+			_burn_after_one_arrow(), Tuning.SCARECROW_SPEED],
 			_same(_snap(s), start) and s.base_speed() == Tuning.SCARECROW_SPEED, _diff(_snap(s), start))
 		await _apply_and_check(s, "shield(fallen)", start, c[0], c[1], c[2])
 
@@ -271,39 +280,81 @@ func _ticks_while(s: Scarecrow, cond: Callable, max_ticks: int) -> int:
 
 
 func _shield_timing() -> void:
-	print("---- shield: 5 s of accumulated burning; ice keeps the progress ----")
+	print("---- shield (Revision 15.1): durability 40, each arrow chips 5, burning 8/s; ice keeps what is lost ----")
+	var chip := Tuning.SHIELD_CHIP_FACTOR * Tuning.ARROW_DAMAGE
+	var per_tick := Tuning.SHIELD_BURN_DPS * tick
 	await _fresh()
 	var s := await _spawn(&"shield")
-	var want := roundi(Tuning.SHIELD_BURN_TO_BREAK / tick)
+	var want := roundi(_burn_after_one_arrow() / tick)
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")
 	var n := await _ticks_while(s, func(e: Scarecrow) -> bool: return e.is_shield_standing(), want + 60)
-	_check("one fire hit: the shield falls after %.0f s of burning (%d ticks +-1); burning never stops by itself" % [
-		Tuning.SHIELD_BURN_TO_BREAK, want], absi(n - want) <= 1, "fell after %d ticks" % n)
+	_check("one fire hit (chip 5): the shield falls after %.3f s of burning (%d ticks +-1); burning never stops by itself" % [
+		_burn_after_one_arrow(), want], absi(n - want) <= 1, "fell after %d ticks" % n)
 
 	await _fresh()
 	s = await _spawn(&"shield")
 	var fell := {"n": 0}
 	s.connect("shield_fell", func() -> void: fell.n += 1)
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")
-	await _ticks(roundi(2.0 / tick))
-	s.hit(Tuning.ARROW_DAMAGE, &"ice")
-	var left: float = s.get("shield_burn_left")
-	_check("ice after 2 s of burning: shield out, %.4f s left (3 +- 1 tick), chilled" % left,
-		not s.is_shield_burning() and absf(left - 3.0) <= tick + 1e-6 and s.is_chilled(), str(_snap(s)))
+	var d0: float = s.get("shield_durability")
 	await _ticks(roundi(1.0 / tick))
-	_check("1 s later the put-out shield still has exactly %.4f s left and stands (progress kept, no burning)" % left,
-		float(s.get("shield_burn_left")) == left and s.is_shield_standing() and not s.is_shield_burning(), str(_snap(s)))
+	var d1: float = s.get("shield_durability")
+	_check("burning removes %.0f durability per second: %.4f -> %.4f over 1 s (+-1 tick)" % [Tuning.SHIELD_BURN_DPS, d0, d1],
+		d0 == Tuning.SHIELD_DURABILITY - chip and absf((d0 - d1) - Tuning.SHIELD_BURN_DPS) <= per_tick + 1e-6, str(_snap(s)))
+	await _ticks(roundi(1.0 / tick))
+	s.hit(Tuning.ARROW_DAMAGE, &"ice")
+	var left: float = s.get("shield_durability")
+	var want_left := Tuning.SHIELD_DURABILITY - chip - 2.0 * Tuning.SHIELD_BURN_DPS - chip     # 40 - 5 - 16 - 5 = 14
+	_check("ice after 2 s of burning: shield out, durability %.4f (%.0f +- one tick of burning), chilled" % [left, want_left],
+		not s.is_shield_burning() and absf(left - want_left) <= per_tick + 1e-6 and s.is_chilled(), str(_snap(s)))
+	await _ticks(roundi(1.0 / tick))
+	_check("1 s later the put-out shield still has exactly %.4f and stands (durability lost stays lost, no burning)" % left,
+		float(s.get("shield_durability")) == left and s.is_shield_standing() and not s.is_shield_burning(), str(_snap(s)))
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")            # still chilled from the ice 1 s ago: the O2 trap
-	_check("fire on the chilled, put-out shield: chill used up, shield NOT relit (O2), progress unchanged",
-		not s.is_chilled() and not s.is_shield_burning() and float(s.get("shield_burn_left")) == left, str(_snap(s)))
+	_check("fire on the chilled, put-out shield: chill used up, shield NOT relit (O2), the Melt arrow chips 5 (%.4f -> %.4f)" % [left, left - chip],
+		not s.is_chilled() and not s.is_shield_burning() and float(s.get("shield_durability")) == left - chip, str(_snap(s)))
+	var left2 := left - chip
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")
-	var want2 := roundi(left / tick)
+	var want2 := roundi((left2 - chip) / Tuning.SHIELD_BURN_DPS / tick)
 	n = await _ticks_while(s, func(e: Scarecrow) -> bool: return e.is_shield_standing(), want2 + 60)
-	_check("the next fire hit continues from %.4f s: the shield falls %d ticks later (+-1); 2 + 3 = 5 s in all" % [left, want2],
+	_check("the next fire hit chips %.4f -> %.4f and relights: the shield falls %d ticks later (+-1)" % [left2, left2 - chip, want2],
 		absi(n - want2) <= 1 and fell.n == 1, "fell after %d ticks, shield_fell x%d" % [n, fell.n])
-	_check("when the shield falls: hp 40, body not burning, base_speed %.0f, shield_burn_left 0 (Revision 2.5)" % Tuning.SCARECROW_SPEED,
+	_check("when the shield falls: hp 40, body not burning, base_speed %.0f, shield_durability 0 (Revision 2.5)" % Tuning.SCARECROW_SPEED,
 		s.hp == Tuning.SCARECROW_HP and not s.is_burning() and s.base_speed() == Tuning.SCARECROW_SPEED
-		and float(s.get("shield_burn_left")) == 0.0, str(_snap(s)))
+		and float(s.get("shield_durability")) == 0.0, str(_snap(s)))
+
+	print("---- shield (Revision 15.1, 15.4): arrows alone break it; the breaking arrow spends its element on the shield ----")
+	var need := ceili(Tuning.SHIELD_DURABILITY / chip)                 # 8
+	await _fresh()
+	s = await _spawn(&"shield")
+	for k in need - 1:
+		s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	var before: float = s.get("shield_durability")
+	_check("%d lightning arrows leave the shield standing at %.0f, the body untouched (hp 40)" % [need - 1, Tuning.SHIELD_DURABILITY - (need - 1) * chip],
+		s.is_shield_standing() and before == Tuning.SHIELD_DURABILITY - (need - 1) * chip and s.hp == Tuning.SCARECROW_HP, str(_snap(s)))
+	s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	_check("the %dth arrow breaks it: shield down, durability 0, hp 40, base_speed %.0f, not burning" % [need, Tuning.SCARECROW_SPEED],
+		not s.is_shield_standing() and float(s.get("shield_durability")) == 0.0 and s.hp == Tuning.SCARECROW_HP
+		and s.base_speed() == Tuning.SCARECROW_SPEED and not s.is_burning(), str(_snap(s)))
+	s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	_check("after it falls an arrow hits the body like straw (40 -> 30)", s.hp == Tuning.SCARECROW_HP - Tuning.ARROW_DAMAGE, str(_snap(s)))
+
+	await _fresh()
+	s = await _spawn(&"shield")
+	for k in need - 1:
+		s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	s.hit(Tuning.ARROW_DAMAGE, &"fire")
+	_check("a fire arrow that breaks the shield: shield down, the body not lit, the shield not burning, hp 40 (Revision 15.4)",
+		not s.is_shield_standing() and not s.is_burning() and not s.is_shield_burning() and s.hp == Tuning.SCARECROW_HP, str(_snap(s)))
+
+	await _fresh()
+	s = await _spawn(&"shield")
+	for k in need - 1:
+		s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	s.hit(Tuning.ARROW_DAMAGE, &"ice")
+	_check("an ice arrow that breaks the shield: shield down, hp 40, and its chill stays on the enemy (%.0f s) (Revision 15.4)" % Tuning.CHILL_DURATION,
+		not s.is_shield_standing() and s.hp == Tuning.SCARECROW_HP and s.is_chilled()
+		and absf(s.chill_time_left - Tuning.CHILL_DURATION) < EPS, str(_snap(s)))
 
 
 func _slime_timing() -> void:
@@ -400,17 +451,17 @@ func _paused_timers() -> void:
 	await _ticks(roundi(0.5 / tick))
 	paused = true
 	var fa: float = a.get("freeze_time_left")
-	var sb: float = b.get("shield_burn_left")
+	var sb: float = b.get("shield_durability")
 	var ic: float = c.get("freeze_immune_left")
 	var pa := a.position
 	await _ticks(60)
-	_check("over 60 paused ticks: freeze_time_left %.4f, shield_burn_left %.4f, freeze_immune_left %.4f unchanged, frozen slime unmoved" % [
-		fa, sb, ic], float(a.get("freeze_time_left")) == fa and float(b.get("shield_burn_left")) == sb
+	_check("over 60 paused ticks: freeze_time_left %.4f, shield_durability %.4f, freeze_immune_left %.4f unchanged, frozen slime unmoved" % [
+		fa, sb, ic], float(a.get("freeze_time_left")) == fa and float(b.get("shield_durability")) == sb
 		and float(c.get("freeze_immune_left")) == ic and a.position == pa,
-		"%s / %s / %s" % [a.get("freeze_time_left"), b.get("shield_burn_left"), c.get("freeze_immune_left")])
+		"%s / %s / %s" % [a.get("freeze_time_left"), b.get("shield_durability"), c.get("freeze_immune_left")])
 	paused = false
 	await _ticks(30)
-	_check("after unpause they count down again", float(b.get("shield_burn_left")) < sb
+	_check("after unpause they count down again", float(b.get("shield_durability")) < sb
 		and (float(c.get("freeze_immune_left")) < ic or not c.is_freeze_immune()), str(_snap(b)))
 
 

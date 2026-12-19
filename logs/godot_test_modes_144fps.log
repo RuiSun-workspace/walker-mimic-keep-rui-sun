@@ -27,7 +27,7 @@ PASS Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (af
 PASS after the loss, elapsed (the time survived) stays 100.4833 s
 PASS Endless loss banner gives the time survived
 PASS R restarts Endless
-INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 55.03 s, kills 12; seed 2: LOST at 66.22 s, kills 16; seed 3: LOST at 81.13 s, kills 23
+INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 70.83 s, kills 18; seed 2: LOST at 73.72 s, kills 21; seed 3: LOST at 82.52 s, kills 23
 PASS start_mode(PROTOTYPE) returns to the prototype wave
 play_mode: Encounter 1
 PASS res://previews/play_encounter_1.tscn starts Main in mode 1, PLAYING

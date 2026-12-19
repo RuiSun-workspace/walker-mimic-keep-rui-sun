@@ -61,7 +61,12 @@ const ELEMENT_COLORS := {
 # damage numbers after playing (§13 T3). Every type keeps the A9 steering radius in this run (stand-in
 # sprites are drawn no wider than 56 px); iron's look and radius are Rui's later decision (§13 T4).
 const SHIELD_SPEED := 40.0             # px/s while the wooden shield stands; SCARECROW_SPEED once it falls
-const SHIELD_BURN_TO_BREAK := 5.0      # s of accumulated shield burning that destroys it (Rui B1)
+# Revision 15.1 (replaces SHIELD_BURN_TO_BREAK, Rui B1's 5 s of accumulated burning): the standing shield has
+# durability; every arrow that hits it chips CHIP_FACTOR x its physical damage (5, or 6/7/8 with Sharp Arrows),
+# and burning removes BURN_DPS per second, so burning alone still breaks it in 40 / 8 = 5 s.
+const SHIELD_DURABILITY := 40.0
+const SHIELD_CHIP_FACTOR := 0.5
+const SHIELD_BURN_DPS := 8.0
 const SHIELD_GATE_DPS := 5.0           # Claude's assumption, TBD in the brief (§2.4)
 const SHIELD_RADIUS := 56.0
 const IRON_HP := 120.0
@@ -129,6 +134,8 @@ const CARD_THRESHOLDS: Array[int] = [10, 25, 45, 70, 100]   # Revision 13.1; the
 const CARD_GAP_STEP := 5
 const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
 const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
+const CARD_FLY_TIME := 0.6             # s; the cards fly out of Mimi's mouth to their row; the guard starts after (Revision 15.2)
+const CARD_FLY_START_SCALE := 0.15     # presentation: the cards' size as they leave the mouth (Revision 15.2, "growing from small")
 const HV_SHOCK := 5.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
 const WILDFIRE_CHECK := 1.0            # s between Wildfire's spread checks (Revision 14.3)
 const HOMING_TURN_DEG := 270.0         # deg/s, Homing's largest turn (Revision 14.6)

@@ -1,20 +1,24 @@
 class_name ShieldScarecrow
 extends Scarecrow
-## Wooden-shield scarecrow (CHANGE-BRIEF.md §2.4 "Wooden shield", O2, Revision 2.5).
-## While the shield stands: arrows and reactions deal 0 (physical_factor 0), the body cannot burn, a fire
-## hit sets the SHIELD burning, an ice hit puts a burning shield out (the burning already done is kept)
-## and chills. A fire hit on a chilled shield is the reaction: 0 damage, chill over, nothing lit.
-## A burning shield never goes out by itself; after SHIELD_BURN_TO_BREAK s of accumulated burning it
-## falls, and from then on every hook is the straw scarecrow's (40 HP, 45 px/s, can burn). The body is
-## not burning when the shield falls; fire on an already burning shield changes nothing (Revision 2.5).
-## shield_burn_left and shield_burning are written only by this script.
+## Wooden-shield scarecrow (CHANGE-BRIEF.md §2.4 "Wooden shield", O2, Revision 2.5, Revision 15).
+## While the shield stands: arrows and reactions deal 0 to the body (physical_factor 0), the body cannot burn,
+## a fire hit sets the SHIELD burning, an ice hit puts a burning shield out (the durability already lost
+## stays lost) and chills. A fire hit on a chilled shield is the reaction: 0 damage, chill over, nothing lit.
+## Revision 15.1: the shield has SHIELD_DURABILITY. Every arrow hit on a standing shield (any element, Melt,
+## each Multishot and Pierce arrow: each calls hit()) chips SHIELD_CHIP_FACTOR x the arrow's damage; burning
+## removes SHIELD_BURN_DPS per second (Blaze does not change it). At 0 the shield falls, and from then on every
+## hook is the straw scarecrow's (40 HP, 45 px/s, can burn). The arrow that breaks it spends its element on the
+## shield (Revision 15.4): the body takes 0 and is not lit; an ice arrow's chill stays on the enemy. Chain,
+## Storm and the High Voltage shock are blocked and never chip (they do not go through hit()); Overload blows
+## a standing shield off (Revision 14.7).
+## shield_durability and shield_burning are written only by this script.
 
 signal shield_ignited
 signal shield_extinguished
 signal shield_fell
 
-## Seconds of shield burning still needed to destroy it; 0 = the shield has fallen.
-var shield_burn_left: float = Tuning.SHIELD_BURN_TO_BREAK
+## Durability left on the shield; 0 = the shield has fallen (Revision 15.1, test-contract name, Revision 15.4).
+var shield_durability: float = Tuning.SHIELD_DURABILITY
 var shield_burning := false
 
 
@@ -23,7 +27,7 @@ func enemy_type() -> StringName:
 
 
 func is_shield_standing() -> bool:
-	return shield_burn_left > 0.0
+	return shield_durability > 0.0
 
 
 func is_shield_burning() -> bool:
@@ -57,9 +61,23 @@ func can_catch_wildfire() -> bool:
 	return not is_shield_standing()
 
 
-## A10 run 8 Overload (Revision 14.7): a standing shield caught in the burst is blown off at once (it falls
-## as when its burning reaches 5 s) and the burst's damage goes into the shield, so the body takes 0.
-## A fallen-shield scarecrow takes the burst in full, like straw.
+## Revision 15.1: an arrow's hit. Every rule of the hit itself is the base script's (the shield's element
+## effects in _apply_element below); then, if the shield stood before the hit and still stands (an Overload
+## from this same hit may have blown it off), the arrow chips it.
+func hit(damage: float, element: StringName) -> void:
+	if is_dead():
+		return
+	var standing := is_shield_standing()
+	super(damage, element)
+	if standing and is_shield_standing() and not is_dead():
+		shield_durability -= Tuning.SHIELD_CHIP_FACTOR * damage
+		if shield_durability <= BURN_END_EPSILON:
+			_shield_falls()
+
+
+## A10 run 8 Overload (Revision 14.7): a standing shield caught in the burst is blown off at once and the
+## burst's damage goes into the shield, so the body takes 0. A fallen-shield scarecrow takes the burst in
+## full, like straw.
 func overload_hit(amount: float, check: bool = true) -> void:
 	if is_dead():
 		return
@@ -70,7 +88,7 @@ func overload_hit(amount: float, check: bool = true) -> void:
 
 
 func _shield_falls() -> void:
-	shield_burn_left = 0.0
+	shield_durability = 0.0
 	shield_burning = false
 	shield_fell.emit()
 
@@ -93,6 +111,6 @@ func _apply_element(element: StringName) -> void:
 
 func _tick_statuses(delta: float) -> void:
 	if shield_burning:
-		shield_burn_left -= delta
-		if shield_burn_left <= BURN_END_EPSILON:
+		shield_durability -= Tuning.SHIELD_BURN_DPS * delta
+		if shield_durability <= BURN_END_EPSILON:
 			_shield_falls()

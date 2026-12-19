@@ -194,7 +194,11 @@ func _menus() -> void:
 		var s := g.spawn_scarecrow(Vector2(200 + 80 * i, 200))
 		s.hit(1000.0, &"none")
 	await _ticks(3)
-	await _frames(40)                            # past the 0.5 s guard
+	var menus_n := g.get_node("RunMenus")        # A10 run 8b: wait out the 0.6 s fly-in, then the 0.5 s guard
+	var k := 0
+	while menus_n.card_input_blocked() and k < 1000:
+		await process_frame
+		k += 1
 	await _save("14_card_screen.png", "card_offer %s" % str(g.card_offer))
 	app.queue_free()
 	await _frames(3)

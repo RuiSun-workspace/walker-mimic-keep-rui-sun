@@ -56,7 +56,7 @@ func _take_all(g: Game, menus: Node) -> void:
 		for i in 4:
 			await physics_frame
 		var k := 0
-		while menus.card_guard_left > 0.0 and k < 1000:
+		while menus.card_input_blocked() and k < 1000:     # A10 run 8b: the fly-in, then the guard
 			await process_frame
 			k += 1
 		await process_frame

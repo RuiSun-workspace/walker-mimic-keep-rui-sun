@@ -1,0 +1,6 @@
+01_bar_4_of_10.png (frame 20) kills 4 bar Next card: 4 of 10 kills; shield durability 30.0
+02_shield_chipped.png (frame 21) durability 30.0
+03_fly_start.png (frame 22) fly_left 0.600 mimi_open false
+04_fly_mid.png (frame 31) fly_left 0.376
+05_cards_landed.png (frame 163) card_offer [&"quick_shot", &"overload", &"multishot"], mimi_open true
+06_after_take.png (frame 173) cards_taken [&"quick_shot"] bar Next card: 0 of 15 kills mimi_open true

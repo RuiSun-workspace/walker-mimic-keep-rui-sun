@@ -1,168 +1,219 @@
-# HANDOFF — A10 run 8 (level-up cards with levels, Revision 14 incl. item 7), 2026-12-18
+# HANDOFF — A10 run 8b (Revision 15: shield durability, experience bar, Mimi spits the cards), 2026-12-18
 
-Written by Claude (Opus 5.5), the run-8 build session (`sessions/a10/session-8-build.jsonl`). Previous
-handoff (Revision 12, interactive): `git show dd8df01:HANDOFF.md`.
+Written by Claude (Opus 5.5), the run-8b build session (`sessions/a10/session-8b-build.jsonl`), from the
+approved plan (`sessions/a10/session-8b-plan.jsonl`) and CHANGE-BRIEF.md Revision 15 items 1, 2 and 4.
+Previous handoff (run 8): `git show c7f3961:HANDOFF.md`.
 
-**Task:** CHANGE-BRIEF.md Revision 14 (items 1-7) with Revision 13.1's thresholds: 15 cards with levels
-(14 + Storm), a seeded card RNG separate from the spawn RNG, drawn icons, the HUD's "Next card in N",
-replacing the run-6 stand-ins of Revision 7.3. Item 7 (Overload: a standing shield in the burst is blown
-off and its body takes 0; iron takes 50 %) is applied and tested. **Not in this run:** teaching levels
-(deferred, Revision 14), enemy rules and numbers without cards, encounters, the Endless spawn ramp, save
-format, sound, export, art.
+**Task:** Revision 15.1 (shield durability 40, every arrow chips 0.5 x its damage, burning 8/s), Revision 15.2
+(experience bar at the bottom, Mimi's open lid, the cards' 0.6 s fly-in, the 0.5 s guard after it), Revision
+15.4 (the new shield fact line, `shield_durability` as the contract name, the plan's answers). **Not in this
+run:** any other enemy rule or number, the Endless ramp, card numbers or thresholds, teaching levels, sound,
+export, other art.
 
 ## Result in one line
 
-**Clean.** Baseline before any edit: `./scripts/run-all.sh evidence/a10-run8/baseline-summary.txt` → 78
-rows, `not as expected: 0`, byte-identical to `evidence/a10-look/summary.txt`. After the change:
-`./scripts/run-all.sh evidence/a10-run8/summary.txt` → **81 rows, `not as expected: 0`, every row
-`errlines=0`**; no log has `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or any `ERROR:` line.
-Imports `evidence/a10-run8/import-1.log`, `import-2.log`: no error line.
+**Clean.** Baseline before any edit: `./scripts/run-all.sh evidence/a10-run8b/baseline-summary.txt` → 81 rows,
+`not as expected: 0`, identical to `evidence/a10-run8/summary-claude-rerun.txt` (`git diff --no-index` empty).
+After the change: `./scripts/run-all.sh evidence/a10-run8b/summary.txt` → **81 rows, `not as expected: 0`,
+every row `errlines=0`**; no log has `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or any `ERROR:`
+line. Imports `evidence/a10-run8b/import-1.log` and `import-2.log`: no error line.
+
+The **Encounter 2 gate held** (item 1 was finished and the bots rerun before any item-2 edit): on each of seeds
+1–5, at 60, 30 and 144 fps, the right policy lost 8.33 / 1.33 / 10.83 / 18.75 / 16.50 HP and the wrong policy
+lost the gate (100) at 44.0–45.6 s. `test_encounter_bots` 22 passed, 0 failed at each rate. No number changed.
 
 ## Files changed
 
 Game:
-- `godot/game/tuning.gd`: every `CARD_STANDIN_*` constant removed; `CARD_THRESHOLDS`, `CARD_GAP_STEP`,
-  `card_threshold(i)`, one `CARDS` table (name, max, requires, values per level, `range` where needed,
-  text per level), `HV_SHOCK`, `WILDFIRE_CHECK`, `HOMING_TURN_DEG`, `MULTISHOT_GAP`, `MULTISHOT_FAN_DEG`,
-  `OVERLOAD_IRON_FACTOR`.
-- `godot/game/run_mods.gd` (new, `class_name RunMods`): the run's card levels and one getter per rule; at
-  level 0 each getter returns the Tuning constant itself (or exactly 1.0 / 0).
-- `godot/game/main.gd`: owns `mods` (only writer of `mods.levels`), `card_rng` (randomized once, never
-  reseeded by `reset()`), `offers_made`, `storm_left`; `available_cards()` (below max, requirement met),
-  static `draw_cards()` (partial Fisher-Yates), `take_card()` raises a level, `card_level()`,
-  `card_levels`; Repairer and Storm in `_tick_cards()`; hands `mods` to the archer and every enemy;
-  `reset()` clears it all. New signal `storm_discharged` (presentation).
-- `godot/game/scarecrow.gd`: `mods`; Melt via `mods.melt_damage()`; Overload (`_overload()`,
-  `overload_hit()`), Chain Lightning (`_chain()`, `conduct_hit()`), Wildfire (`_tick_wildfire()`,
-  `spread_left`), High Voltage shock in `conduction_bonus()`, durations from `mods`
-  (`burn_duration()`, `chill_duration()`, `freeze_duration()` for the displays); signals `chained`,
-  `overloaded` (presentation).
-- `godot/game/shield_scarecrow.gd`: a standing shield blocks the shock and cannot catch Wildfire;
-  `overload_hit()` blows a standing shield off (`_shield_falls()`, now shared with the 5 s burn).
-- `godot/game/iron.gd`, `water_slime.gd`: conduction × `mods.conduction_factor()`; iron's Overload factor
-  0.5; neither catches Wildfire; the slime's freeze uses `mods.freeze_duration()`.
-- `godot/game/arrow.gd`: `damage`, `pierce` (distinct enemies, one per tick), Homing (`set_homing()`, 270°/s,
-  re-targets the live enemy nearest the dead target, stops after the first hit), `hit_count()`.
-- `godot/game/archer.gd`: `mods`; Quick Shot interval; Multishot (`_release()` per arrow); **a Quick Shot
-  fix, see "Measured differences" 1**.
-- `godot/game/run_menus.gd`: card name "Name  Lv n", the level's line, accessibility names
-  "Name, level n: line"; static `card_title()`, `card_text()`.
-- `godot/game/hud.gd`: Endless with cards appends "     Next card in N" (only when `cards_enabled()`).
-- `godot/game/card_fx_view.gd` (new) + `godot/game/main.tscn` (`World/CardFx`, before `SteeringDebug`,
-  which stays last): the Repairer worker at x 700 on the wall walk, the Storm screen flash.
-- Displays divide by the run's duration (Revision 14.4): `burning_tint.gd`,
-  `effects/burning_embers_driver.gd`, `status_view.gd`.
-- `godot/effects/hit_fx.gd` (`Kind.OVERLOAD`, appended: FIZZLE 0 and STEAM 1 unchanged),
-  `hit_fx_spawner.gd` (Overload burst in `World/HitFx`), `element_hit_spawner.gd` (Chain/Storm hits show
-  the conducting lightning effect in `World/Effects`).
-- `godot/front/card_icon.gd`: 15 drawn icons, `DRAWN` list; stand-in icons removed.
-- `godot/assets/sprites/ATTRIBUTION.md`: the run-8 icon table.
-- `godot/tools/capture_run7.gd`: `CARD_STANDIN_EVERY` → `Tuning.card_threshold(0)` (would not parse otherwise).
+- `godot/game/tuning.gd`: `SHIELD_BURN_TO_BREAK` removed; `SHIELD_DURABILITY` 40, `SHIELD_CHIP_FACTOR` 0.5,
+  `SHIELD_BURN_DPS` 8 (Revision 15.1); `CARD_FLY_TIME` 0.6, `CARD_FLY_START_SCALE` 0.15 (Revision 15.2).
+- `godot/game/shield_scarecrow.gd`: `shield_burn_left` → `shield_durability` (only this script writes it).
+  `hit()` override: runs the base hit, then chips 0.5 x damage if the shield stood before and still stands (an
+  Overload from the same hit may have blown it off). The burning tick removes 8/s. The arrow that breaks it
+  spends its element on the shield (`_shield_falls()` clears the shield's burning; an ice chill stays).
+  Chain/Storm/shock go through `conduct_hit()`, which a standing shield blocks, so they never chip.
+- `godot/game/status_view.gd`, `godot/game/enemy_body.gd`: the bar over the head and the char read
+  `1 - shield_durability / SHIELD_DURABILITY`. `display_state()` keys unchanged.
+- `godot/front/enemy_card_screen.gd`: shield fact line "Arrows chip its shield; fire burns it faster." (Rui,
+  Revision 15.4).
+- `godot/game/card_bar.gd` (new) + `godot/game/main.tscn` (`HUD/CardBar`, y 708–720, full width, with a
+  `Badge` Label): fills with kills from the last threshold to the next; full while an offer is open; its
+  `accessibility_name` "Next card: k of n kills", the badge's "Cards taken: N"; visible only when
+  `game.cards_enabled()`. Reads only; processes while paused.
+- `godot/game/hud.gd`: the run-8 "Next card in N" status text removed.
+- `godot/game/keep_view.gd`: processes while paused, but returns at once when the tree is paused with no
+  offer, so the pause menu freezes Mimi as before. While an offer is open: `mimi_keep_open.png` with offset
+  (0, -18), no blink, tremble kept. New read-only `is_mimi_open()` and `mouth_position()` (640, 690).
+- `godot/game/run_menus.gd`: `card_fly_left`, `card_input_blocked()`, `cards_row`. An offer starts the 0.6 s
+  fly-in (guard 0). `$Cards/Row` scales from 0.15 to 1 about the mouth point, using an ease-out (cubic).
+  `$Cards/Row` is a plain Control's child, so no container resets its scale. When the fly-in ends the
+  0.5 s guard starts. Keys are swallowed and cards can't be taken during both.
 
-Tests and scripts:
-- `godot/tests/test_cards.gd`: **rewritten to the new spec** (see below).
-- `godot/tests/test_card_effects.gd` (new): every card at every level, item 7, no card = today.
-- `godot/tests/test_presentation.gd`: P8's card fixture now uses the widest real name and longest real
-  line from `Tuning.CARDS` (was the run-6 "Thick gate II" / "Stand-in: ..." text); one new Endless status
-  line with "Next card in 99" is fit-checked. No check removed.
-- `godot/tests/cost_cards.gd` (new, measurement only).
-- `scripts/run-all.sh`: `test_card_effects` at 30/60/144 (timeout 600).
-- New `.uid` files (commit them): `game/run_mods.gd.uid`, `game/card_fx_view.gd.uid`,
-  `tests/test_card_effects.gd.uid`, `tests/cost_cards.gd.uid`.
+Tools (not run by `run-all.sh`): `godot/tools/capture_shield_burn.gd` sets `shield_durability` (it would not
+parse with the removed constant); `godot/tools/capture_run7.gd` waits on `card_input_blocked()` instead of 40
+frames.
 
-## Run-6 card checks replaced by Revision 14 (changed spec, not loosened)
+Tests:
+- `test_enemy_table.gd`, `test_element_effects.gd`, `test_card_effects.gd`: shield rows rewritten to Revision
+  15.1 (table below) plus new checks.
+- `test_cards.gd`: flow rewritten for the fly-in, the bar and Mimi (below). `test_front_door.gd`: the fact-line
+  pin. `test_presentation.gd`: status fixture and badge fit (below). `cost_cards.gd`: waits on
+  `card_input_blocked()` (measurement only; not rerun this run).
+- New files to commit: `godot/game/card_bar.gd`, `godot/game/card_bar.gd.uid`,
+  `godot/assets/sprites/keep/mimi_keep_open.png.import`.
 
-In `test_cards.gd`: the stand-in pool order `[mend, breather, thick_gate]`; the "(stand-in)" names; Mend
-+20 and Mend II +40 after Mend; Breather +5 s; Thick gate 0.75 with a 3.75/s gate check; "an offer every 10
-kills" (`next_card_kills == 20`); `cards_taken.size() == 4` at the end. Now: the seeded draw of the
-available cards; "Name  Lv 1" and level 1's line; next card at 25; Thick Gate 0.85/0.75/0.65 with the
-gate-loss check moved to `test_card_effects` G1 (all three levels); levels up to each maximum (41 takes).
-Kept unchanged: the 0.5 s guard (Space x5, D, Enter, P, Esc), Space takes a card without switching the
-element, A/D and Left/Right move and wrap, the run frozen while open, P/Esc ignored there, two cards shown
-and the row wraps, one card shown, no offer when none is left, Restart clears the card state, no cards in
-either encounter. Added: thresholds (typed from the brief), `draw_cards` determinism, Storm's requirement,
-`rng.state` unchanged across every offer and take, the Endless spawn list identical with no cards and two
-card seeds, every card has an icon. Counts: 23 → 36.
+## Changed expected values (Revision 15.1/15.2/15.4: rewritten, not loosened)
+
+`test_enemy_table.gd` (the `shield_left` key became `durability`; a standing base is 40, was 5 s):
+
+| Check | Old | New |
+|---|---|---|
+| shield [fire] / [lightning] / [ice] | shield_left 5 s | durability **35** |
+| shield [ice,fire] / [ice,lightning] / [ice,ice] / [fire,fire] / [fire,lightning] / [fire,ice] | 5 s | **30** |
+| fallen-shield setup (×9) "after one fire hit + 5 s" | 5 s of burning | 4.375 s (35 / 8); same condition |
+| one fire hit: falls after | 300 ticks ±1 | **263** ticks ±1 |
+| ice after 2 s of burning | 3 s left ±1 tick | durability **14** ± one tick of burning (8/60) |
+| 1 s later, progress kept | == 3 s value | == 14 |
+| fire on the chilled, put-out shield | left unchanged | **9** (the Melt arrow chips 5) |
+| next fire hit: falls after | 180 ticks ("2 + 3 = 5 s") | chips to 4, falls **30** ticks later ±1 |
+| when the shield falls | `shield_burn_left` 0 | `shield_durability` 0 |
+| paused timers | `shield_burn_left` unchanged | `shield_durability` unchanged (7.0 at the pause) |
+
+New in it (+6): burning removes 8 over 1 s; 7 lightning arrows leave 5; the 8th breaks it (hp 40, speed 45, not
+burning); after it falls an arrow hits the body (40 → 30); a breaking fire arrow lights nothing; a breaking ice
+arrow's 3 s chill stays. **115 → 121.**
+
+`test_element_effects.gd`: status view "1.5 s later … shield **0.3** used" → **0.425** (chip 5 + 12 burnt of
+40); "the put-out shield keeps its used part" **0.3** → **0.55** (+ the ice arrow's chip); `_shield_flames`
+reads `shield_durability` (same rule). Count unchanged, 27.
+
+`test_card_effects.gd`:
+- **B1 Blaze:** "falls after 5 s" (standing 299, down 301) → standing at **262**, down by **264** (35 / 8 s),
+  with Blaze Lv 3 the same as without it.
+- Unchanged checks that now also assert the durability:
+  - A5 Sharp Arrows: **34 / 33 / 32**.
+  - V High Voltage: **35** (the arrow chips, the shock doesn't).
+  - L Chain (two checks): **40**.
+  - S Storm: **40**.
+  - M Melt: **30**, and not burning or chilled.
+- New A6 (+2): one Pierce Lv 1 arrow chips two standing shields to 35 / 35; one Multishot Lv 1 volley (2
+  arrows) chips one to 30. **78 → 80.**
+
+`test_cards.gd` (36 → 46):
+- C1 "HUD status ends with `Next card in 1`" → "bar shows 9 of 10, name `Next card: 9 of 10 kills`, status has
+  no `Next card`".
+- C1 "within the 0.5 s guard (guard > 0 and t < 0.5)" is split into two checks with the same keys (Space ×5,
+  D, Enter, P, Esc) and the same expectations: one **during the fly-in** (guard still 0) and one **within the
+  guard** (guard > 0 after the keys).
+- New:
+  - the bar at the start: 0 of 10, badge 0, Mimi closed;
+  - while offered: Mimi open and the bar 10 of 10;
+  - row scale < 1 with fly-in time left and the guard 0;
+  - the fly-in lasts 0.6 s (0.6167 measured at 60, ±2 frames), with scale exactly 1 at its end and the guard
+    0 throughout;
+  - the guard starts at 0.5 (0.5000) when the fly-in ends;
+  - after the take: Mimi closed, bar `0 of 15`, badge "1";
+  - after Restart: bar 0 of 10, badge 0, Mimi closed;
+  - C7: no bar, Mimi never opens (×2 encounters).
+- `_wait_guard()` waits on `card_input_blocked()`.
+
+`test_front_door.gd`: FACTS[shield] "Its shield stops arrows until the shield burns away." → "Arrows chip its
+shield; fire burns it faster." (count 58, unchanged).
+
+`test_presentation.gd`: the fit fixture "… Burned down 999     Next card in 99" is removed, because that text no
+longer exists. A fit check of the badge at "41" is added. `card_bar.gd` is added to the P9 no-`draw_string`
+list (9 → 10 files). Count 30, unchanged.
 
 ## Commands and real results
 
 ```
-./scripts/run-all.sh evidence/a10-run8/baseline-summary.txt   # before any edit: 78 rows, not as expected: 0
-./scripts/import.sh evidence/a10-run8/import-1.log            # clean
-./scripts/run-one.sh test_card_effects.gd 30 600              # 78 passed, 0 failed (also 60, 144)
-./scripts/run-one.sh test_cards.gd 30 600                     # 36 passed, 0 failed (also 60, 144)
-./scripts/run-one.sh test_presentation.gd 60 300              # 30 passed, 0 failed
-./scripts/run-all.sh evidence/a10-run8/summary.txt            # 81 rows, not as expected: 0
-./scripts/import.sh evidence/a10-run8/import-2.log            # clean; created the two new tests' .uid
-./scripts/run-one.sh cost_cards.gd 60 300                     # measurement, below
+./scripts/run-all.sh evidence/a10-run8b/baseline-summary.txt   # before any edit: 81 rows, not as expected: 0
+./scripts/run-one.sh test_enemy_table.gd 60                     # 121 passed, 0 failed
+./scripts/run-one.sh test_element_effects.gd 60                 # 27 passed, 0 failed
+./scripts/run-one.sh test_card_effects.gd 60 600                # 80 passed, 0 failed
+./scripts/run-one.sh test_encounter_bots.gd 60 1200             # 22 passed, 0 failed (gate, below)
+./scripts/run-one.sh test_encounter_bots.gd 30 1200             # 22 passed, 0 failed
+./scripts/run-one.sh test_encounter_bots.gd 144 1200            # 22 passed, 0 failed
+./scripts/import.sh evidence/a10-run8b/import-1.log             # clean; created mimi_keep_open.png.import, card_bar.gd.uid
+./scripts/run-one.sh test_cards.gd 60 600                       # 46 passed, 0 failed
+./scripts/run-one.sh test_presentation.gd 60 300                # 30 passed, 0 failed
+./scripts/run-one.sh test_front_door.gd 60 300                  # 58 passed, 0 failed
+./scripts/run-all.sh evidence/a10-run8b/summary.txt             # 81 rows, not as expected: 0
+./scripts/import.sh evidence/a10-run8b/import-2.log             # clean
 ```
 
-Cost (`logs/godot_cost_cards_60fps.log`, headless, 40 enemies topped up every frame, archer shooting,
-Space every 2 s, 600 measured frames):
+`git diff --no-index` of the two summaries: only `test_enemy_table` 115→121, `test_cards` 36→46,
+`test_card_effects` 78→80 (each at 30/60/144) changed. Every other row is identical.
 
-```
-case  frame us: mean   median      p95      max | TIME_PHYSICS ms mean | peak arrows effects hitfx enemies | kills
-none          1649.9   1653.0   1891.0    11292 |              69.3473 |           1       4     1      40 | 1
-max           3059.6   2817.0   4556.0    10809 |               7.0869 |          15     649     6      40 | 4575
-compare none -> max: frame mean +1409.6 us (x1.85), p95 +2665.0 us; budget at 60 fps is 16667 us per frame
-```
-Every card at max costs about 1.4 ms more CPU per frame on average (p95 4.6 ms, well inside 16.7 ms). The
-peak of **649 nodes in World/Effects** (Storm puts a lightning effect on every on-screen enemy, plus
-detached burning-ember tails) is not priced here: headless draws nothing, so GPU cost is a human check.
-`TIME_PHYSICS_PROCESS` reads 69 ms for "none" and 7 ms for "max", which cannot be the cost (cost_effects.gd
-already noted this monitor does not separate cases); use the frame times. "max" kills include the 4510
-fodder kills used to take the 41 levels.
+Encounter 2 bot comparison (`logs/godot_test_encounter_bots_60fps.log`; 30 and 144 give the same losses):
+
+| seed | right loss | wrong loss | rmove+wrongel | wrongmove+rel (info) | naive (info) |
+|---|---|---|---|---|---|
+| 1 | 8.33 | 100 (44.0 s) | 100 (27.5 s) | **0.00** (was 100) | 100 (39.5 s) |
+| 2 | 1.33 (was 0.08) | 100 (44.0 s) | 100 | **0.00** (was 41.33) | 100 |
+| 3 | 10.83 (was 1.92) | 100 (44.0 s) | 100 | **0.00** (was 100) | 100 |
+| 4 | 18.75 (was 15.00) | 100 (44.5 s) | 100 | **0.00** (was 38.33) | 100 |
+| 5 | 16.50 (was 13.50) | 100 (45.6 s) | 100 | **0.00** (was 43.92) | 100 |
+
+Before run 8b the wrong policy's gate fell at 27.5 s; now it falls at 44–46 s, because its ice/fire arrows now
+chip the shields (it breaks 3–4 of them). Seed 1 right was 7.00.
 
 ## Log diffs (`git diff --stat -- logs/`), every line explained
 
-- `test_cards` ×3: rewritten suite (above).
-- `test_presentation` ×3: the new card fixture (INFO line and the six Card FIT lines: Name 204 px of 240,
-  Text 432 px autowrapped, not judged) and one new Status FIT line (787 of 884 px).
-- `test_encounter_bots` ×3: `INFO wall clock` only.
-- `test_save_game` ×3: the warning backtrace line `use_save_file (res://game/main.gd:102)` → `:115`; lines
-  were added above it in main.gd. Same warning, same test.
-- `test_scarecrow_walk_readback` @60: a printed `Sprite2D` instance id (object ids shift with the extra
-  `CardFx` node and `RunMods` objects), as in A9 step D.
-- New: `test_card_effects` ×3, `cost_cards` @60.
+- `test_enemy_table` ×3, `test_element_effects` ×3, `test_card_effects` ×3, `test_cards` ×3: the rewritten and
+  new checks above (labels, INFO lines, RESULT).
+- `test_encounter_bots` ×3: every E2 RUN line (new losses, shield-fall times, kills, Space presses) and its
+  PASS lines' numbers, the seed-1 replay line, and `INFO wall clock`. E1 lines unchanged (no shields in E1).
+- `test_front_door` ×3: the shield fact line in the `CARD shield` and `A11Y … Fact` lines.
+- `test_presentation` ×3:
+  - the shield Fact FIT line (450 → 366 px, not judged);
+  - two new Badge FIT lines (11 and 17 of 30 px);
+  - the removed "Next card in 99" Status FIT line (787 px);
+  - "51 → 52 Labels and Buttons read" (the badge);
+  - P9 "9 → 10 files read".
+- `test_modes` ×3: one information line only: "Endless, chase + fire only bot: seed 1 LOST at 55.03 s, kills
+  12; seed 2 66.22 s, 16; seed 3 81.13 s, 23" → "70.83 s, 18; 73.72 s, 21; 82.52 s, 23". Endless has
+  shields from 20 s, and a fire-only bot now breaks them with arrows. Not judged; the counts are unchanged.
+- Not changed, though the plan expected it might: `test_scarecrow_walk_readback` (no instance-id line moved)
+  and `test_save_game` (no backtrace line moved).
 
-## Measured differences and choices Rui should see
+## Choices and measured facts Rui should see
 
-1. **Quick Shot Lv 2 and Lv 3 had no effect at first** (measured: 32 ticks at every level). The A7 `shoot`
-   clip lasts 0.5 s and the archer only starts a draw from idle, so ~0.53 s was the floor. Fix in
-   `archer.gd`: one tick before the next draw is due, a clip still in its follow-through is returned to
-   idle with `_playback.start(&"idle")` (the same call `cancel_shot()` uses). At 0.6 s the clip has always
-   ended by then, so without the card nothing changes (all A7 suites identical). Result: release every
-   36 / 32 / 28 / 23 ticks = 0.600 / 0.533 / 0.467 / 0.383 s for none / Lv 1 / Lv 2 / Lv 3 (whole ticks,
-   rounded up; 0.45 s lands on 28 because 0.45 − 9/60 is a hair above 0.3 in floats). The follow-through
-   is cut short at Lv 2-3: a look to check in play.
-2. **"15 cards plus Storm" (Revision 14.5):** item 3 lists 12 cards plus Storm, item 5 adds 2, so the pool
-   built is 14 + Storm = 15 entries, 41 levels in all. Nothing was invented to reach 16.
-3. Chain Lightning's range for the 2nd and 3rd jump is measured from the enemy struck last (Revision 14.4
-   says "from the struck enemy's centre").
-4. Overload on a **burning standing shield** that is itself struck: item 7 blows that shield off, so item
-   5's "a burning shield keeps burning" cannot be seen; tested as "it bursts and its shield falls, body 0".
-5. Homing stops steering after the arrow's first hit (with Pierce it then flies straight).
-6. Chain and Storm hits show the conducting lightning effect but no Assignment 6 straw burst (they are not
-   arrow hits; `hit_taken` is not emitted).
-7. Storm's look is a 0.15 s pale full-screen flash plus a lightning effect on each enemy; Overload's is an
-   orange ring opening to its radius; the Repairer is a small worker swinging a hammer at x 700. Drawn in
-   code, not seen by anyone yet.
+1. **Encounter 2's lesson got weaker for one baseline.** "Wrong movement + right elements" (information only,
+   not judged) now loses **0 HP on every seed** (was 38–100). The bot stays under the nearest shield but
+   fires once and keeps shooting fire, and its arrows chip the shield, so it is no longer stuck. The judged
+   rule (right ≤ ½ wrong, wrong ≥ 30) still holds with a wide margin, because repeating ice then fire still
+   loses the gate. Worth seeing in play: with durability, "who first" matters less than "which element".
+2. Breaking arrow: the element is spent on the shield. A fire arrow that breaks it lights neither the shield
+   nor the body; an ice arrow's chill stays (tested).
+3. The fly-in scales the whole card row about Mimi's mouth (640, 690) rather than each card, because the row's
+   container resets its children's scale. Each card still moves from the mouth to its slot while growing.
+   Card title and dim backdrop appear at once.
+4. Mimi is drawn under the card screen's 60 % dim (the menus are canvas layer 5), so the open lid is visible
+   but darkened while the cards are up. The bar is dimmed too.
+5. The badge is a 30 px Label in a drawn orange disc just above the bar's left end (screen y about 684–714).
 
 ## What the next run may rely on
 
-- Without cards every rule and value is today's: `RunMods` at level 0 returns the Tuning constants; all 78
-  earlier rows pass with their earlier counts.
-- `Game.draw_cards()`, `Tuning.card_threshold()`, `Game.card_level()`, `game.card_levels`,
-  `game.available_cards()`, `RunMenus.card_title()/card_text()` are public and tested.
-- The card draw never touches `rng` (tested: `rng.state` and a 60 s Endless spawn list).
+- `ShieldScarecrow.shield_durability` (0 = fallen) is the one shield value. `SHIELD_BURN_TO_BREAK` no longer
+  exists.
+- `RunMenus.card_input_blocked()` is true during the fly-in and the guard. Any helper that takes a card must
+  wait on it, not on `card_guard_left` alone.
+- `HUD/CardBar` (`fill()`, `accessibility_name`, `Badge`) and `Keep.is_mimi_open()` / `mouth_position()` are
+  read-only and tested.
+- Without cards and outside shields, every rule is unchanged (all other suites have identical counts).
 
 ## Unverified
 
-- Nobody has seen or played the cards, icons, Overload burst, Storm flash or Repairer worker (headless
-  draws nothing). No window capture was made in this run.
-- GPU/draw cost with every card at max (649 effect nodes at peak).
-- The outside-Godot snapshot of the real user:// folder after the run: `evidence/a10-run8/real-save-folder-before.txt`
-  exists, but this session was not allowed to run the hashing pipeline for the "after" file. Inside
-  Godot, `test_save_game` and `test_front_door` asserted the real folder unchanged at 30/60/144 (passed).
-- `godot/shaders/`, `scripts/run-test.sh` and `teach/` unchanged (`git diff --stat HEAD` prints nothing for
-  them); `scripts/check-session.sh` itself was not run (it needs the session file).
+- Nobody has seen the bar, the badge, Mimi's open lid or the fly-in, because headless draws nothing. The
+  mouth point (640, 690) and the badge placement are guesses from the 96x120 render and need a window capture.
+- The shield char now advances in steps of 5 per arrow as well as smoothly while burning. Nobody has looked
+  at it.
+- `cost_cards.gd` and `cost_effects.gd` were not rerun (measurements; `cost_cards` only changed its wait).
+- `audit/` scripts were not run (untouched; `audit_enemies_in_play.gd` reads `is_shield_burning()` only).
+- The outside-Godot snapshot of the real user:// folder was not taken. Inside Godot, `test_save_game` and
+  `test_front_door` asserted the real folder unchanged at 30/60/144 (passed).
+- `godot/shaders/`, `scripts/`, `teach/`, `audit/`: `git diff --stat HEAD` prints nothing for them.
+  `scripts/check-session.sh` was not run.
+- The plan-time HANDOFF/brief §4 wording "shield burn time left" stays in the brief's original text (Rui's);
+  Revision 15.4 renames it to `shield_durability`.

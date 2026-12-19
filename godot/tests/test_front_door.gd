@@ -17,7 +17,7 @@ extends SceneTree
 const APP := preload("res://front/app.tscn")
 const FACTS := {    # Revision 7.2, typed here from the brief (not read from the game's script)
 	&"scarecrow": "Straw. Catches fire.",
-	&"shield": "Its shield stops arrows until the shield burns away.",
+	&"shield": "Arrows chip its shield; fire burns it faster.",     # Revision 15.4, typed from the brief (changed spec; was Revision 7.2's "Its shield stops arrows until the shield burns away.")
 	&"iron": "Fire and plain arrows barely hurt it. Lightning runs through it.",
 	&"slime": "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it.",
 }

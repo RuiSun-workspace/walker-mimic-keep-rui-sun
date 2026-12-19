@@ -57,7 +57,7 @@ func display_state() -> Dictionary:
 	if e.is_freeze_immune():
 		out.immune = clampf(float(e.get("freeze_immune_left")) / Tuning.FREEZE_IMMUNITY, 0.0, 1.0)
 	if e.is_shield_standing():
-		out.shield = clampf(1.0 - float(e.get("shield_burn_left")) / Tuning.SHIELD_BURN_TO_BREAK, 0.0, 1.0)
+		out.shield = clampf(1.0 - float(e.get("shield_durability")) / Tuning.SHIELD_DURABILITY, 0.0, 1.0)   # Revision 15.1
 		out.shield_burning = e.is_shield_burning()
 	return out
 

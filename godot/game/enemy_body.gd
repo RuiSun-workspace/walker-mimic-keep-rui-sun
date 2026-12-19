@@ -8,7 +8,7 @@ extends Node2D
 ##   shield  - a round plank shield with an iron rim held over the straw scarecrow's body; drawn only
 ##             while the parent's is_shield_standing(), so a fallen shield leaves an ordinary scarecrow.
 ##             Revision 12: only the SHIELD shows its burning. The planks char from the rim inward as the
-##             accumulated burning grows (1 - shield_burn_left / SHIELD_BURN_TO_BREAK), with a glowing
+##             durability lost grows (1 - shield_durability / SHIELD_DURABILITY, Revision 15.1), with a glowing
 ##             front and cracks and small flames on the rim while it burns; after ice the char stays, the
 ##             glow and flames go out and a wisp of smoke rises for 1 s. The straw body is never tinted.
 ## The pose follows the sibling Sprite's `frame` (0..3), which Scarecrow/AnimationPlayer keeps writing
@@ -162,9 +162,9 @@ func _draw_shield(f: int) -> void:
 
 ## 0 = fresh planks, 1 = burnt through (read from the parent; never written here).
 func _shield_burnt() -> float:
-	if _enemy == null or not ("shield_burn_left" in _enemy):
+	if _enemy == null or not ("shield_durability" in _enemy):
 		return 0.0
-	return clampf(1.0 - float(_enemy.get("shield_burn_left")) / Tuning.SHIELD_BURN_TO_BREAK, 0.0, 1.0)
+	return clampf(1.0 - float(_enemy.get("shield_durability")) / Tuning.SHIELD_DURABILITY, 0.0, 1.0)   # Revision 15.1
 
 
 static func _hash(i: float) -> float:

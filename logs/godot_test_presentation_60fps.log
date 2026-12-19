@@ -59,7 +59,7 @@ FIT ok   /root/App/EnemyCard/Root/Sub size 20: needs 189.0 px, has 800.0 px
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_scarecrow/Text/Name size 24: needs 114.0 px, has 708.0 px (not judged)
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_scarecrow/Text/Fact size 20: needs 173.0 px, has 708.0 px (not judged)
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_shield/Text/Name size 24: needs 280.0 px, has 708.0 px (not judged)
-FIT ok   /root/App/EnemyCard/Root/Rows/Row_shield/Text/Fact size 20: needs 450.0 px, has 708.0 px (not judged)
+FIT ok   /root/App/EnemyCard/Root/Rows/Row_shield/Text/Fact size 20: needs 366.0 px, has 708.0 px (not judged)
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_iron/Text/Name size 24: needs 42.0 px, has 708.0 px (not judged)
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_iron/Text/Fact size 20: needs 548.0 px, has 708.0 px (not judged)
 FIT ok   /root/App/EnemyCard/Root/Rows/Row_slime/Text/Name size 24: needs 129.0 px, has 708.0 px (not judged)
@@ -72,6 +72,7 @@ FIT ok   /root/App/Settings/Root/VolumeValue size 22: needs 57.0 px, has 120.0 p
 FIT ok   /root/App/Settings/Root/Back size 22: needs 56.0 px, has 200.0 px
 FIT ok   /root/App/Main/HUD/Controls size 16: needs 657.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/ElementDisk/Key size 15: needs 41.0 px, has 132.0 px
+FIT ok   /root/App/Main/HUD/CardBar/Badge size 18: needs 11.0 px, has 30.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Resume size 22: needs 85.0 px, has 240.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Restart size 22: needs 81.0 px, has 240.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Settings size 22: needs 86.0 px, has 240.0 px
@@ -87,12 +88,12 @@ FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Name size 22: needs 204.0 px, h
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Text size 18: needs 432.0 px, has 240.0 px (not judged)
 FIT ok   /root/App/Main/HUD/Status size 22: needs 667.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/Status size 22: needs 613.0 px, has 884.0 px
-FIT ok   /root/App/Main/HUD/Status size 22: needs 787.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/Status size 22: needs 524.0 px, has 884.0 px
+FIT ok   /root/App/Main/HUD/CardBar/Badge size 18: needs 17.0 px, has 30.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 640.0 px, has 800.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 432.0 px, has 800.0 px
-INFO 51 Labels and Buttons read
+INFO 52 Labels and Buttons read
 PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, card row) uses Fredoka: weight 600 for [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"Banner"], 500 for the rest
 PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
-PASS P9 no new run-7 script (nor hud.gd) calls draw_string (9 files read)
+PASS P9 no new run-7 script (nor hud.gd) calls draw_string (10 files read)
 RESULT test_presentation: 30 passed, 0 failed

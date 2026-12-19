@@ -26,7 +26,8 @@ const TURN_TIME := 0.2                 # s, the disk's turn (the run-7 plan, sec
 const PARTICLE_CAP := {FIZZLE: 20, STEAM: 20, ICE: 26, BOLT: 36}    # fire_hit.tscn removed (Revision 11.1)
 const NEW_SCRIPTS := ["res://game/element_disk.gd", "res://game/arrow_look.gd", "res://game/string_tint.gd",
 	"res://effects/hit_fx.gd", "res://effects/hit_fx_spawner.gd", "res://effects/element_hit.gd", "res://game/hud.gd",
-	"res://game/flame_shape.gd", "res://game/status_view.gd"]
+	"res://game/flame_shape.gd", "res://game/status_view.gd",
+	"res://game/card_bar.gd"]    # A10 run 8b: the experience bar also draws no text
 
 var passed := 0
 var failed := 0
@@ -546,11 +547,13 @@ func _fonts_and_fit() -> void:
 	# The HUD lines at their widest (Encounter 1 status, Endless status, both banners).
 	var status := g.get_node("HUD/Status") as Label
 	var banner := g.get_node("HUD/Banner") as Label
+	# A10 run 8b (Revision 15.2): the run-8 "... Next card in 99" status line no longer exists (HUD/CardBar
+	# replaces it); the card-count badge is fit-checked at two digits instead.
 	for txt in ["Encounter 1     Gate 100 / 100     Time 1:30 / 1:30     Burned down 999",
 			"Endless     Gate 100 / 100     Survived 59:59     Burned down 999",
-			"Endless     Gate 100 / 100     Survived 59:59     Burned down 999     Next card in 99",   # A10 run 8
 			"Gate 100 / 100     Time 1:30 / 1:30     Burned down 999"]:
 		fit_ok = _fit(status, txt, fit) and fit_ok
+	fit_ok = _fit(g.get_node("HUD/CardBar/Badge") as Label, "41", fit) and fit_ok    # 41 = every card level taken
 	for txt in ["Encounter 2 cleared, gate 100 / 100\nR / Enter to play again",
 			"The gate fell after 59:59\nR / Enter to try again"]:
 		fit_ok = _fit(banner, txt, fit) and fit_ok

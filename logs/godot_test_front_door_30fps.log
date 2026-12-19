@@ -115,7 +115,7 @@ PASS T5 the run is gone: Main, every enemy, arrow and effect freed, the enemies 
 PASS T5 an abandoned run records nothing (no write, file unchanged)
 ---- T6 Endless: Down x2, Enter, Space on Start; FIXTURE spawning off, archer disabled, 12 scarecrows at the wall ----
 CARD scarecrow: icon scarecrow, "Scarecrow", "Straw. Catches fire."
-CARD shield: icon shield, "Wooden-shield scarecrow", "Its shield stops arrows until the shield burns away."
+CARD shield: icon shield, "Wooden-shield scarecrow", "Arrows chip its shield; fire burns it faster."
 CARD iron: icon iron, "Iron", "Fire and plain arrows barely hurt it. Lightning runs through it."
 CARD slime: icon slime, "Water slime", "Very fast, comes in threes, does not burn. Lightning runs through it; ice freezes it."
 PASS T6 Endless's card lists all four enemies with Revision 7.2's lines
@@ -133,7 +133,7 @@ A11Y enemy_card_endless layout HBoxContainer Row_shield ""
 A11Y enemy_card_endless control Control Icon "Wooden-shield scarecrow icon"
 A11Y enemy_card_endless layout VBoxContainer Text ""
 A11Y enemy_card_endless control Label Name "Wooden-shield scarecrow"
-A11Y enemy_card_endless control Label Fact "Its shield stops arrows until the shield burns away."
+A11Y enemy_card_endless control Label Fact "Arrows chip its shield; fire burns it faster."
 A11Y enemy_card_endless layout HBoxContainer Row_iron ""
 A11Y enemy_card_endless control Control Icon "Iron icon"
 A11Y enemy_card_endless layout VBoxContainer Text ""

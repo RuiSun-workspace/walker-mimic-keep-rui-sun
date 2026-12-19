@@ -15,6 +15,10 @@ extends SceneTree
 ## accessibility_name and their labels' text; the focus owner; get_tree().paused; the HUD Banner and Status
 ## text; each enemy's spawn_index, enemy_type(), position. Calls Game.draw_cards() and Tuning.card_threshold()
 ## (public, static) to predict.
+## A10 run 8b (Revision 15.2, changed spec): the cards first fly out of Mimi's mouth for 0.6 s, and the
+## 0.5 s guard starts only after that; the HUD's "Next card in N" text is replaced by HUD/CardBar. Also read:
+## RunMenus.card_fly_left, card_input_blocked() and $Cards/Row's scale; HUD/CardBar's visible, fill(),
+## accessibility_name and its Badge's text; Keep.is_mimi_open().
 ## Writes only setup values earlier tests also write (menus_enabled before add_child, spawning_enabled,
 ## gate_damage_enabled, the archer's process_mode, rng.seed and card_rng.seed after start_mode), calls
 ## start_mode(), spawn_scarecrow() and Scarecrow.hit() (public; 4 lightning hits of 10 kill a 40 HP
@@ -139,15 +143,37 @@ func _banner() -> String:
 	return (game.get_node("HUD/Banner") as Label).text
 
 
+static func _near(a: float, b: float, tol: float = 1e-6) -> bool:
+	return absf(a - b) <= tol
+
+
+## A10 run 8b: the experience bar (HUD/CardBar) and Mimi (Keep).
+func _bar() -> Control:
+	return game.get_node("HUD/CardBar") as Control
+
+
+func _bar_name() -> String:
+	return str(_bar().get("accessibility_name"))
+
+
+func _badge() -> String:
+	return (game.get_node("HUD/CardBar/Badge") as Label).text
+
+
+func _mimi_open() -> bool:
+	return game.get_node("Keep").is_mimi_open()
+
+
 func _offer_text() -> String:
 	return str(game.card_offer)
 
 
-## Waits until the card screen's input guard is over; returns the process time this wait took.
+## Waits until the card screen's fly-in and input guard are over (run 8b: both block input); returns the
+## process time this wait took.
 func _wait_guard() -> float:
 	var t := 0.0
 	var n := 0
-	while menus.card_guard_left > 0.0 and n < 1000:
+	while menus.card_input_blocked() and n < 1000:
 		await process_frame
 		t += root.get_process_delta_time()
 		n += 1
@@ -226,7 +252,11 @@ func _first_offer() -> void:
 	game.start_mode(Game.Mode.ENDLESS)
 	game.card_rng.seed = CARD_SEED
 	pred.seed = CARD_SEED
-	await _frames(1)
+	await _frames(2)
+	print("A11Y bar at the start: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
+	_check("C1 Endless (run the title started): the experience bar is shown, empty, named \"Next card: 0 of 10 kills\", badge 0, Mimi closed (Revision 15.2)",
+			_bar().visible and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 10 kills" and _badge() == "0" and not _mimi_open(),
+			"visible %s fill %.3f name %s badge %s" % [_bar().visible, _bar().fill(), _bar_name(), _badge()])
 	var wall := game.spawn_scarecrow(Vector2(OUTSIDE_CONE.x, Tuning.SCARECROW_STOP_Y))
 	await _ticks(360)
 	for k in 4:
@@ -235,8 +265,11 @@ func _first_offer() -> void:
 	_check("C1 9 kills: no offer, not paused", game.kills == 9 and game.card_offer.is_empty() and not paused,
 			"kills %d offer %s paused %s" % [game.kills, _offer_text(), paused])
 	var status := (game.get_node("HUD/Status") as Label).text
-	print("INFO HUD status at 9 kills: \"%s\"" % status)
-	_check("C1 the Endless HUD shows the kills until the next card (1) (§2.7, Revision 14.4)", status.ends_with("Next card in 1"), status)
+	print("INFO HUD status at 9 kills: \"%s\"; bar \"%s\" fill %.3f" % [status, _bar_name(), _bar().fill()])
+	# A10 run 8b (changed spec, Revision 15.2): was "status ends with Next card in 1"; the bar replaces that text.
+	_check("C1 at 9 kills the experience bar shows 9 of 10 (fill 0.9, named \"Next card: 9 of 10 kills\") and the status line no longer has \"Next card\" (Revision 15.2)",
+			_near(_bar().fill(), 0.9) and _bar_name() == "Next card: 9 of 10 kills" and not status.contains("Next card"),
+			"%s / %.3f / %s" % [_bar_name(), _bar().fill(), status])
 	var state0: int = game.rng.state
 	var avail := game.available_cards()
 	var want := _predict()
@@ -272,8 +305,17 @@ func _first_offer() -> void:
 			names_ok)
 	var e0 := game.elapsed
 	var gate0 := game.gate_hp
-	# Inside the guard: Space x5, D, Enter, P, Esc.
-	var guard_at := float(menus.card_guard_left)
+	# A10 run 8b (Revision 15.2): the cards fly out of Mimi's mouth first; the 0.5 s guard starts after.
+	var fly_at := float(menus.card_fly_left)
+	var guard0 := float(menus.card_guard_left)
+	var scale0: float = menus.cards_row.scale.x
+	print("INFO %.4f s after the screen opened: fly-in left %.4f s, guard %.4f s, row scale %.4f, Mimi open %s, bar \"%s\"" % [
+		t, fly_at, guard0, scale0, _mimi_open(), _bar_name()])
+	_check("C1 the offer opens Mimi (open lid) and the bar shows full (10 of 10) while the cards are offered (Revision 15.2, 15.4)",
+			_mimi_open() and _bar().fill() == 1.0 and _bar_name() == "Next card: 10 of 10 kills", "%s %s" % [_mimi_open(), _bar_name()])
+	_check("C1 the cards are flying out (row smaller than full size, fly-in time left) and the guard has not started yet (0)",
+			fly_at > 0.0 and scale0 < 1.0 and guard0 == 0.0, "fly %.4f scale %.4f guard %.4f" % [fly_at, scale0, guard0])
+	# Inside the fly-in: Space x5, D, Enter, P, Esc.
 	for k in 5:
 		_tap(KEY_SPACE)
 	_tap(KEY_D)
@@ -281,9 +323,37 @@ func _first_offer() -> void:
 	_tap(KEY_P)
 	_tap(KEY_ESCAPE)
 	await _frames(2)
-	print("INFO keys pressed %.4f s after the screen opened (guard left %.4f s)" % [t, guard_at])
+	t += root.get_process_delta_time() * 2.0
+	_check("C1 during the 0.6 s fly-in: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 15.2)",
+			game.cards_taken.is_empty() and game.card_offer.size() == 3
+			and paused and menus.screen() == &"cards" and _focus() == "Card0" and game.archer.current_element == &"fire",
+			"taken %s focus %s element %s" % [str(game.cards_taken), _focus(), game.archer.current_element])
+	var fly_guard_ok := true
+	var n := 0
+	while menus.card_fly_left > 0.0 and n < 1000:
+		fly_guard_ok = fly_guard_ok and menus.card_guard_left == 0.0
+		await process_frame
+		t += root.get_process_delta_time()
+		n += 1
+	var dt := root.get_process_delta_time()
+	var guard_at := float(menus.card_guard_left)
+	var scale1: float = menus.cards_row.scale.x
+	print("INFO fly-in over about %.4f s after the screen opened (frame %.4f s); guard then %.4f s; row scale %.4f" % [t, dt, guard_at, scale1])
+	_check("C1 the fly-in lasts 0.6 s (%.4f s measured, +- 2 frames) and ends with the cards at full size; the guard stayed 0 during it" % t,
+			absf(t - Tuning.CARD_FLY_TIME) <= 2.0 * dt + 1e-6 and scale1 == 1.0 and fly_guard_ok)
+	_check("C1 the 0.5 s guard starts when the fly-in ends (%.4f s left, within one frame of 0.5) (Revision 15.2)" % guard_at,
+			guard_at <= Tuning.CARD_INPUT_GUARD and guard_at > Tuning.CARD_INPUT_GUARD - dt - 1e-6)
+	# Inside the guard: Space x5, D, Enter, P, Esc.
+	for k in 5:
+		_tap(KEY_SPACE)
+	_tap(KEY_D)
+	_tap(KEY_ENTER)
+	_tap(KEY_P)
+	_tap(KEY_ESCAPE)
+	await _frames(2)
+	print("INFO keys pressed with %.4f s of the guard left" % guard_at)
 	_check("C1 within the 0.5 s guard: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 7.3)",
-			guard_at > 0.0 and t < Tuning.CARD_INPUT_GUARD and game.cards_taken.is_empty() and game.card_offer.size() == 3
+			guard_at > 0.0 and menus.card_guard_left > 0.0 and game.cards_taken.is_empty() and game.card_offer.size() == 3
 			and paused and menus.screen() == &"cards" and _focus() == "Card0" and game.archer.current_element == &"fire",
 			"guard %.4f taken %s focus %s element %s" % [guard_at, str(game.cards_taken), _focus(), game.archer.current_element])
 	var waited := await _wait_guard()
@@ -311,6 +381,11 @@ func _first_offer() -> void:
 	_check("C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 25 kills (§10.5 #1)",
 			game.archer.current_element == &"fire" and _focus() == "(none)" and game.next_card_kills == 25
 			and game.offers_made == 1)
+	print("A11Y bar after the take: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
+	_check("C1 after the take Mimi closes, the bar empties toward the next threshold (0 of 15) and the badge shows 1 card taken (Revision 15.2)",
+			not _mimi_open() and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 15 kills" and _badge() == "1"
+			and str((game.get_node("HUD/CardBar/Badge") as Label).get("accessibility_name")) == "Cards taken: 1",
+			"mimi %s bar %s badge %s" % [_mimi_open(), _bar_name(), _badge()])
 	await _press(KEY_SPACE)
 	_check("C1 the next Space, in play, switches the element (lightning): the archer was listening",
 			game.archer.current_element == &"lightning")
@@ -422,6 +497,10 @@ func _restart_clears() -> void:
 			and game.next_card_kills == Tuning.card_threshold(0) and game.gate_damage_factor == 1.0 and game.kills == 0
 			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 14,
 			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
+	await _frames(1)
+	_check("C6 after Restart the bar starts again from 0 of 10, the badge shows 0, Mimi is closed (Revision 15.2)",
+			_bar().visible and _bar_name() == "Next card: 0 of 10 kills" and _badge() == "0" and not _mimi_open(),
+			"%s badge %s mimi %s" % [_bar_name(), _badge(), _mimi_open()])
 
 
 func _no_cards_in_encounters() -> void:
@@ -432,12 +511,14 @@ func _no_cards_in_encounters() -> void:
 		await _kill_to(12)
 		_check("C7 %s: 12 kills offer no card and never pause (§2.6)" % game.mode_name(),
 				game.kills == 12 and game.card_offer.is_empty() and not paused and not game.cards_enabled())
+		_check("C7 %s: no experience bar is shown and Mimi never opens (Revision 15.2)" % game.mode_name(),
+				not _bar().visible and not _mimi_open())
 
 
 # ---- C8 the Endless spawn sequence does not depend on the cards ----------------------------------------
 
 ## One Endless run, spawn rng seeded SPAWN_SEED, spawning on, gate damage off, archer disabled; every enemy
-## is killed the tick it is seen (4 lightning hits, or a fire hit and its 5 s shield burn for a shield),
+## is killed the tick it is seen (lightning hits; a shield is chipped by them, lit, and killed once it falls),
 ## and with menus on every offer is taken with Enter. Returns "index type x elapsed" per spawn.
 func _spawn_list(with_menus: bool, card_seed: int) -> Array:
 	var g := MAIN.instantiate() as Game
@@ -476,7 +557,7 @@ func _spawn_list(with_menus: bool, card_seed: int) -> Array:
 			for k in 6:
 				s.hit(Tuning.ARROW_DAMAGE, &"lightning")
 			if s.enemy_type() == &"shield":
-				s.hit(Tuning.ARROW_DAMAGE, &"fire")     # its shield burns away in 5 s; killed below once it falls
+				s.hit(Tuning.ARROW_DAMAGE, &"fire")     # the 6 hits above chipped it to 10; this one to 5 and lit (Revision 15.1); killed below once it falls
 		for e in g.enemies.get_children():
 			var s := e as Scarecrow
 			if s != null and not s.is_dead() and not s.is_shield_standing():

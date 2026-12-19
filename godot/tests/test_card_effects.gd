@@ -3,7 +3,8 @@ extends SceneTree
 ## 14.7), and that a run without cards keeps today's numbers.
 ## Cards are taken only through real offers in an Endless run the menus started: the test picks the card
 ## seed (allowed: "a test can set the card seed", Revision 13.2/14.2) so the wanted card is in the next
-## offer, kills to the threshold, waits out the input guard, then presses Right to it and Enter.
+## offer, kills to the threshold, waits out the fly-in and the input guard (run 8b), then presses Right to it
+## and Enter.
 ## Reads (§4): each enemy's position, enemy_type(), hp, burn_time_left, chill_time_left, freeze_time_left,
 ## freeze_immune_left, is_*(), StatusView.display_state(), the Sprite's burn_mix; main's gate_hp, kills,
 ## card_level(), card_levels, card_offer, next_card_kills, available_cards(), storm_left; the archer's
@@ -106,6 +107,11 @@ static func _near(a: float, b: float, tol: float = EPS) -> bool:
 	return absf(a - b) <= tol
 
 
+## A10 run 8b: a shield scarecrow's shield_durability (Revision 15.1, the test-contract name, 15.4).
+static func _dur(s: Scarecrow) -> float:
+	return float(s.get("shield_durability"))
+
+
 ## A fresh Endless run: no card, spawning off, archer disabled, gate damage off, nothing on the field.
 func _fresh() -> void:
 	paused = false
@@ -137,7 +143,7 @@ func _take(id: StringName) -> void:
 	await _ticks(2)
 	await _frames(2)
 	var k := 0
-	while menus.card_guard_left > 0.0 and k < 1000:
+	while menus.card_input_blocked() and k < 1000:     # A10 run 8b: the 0.6 s fly-in, then the 0.5 s guard
 		await process_frame
 		k += 1
 	await _frames(1)
@@ -301,6 +307,34 @@ func _arrows() -> void:
 				volley.size() == want.size() and angles_ok and same and (lv != 1 or _near(gap, Tuning.MULTISHOT_GAP, 0.01)))
 		await _clear_field()
 
+	# A10 run 8b (Revision 15.1): every Pierce and Multishot arrow that hits a standing shield chips it.
+	print("---- A6 shield chips: Pierce Lv 1, two standing shields in a column above the archer (x 640, y 340 and 280); Multishot Lv 1, one standing shield at (640, 250); lightning arrows ----")
+	await _fresh()
+	await _take(&"pierce")
+	await _space()
+	var pa := _at(640, &"shield", 340.0)
+	var pb := _at(640, &"shield", 280.0)
+	await _shoot(1)
+	await _ticks(60)
+	print("INFO Pierce Lv 1 at two shields: durability %.2f / %.2f, hp %.1f / %.1f" % [_dur(pa), _dur(pb), pa.hp, pb.hp])
+	_check("A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips each by 5 (35 / 35), bodies untouched",
+			_dur(pa) == 35.0 and _dur(pb) == 35.0 and pa.hp == 40.0 and pb.hp == 40.0)
+	await _clear_field()
+	await _fresh()
+	await _take(&"multishot")
+	await _space()
+	var ms := _at(640, &"shield", 250.0)
+	await _shoot(1)
+	await _ticks(60)
+	var vol := 0
+	for i in fired.size():
+		if fired_tick[i] == fired_tick[0]:
+			vol += 1
+	print("INFO Multishot Lv 1 at one shield: %d arrows in the volley, durability %.2f, hp %.1f" % [vol, _dur(ms), ms.hp])
+	_check("A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shield and each chips 5 (40 -> 30), body untouched",
+			vol == 2 and _dur(ms) == 30.0 and ms.hp == 40.0)
+	await _clear_field()
+
 	print("---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----")
 	var res := {}
 	for lv in [0, 1]:
@@ -357,16 +391,17 @@ func _arrows() -> void:
 		var sh := _at(900, &"shield")
 		sh.hit(dmg, &"fire")
 		var want: float = Tuning.CARDS[&"sharp_arrows"]["values"][lv - 1]
-		print("INFO Sharp Arrows Lv %d: arrow damage %.1f, straw lost %.2f, iron lost %.4f, standing shield lost %.2f" % [lv, dmg, 40.0 - s.hp, 120.0 - iron.hp, 40.0 - sh.hp])
-		_check("A5 Sharp Arrows Lv %d: arrows deal %.0f (straw), iron takes 0.2 of it, a standing shield 0" % [lv, want],
-				dmg == want and s.hp == 40.0 - want and _near(120.0 - iron.hp, want * Tuning.IRON_PHYSICAL_FACTOR) and sh.hp == 40.0)
+		print("INFO Sharp Arrows Lv %d: arrow damage %.1f, straw lost %.2f, iron lost %.4f, standing shield lost %.2f, its durability %.2f" % [lv, dmg, 40.0 - s.hp, 120.0 - iron.hp, 40.0 - sh.hp, _dur(sh)])
+		_check("A5 Sharp Arrows Lv %d: arrows deal %.0f (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x %.0f (Revision 15.1)" % [lv, want, want],
+				dmg == want and s.hp == 40.0 - want and _near(120.0 - iron.hp, want * Tuning.IRON_PHYSICAL_FACTOR) and sh.hp == 40.0
+				and _dur(sh) == Tuning.SHIELD_DURABILITY - Tuning.SHIELD_CHIP_FACTOR * want)
 		await _clear_field()
 
 
 # ---- B: Blaze, Frost ------------------------------------------------------------------------------------
 
 func _blaze_frost() -> void:
-	print("---- B1 Blaze: burn time per level, the burning tint follows it, the shield still falls after 5 s ----")
+	print("---- B1 Blaze: burn time per level, the burning tint follows it, shield burning is not changed by Blaze ----")
 	for lv in [1, 2, 3]:
 		await _fresh()
 		await _take_to(&"blaze", lv)
@@ -380,12 +415,15 @@ func _blaze_frost() -> void:
 		print("INFO Blaze Lv %d: burn_time_left %.4f at the hit; after half of it the tint's burn_mix is %.4f (left %.4f)" % [lv, b0, mix, s.burn_time_left])
 		_check("B1 Blaze Lv %d: a fire hit burns for %.0f s, and the tint fades over those %.0f s (half way: burn_mix 0.65 x left / %.0f)" % [lv, want, want, want],
 				b0 == want and _near(mix, 0.65 * s.burn_time_left / want, 0.02) and mix < 0.6)
+	# A10 run 8b (changed spec, Revision 15.1): was "falls after 5 s of burning" (standing at 299 ticks, down at
+	# 301). Now one fire arrow chips 5 and burning removes 8/s: 35 / 8 = 4.375 s = 262.5 ticks, with Blaze
+	# Lv 3 exactly as without it (standing at 262, down by 264).
 	var shb := _at(600, &"shield")
 	shb.hit(10.0, &"fire")
-	await _ticks(299)
+	await _ticks(262)
 	var standing := shb.is_shield_standing()
 	await _ticks(2)
-	_check("B1 with Blaze Lv 3 the shield still falls after 5 s of burning (SHIELD_BURN_TO_BREAK unchanged)",
+	_check("B1 with Blaze Lv 3 one fire arrow's shield still falls after 35 / 8 = 4.375 s of burning (standing at 262 ticks, down by 264; Blaze does not change shield burning, Revision 15.1)",
 			standing and not shb.is_shield_standing())
 
 	print("---- B2 Frost: chill on straw, shield and iron, the slime's freeze, immunity still 2 s, the displays ----")
@@ -482,10 +520,10 @@ func _high_voltage() -> void:
 		sl.hit(10.0, &"lightning")
 		var sh := _at(700, &"shield")
 		sh.hit(10.0, &"lightning")
-		print("INFO High Voltage Lv %d: straw lost %.2f, iron %.2f, slime %.2f, standing shield %.2f" % [lv, 40.0 - st.hp, 120.0 - ir.hp, 50.0 - sl.hp, 40.0 - sh.hp])
-		_check("V High Voltage Lv %d: straw 10 + shock %.1f, iron 2 + %.0f, slime 10 + %.0f, a standing shield 0 (it blocks the shock)" % [lv, shock, 20.0 * cond, 10.0 * cond],
+		print("INFO High Voltage Lv %d: straw lost %.2f, iron %.2f, slime %.2f, standing shield %.2f (durability %.2f)" % [lv, 40.0 - st.hp, 120.0 - ir.hp, 50.0 - sl.hp, 40.0 - sh.hp, _dur(sh)])
+		_check("V High Voltage Lv %d: straw 10 + shock %.1f, iron 2 + %.0f, slime 10 + %.0f, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)" % [lv, shock, 20.0 * cond, 10.0 * cond],
 				_near(40.0 - st.hp, 10.0 + shock) and _near(120.0 - ir.hp, 2.0 + 20.0 * cond) and _near(50.0 - sl.hp, 10.0 + 10.0 * cond)
-				and sh.hp == 40.0)
+				and sh.hp == 40.0 and _dur(sh) == 35.0)
 		if lv == 1:
 			sh.hit(10.0, &"fire")
 			await _ticks(302)
@@ -534,8 +572,8 @@ func _chain() -> void:
 	var sh := _at(440, &"shield", 60.0)
 	var st := _at(380, &"scarecrow", 60.0)
 	p2.hit(10.0, &"lightning")
-	_check("L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield and the straw (no High Voltage), and jumps to the on-screen iron 110 px away",
-			off.hp == 120.0 and sh.hp == 40.0 and st.hp == 40.0 and 120.0 - q2.hp == 20.0)
+	_check("L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (durability still 40) and the straw (no High Voltage), and jumps to the on-screen iron 110 px away",
+			off.hp == 120.0 and sh.hp == 40.0 and _dur(sh) == 40.0 and st.hp == 40.0 and 120.0 - q2.hp == 20.0)
 	await _clear_field()
 	await _fresh()
 	await _take_to(&"chain_lightning", 1)
@@ -556,8 +594,8 @@ func _chain() -> void:
 	var s1 := _at(500, &"scarecrow", 300.0)
 	s0.hit(10.0, &"lightning")
 	print("INFO HV 1 + Chain 1: struck straw lost %.1f, standing shield %.1f, straw 100 px away %.1f" % [40.0 - s0.hp, 40.0 - shn.hp, 40.0 - s1.hp])
-	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (shock 5), never to a standing shield (Revision 14.6)",
-			40.0 - s0.hp == 15.0 and shn.hp == 40.0 and 40.0 - s1.hp == 5.0)
+	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (shock 5), never to a standing shield, which is not chipped (Revision 14.6, 15.1)",
+			40.0 - s0.hp == 15.0 and shn.hp == 40.0 and _dur(shn) == 40.0 and 40.0 - s1.hp == 5.0)
 	await _clear_field()
 
 
@@ -589,8 +627,8 @@ func _storm() -> void:
 	print("INFO Storm: timer %.4f s, %d ticks after the take; first discharge %d ticks later; lost %s; off-screen iron y %.1f" % [left, since, n, str(lost), e.position.y])
 	_check("S the 6 s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [left, since],
 			_near(left, 6.0 - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
-	_check("S each discharge strikes every on-screen enemy for its own conduction (iron 40, straw's shock 10), a standing shield 0, the off-screen iron 0, and no chain (the irons 100 px apart take 40 each, not more)",
-			lost == [40.0, 40.0, 10.0, 0.0, 0.0])
+	_check("S each discharge strikes every on-screen enemy for its own conduction (iron 40, straw's shock 10), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 40 each, not more)",
+			lost == [40.0, 40.0, 10.0, 0.0, 0.0] and _dur(d) == 40.0)
 	var m := 0
 	var a1 := a.hp
 	while a.hp == a1 and m < 1000:
@@ -619,8 +657,9 @@ func _melt_overload() -> void:
 			e.hit(10.0, &"fire")
 		var lost := [h[0] - st.hp, h[1] - ir.hp, h[2] - sh.hp]
 		print("INFO Melt Lv %d: fire on chilled lost %s" % [lv, str(lost)])
-		_check("M Melt Lv %d: the reaction deals +%.0f (straw 10 + %.0f), iron 0.2 of it, a standing shield 0 (O2 unchanged); the chill is used up, no burning" % [lv, m, m],
-				lost[0] == 10.0 + m and _near(lost[1], 0.2 * (10.0 + m)) and lost[2] == 0.0 and not st.is_chilled() and not st.is_burning())
+		_check("M Melt Lv %d: the reaction deals +%.0f (straw 10 + %.0f), iron 0.2 of it, a standing shield 0 (O2 unchanged) but the ice and the Melt arrow each chip it (durability 30, Revision 15.1); the chill is used up, no burning" % [lv, m, m],
+				lost[0] == 10.0 + m and _near(lost[1], 0.2 * (10.0 + m)) and lost[2] == 0.0 and not st.is_chilled() and not st.is_burning()
+				and _dur(sh) == 30.0 and not sh.is_shield_burning() and not sh.is_chilled())
 		await _clear_field()
 
 	print("---- O Overload: A burning straw at (400, 300) struck by lightning; B straw at +R, C straw at -(R+1), iron at +R/2, standing shield at -R/2, slime at (400, 300 - 0.6R) ----")

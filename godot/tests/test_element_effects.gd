@@ -175,14 +175,14 @@ func _shield_flames() -> void:
 	for i in 60:
 		await physics_frame
 	s.hit(Tuning.ARROW_DAMAGE, &"ice")
-	var left: float = s.get("shield_burn_left")
+	var left: float = s.get("shield_durability")      # A10 run 8b: Revision 15.1 durability (was shield_burn_left)
 	await _drawn()
 	_check("ice: on the next drawn frame the flames are off and is_shield_burning() is false",
 		not fl.is_emitting() and not s.is_shield_burning(), "emitting=%s" % fl.is_emitting())
 	for i in 60:
 		await physics_frame
-	_check("1 s later: flames still off, progress unchanged (%.4f s left)" % left,
-		not fl.is_emitting() and float(s.get("shield_burn_left")) == left)
+	_check("1 s later: flames still off, progress unchanged (durability %.4f)" % left,
+		not fl.is_emitting() and float(s.get("shield_durability")) == left)
 	while s.is_chilled():                          # fire on a chilled shield would be the O2 trap
 		await physics_frame
 	s.hit(Tuning.ARROW_DAMAGE, &"fire")            # unchilled now: relights
@@ -222,11 +222,13 @@ func _status_view() -> void:
 	var a: Dictionary = vs.display_state()
 	var b: Dictionary = vl.display_state()
 	var c: Dictionary = vh.display_state()
-	_check("1.5 s later: chill 0.5 left, freeze 0.5 left, shield 0.3 used (+-0.01)",
-		absf(a.chilled - 0.5) < 0.01 and absf(b.frozen - 0.5) < 0.01 and absf(c.shield - 0.3) < 0.01, "%s %s %s" % [a, b, c])
+	# A10 run 8b (changed spec, Revision 15.1): the fire arrow chips 5 and 1.5 s of burning removes 12, so
+	# 17 of 40 = 0.425 is used (was 1.5 of 5 s = 0.3); the ice arrow then chips 5 more: 22 of 40 = 0.55.
+	_check("1.5 s later: chill 0.5 left, freeze 0.5 left, shield 0.425 used (chip 5 + 12 burnt of 40) (+-0.01)",
+		absf(a.chilled - 0.5) < 0.01 and absf(b.frozen - 0.5) < 0.01 and absf(c.shield - 0.425) < 0.01, "%s %s %s" % [a, b, c])
 	shield.hit(Tuning.ARROW_DAMAGE, &"ice")
-	_check("the put-out shield keeps its used part and shows it not burning",
-		absf(vh.display_state().shield - 0.3) < 0.01 and not vh.display_state().shield_burning, str(vh.display_state()))
+	_check("the put-out shield keeps its used part, plus the ice arrow's chip (0.55), and shows it not burning",
+		absf(vh.display_state().shield - 0.55) < 0.01 and not vh.display_state().shield_burning, str(vh.display_state()))
 	while slime.is_frozen():
 		await physics_frame
 	var d: Dictionary = vl.display_state()

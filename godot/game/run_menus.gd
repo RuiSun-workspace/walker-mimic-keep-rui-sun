@@ -17,6 +17,11 @@ extends CanvasLayer
 ##   after the run ended (World disabled);
 ## - hiding a screen drops focus, so during play nothing is focused and Space reaches the archer;
 ## - on a newly opened card screen every key is swallowed for CARD_INPUT_GUARD s (Revision 7.3).
+## A10 run 8b (Revision 15.2): the cards first fly out of Mimi's mouth to their row for CARD_FLY_TIME s,
+## growing from small with an ease-out; every key is swallowed during the fly-in too, and the 0.5 s guard
+## starts only when it ends. The fly-in scales $Cards/Row (a plain Control child, so no container resets it)
+## about Mimi's mouth, so each card moves from the mouth to its slot as it grows. Counted in _process, which
+## runs while the tree is paused.
 
 const MenuUtil := preload("res://front/menu_util.gd")
 
@@ -35,6 +40,9 @@ const MenuUtil := preload("res://front/menu_util.gd")
 
 ## Seconds of the card-screen input guard still left (counted in _process, which runs while paused).
 var card_guard_left := 0.0
+## A10 run 8b: seconds of the cards' fly-in still left; the guard starts when it reaches 0.
+var card_fly_left := 0.0
+@onready var cards_row: Control = $Cards/Row
 
 
 func _ready() -> void:
@@ -121,8 +129,25 @@ func _on_card_offered() -> void:
 		MenuUtil.name_it(b.get_node("Text") as Label, line)
 		shown.append(b)
 	MenuUtil.chain(shown, false)
-	card_guard_left = Tuning.CARD_INPUT_GUARD
+	# A10 run 8b (Revision 15.2): the fly-in first; the guard starts when it ends (_process).
+	card_guard_left = 0.0
+	card_fly_left = Tuning.CARD_FLY_TIME
+	cards_row.pivot_offset = _mouth() - cards_row.position
+	cards_row.scale = Vector2.ONE * Tuning.CARD_FLY_START_SCALE
 	hud.set_paused(true)                              # emits paused_changed -> _refresh opens the cards
+
+
+## Where the cards leave Mimi's mouth (Keep's mouth_position(); Keep and this layer share screen pixels).
+func _mouth() -> Vector2:
+	var keep := game.get_node_or_null("Keep")
+	if keep != null and keep.has_method(&"mouth_position"):
+		return keep.mouth_position()
+	return Vector2(640, 690)
+
+
+## A10 run 8b: true while card input is ignored (the fly-in, then the guard). Read-only.
+func card_input_blocked() -> bool:
+	return card_fly_left > 0.0 or card_guard_left > 0.0
 
 
 ## A10 run 8: the card's on-screen name with the level it would become ("Pierce  Lv 2").
@@ -136,6 +161,15 @@ static func card_text(id: StringName, lv: int) -> String:
 
 
 func _process(delta: float) -> void:
+	if card_fly_left > 0.0:
+		card_fly_left = maxf(card_fly_left - delta, 0.0)
+		var u := 1.0 - card_fly_left / Tuning.CARD_FLY_TIME
+		var ease_out := 1.0 - pow(1.0 - u, 3.0)
+		var s := Tuning.CARD_FLY_START_SCALE + (1.0 - Tuning.CARD_FLY_START_SCALE) * ease_out
+		cards_row.scale = Vector2.ONE if card_fly_left == 0.0 else Vector2(s, s)
+		if card_fly_left == 0.0:
+			card_guard_left = Tuning.CARD_INPUT_GUARD     # Revision 15.2: the guard starts after the fly-in
+		return
 	if card_guard_left > 0.0:
 		card_guard_left = maxf(card_guard_left - delta, 0.0)
 
@@ -143,7 +177,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not cards_box.visible:
 		return
-	if card_guard_left > 0.0:
+	if card_input_blocked():
 		if event is InputEventKey:
 			get_viewport().set_input_as_handled()    # Revision 7.3: nothing reaches a card yet
 		return
@@ -168,7 +202,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_card_pressed(i: int) -> void:
-	if card_guard_left > 0.0 or i >= game.card_offer.size():
+	if card_input_blocked() or i >= game.card_offer.size():
 		return
 	game.take_card(game.card_offer[i])
 	hud.set_paused(false)                             # emits paused_changed -> _refresh closes the cards
