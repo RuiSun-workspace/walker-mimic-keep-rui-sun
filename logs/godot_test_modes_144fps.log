@@ -15,19 +15,20 @@ PASS Encounter 2 (built-in seed 2): 15 spawns, each at its table time (+-half a 
 INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 iron 713.037659, 1.0000 shield 1113.037598, 26.0000 shield 246.972229, 26.0000 iron 646.972229, 26.0000 shield 1046.972168, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 iron 805.056213, 51.0000 shield 1205.056152, 76.0000 shield 153.240540, 76.0000 iron 553.240540, 76.0000 shield 953.240540
 PASS Encounter 2 has no plain scarecrow
 PASS Encounter 2 is won at 90 s (+-1 tick)
-PASS endless_interval: 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 at 216 s and 400 s
+PASS endless_interval: 4.0 at 0 s, 3.0 at 100 s, 2.0 at 200 s, 1.0 at 300 s, 0.45 at 355 s and 400 s (Revision 16.4)
+PASS endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s (Revision 16.4)
 FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on
 PASS Endless has no time limit
 PASS Endless is still running after 90 s (100 s)
 PASS Endless status line says Survived
-INFO Endless seed 3: 38 events, 44 enemies in 100 s; first of each type { &"scarecrow": 1.0, &"shield": 21.2500000000001, &"iron": 47.5499999999986, &"slime": 77.6166666666635 }
-PASS Endless: all four types appear by 100 s, none before its unlock (shield 20, iron 45, slime 70 s)
-PASS Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst 0.01519 s)
-PASS Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (after 100.4833 s)
-PASS after the loss, elapsed (the time survived) stays 100.4833 s
+INFO Endless seed 3: 29 events, 29 enemies in 100 s; first of each type { &"scarecrow": 1.0, &"shield": 63.6666666666643, &"iron": 92.7666666666627 }
+PASS Endless: straw, shield and iron appear by 100 s, none before its unlock (shield 30, iron 90 s), and no slime before its 110 s unlock (Revision 16.4)
+PASS Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst 0.01400 s)
+PASS Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (after 100.8500 s)
+PASS after the loss, elapsed (the time survived) stays 100.8500 s
 PASS Endless loss banner gives the time survived
 PASS R restarts Endless
-INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 70.83 s, kills 18; seed 2: LOST at 73.72 s, kills 21; seed 3: LOST at 82.52 s, kills 23
+INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 129.10 s, kills 34; seed 2: LOST at 122.03 s, kills 31; seed 3: LOST at 120.57 s, kills 31
 PASS start_mode(PROTOTYPE) returns to the prototype wave
 play_mode: Encounter 1
 PASS res://previews/play_encounter_1.tscn starts Main in mode 1, PLAYING
@@ -35,4 +36,4 @@ play_mode: Encounter 2
 PASS res://previews/play_encounter_2.tscn starts Main in mode 2, PLAYING
 play_mode: Endless
 PASS res://previews/play_endless.tscn starts Main in mode 3, PLAYING
-RESULT test_modes: 26 passed, 0 failed
+RESULT test_modes: 27 passed, 0 failed

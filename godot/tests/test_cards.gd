@@ -30,7 +30,7 @@ extends SceneTree
 const MAIN := preload("res://game/main.tscn")
 const OUTSIDE_CONE := Vector2(20, 500)
 const CARD_SEED := 1
-const THRESHOLDS_BRIEF := [10, 25, 45, 70, 100, 135, 175, 220, 270]    # Revision 13.1, typed from the brief
+const THRESHOLDS_BRIEF := [5, 12, 20, 30, 42, 56, 72, 90, 110]    # Revision 16.2 (was 13.1: 10, 25, 45, ...), typed from the brief
 const SPAWN_SEED := 7
 const SPAWN_SECONDS := 60.0
 
@@ -211,7 +211,7 @@ func _static_rules() -> void:
 	for i in THRESHOLDS_BRIEF.size():
 		got.append(Tuning.card_threshold(i))
 	print("INFO card_threshold(0..8) = %s" % str(got))
-	_check("C9 offers at 10, 25, 45, 70, 100 kills, then each gap 5 more: 135, 175, 220, 270 (Revision 13.1)",
+	_check("C9 offers at 5, 12, 20, 30, 42 kills, then each gap 2 more: 56, 72, 90, 110 (Revision 16.2)",
 			got == THRESHOLDS_BRIEF, str(got))
 	var maxes := {}
 	for id: StringName in Tuning.CARDS:
@@ -248,27 +248,27 @@ func _static_rules() -> void:
 # ---- C1 first offer, the input guard, the card row -----------------------------------------------------
 
 func _first_offer() -> void:
-	print("---- C1 Endless, card seed %d: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----" % CARD_SEED)
+	print("---- C1 Endless, card seed %d: a scarecrow at the wall (x 20) for 360 ticks, 4 kills, then the 5th ----" % CARD_SEED)
 	game.start_mode(Game.Mode.ENDLESS)
 	game.card_rng.seed = CARD_SEED
 	pred.seed = CARD_SEED
 	await _frames(2)
 	print("A11Y bar at the start: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
-	_check("C1 Endless (run the title started): the experience bar is shown, empty, named \"Next card: 0 of 10 kills\", badge 0, Mimi closed (Revision 15.2)",
-			_bar().visible and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 10 kills" and _badge() == "0" and not _mimi_open(),
+	_check("C1 Endless (run the title started): the experience bar is shown, empty, named \"Next card: 0 of 5 kills\", badge 0, Mimi closed (Revision 15.2, 16.2)",
+			_bar().visible and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 5 kills" and _badge() == "0" and not _mimi_open(),
 			"visible %s fill %.3f name %s badge %s" % [_bar().visible, _bar().fill(), _bar_name(), _badge()])
 	var wall := game.spawn_scarecrow(Vector2(OUTSIDE_CONE.x, Tuning.SCARECROW_STOP_Y))
 	await _ticks(360)
 	for k in 4:
 		wall.hit(Tuning.ARROW_DAMAGE, &"lightning")
-	await _kill_to(9)
-	_check("C1 9 kills: no offer, not paused", game.kills == 9 and game.card_offer.is_empty() and not paused,
+	await _kill_to(4)
+	_check("C1 4 kills: no offer, not paused", game.kills == 4 and game.card_offer.is_empty() and not paused,
 			"kills %d offer %s paused %s" % [game.kills, _offer_text(), paused])
 	var status := (game.get_node("HUD/Status") as Label).text
-	print("INFO HUD status at 9 kills: \"%s\"; bar \"%s\" fill %.3f" % [status, _bar_name(), _bar().fill()])
+	print("INFO HUD status at 4 kills: \"%s\"; bar \"%s\" fill %.3f" % [status, _bar_name(), _bar().fill()])
 	# A10 run 8b (changed spec, Revision 15.2): was "status ends with Next card in 1"; the bar replaces that text.
-	_check("C1 at 9 kills the experience bar shows 9 of 10 (fill 0.9, named \"Next card: 9 of 10 kills\") and the status line no longer has \"Next card\" (Revision 15.2)",
-			_near(_bar().fill(), 0.9) and _bar_name() == "Next card: 9 of 10 kills" and not status.contains("Next card"),
+	_check("C1 at 4 kills the experience bar shows 4 of 5 (fill 0.8, named \"Next card: 4 of 5 kills\") and the status line no longer has \"Next card\" (Revision 15.2, 16.2)",
+			_near(_bar().fill(), 0.8) and _bar_name() == "Next card: 4 of 5 kills" and not status.contains("Next card"),
 			"%s / %.3f / %s" % [_bar_name(), _bar().fill(), status])
 	var state0: int = game.rng.state
 	var avail := game.available_cards()
@@ -311,8 +311,8 @@ func _first_offer() -> void:
 	var scale0: float = menus.cards_row.scale.x
 	print("INFO %.4f s after the screen opened: fly-in left %.4f s, guard %.4f s, row scale %.4f, Mimi open %s, bar \"%s\"" % [
 		t, fly_at, guard0, scale0, _mimi_open(), _bar_name()])
-	_check("C1 the offer opens Mimi (open lid) and the bar shows full (10 of 10) while the cards are offered (Revision 15.2, 15.4)",
-			_mimi_open() and _bar().fill() == 1.0 and _bar_name() == "Next card: 10 of 10 kills", "%s %s" % [_mimi_open(), _bar_name()])
+	_check("C1 the offer opens Mimi (open lid) and the bar shows full (5 of 5) while the cards are offered (Revision 15.2, 15.4, 16.2)",
+			_mimi_open() and _bar().fill() == 1.0 and _bar_name() == "Next card: 5 of 5 kills", "%s %s" % [_mimi_open(), _bar_name()])
 	_check("C1 the cards are flying out (row smaller than full size, fly-in time left) and the guard has not started yet (0)",
 			fly_at > 0.0 and scale0 < 1.0 and guard0 == 0.0, "fly %.4f scale %.4f guard %.4f" % [fly_at, scale0, guard0])
 	# Inside the fly-in: Space x5, D, Enter, P, Esc.
@@ -378,12 +378,12 @@ func _first_offer() -> void:
 	_check("C1 Space after the guard takes the focused card (Card0): its level goes 0 -> 1, offer closed, play resumes",
 			game.cards_taken == [first] and game.card_level(first) == 1 and game.card_offer.is_empty() and not paused
 			and menus.screen() == &"", "taken %s levels %s paused %s" % [str(game.cards_taken), str(game.card_levels), paused])
-	_check("C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 25 kills (§10.5 #1)",
-			game.archer.current_element == &"fire" and _focus() == "(none)" and game.next_card_kills == 25
+	_check("C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 12 kills (§10.5 #1, Revision 16.2)",
+			game.archer.current_element == &"fire" and _focus() == "(none)" and game.next_card_kills == 12
 			and game.offers_made == 1)
 	print("A11Y bar after the take: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
-	_check("C1 after the take Mimi closes, the bar empties toward the next threshold (0 of 15) and the badge shows 1 card taken (Revision 15.2)",
-			not _mimi_open() and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 15 kills" and _badge() == "1"
+	_check("C1 after the take Mimi closes, the bar empties toward the next threshold (0 of 7) and the badge shows 1 card taken (Revision 15.2, 16.2)",
+			not _mimi_open() and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 7 kills" and _badge() == "1"
 			and str((game.get_node("HUD/CardBar/Badge") as Label).get("accessibility_name")) == "Cards taken: 1",
 			"mimi %s bar %s badge %s" % [_mimi_open(), _bar_name(), _badge()])
 	await _press(KEY_SPACE)
@@ -394,10 +394,10 @@ func _first_offer() -> void:
 # ---- C2 second offer: Right, Right, Enter ------------------------------------------------------------
 
 func _second_offer() -> void:
-	print("---- C2 kills to 25; Right, Right, Enter ----")
+	print("---- C2 kills to 12; Right, Right, Enter ----")
 	var want := _predict()
-	await _kill_to(25)
-	_check("C2 the 25th kill (not the 20th) offers the predicted draw", game.card_offer == want and paused,
+	await _kill_to(12)
+	_check("C2 the 12th kill (the second threshold, Revision 16.2) offers the predicted draw", game.card_offer == want and paused,
 			"%s want %s" % [_offer_text(), str(want)])
 	await _wait_guard()
 	var target: StringName = game.card_offer[2]
@@ -491,15 +491,15 @@ func _restart_clears() -> void:
 	await _press(KEY_DOWN)
 	var on := _focus()
 	await _press(KEY_ENTER)
-	_check("C6 Restart from the pause menu clears the card state (no level, none taken, next card at 10, factor 1.0, Storm timer 0, kills 0)",
+	_check("C6 Restart from the pause menu clears the card state (no level, none taken, next card at 5, factor 1.0, Storm timer 0, kills 0)",
 			on == "Restart" and not paused and game.cards_taken.is_empty() and game.card_offer.is_empty()
 			and game.card_levels.is_empty() and game.offers_made == 0 and game.storm_left == 0.0
 			and game.next_card_kills == Tuning.card_threshold(0) and game.gate_damage_factor == 1.0 and game.kills == 0
 			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 14,
 			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
 	await _frames(1)
-	_check("C6 after Restart the bar starts again from 0 of 10, the badge shows 0, Mimi is closed (Revision 15.2)",
-			_bar().visible and _bar_name() == "Next card: 0 of 10 kills" and _badge() == "0" and not _mimi_open(),
+	_check("C6 after Restart the bar starts again from 0 of 5, the badge shows 0, Mimi is closed (Revision 15.2, 16.2)",
+			_bar().visible and _bar_name() == "Next card: 0 of 5 kills" and _badge() == "0" and not _mimi_open(),
 			"%s badge %s mimi %s" % [_bar_name(), _badge(), _mimi_open()])
 
 

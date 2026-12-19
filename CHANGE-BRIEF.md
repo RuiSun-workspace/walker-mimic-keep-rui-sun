@@ -792,3 +792,43 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`: a standing shield "吞�
 4. **Run-8b plan answers** (2026-12-18):
    - The shield scarecrow's fact line (Revision 7.2) becomes "Arrows chip its shield; fire burns it faster." (Rui chose "箭会削盾，火烧得更快").
    - Claude's working answers, accepted from the plan: the arrow that breaks the shield spends its element on the shield (the body takes 0 and is not lit; an ice arrow's chill stays on the enemy); item 1 and the Encounter 2 rerun come first, and the run stops before item 2 if any seed fails; the bar may cover Mimi's bottom 12 px; the test-contract name becomes `shield_durability`; while the cards are offered the bar stays full and Mimi does not blink but still trembles at low gate HP.
+
+### Revision 16 — 2026-12-19, numbers after Rui played run 8b (`a629d07`)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md`: the second card came but not the third; "所有的数值都偏低"; with some synergy a player should reach "八到十张卡" and a run should last "至少在五到六分钟"; the first card at 5 kills; the shield is fine; Mimi spitting the cards is hardly noticed (the dimming is fine); the Overload and Storm looks can wait.
+
+1. **Measured with a bot, not a human.** `godot/tools/balance_endless.gd` (Claude) plays Endless with gate damage on. It moves and switches elements as the encounter bot "e2_right", and it picks cards by one of three policies: a lightning build, a fire build, or at random. It plays seeds 1–7 with a 900 s cap. It is a printed fixture: it shows how the numbers scale. It does not show what a person can do.
+   - Before Revision 16, on seeds 1–3: median 69 s and 1 card for every policy. That matches Rui's run.
+   - After Revision 16 (`evidence/a10-rev16/balance-after.txt`):
+
+     | Policy | Median run | Range | Median cards |
+     |---|---|---|---|
+     | Lightning build | 336 s | 243–379 s | 11 |
+     | Fire build | 280 s | 218–335 s | 8 |
+     | Random picks | 242 s | 190–314 s | 7 |
+
+2. **Card thresholds:** 5, 12, 20, 30, 42, then each gap grows by 2 (56, 72, 90, 110, 132, …). Rui set the first at 5; Claude chose the rest.
+3. **Card values** (Claude, from the balance runs; every card's one-line text follows its value):
+
+   | Card | Lv 1 / 2 / 3 |
+   |---|---|
+   | Pierce | 1 / 2 / 4 enemies |
+   | Quick Shot | 0.45 / 0.36 / 0.33 s (0.28 was tried first; the bow cannot release faster than every 20 ticks, 0.333 s, so `test_card_effects` A4 failed and Lv 3 became 0.33) |
+   | Sharp Arrows | 14 / 18 / 24 |
+   | Blaze | 8 / 12 / 16 s |
+   | Wildfire | 100 / 140 / 180 px |
+   | Frost | 4 / 5 / 6 s |
+   | High Voltage | shock 8, then conduction x1.75 and shock 14, then x2.5 and shock 20 |
+   | Chain Lightning | 2 / 3 / 5 jumps, 160 / 220 / 280 px |
+   | Storm | every 4 s |
+   | Melt | +30 / +45 / +60 |
+   | Overload | 30 / 45 / 60 within 80 / 110 / 140 px |
+   | Repairer | 2 / 3 / 4 HP/s |
+   | Thick Gate | 20 / 35 / 50 % less damage |
+
+   Multishot and Homing are unchanged.
+4. **The Endless ramp** (Claude): the interval starts at 4.0 s and drops by 1 s every 100 s, to a minimum of 0.45 s. Shields come from 30 s, iron from 90 s and slimes from 110 s.
+   - New rule: enemies spawned in Endless after 210 s have more HP, +20 % per minute after that (`Tuning.endless_hp_factor`). Without it, one lightning-build run on seed 6 never ended within 900 s.
+   - The encounters are unchanged.
+5. Every test value that follows these numbers is rewritten to this revision as a changed spec, and HANDOFF.md lists each one. Rui plays again before any further change.
+6. Mimi's moment (not noticed in play) and the Overload and Storm looks are recorded as open and come later.

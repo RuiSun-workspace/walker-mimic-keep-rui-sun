@@ -119,24 +119,26 @@ const ENC2_SHIELD_OFFSET := 400.0
 # §13 T3 after Rui plays it. Interval max(0.6, 3.0 - t/90) s (3.0 at 0 s, 2.0 at 90 s, 0.6 from 216 s);
 # each event draws one unlocked type by weight; a slime event is a pack (next event after PACK_TIMER_SCALE
 # intervals). Ends only when the gate falls.
-const ENDLESS_INTERVAL_START := 3.0    # Claude's proposal
-const ENDLESS_INTERVAL_DROP := 90.0    # s for the interval to drop by 1 s; Claude's proposal
-const ENDLESS_INTERVAL_MIN := 0.6      # Claude's proposal
+const ENDLESS_INTERVAL_START := 4.0    # Claude's proposal
+const ENDLESS_INTERVAL_DROP := 100.0    # s for the interval to drop by 1 s; Claude's proposal
+const ENDLESS_INTERVAL_MIN := 0.45      # Claude's proposal
+const ENDLESS_HP_GROWTH_START := 210.0  # s; Revision 16 (Claude)
+const ENDLESS_HP_GROWTH := 0.2          # extra HP share per minute after the start; Revision 16 (Claude)
 const ENDLESS_TYPES: Array[StringName] = [&"scarecrow", &"shield", &"iron", &"slime"]   # draw order
-const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 20.0, &"iron": 45.0, &"slime": 70.0}  # s; Claude's proposal
+const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 30.0, &"iron": 90.0, &"slime": 110.0}  # s; Claude's proposal
 const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
 
 
 # A10 run 8 level-up cards (CHANGE-BRIEF.md §2.6, Revision 13.1 thresholds, Revision 14 pool and levels;
 # they replace the run-6 stand-ins of Revision 7.3). Endless only, and only in a run the title started.
 # Numbers are the first build's (Revision 14.3, 14.5); Rui tunes them after playing.
-const CARD_THRESHOLDS: Array[int] = [10, 25, 45, 70, 100]   # Revision 13.1; then each gap CARD_GAP_STEP more
-const CARD_GAP_STEP := 5
+const CARD_THRESHOLDS: Array[int] = [5, 12, 20, 30, 42]   # Revision 13.1; then each gap CARD_GAP_STEP more
+const CARD_GAP_STEP := 2
 const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
 const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
 const CARD_FLY_TIME := 0.6             # s; the cards fly out of Mimi's mouth to their row; the guard starts after (Revision 15.2)
 const CARD_FLY_START_SCALE := 0.15     # presentation: the cards' size as they leave the mouth (Revision 15.2, "growing from small")
-const HV_SHOCK := 5.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
+const HV_SHOCK := 8.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
 const WILDFIRE_CHECK := 1.0            # s between Wildfire's spread checks (Revision 14.3)
 const HOMING_TURN_DEG := 270.0         # deg/s, Homing's largest turn (Revision 14.6)
 const MULTISHOT_GAP := 12.0            # px between Multishot Lv 1's two parallel arrows (Revision 14.6)
@@ -145,40 +147,38 @@ const OVERLOAD_IRON_FACTOR := 0.5      # iron takes 50 % of the Overload burst (
 ## One table: id -> name, maximum level, requirement {card: level}, the value per level ("values", and
 ## "range" where a level has two numbers) and the card's one line per level. Pool order = this order.
 const CARDS := {
-	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 3],
-		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 3 enemies"]},
+	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 4],
+		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 4 enemies"]},
 	&"multishot": {"name": "Multishot", "max": 3, "requires": {}, "values": [2, 3, 5],
 		"text": ["2 arrows side by side", "3 arrows in a fan", "5 arrows in a fan"]},
 	&"homing": {"name": "Homing", "max": 1, "requires": {}, "values": [1],
 		"text": ["Arrows turn towards their target"]},
-	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.52, 0.45, 0.38],
-		"text": ["An arrow every 0.52 s", "An arrow every 0.45 s", "An arrow every 0.38 s"]},
-	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [12.0, 14.0, 16.0],
-		"text": ["Arrows deal 12", "Arrows deal 14", "Arrows deal 16"]},
-	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [5.0, 6.0, 7.0],
-		"text": ["Burning lasts 5 s", "Burning lasts 6 s", "Burning lasts 7 s"]},
-	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [50.0, 70.0, 90.0],
-		"text": ["Burning scarecrows light others within 50 px", "Burning scarecrows light others within 70 px",
-			"Burning scarecrows light others within 90 px"]},
-	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [3.5, 4.0, 4.5],
-		"text": ["Chill and freeze last 3.5 s", "Chill and freeze last 4 s", "Chill and freeze last 4.5 s"]},
-	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
-		"text": ["Lightning shocks scarecrows for 5", "Conduction +50 %, shock 7.5", "Conduction +100 %, shock 10"]},
-	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [1, 2, 3],
-		"range": [120.0, 160.0, 200.0],
-		"text": ["Conduction jumps once, 120 px", "Conduction jumps twice, 160 px", "Conduction jumps 3 times, 200 px"]},
-	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 3, &"chain_lightning": 3}, "values": [6.0],
-		"text": ["Every 6 s lightning strikes every enemy on screen"]},
-	&"melt": {"name": "Melt", "max": 3, "requires": {}, "values": [25.0, 35.0, 45.0],
-		"text": ["Fire on a chilled enemy deals +25", "Fire on a chilled enemy deals +35", "Fire on a chilled enemy deals +45"]},
-	&"overload": {"name": "Overload", "max": 3, "requires": {}, "values": [20.0, 30.0, 40.0],
-		"range": [60.0, 80.0, 100.0],
-		"text": ["Lightning on a burning enemy bursts: 20 within 60 px", "Lightning on a burning enemy bursts: 30 within 80 px",
-			"Lightning on a burning enemy bursts: 40 within 100 px"]},
-	&"repairer": {"name": "Repairer", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
-		"text": ["A worker repairs the gate 1 HP/s", "A worker repairs the gate 1.5 HP/s", "A worker repairs the gate 2 HP/s"]},
-	&"thick_gate": {"name": "Thick Gate", "max": 3, "requires": {}, "values": [0.85, 0.75, 0.65],
-		"text": ["The gate takes 15 % less damage", "The gate takes 25 % less damage", "The gate takes 35 % less damage"]},
+	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.45, 0.36, 0.33],
+		"text": ["An arrow every 0.45 s", "An arrow every 0.36 s", "An arrow every 0.33 s"]},
+	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [14.0, 18.0, 24.0],
+		"text": ["Arrows deal 14", "Arrows deal 18", "Arrows deal 24"]},
+	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [8.0, 12.0, 16.0],
+		"text": ["Burning lasts 8 s", "Burning lasts 12 s", "Burning lasts 16 s"]},
+	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [100.0, 140.0, 180.0],
+		"text": ["Burning scarecrows light others within 100 px", "Burning scarecrows light others within 140 px", "Burning scarecrows light others within 180 px"]},
+	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 6.0],
+		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 6 s"]},
+	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.75, 2.5],
+		"text": ["Lightning shocks scarecrows for 8", "Conduction +75 %, shock 14", "Conduction +150 %, shock 20"]},
+	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 5],
+		"range": [160.0, 220.0, 280.0],
+		"text": ["Conduction jumps twice, 160 px", "Conduction jumps 3 times, 220 px", "Conduction jumps 5 times, 280 px"]},
+	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 3, &"chain_lightning": 3}, "values": [4.0],
+		"text": ["Every 4 s lightning strikes every enemy on screen"]},
+	&"melt": {"name": "Melt", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
+		"text": ["Fire on a chilled enemy deals +30", "Fire on a chilled enemy deals +45", "Fire on a chilled enemy deals +60"]},
+	&"overload": {"name": "Overload", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
+		"range": [80.0, 110.0, 140.0],
+		"text": ["Lightning on a burning enemy bursts: 30 within 80 px", "Lightning on a burning enemy bursts: 45 within 110 px", "Lightning on a burning enemy bursts: 60 within 140 px"]},
+	&"repairer": {"name": "Repairer", "max": 3, "requires": {}, "values": [2.0, 3.0, 4.0],
+		"text": ["A worker repairs the gate 2 HP/s", "A worker repairs the gate 3 HP/s", "A worker repairs the gate 4 HP/s"]},
+	&"thick_gate": {"name": "Thick Gate", "max": 3, "requires": {}, "values": [0.8, 0.65, 0.5],
+		"text": ["The gate takes 20 % less damage", "The gate takes 35 % less damage", "The gate takes 50 % less damage"]},
 }
 
 
@@ -194,6 +194,12 @@ static func card_threshold(i: int) -> int:
 		gap += CARD_GAP_STEP
 		t += gap
 	return t
+
+
+## Revision 16 (Claude, from the balance runs): in Endless, enemies spawned after ENDLESS_HP_GROWTH_START s
+## have more HP, +ENDLESS_HP_GROWTH per minute after that, so a run that has every card still ends.
+static func endless_hp_factor(t: float) -> float:
+	return 1.0 + maxf(0.0, t - ENDLESS_HP_GROWTH_START) / 60.0 * ENDLESS_HP_GROWTH
 
 
 ## A10 run 4: the Endless spawn interval at elapsed time t (Revision 4.4, Claude's proposal).

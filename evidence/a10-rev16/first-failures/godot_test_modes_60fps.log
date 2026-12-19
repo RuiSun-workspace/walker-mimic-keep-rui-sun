@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE archer disabled (never moves or fires) unless stated; gate damage off unless stated
+PASS main.tscn with no mode set is PROTOTYPE, with the 90 s limit
+PASS PROTOTYPE, seed 7: first spawn at 1 s; every spawn in 20 s is a straw scarecrow at today's rng x (7 spawns)
+PASS PROTOTYPE status line is today's format
+PASS Encounter 1 status line names the mode
+PASS Encounter 1 (built-in seed 1): 30 spawns, each at its table time (+-half a tick), type and rng x
+INFO Encounter 1 spawns: 1.0000 scarecrow 442.288544, 6.0000 scarecrow 380.850037, 10.0000 slime 630.986755, 10.0000 slime 650.986755, 10.0000 slime 670.986755, 11.0000 scarecrow 920.745178, 16.0000 scarecrow 667.689697, 21.0000 scarecrow 115.046181, 26.0000 scarecrow 840.794495, 30.0000 slime 882.838867, 30.0000 slime 902.838867, 30.0000 slime 922.838867, 31.0000 scarecrow 146.410339, 36.0000 scarecrow 1157.728516, 41.0000 scarecrow 943.965881, 46.0000 scarecrow 1066.485596, 50.0000 slime 143.486816, 50.0000 slime 163.486816, 50.0000 slime 183.486816, 51.0000 scarecrow 904.090332, 56.0000 scarecrow 932.191406, 61.0000 scarecrow 915.792175, 66.0000 scarecrow 1037.852051, 70.0000 slime 835.640137, 70.0000 slime 855.640137, 70.0000 slime 875.640137, 71.0000 scarecrow 569.374878, 76.0000 scarecrow 715.553650, 81.0000 scarecrow 1020.600098, 86.0000 scarecrow 660.621948
+PASS Encounter 1 is won at 90 s (+-1 tick)
+PASS Encounter 1 win banner names the mode and the gate
+PASS R restarts in Encounter 1
+PASS after R the encounter replays the same spawns (first 31 s, 13 spawns)
+PASS Encounter 2 (built-in seed 2): 15 spawns, each at its table time (+-half a tick), type and rng x
+INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 iron 713.037659, 1.0000 shield 1113.037598, 26.0000 shield 246.972229, 26.0000 iron 646.972229, 26.0000 shield 1046.972168, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 iron 805.056213, 51.0000 shield 1205.056152, 76.0000 shield 153.240540, 76.0000 iron 553.240540, 76.0000 shield 953.240540
+PASS Encounter 2 has no plain scarecrow
+PASS Encounter 2 is won at 90 s (+-1 tick)
+FAIL endless_interval: 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 at 216 s and 400 s  
+FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on
+PASS Endless has no time limit
+PASS Endless is still running after 90 s (100 s)
+PASS Endless status line says Survived
+INFO Endless seed 3: 29 events, 29 enemies in 100 s; first of each type { &"scarecrow": 1.0, &"shield": 63.6666666666643, &"iron": 92.7666666666627 }
+FAIL Endless: all four types appear by 100 s, none before its unlock (shield 20, iron 45, slime 70 s)  { &"scarecrow": 1.0, &"shield": 63.6666666666643, &"iron": 92.7666666666627 }
+PASS Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst 0.01400 s)
+PASS Endless ends only when the gate falls: LOST, gate 0, mode still ENDLESS (after 100.8500 s)
+PASS after the loss, elapsed (the time survived) stays 100.8500 s
+PASS Endless loss banner gives the time survived
+PASS R restarts Endless
+INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 129.10 s, kills 34; seed 2: LOST at 122.03 s, kills 31; seed 3: LOST at 120.57 s, kills 31
+PASS start_mode(PROTOTYPE) returns to the prototype wave
+play_mode: Encounter 1
+PASS res://previews/play_encounter_1.tscn starts Main in mode 1, PLAYING
+play_mode: Encounter 2
+PASS res://previews/play_encounter_2.tscn starts Main in mode 2, PLAYING
+play_mode: Endless
+PASS res://previews/play_endless.tscn starts Main in mode 3, PLAYING
+RESULT test_modes: 24 passed, 2 failed

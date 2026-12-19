@@ -208,10 +208,14 @@ func _encounter_2() -> void:
 
 
 func _endless() -> void:
-	_check("endless_interval: 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 at 216 s and 400 s",
-			is_equal_approx(Tuning.endless_interval(0.0), 3.0) and is_equal_approx(Tuning.endless_interval(90.0), 2.0)
-			and is_equal_approx(Tuning.endless_interval(180.0), 1.0) and is_equal_approx(Tuning.endless_interval(216.0), 0.6)
-			and is_equal_approx(Tuning.endless_interval(400.0), 0.6))
+	# Revision 16.4 (changed spec): was 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 from 216 s.
+	_check("endless_interval: 4.0 at 0 s, 3.0 at 100 s, 2.0 at 200 s, 1.0 at 300 s, 0.45 at 355 s and 400 s (Revision 16.4)",
+			is_equal_approx(Tuning.endless_interval(0.0), 4.0) and is_equal_approx(Tuning.endless_interval(100.0), 3.0)
+			and is_equal_approx(Tuning.endless_interval(200.0), 2.0) and is_equal_approx(Tuning.endless_interval(300.0), 1.0)
+			and is_equal_approx(Tuning.endless_interval(355.0), 0.45) and is_equal_approx(Tuning.endless_interval(400.0), 0.45))
+	_check("endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s (Revision 16.4)",
+			Tuning.endless_hp_factor(0.0) == 1.0 and Tuning.endless_hp_factor(210.0) == 1.0
+			and is_equal_approx(Tuning.endless_hp_factor(270.0), 1.2) and is_equal_approx(Tuning.endless_hp_factor(390.0), 1.6))
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
@@ -231,10 +235,13 @@ func _endless() -> void:
 		if not first_seen.has(e[1]):
 			first_seen[e[1]] = e[0]
 	print("INFO Endless seed 3: %d events, %d enemies in 100 s; first of each type %s" % [events.size(), spawns.size(), first_seen])
-	var unlock_ok := first_seen.size() == 4
-	for k: StringName in Tuning.ENDLESS_UNLOCK:
+	# Revision 16.4 (changed spec): was "all four types appear by 100 s" (unlocks 20, 45, 70 s). The slime now
+	# unlocks at 110 s, after this 100 s window: the three earlier types appear, none before its unlock, no slime.
+	var unlock_ok := first_seen.size() == 3 and not first_seen.has(&"slime")
+	for k: StringName in [&"scarecrow", &"shield", &"iron"]:
 		unlock_ok = unlock_ok and first_seen.has(k) and first_seen[k] >= float(Tuning.ENDLESS_UNLOCK[k]) - HALF_TICK
-	_check("Endless: all four types appear by 100 s, none before its unlock (shield 20, iron 45, slime 70 s)", unlock_ok, str(first_seen))
+	_check("Endless: straw, shield and iron appear by 100 s, none before its unlock (shield 30, iron 90 s), and no slime before its 110 s unlock (Revision 16.4)",
+			unlock_ok, str(first_seen))
 	var gaps_ok := absf(events[0][0] - 1.0) <= HALF_TICK
 	var worst := 0.0
 	for i in range(1, events.size()):

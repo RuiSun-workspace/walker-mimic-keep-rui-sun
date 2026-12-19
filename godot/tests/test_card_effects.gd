@@ -407,7 +407,7 @@ func _blaze_frost() -> void:
 		await _take_to(&"blaze", lv)
 		var want: float = Tuning.CARDS[&"blaze"]["values"][lv - 1]
 		var s := _at(200)
-		s.hit(10.0, &"fire")
+		s.hit(0.0, &"fire")       # Revision 16 fixture: 0 physical, so Blaze 16 s cannot kill it before the read (32 burn by half time)
 		var b0 := s.burn_time_left
 		await _ticks(roundi(want * 30.0))
 		await _frames(1)
@@ -529,8 +529,8 @@ func _high_voltage() -> void:
 			await _ticks(302)
 			var hp0 := sh.hp
 			sh.hit(10.0, &"lightning")
-			_check("V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + 5)",
-					not sh.is_shield_standing() and _near(hp0 - sh.hp, 15.0), "%.2f" % (hp0 - sh.hp))
+			_check("V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + the Lv 1 shock %.0f, Revision 16.3)" % Tuning.HV_SHOCK,
+					not sh.is_shield_standing() and _near(hp0 - sh.hp, 10.0 + Tuning.HV_SHOCK), "%.2f" % (hp0 - sh.hp))
 		await _clear_field()
 
 
@@ -538,8 +538,11 @@ func _high_voltage() -> void:
 
 func _chain() -> void:
 	print("---- L Chain Lightning: irons on one line (y 300), spawned and hit in the same frame; P is struck (10 lightning) ----")
-	var lay := {1: [400.0, 520.0, 279.0], 2: [300.0, 460.0, 620.0, 139.0], 3: [100.0, 300.0, 500.0, 700.0, 900.0]}
-	var want := {1: [22.0, 20.0, 0.0], 2: [22.0, 20.0, 20.0, 0.0], 3: [22.0, 20.0, 20.0, 20.0, 0.0]}
+	# Revision 16.3 (changed spec): Lv 1/2/3 now jump 2/3/5 times within 160/220/280 px (was 1/2/3 within 120/160/200).
+	# Lv 1: the first jump at exactly 160 px, the next candidate 161 px away (out of range). Lv 2: three jumps at
+	# exactly 220 px, a fourth iron past the jump count. Lv 3: five jumps 200 px apart, a sixth past the count.
+	var lay := {1: [300.0, 460.0, 621.0], 2: [100.0, 320.0, 540.0, 760.0, 980.0], 3: [40.0, 240.0, 440.0, 640.0, 840.0, 1040.0, 1240.0]}
+	var want := {1: [22.0, 20.0, 0.0], 2: [22.0, 20.0, 20.0, 20.0, 0.0], 3: [22.0, 20.0, 20.0, 20.0, 20.0, 20.0, 0.0]}
 	for lv in [1, 2, 3]:
 		await _fresh()
 		await _take_to(&"chain_lightning", lv)
@@ -552,9 +555,10 @@ func _chain() -> void:
 		var lost := row.map(func(s): return 120.0 - s.hp)
 		var fx := _count("World/Effects", "res://effects/lightning_hit.tscn", true) - fx0
 		print("INFO Chain Lv %d at x %s: lost %s, conducting lightning effects +%d" % [lv, str(xs), str(lost), fx])
-		_check("L Chain Lightning Lv %d: %d jump(s), each to the nearest within %.0f px of the last struck (inclusive), the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump" % [
-				lv, lv, Tuning.CARDS[&"chain_lightning"]["range"][lv - 1]],
-				lost == want[lv] and fx == lv + 1, str(lost))
+		var hits := (want[lv] as Array).filter(func(v): return v > 0.0).size()
+		_check("L Chain Lightning Lv %d: up to %d jump(s), each to the nearest within %.0f px of the last struck (inclusive), the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump" % [
+				lv, Tuning.CARDS[&"chain_lightning"]["values"][lv - 1], Tuning.CARDS[&"chain_lightning"]["range"][lv - 1]],
+				lost == want[lv] and fx == hits, str(lost))
 		await _clear_field()
 	await _fresh()
 	await _take_to(&"chain_lightning", 3)
@@ -594,8 +598,8 @@ func _chain() -> void:
 	var s1 := _at(500, &"scarecrow", 300.0)
 	s0.hit(10.0, &"lightning")
 	print("INFO HV 1 + Chain 1: struck straw lost %.1f, standing shield %.1f, straw 100 px away %.1f" % [40.0 - s0.hp, 40.0 - shn.hp, 40.0 - s1.hp])
-	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (shock 5), never to a standing shield, which is not chipped (Revision 14.6, 15.1)",
-			40.0 - s0.hp == 15.0 and shn.hp == 40.0 and _dur(shn) == 40.0 and 40.0 - s1.hp == 5.0)
+	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock, 8), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)",
+			40.0 - s0.hp == 10.0 + Tuning.HV_SHOCK and shn.hp == 40.0 and _dur(shn) == 40.0 and 40.0 - s1.hp == Tuning.HV_SHOCK)
 	await _clear_field()
 
 
@@ -625,17 +629,24 @@ func _storm() -> void:
 		n += 1
 	var lost := [hp[0] - a.hp, hp[1] - b.hp, hp[2] - c.hp, hp[3] - d.hp, hp[4] - e.hp]
 	print("INFO Storm: timer %.4f s, %d ticks after the take; first discharge %d ticks later; lost %s; off-screen iron y %.1f" % [left, since, n, str(lost), e.position.y])
-	_check("S the 6 s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [left, since],
-			_near(left, 6.0 - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
-	_check("S each discharge strikes every on-screen enemy for its own conduction (iron 40, straw's shock 10), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 40 each, not more)",
-			lost == [40.0, 40.0, 10.0, 0.0, 0.0] and _dur(d) == 40.0)
+	# Revision 16.3 (changed spec): Storm every 4 s (was 6); High Voltage Lv 3 is x2.5 and shock 20 (was x2, 10).
+	var period: float = Tuning.CARDS[&"storm"]["values"][0]
+	var hv3: float = Tuning.CARDS[&"high_voltage"]["values"][2]
+	var w_iron := 20.0 * hv3
+	var w_straw := Tuning.HV_SHOCK * hv3
+	_check("S the %.0f s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [period, left, since],
+			_near(left, period - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
+	_check("S each discharge strikes every on-screen enemy for its own conduction (iron %.0f, straw's shock %.0f), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take %.0f each, not more)" % [w_iron, w_straw, w_iron],
+			lost == [w_iron, w_iron, w_straw, 0.0, 0.0] and _dur(d) == 40.0)
 	var m := 0
 	var a1 := a.hp
 	while a.hp == a1 and m < 1000:
 		await physics_frame
 		m += 1
 	print("INFO Storm: second discharge %d ticks later" % m)
-	_check("S the next discharge comes 6 s later (360 ticks)", absi(m - 360) <= 1 and e.hp == 120.0 and c.hp == 20.0)
+	# The straw (40 HP) has now taken two shocks of 20 and is dead (it may already be freed).
+	_check("S the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched and the straw has died of two shocks" % [period, roundi(period * 60.0)],
+			absi(m - roundi(period * 60.0)) <= 1 and e.hp == 120.0 and (not is_instance_valid(c) or c.is_dead()))
 	await _clear_field()
 
 
@@ -691,8 +702,8 @@ func _melt_overload() -> void:
 			var nb := _at(930, &"scarecrow", 300.0)
 			var s2hp := s2.hp
 			s2.hit(10.0, &"lightning")
-			_check("O Overload Lv 1: lightning on a burning standing shield bursts (the straw 30 px away takes 20) and the burst blows that shield off; its body takes 0",
-					40.0 - nb.hp == 20.0 and not s2.is_shield_standing() and s2.hp == s2hp)
+			_check("O Overload Lv 1: lightning on a burning standing shield bursts (the straw 30 px away takes the Lv 1 burst, %.0f) and the burst blows that shield off; its body takes 0" % dmg,
+					40.0 - nb.hp == dmg and not s2.is_shield_standing() and s2.hp == s2hp)
 			var cold := _at(1100, &"scarecrow", 300.0)
 			var cold_nb := _at(1130, &"scarecrow", 300.0)
 			cold.hit(10.0, &"lightning")

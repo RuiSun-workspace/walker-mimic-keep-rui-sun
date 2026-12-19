@@ -11,9 +11,9 @@ PASS G2 use_save_file() loads the injected file (encounter_1 best 50)
 FIXTURE G2 Encounter 1, gate damage off, archer disabled
 PASS G2 an Encounter 1 win saves the gate HP at state_changed(WON) as the new best (100.00 > 50)
 FIXTURE G3 Endless, rng.seed 3 after start_mode, gate damage on, archer disabled
-INFO G3 game.elapsed at state_changed(LOST) 23.13333333333330100, written as "best_time": 23.1333333333333; store 23.13333333333330100, reloaded file 23.13333333333330100
-PASS G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (23.1333 s)
-PASS G3 the same Endless run again (same seed, same 23.1333 s) is no new record: no write, file unchanged
+INFO G3 game.elapsed at state_changed(LOST) 24.33333333333323300, written as "best_time": 24.333333333333233; store 24.33333333333323300, reloaded file 24.33333333333323300
+PASS G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (24.3333 s)
+PASS G3 the same Endless run again (same seed, same 24.3333 s) is no new record: no write, file unchanged
 FIXTURE G4 Encounter 2, gate damage on, archer disabled
 PASS G4 an Encounter 2 loss saves nothing (after 25.28 s)
 PASS G4 no warning was shown in G2-G4

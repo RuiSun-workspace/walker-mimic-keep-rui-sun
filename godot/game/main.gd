@@ -281,6 +281,8 @@ func spawn_scarecrow(at: Vector2, type: StringName = &"scarecrow") -> Scarecrow:
 	s.position = at
 	s.spawn_index = next_spawn_index
 	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
+	if mode == Mode.ENDLESS:           # Revision 16: later Endless enemies are tougher (1.0 before 210 s)
+		s.hp = s.max_hp() * Tuning.endless_hp_factor(elapsed)
 	next_spawn_index += 1
 	s.died.connect(func() -> void: kills += 1)
 	s.attacking_gate.connect(_on_attacking_gate)
