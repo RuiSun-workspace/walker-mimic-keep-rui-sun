@@ -1,0 +1,25 @@
+Approved, with CHANGE-BRIEF.md Revision 15 item 4 (read it first):
+- The shield fact line becomes "Arrows chip its shield; fire burns it
+  faster." Update it and its pin in test_front_door (a changed spec).
+- Your answers 2-6 are accepted as written in your plan.
+
+Implement run 8b exactly as your plan says, in this order:
+1. ./scripts/run-all.sh evidence/a10-run8b/baseline-summary.txt before
+   any edit; it must match evidence/a10-run8/summary-claude-rerun.txt
+   (81 rows, 0). If not, stop and report.
+2. Item 1 (shield durability) and its rewritten checks; then the
+   Encounter 2 bot comparison at 60, 30 and 144. If any seed fails the
+   existing rule, stop there: keep the failing logs under
+   evidence/a10-run8b/, change no number, do not start item 2, and
+   report.
+3. Item 2 (experience bar, Mimi open, 0.6 s fly-in, guard after it).
+4. ./scripts/run-all.sh evidence/a10-run8b/summary.txt and
+   ./scripts/import.sh evidence/a10-run8b/import-2.log.
+
+Run commands one at a time, never chained with cd or &&: the allowed
+commands are exactly ./scripts/run-all.sh, ./scripts/run-one.sh,
+./scripts/import.sh, git status/diff/log, ls and mkdir, from the repo
+root. Never delete a failing assertion or loosen an expected value; a
+row that changes with Revision 15 is rewritten to the new rule and
+listed in HANDOFF.md with old and new values. Explain every changed
+line in logs/. Rewrite HANDOFF.md for run 8b. Do not commit.

@@ -1,0 +1,58 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- HANDOFF.md is run 8's (c7f3961). This planning run may only read: use
+  evidence/a10-run8/summary-claude-rerun.txt (81 rows, all as expected)
+  as today's result. Say what you would run. CLAUDE.md "Checks": Godot is
+  started only through ./scripts/run-all.sh, ./scripts/run-one.sh and
+  ./scripts/import.sh (scratch user:// folder), never run-test.sh or
+  godot directly.
+
+- The brief's Revisions section overrides the original text above it.
+  Revision 15 is this run's specification; Revisions 2.3, 14.5 and 14.7
+  still hold for the shield where Revision 15 does not change them.
+
+- <one task from my brief> = run 8b: CHANGE-BRIEF.md Revision 15, items
+  1 (shield durability) and 2 (experience bar and Mimi spitting out the
+  cards). mimi_keep_open.png is already rendered and committed (its
+  .import file will appear on import; commit it). NOT in this run: any
+  other enemy rule or number, the Endless spawn ramp, the card numbers
+  or thresholds, teaching levels, sound, export, other art.
+
+- Also cover in the plan:
+  1. Where durability lives and how every path that touches a standing
+     shield changes: arrow hit (each element, Melt, Multishot, Pierce,
+     Homing), burning tick, ice quench, Chain/Storm/shock (blocked, no
+     chip), Overload (blown off), Wildfire, the bar over its head and
+     the char look in enemy_body.gd (which read shield_burn_left today).
+  2. Every existing test row that changes with the rule, by file and
+     check name, with its old and new expected value. These are a
+     changed spec, rewritten, never loosened or deleted.
+  3. Encounter 2: how you will rerun the bot comparison, and that the
+     run stops and reports if the rule no longer holds on every seed.
+  4. The bar: which node, where in the tree, how it reads kills and the
+     thresholds (read only), its accessibility name, hidden in the
+     encounters, and how the "Next card in N" text and its checks go.
+  5. Mimi: how the open frame and the 0.6 s fly-in run while paused,
+     when the 0.5 s guard starts, when Mimi closes, and how blink and
+     shake still work. Which flow checks in test_cards/test_front_door
+     change timing.
+  6. Any question for Rui, each with your recommended answer.

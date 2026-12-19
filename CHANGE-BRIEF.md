@@ -789,3 +789,6 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`: a standing shield "吞�
    - The fly-in runs while the tree is paused, like the card screen today.
    - The flow checks in `test_cards` and `test_front_door` that time the guard change with it (the guard now starts after the 0.6 s fly-in). New checks: the bar's fill follows the kills; its accessibility name; no bar in the encounters; Mimi is open while the cards are offered and closed after.
 3. Endless spawning and card numbers do not change until Rui plays again.
+4. **Run-8b plan answers** (2026-12-18):
+   - The shield scarecrow's fact line (Revision 7.2) becomes "Arrows chip its shield; fire burns it faster." (Rui chose "箭会削盾，火烧得更快").
+   - Claude's working answers, accepted from the plan: the arrow that breaks the shield spends its element on the shield (the body takes 0 and is not lit; an ice arrow's chill stays on the enemy); item 1 and the Encounter 2 rerun come first, and the run stops before item 2 if any seed fails; the bar may cover Mimi's bottom 12 px; the test-contract name becomes `shield_durability`; while the cards are offered the bar stays full and Mimi does not blink but still trembles at low gate HP.
