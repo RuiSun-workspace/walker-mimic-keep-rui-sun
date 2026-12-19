@@ -18,6 +18,8 @@ Outputs (PNG, transparent where the meadow shows through):
     keep_gate_2.png        crop of the gate area, badly damaged
     mimi_keep_0.png        Mimi, eyes open
     mimi_keep_1.png        Mimi, blinking
+    mimi_keep_open.png     Mimi with its lid thrown open (Revision 15: it spits out the three cards);
+                           96x120, 36 px taller than the others, same base row, so offset it 18 px up
     gate_crop.txt          where the gate crops sit inside keep_wall.png (x y w h, pixels)
 """
 
@@ -482,8 +484,11 @@ def build_decor():
 
 # ---------------------------------------------------------------- Mimi -------------------------------------
 
-def build_mimi(blink):
-    """The mimic chest, in its own collection. Origin at the middle of its base."""
+def build_mimi(state):
+    """The mimic chest, in its own collection. Origin at the middle of its base.
+    state 0 eyes open, 1 blinking (lid at 34 degrees), 2 eyes open with the lid thrown open (80 degrees)."""
+    blink = state
+    lid_deg = 80.0 if state == 2 else 34.0
     col = bpy.data.collections.new("Mimi_%d" % blink)
     mimi_col.children.link(col)
     W, D, H = 0.8, 0.52, 0.36
@@ -514,7 +519,7 @@ def build_mimi(blink):
                           M_TOOTH, col))
     for side in (-1, 1):                                        # eyes on the lid's front
         ex = side * 0.17
-        if blink:
+        if blink == 1:
             parts.append(box("mimi_lidline_%d_%d" % (blink, side), ex - 0.08, ex + 0.08, -D - 0.005, -D + 0.02,
                              0.17, 0.195, M_PUPIL, col))
         else:
@@ -525,7 +530,7 @@ def build_mimi(blink):
             parts.append(sphere("mimi_glint_%d_%d" % (blink, side), (ex + 0.015, -D - 0.025, 0.2), 0.013, M_EYE, col))
     for p in parts:
         p.parent = hinge
-    hinge.rotation_euler = (math.radians(-34.0), 0.0, 0.0)
+    hinge.rotation_euler = (math.radians(-lid_deg), 0.0, 0.0)
     return col
 
 
@@ -585,7 +590,7 @@ build_wall()
 build_gate_frame()
 build_decor()
 doors = [build_doors(s) for s in range(3)]
-mimi = [build_mimi(b) for b in range(2)]
+mimi = [build_mimi(b) for b in range(3)]
 print("objects built:", _count[0])
 
 # Wall camera: the image centre sits (GROUND_ROW - IMG_H/2) px above the ground line in view space.
@@ -622,6 +627,14 @@ scene.render.use_border = False
 for b in (0, 1):
     show_only({"Mimi_%d" % b})
     render(os.path.join(OUT, "mimi_keep_%d.png" % b), MW, MH)
+# The open lid rises higher: a taller canvas whose bottom rows match the closed frames exactly.
+MH_OPEN = 120
+lift = (MH_OPEN - MH) / 2.0 / MIMI_PX
+mimi_open_cam = camera("MimiOpenCam", (UP[0] * lift, UP[1] * lift, 0.3 + UP[2] * lift), MW / MIMI_PX)
+mimi_open_cam.data.sensor_fit = "HORIZONTAL"   # a portrait canvas: keep the 100 px/m width scale
+scene.camera = mimi_open_cam
+show_only({"Mimi_2"})
+render(os.path.join(OUT, "mimi_keep_open.png"), MW, MH_OPEN)
 
 if BLEND:
     show_only({"Doors_0", "Mimi_0"})

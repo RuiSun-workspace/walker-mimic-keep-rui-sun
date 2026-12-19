@@ -767,3 +767,25 @@ it was not built. The two encounters (the instructor's two situations) are unaff
    treat it as a straw scarecrow. Iron takes **50 %** of the burst (not the 0.2 physical factor). The slime
    and straw take it in full. Melt is unchanged (O2 as before). Applied as a follow-up to run 8, since the
    build session had already started.
+
+### Revision 15 — 2026-12-18, after Rui played run 8 (`c7f3961`)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md`: a standing shield "吞剑" for five seconds, which "交互性非常差", above all because the archer always aims at the nearest enemy; with shield scarecrows coming in a row the gate fell before the second card. Rui also wants the card text replaced by an experience bar at the bottom, and Mimi to spit out the three cards. Rui's choices (2026-12-18): "盾有耐久，箭会削盾", "底部经验条 + Mimi 张嘴吐卡", "先只改木盾，玩过再看".
+
+1. **Shield durability** (replaces the "5 s of accumulated burning" rule, `SHIELD_BURN_TO_BREAK`):
+   - A standing shield has `SHIELD_DURABILITY` 40.
+   - Every arrow that hits a standing shield chips it by `SHIELD_CHIP_FACTOR` 0.5 x that arrow's physical damage: 5 without Sharp Arrows, 6 / 7 / 8 with it. Any element counts, every Multishot and Pierce arrow counts, and so does a Melt hit (fire on a chilled shield scarecrow, which still does not ignite and still ends the chill).
+   - Burning removes `SHIELD_BURN_DPS` 8 per second, so burning alone still breaks it in 5 s. Blaze does not change shield burning.
+   - Ice on a burning shield puts the fire out; durability already lost stays lost.
+   - While the shield stands the body takes no damage and no element effect, as now. Nothing carries over when the shield falls.
+   - A Chain Lightning jump, Storm and the High Voltage shock are still blocked by a standing shield and do not chip it. Overload still blows it off (Revision 14.7). Wildfire is unchanged.
+   - The bar over its head and the char look both show the durability lost, 1 - durability / 40.
+   - With no fire, 8 arrows (about 4.8 s) break a shield; ignite it and keep shooting and it breaks in about 2.5 s. Fire stays the fastest answer, and ice-then-fire stays a trap.
+   - **Encounter 2** depends on the shield. The bot comparison is rerun under the existing rule (on every seed). If it no longer holds, the run stops and reports; no number is changed to make it hold.
+   - The shield rows of `test_enemy_table`, `test_element_effects` and `test_card_effects` change with the rule. They are rewritten to this revision, and each changed expected value is listed in HANDOFF.md.
+2. **Experience bar and Mimi** (Endless only; the encounters have no cards and show no bar):
+   - A bar across the bottom of the screen, full width and about 12 px tall, fills with the kills from the last card threshold to the next. A small badge at its left shows how many cards have been taken. It replaces the "Next card in N" text. It is a Control whose `accessibility_name` reads "Next card: k of n kills" and stays current.
+   - When the bar fills, the run pauses at once, as now. Mimi switches to `mimi_keep_open.png` (rendered by `tools/blender/build_keep_art.py`; 96x120, offset 18 px up so its base stays put). The three cards fly out of Mimi's mouth to their row in 0.6 s, growing from small with an ease-out. Only then does the existing 0.5 s input guard start. Mimi stays open until a card is taken, then closes. The bar empties and starts toward the next threshold.
+   - The fly-in runs while the tree is paused, like the card screen today.
+   - The flow checks in `test_cards` and `test_front_door` that time the guard change with it (the guard now starts after the 0.6 s fly-in). New checks: the bar's fill follows the kills; its accessibility name; no bar in the encounters; Mimi is open while the cards are offered and closed after.
+3. Endless spawning and card numbers do not change until Rui plays again.
