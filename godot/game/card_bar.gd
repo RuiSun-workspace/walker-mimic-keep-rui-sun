@@ -43,7 +43,8 @@ func _update() -> void:
 	if not visible:
 		return
 	var n_off := game.offers_made
-	if not game.card_offer.is_empty():
+	# A10 run 8c (Revision 17.8): a boss kill's extra offer used no threshold, so the bar keeps its real progress.
+	if not game.card_offer.is_empty() and not game.offer_is_bonus:
 		# The offer just reached threshold(offers_made - 1); show that span full until a card is taken.
 		var hi := Tuning.card_threshold(n_off - 1)
 		var lo := Tuning.card_threshold(n_off - 2) if n_off >= 2 else 0

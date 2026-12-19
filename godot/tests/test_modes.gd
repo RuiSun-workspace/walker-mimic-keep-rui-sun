@@ -40,6 +40,7 @@ func _run() -> void:
 	await _encounter_1()
 	await _encounter_2()
 	await _endless()
+	await _endless_count()
 	await _endless_bot_info()
 	game.start_mode(Game.Mode.PROTOTYPE)
 	_check("start_mode(PROTOTYPE) returns to the prototype wave", game.mode == Game.Mode.PROTOTYPE
@@ -213,9 +214,12 @@ func _endless() -> void:
 			is_equal_approx(Tuning.endless_interval(0.0), 4.0) and is_equal_approx(Tuning.endless_interval(100.0), 3.0)
 			and is_equal_approx(Tuning.endless_interval(200.0), 2.0) and is_equal_approx(Tuning.endless_interval(300.0), 1.0)
 			and is_equal_approx(Tuning.endless_interval(355.0), 0.45) and is_equal_approx(Tuning.endless_interval(400.0), 0.45))
-	_check("endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s (Revision 16.4)",
-			Tuning.endless_hp_factor(0.0) == 1.0 and Tuning.endless_hp_factor(210.0) == 1.0
-			and is_equal_approx(Tuning.endless_hp_factor(270.0), 1.2) and is_equal_approx(Tuning.endless_hp_factor(390.0), 1.6))
+	# Revision 17.3 (changed spec): was "endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s" (Revision
+	# 16.4); the HP growth is removed and replaced by more enemies per spawn event.
+	_check("endless_spawn_count: 1 at 0 and 149.98 s, 2 at 150 and 239.98 s, 3 at 240 s, 4 at 330 s (Revision 17.3)",
+			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(149.98) == 1
+			and Tuning.endless_spawn_count(150.0) == 2 and Tuning.endless_spawn_count(239.98) == 2
+			and Tuning.endless_spawn_count(240.0) == 3 and Tuning.endless_spawn_count(330.0) == 4)
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
@@ -263,6 +267,60 @@ func _endless() -> void:
 	_key(KEY_R, true)
 	_key(KEY_R, false)
 	_check("R restarts Endless", game.state == Game.State.PLAYING and game.mode == Game.Mode.ENDLESS and game.elapsed == 0.0)
+
+
+## A10 run 8c (Revision 17.3): Endless to 252 s, seed 3, archer disabled, gate damage off; every enemy is hit
+## for 1000 (no element) each tick so the field stays small (a standing shield falls on the first hit and dies
+## on the next). Each spawn event (the enemies that enter on one tick) must bring endless_spawn_count(t)
+## members: non-slimes plus slime packs of PACK_SIZE. Every enemy enters with its full max_hp() (no HP growth).
+func _endless_count() -> void:
+	_start(Game.Mode.ENDLESS)
+	game.rng.seed = 3
+	print("FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 252 s")
+	var entered: Array = []       # [elapsed, type, full hp]
+	var others := {"bosses": 0, "summoned": 0}
+	var rec := func(n: Node) -> void:
+		var s := n as Scarecrow
+		if s == null:
+			return
+		# A10 run 8c Phase B: bosses (from 120 s) and what they summon are not spawn-event members; counted apart.
+		if s.is_boss() or s.summoned:
+			others["bosses" if s.is_boss() else "summoned"] += 1
+			return
+		entered.append([game.elapsed, s.enemy_type(), s.hp == s.max_hp()])
+	game.enemies.child_entered_tree.connect(rec)
+	while game.state == Game.State.PLAYING and game.elapsed < 252.0 - HALF_TICK:
+		await physics_frame
+		for e in game.enemies.get_children():
+			var s := e as Scarecrow
+			if s and not s.is_dead() and not s.is_queued_for_deletion():
+				s.hit(1000.0, &"none")
+	game.enemies.child_entered_tree.disconnect(rec)
+	# Group by tick: entries whose elapsed is the same (one spawn event happens on one tick).
+	var events: Array = []        # [t, non-slime count, slime count]
+	var full_hp := true
+	for e: Array in entered:
+		full_hp = full_hp and e[2]
+		if events.is_empty() or absf(events[-1][0] - e[0]) > HALF_TICK:
+			events.append([e[0], 0, 0])
+		if e[1] == &"slime":
+			events[-1][2] += 1
+		else:
+			events[-1][1] += 1
+	var ok := not events.is_empty()
+	var by_count := {}
+	var bad: Array = []
+	for ev: Array in events:
+		var want := Tuning.endless_spawn_count(ev[0])
+		var members: int = ev[1] + ev[2] / Tuning.PACK_SIZE
+		by_count[want] = int(by_count.get(want, 0)) + 1
+		if ev[2] % Tuning.PACK_SIZE != 0 or members != want:
+			ok = false
+			bad.append("%.3f: %d + %d slimes, want %d" % [ev[0], ev[1], ev[2], want])
+	print("INFO Endless count, seed 3: %d events, %d enemies in 252 s; events by count %s; not counted: %s" % [events.size(), entered.size(), str(by_count), str(others)])
+	_check("Endless (Revision 17.3): every spawn event brings endless_spawn_count(t) members (slimes in whole packs); events with 1, 2 and 3 members all happened",
+			ok and by_count.has(1) and by_count.has(2) and by_count.has(3), str(bad))
+	_check("Endless (Revision 17.3): every enemy entered with its full max_hp(), also after 210 s (no HP growth)", full_hp)
 
 
 static func _clock(seconds: float) -> String:

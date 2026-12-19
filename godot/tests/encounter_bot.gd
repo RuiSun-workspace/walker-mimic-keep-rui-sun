@@ -29,6 +29,10 @@ extends RefCounted
 ##   e1_right  N a slime neither frozen nor immune -> ice; N any other slime -> lightning; else fire.
 ##   e2_right  N a standing shield -> fire; N iron -> lightning; N a slime -> as e1_right; else fire.
 ##   e2_wrong  N chilled -> fire, otherwise ice (Revision 4.5, Q5: alternation by status).
+##   e2_right also, for the Endless bosses (A10 run 8c): Straw Giant -> fire; Iron Colossus -> ice, then
+##             lightning while chilled; Slime Mother -> as a slime (ice until frozen or immune, then lightning).
+##   ice_build (A10 run 8c, the balance tool only) N neither chilled nor frozen -> ice; otherwise iron or
+##             slime -> lightning, anything else -> fire.
 
 const DEAD_ZONE := 8.0
 
@@ -160,9 +164,23 @@ func _wanted(n: Scarecrow) -> StringName:
 					return &"lightning"
 				&"slime":
 					return _slime_element(n)
+				# A10 run 8c bosses (Revision 17.8; no boss in the encounters, so the encounter bots are unchanged):
+				&"iron_colossus":
+					return &"lightning" if n.is_chilled() else &"ice"
+				&"slime_mother":
+					return _slime_element(n)
 			return &"fire"
 		&"e2_wrong":
 			return &"fire" if n.is_chilled() else &"ice"
+		&"ice_build":
+			# A10 run 8c (Revision 17.8, for tools/balance_endless.gd): ice on any N neither chilled nor frozen;
+			# otherwise fire on straw and shields, lightning on iron and slimes.
+			if not n.is_chilled() and not n.is_frozen():
+				return &"ice"
+			match n.enemy_type():
+				&"iron", &"slime", &"iron_colossus", &"slime_mother":
+					return &"lightning"
+			return &"fire"
 	return &"fire"
 
 

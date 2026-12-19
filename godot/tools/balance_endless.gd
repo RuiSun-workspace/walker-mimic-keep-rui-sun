@@ -12,11 +12,18 @@ const Bot := preload("res://tests/encounter_bot.gd")
 
 const PICKS := {
 	&"lightning": [&"multishot", &"quick_shot", &"chain_lightning", &"high_voltage", &"pierce", &"sharp_arrows",
-		&"storm", &"overload", &"repairer", &"thick_gate", &"blaze", &"wildfire", &"frost", &"melt", &"homing"],
+		&"storm", &"overload", &"repairer", &"thick_gate", &"blaze", &"wildfire", &"frost", &"melt", &"homing",
+		&"brittle", &"frost_nova"],
 	&"fire": [&"blaze", &"wildfire", &"multishot", &"quick_shot", &"sharp_arrows", &"pierce", &"overload",
-		&"repairer", &"thick_gate", &"melt", &"frost", &"high_voltage", &"chain_lightning", &"homing", &"storm"],
+		&"repairer", &"thick_gate", &"melt", &"frost", &"high_voltage", &"chain_lightning", &"homing", &"storm",
+		&"brittle", &"frost_nova"],
+	# A10 run 8c (Revision 17.4): the ice build; its arrows follow the bot's "ice_build" element policy.
+	&"ice": [&"frost_nova", &"brittle", &"frost", &"multishot", &"quick_shot", &"melt", &"pierce", &"sharp_arrows",
+		&"repairer", &"thick_gate", &"high_voltage", &"chain_lightning", &"blaze", &"wildfire", &"overload", &"homing", &"storm"],
 	&"random": [],
 }
+## The element policy of tests/encounter_bot.gd each card policy plays with (movement is always e2_right).
+const ELEMENT_POLICY := {&"lightning": &"e2_right", &"fire": &"e2_right", &"ice": &"ice_build", &"random": &"e2_right"}
 
 var pick_rng := RandomNumberGenerator.new()
 
@@ -40,7 +47,7 @@ func _run() -> void:
 	var seeds := int(args[1]) if args.size() > 1 else 3
 	print("Endless balance, Godot %s, cap %.0f s, card thresholds %s" % [Engine.get_version_info().string, cap,
 		str(range(10).map(func(i: int) -> int: return Tuning.card_threshold(i)))])
-	for policy: StringName in [&"lightning", &"fire", &"random"]:
+	for policy: StringName in [&"lightning", &"fire", &"ice", &"random"]:
 		var times: Array[float] = []
 		var cards: Array[int] = []
 		for seed in range(1, seeds + 1):
@@ -52,8 +59,9 @@ func _run() -> void:
 			g.gate_damage_enabled = true
 			g.rng.seed = seed
 			g.card_rng.seed = seed
+			g.boss_rng.seed = seed            # run 8c: the boss draw is seeded too, so a run repeats exactly
 			pick_rng.seed = seed
-			var bot = Bot.new(g, self, &"e2_right", &"e2_right")
+			var bot = Bot.new(g, self, &"e2_right", ELEMENT_POLICY[policy])
 			var got: Array[String] = []
 			while g.state == Game.State.PLAYING and g.elapsed < cap:
 				if not g.card_offer.is_empty():
@@ -72,8 +80,9 @@ func _run() -> void:
 			print("    alive at the end: %s" % str(alive))
 			times.append(g.elapsed)
 			cards.append(g.cards_taken.size())
-			print("RUN %-9s seed %d: %s at %6.1f s, kills %4d, cards %2d | %s" % [policy, seed,
-				"LOST" if g.state == Game.State.LOST else "CAP ", g.elapsed, g.kills, g.cards_taken.size(), ", ".join(got)])
+			print("RUN %-9s seed %d: %s at %6.1f s, kills %4d, cards %2d, bosses %d | %s" % [policy, seed,
+				"LOST" if g.state == Game.State.LOST else "CAP ", g.elapsed, g.kills, g.cards_taken.size(),
+				g.bosses_spawned, ", ".join(got)])
 			g.queue_free()
 			await process_frame
 		times.sort()

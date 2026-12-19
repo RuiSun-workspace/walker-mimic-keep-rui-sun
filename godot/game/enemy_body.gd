@@ -81,6 +81,25 @@ func _draw() -> void:
 			# A10 run 6: no Scarecrow parent = the enemy card's icon (front/enemy_icon.gd): draw the shield.
 			if _enemy == null or _enemy.is_shield_standing():
 				_draw_shield(pose())
+		&"crown":
+			_draw_crown()
+
+
+## A10 run 8c (Revision 17.6): a boss's gold crown, three points with red gems, drawn above the node's origin
+## (the scene places it on top of the 2.2x body). It bobs 2 px with the walk frame.
+func _draw_crown() -> void:
+	var dy := -2.0 if pose() % 2 == 1 else 0.0
+	var pts := PackedVector2Array([Vector2(-18, 0), Vector2(-18, -14), Vector2(-9, -6), Vector2(0, -20),
+		Vector2(9, -6), Vector2(18, -14), Vector2(18, 0)])
+	for i in pts.size():
+		pts[i] = pts[i] + Vector2(0, dy)
+	var ring := pts.duplicate()
+	ring.append(pts[0])
+	draw_colored_polygon(pts, Color("f2c23a"))
+	draw_polyline(ring, OUTLINE, 2.0, true)
+	draw_rect(Rect2(-18, -4 + dy, 36, 4), Color("c98f1e"), true)
+	for p in [Vector2(-18, -14), Vector2(0, -20), Vector2(18, -14)]:
+		_disc(p + Vector2(0, dy), 2.5, Color("e04848"))
 
 
 func _box(x: float, y: float, w: float, h: float, c: Color) -> void:

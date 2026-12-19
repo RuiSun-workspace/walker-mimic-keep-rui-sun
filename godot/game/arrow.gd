@@ -47,7 +47,8 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	for enemy in get_tree().get_nodes_in_group("enemies"):
 		var s := enemy as Scarecrow
-		if s and not _hits.has(s.get_instance_id()) and s.global_position.distance_to(global_position) <= Tuning.ARROW_HIT_RADIUS:
+		# A10 run 8c: hit_radius() is Tuning.ARROW_HIT_RADIUS for every enemy but a boss (Revision 17.8).
+		if s and not _hits.has(s.get_instance_id()) and s.global_position.distance_to(global_position) <= s.hit_radius():
 			_hits.append(s.get_instance_id())
 			s.hit(damage, element)
 			if _hits.size() > pierce:

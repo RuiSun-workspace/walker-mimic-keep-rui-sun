@@ -27,6 +27,11 @@ var current_element: StringName = Tuning.ELEMENTS[0]
 ## A10 run 8: the run's card levels; Main hands its RunMods over in Game._ready(). Read only. An archer
 ## outside Main keeps an empty one, so it fires exactly as before run 8.
 var mods: RunMods = RunMods.new()
+## A10 run 8c (CHANGE-BRIEF.md Revision 17.1, 17.8): the enemy the player marked with a left click, or null.
+## Written only by this script (a left click, a right click, the marked enemy's `died`, clear_mark() from
+## Main's reset() and _end()). World/TargetMark and tests only read it. Not to be confused with
+## locked_target, the enemy one drawn shot is committed to (A7 §5.3).
+var marked_target: Scarecrow = null
 var _locked_pos := Vector2.ZERO      # locked target's global position, recorded every armed tick
 
 @onready var _playback: AnimationNodeStateMachinePlayback = $AnimationTree.get("parameters/playback")
@@ -58,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		if not shot_armed and fire_cooldown <= DRAW_LEAD + delta and _playback.get_current_node() == &"shoot":
 			_playback.start(&"idle")
 		return
-	var target := nearest_target()
+	var target := aim_target()           # A10 run 8c: the mark if it can be shot, else nearest_target()
 	if target:
 		locked_target = target
 		_locked_pos = target.global_position
@@ -66,11 +71,75 @@ func _physics_process(delta: float) -> void:
 		_playback.travel(&"shoot")
 
 
+## Input reaches this node only while it processes: never while the tree is paused (menus, card screen) or
+## after the run ended (World disabled), so clicks then change nothing (Revision 17.1). A click on a visible
+## Button is taken by the GUI before _unhandled_input, so menu buttons work as before.
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("element_next"):
 		var i := Tuning.ELEMENTS.find(current_element)
 		current_element = Tuning.ELEMENTS[(i + 1) % Tuning.ELEMENTS.size()]
 		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.is_action_pressed("target_pick"):
+		var local := make_input_local(event) as InputEventMouseButton
+		_set_mark(pick_at(get_global_transform() * local.position))   # empty ground clears the mark
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.is_action_pressed("target_clear"):
+		clear_mark()
+		get_viewport().set_input_as_handled()
+
+
+## A10 run 8c: the enemy a left click at world point `p` marks: of the live enemies whose centre is within
+## their pick radius of p (inclusive), the nearest; ties go to the lower spawn_index. Null if none.
+func pick_at(p: Vector2) -> Scarecrow:
+	var best: Scarecrow = null
+	var best_d := INF
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var s := enemy as Scarecrow
+		if s == null or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		var d := s.global_position.distance_to(p)
+		if d > s.pick_radius():
+			continue
+		if d < best_d or (d == best_d and s.spawn_index < best.spawn_index):
+			best = s
+			best_d = d
+	return best
+
+
+## A10 run 8c: clears the mark (right click, Main's reset() and _end()).
+func clear_mark() -> void:
+	_set_mark(null)
+
+
+func _set_mark(s: Scarecrow) -> void:
+	if is_instance_valid(marked_target) and marked_target.died.is_connected(_on_mark_died):
+		marked_target.died.disconnect(_on_mark_died)
+	marked_target = null                 # first, so a freed old mark is never read again
+	marked_target = s
+	if s != null:
+		s.died.connect(_on_mark_died)
+
+
+func _on_mark_died() -> void:
+	clear_mark()
+
+
+## A10 run 8c (Revision 17.1): whom the next draw takes. The mark while it is alive, on screen and inside the
+## 120 degree cone (the same cone test as nearest_target()); otherwise nearest_target(). With no mark it is
+## exactly nearest_target(), so keyboard-only play is unchanged.
+func aim_target() -> Scarecrow:
+	if has_live_mark():
+		var p := marked_target.global_position
+		var to := p - global_position
+		if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y \
+				and absf(Vector2.UP.angle_to(to)) <= deg_to_rad(Tuning.FIRE_CONE_DEG / 2.0):
+			return marked_target
+	return nearest_target()
+
+
+## A10 run 8c: there is a mark and its enemy is still alive (read-only; World/TargetMark and tests use it).
+func has_live_mark() -> bool:
+	return is_instance_valid(marked_target) and not marked_target.is_queued_for_deletion() and not marked_target.is_dead()
 
 
 ## Every run starts on fire (CHANGE-BRIEF.md §2.1); called by Game.reset().

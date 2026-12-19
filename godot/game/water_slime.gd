@@ -69,7 +69,7 @@ func _apply_element(element: StringName) -> void:
 		chill()
 	else:
 		chill_time_left = 0.0
-		freeze_time_left = mods.freeze_duration()     # Tuning.FREEZE_DURATION without Frost
+		freeze_time_left = freeze_duration()          # Tuning.FREEZE_DURATION without Frost (the Slime Mother scales it)
 		frozen_started.emit()
 
 
@@ -78,7 +78,7 @@ func _tick_statuses(delta: float) -> void:
 		freeze_time_left -= delta
 		if freeze_time_left <= BURN_END_EPSILON:
 			freeze_time_left = 0.0
-			freeze_immune_left = Tuning.FREEZE_IMMUNITY
+			freeze_immune_left = freeze_immunity_time()   # Tuning.FREEZE_IMMUNITY (the Slime Mother: 4 s)
 			thawed.emit()
 	elif is_freeze_immune():
 		freeze_immune_left -= delta

@@ -58,6 +58,8 @@ func _run() -> void:
 	await _chain()
 	await _storm()
 	await _melt_overload()
+	await _brittle()
+	await _frost_nova()
 	await _gate_cards()
 	await _restart()
 	paused = false
@@ -708,6 +710,171 @@ func _melt_overload() -> void:
 			var cold_nb := _at(1130, &"scarecrow", 300.0)
 			cold.hit(10.0, &"lightning")
 			_check("O Overload Lv 1: lightning on an enemy that is not burning does not burst", cold_nb.hp == 40.0 and cold.hp == 30.0)
+		await _clear_field()
+
+
+# ---- BR: Brittle (A10 run 8c, Revision 17.2, 17.8) ----------------------------------------------------
+
+## One row of Brittle checks at the wall, spawned and hit in the same frame: chilled straw, frozen slime,
+## chilled iron, chilled standing shield, and Melt (the plain +15 reaction) on a chilled straw.
+## Returns [straw lightning, slime lightning, iron lightning, shield loss, shield durability, melt fire, first ice].
+func _brittle_row(x0: float) -> Array:
+	var st := _at(x0)
+	var sl := _at(x0 + 60, &"slime")
+	var ir := _at(x0 + 120, &"iron")
+	var sh := _at(x0 + 180, &"shield")
+	var mt := _at(x0 + 240)
+	for e in [st, sl, ir, sh, mt]:
+		e.hit(10.0, &"ice")
+	var first_ice := 40.0 - st.hp
+	var h := [st.hp, sl.hp, ir.hp, sh.hp, mt.hp]
+	st.hit(10.0, &"lightning")
+	sl.hit(10.0, &"lightning")
+	ir.hit(10.0, &"lightning")
+	sh.hit(10.0, &"lightning")
+	mt.hit(10.0, &"fire")
+	return [h[0] - st.hp, h[1] - sl.hp, h[2] - ir.hp, h[3] - sh.hp, _dur(sh), h[4] - mt.hp, first_ice]
+
+
+func _brittle() -> void:
+	print("---- BR Brittle: ice first (chills, or freezes the slime), then lightning (fire for Melt), at the wall ----")
+	await _fresh()
+	var z := _brittle_row(100)
+	print("INFO Brittle Lv 0: lost %s" % str(z))
+	_check("BR no Brittle: chilled straw 10, frozen slime 10 + 10, chilled iron 2 + 20, chilled shield 0 (durability 30), Melt 25: exactly the run-8b numbers (==)",
+			z[0] == 10.0 and z[1] == 20.0 and z[2] == 22.0 and z[3] == 0.0 and z[4] == 30.0 and z[5] == 25.0 and z[6] == 10.0)
+	await _clear_field()
+	for lv in [1, 2, 3]:
+		await _take_to(&"brittle", lv)
+		var b: float = Tuning.CARDS[&"brittle"]["values"][lv - 1]
+		var r := _brittle_row(100)
+		print("INFO Brittle Lv %d (+%.0f %%): lost %s" % [lv, b * 100.0, str(r)])
+		_check("BR Brittle Lv %d: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x %.2f, a frozen slime (10 + 10) x %.2f (twice the bonus), a chilled iron (2 + 20) x %.2f" % [lv, 1.0 + b, 1.0 + 2.0 * b, 1.0 + b],
+				r[6] == 10.0 and _near(r[0], 10.0 * (1.0 + b)) and _near(r[1], 20.0 * (1.0 + 2.0 * b)) and _near(r[2], 22.0 * (1.0 + b)))
+		_check("BR Brittle Lv %d: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x %.2f (judged before the reaction ends the chill)" % [lv, 1.0 + b],
+				r[3] == 0.0 and r[4] == 30.0 and _near(r[5], 25.0 * (1.0 + b)))
+		await _clear_field()
+	await _brittle_immune()
+	# Brittle Lv 3 with the other damage sources: Chain Lightning (conduct_hit), Overload (overload_hit), Storm.
+	var b3: float = Tuning.CARDS[&"brittle"]["values"][2]
+	await _take(&"chain_lightning")
+	await _take(&"overload")
+	var a := _at(300, &"iron")
+	var c := _at(360, &"iron")
+	c.hit(10.0, &"ice")
+	var c0 := c.hp
+	a.hit(10.0, &"lightning")
+	var chain_lost := c0 - c.hp
+	var o := _at(700, &"scarecrow", 300.0)
+	o.hit(10.0, &"fire")
+	var nb := _at(730, &"scarecrow", 300.0)
+	nb.hit(10.0, &"ice")
+	var nb0 := nb.hp
+	o.hit(10.0, &"lightning")
+	var burst: float = Tuning.CARDS[&"overload"]["values"][0]
+	print("INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron %.4f; burst on a chilled straw %.4f" % [chain_lost, nb0 - nb.hp])
+	_check("BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x %.2f; an Overload burst on a chilled straw deals %.0f x %.2f" % [1.0 + b3, burst, 1.0 + b3],
+			_near(chain_lost, 20.0 * (1.0 + b3)) and _near(nb0 - nb.hp, burst * (1.0 + b3)))
+	await _clear_field()
+	await _take_to(&"high_voltage", 3)
+	await _take_to(&"chain_lightning", 3)
+	await _take(&"storm")
+	var ia := _at(300, &"iron")
+	var ib := _at(600, &"iron")
+	var n := 0
+	while game.storm_left > 0.4 and n < 1000:
+		await physics_frame
+		n += 1
+	ib.hit(0.0, &"ice")                       # chilled now; the discharge comes within 0.4 s (chill lasts 3 s)
+	var ha := ia.hp
+	var hb := ib.hp
+	var m := 0
+	while ia.hp == ha and m < 1000:
+		await physics_frame
+		m += 1
+	var hv3: float = Tuning.CARDS[&"high_voltage"]["values"][2]
+	print("INFO Brittle Lv 3 + Storm: plain iron lost %.4f, chilled iron lost %.4f" % [ha - ia.hp, hb - ib.hp])
+	_check("BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x %.1f and a chilled iron that x %.2f" % [hv3, 1.0 + b3],
+			_near(ha - ia.hp, 20.0 * hv3) and _near(hb - ib.hp, 20.0 * hv3 * (1.0 + b3)))
+	await _clear_field()
+
+
+## A slime chilled during its freeze immunity (O4) takes Brittle's single bonus, not the frozen double.
+func _brittle_immune() -> void:
+	var b3: float = Tuning.CARDS[&"brittle"]["values"][2]
+	var sl := _at(900, &"slime")
+	sl.hit(0.0, &"ice")
+	var n := 0
+	while not sl.is_freeze_immune() and n < 1000:
+		await physics_frame
+		n += 1
+	sl.hit(0.0, &"ice")                       # immune: chilled instead (O4)
+	var chilled := sl.is_chilled() and not sl.is_frozen()
+	var h := sl.hp
+	sl.hit(10.0, &"lightning")
+	var cond := Tuning.SLIME_CONDUCTION              # only Brittle is held here (no High Voltage)
+	print("INFO Brittle Lv 3: slime chilled during immunity %s, lightning lost %.4f" % [chilled, h - sl.hp])
+	_check("BR Brittle Lv 3: a slime chilled during its freeze immunity takes (10 + %.0f) x %.2f (the single bonus, not the frozen double)" % [cond, 1.0 + b3],
+			chilled and _near(h - sl.hp, (10.0 + cond) * (1.0 + b3)))
+	await _clear_field()
+
+
+# ---- FN: Frost Nova (A10 run 8c, Revision 17.2, 17.8) -------------------------------------------------
+
+func _frost_nova() -> void:
+	print("---- FN Frost Nova: at the wall, A struck by ice at x 400; B straw at +R, C straw at -(R+1), D burning straw at +R/2, E burning standing shield at -R/2, F slime at +R/4, G slime frozen 30 ticks earlier at -R/4, I iron at +3R/4, K straw at +1.9R (within R of B only) ----")
+	await _fresh()
+	var a0 := _at(400)
+	var b0 := _at(440)
+	var fx0 := _count("World/HitFx")
+	a0.hit(10.0, &"ice")
+	_check("FN no Frost Nova: an ice hit chills only the enemy it hits; nothing is drawn in World/HitFx",
+			a0.is_chilled() and not b0.is_chilled() and _count("World/HitFx") == fx0)
+	await _clear_field()
+	for lv in [1, 2, 3]:
+		await _take_to(&"frost_nova", lv)
+		var r: float = Tuning.CARDS[&"frost_nova"]["values"][lv - 1]
+		var g := _at(400 - r / 4.0, &"slime")
+		g.hit(0.0, &"ice")         # frozen first, alone on the field, so its own nova reaches no one
+		await _ticks(30)
+		var a := _at(400)
+		var b := _at(400 + r)
+		var c := _at(400 - r - 1.0)
+		var d := _at(400 + r / 2.0)
+		var e := _at(400 - r / 2.0, &"shield")
+		var f := _at(400 + r / 4.0, &"slime")
+		var ir := _at(400 + 3.0 * r / 4.0, &"iron")
+		var k := _at(400 + 1.9 * r)
+		d.hit(0.0, &"fire")
+		e.hit(10.0, &"fire")
+		var g_left: float = g.get("freeze_time_left")
+		var hp0 := [b.hp, c.hp, d.hp, e.hp, f.hp, g.hp, ir.hp, k.hp]
+		var e_dur := _dur(e)
+		var fx1 := _count("World/HitFx")
+		a.hit(10.0, &"ice")
+		var hp1 := [b.hp, c.hp, d.hp, e.hp, f.hp, g.hp, ir.hp, k.hp]
+		print("INFO Frost Nova Lv %d (R %.0f): B chilled %s, C %s, D burning %s chilled %s, E shield burning %s chilled %s durability %.3f -> %.3f, F frozen %s, G freeze %.4f -> %.4f, iron chilled %s, K %s, HitFx +%d" % [
+			lv, r, b.is_chilled(), c.is_chilled(), d.is_burning(), d.is_chilled(), e.is_shield_burning(), e.is_chilled(),
+			e_dur, _dur(e), f.is_frozen(), g_left, float(g.get("freeze_time_left")), ir.is_chilled(), k.is_chilled(), _count("World/HitFx") - fx1])
+		_check("FN Frost Nova Lv %d: the straw exactly %.0f px away is chilled, the one %.0f px away is not; the iron is chilled; the slime freezes" % [lv, r, r + 1.0],
+				b.is_chilled() and not c.is_chilled() and ir.is_chilled() and f.is_frozen() and not f.is_chilled())
+		_check("FN Frost Nova Lv %d: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze" % lv,
+				not d.is_burning() and d.is_chilled() and not e.is_shield_burning() and e.is_chilled() and _dur(e) == e_dur
+				and float(g.get("freeze_time_left")) == g_left)
+		_check("FN Frost Nova Lv %d: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx" % lv,
+				hp0 == hp1 and not k.is_chilled() and _count("World/HitFx") - fx1 == 1)
+		if lv == 3:
+			var l := _at(1000)
+			var l2 := _at(1015)
+			var fx2 := _count("World/HitFx")
+			l.hit(10.0, &"fire")
+			l.hit(10.0, &"lightning")
+			var no_nova := not l2.is_chilled() and _count("World/HitFx") == fx2
+			var q := _at(1150)
+			var q2 := _at(1170)
+			q.hit(1000.0, &"ice")
+			_check("FN Frost Nova: fire and lightning hits make no nova; a lethal ice hit still makes one (its neighbour 20 px away is chilled)",
+					no_nova and q2.is_chilled())
 		await _clear_field()
 
 

@@ -55,7 +55,7 @@ func display_state() -> Dictionary:
 	if e.is_frozen():
 		out.frozen = clampf(float(e.get("freeze_time_left")) / e.freeze_duration(), 0.0, 1.0)
 	if e.is_freeze_immune():
-		out.immune = clampf(float(e.get("freeze_immune_left")) / Tuning.FREEZE_IMMUNITY, 0.0, 1.0)
+		out.immune = clampf(float(e.get("freeze_immune_left")) / e.freeze_immunity_time(), 0.0, 1.0)   # A10 run 8c: 2 s but the Mother's 4 s
 	if e.is_shield_standing():
 		out.shield = clampf(1.0 - float(e.get("shield_durability")) / Tuning.SHIELD_DURABILITY, 0.0, 1.0)   # Revision 15.1
 		out.shield_burning = e.is_shield_burning()
@@ -80,9 +80,9 @@ func _draw() -> void:
 ## The drawn extent of the parent enemy (local px), by type, so frost and ice fit each body.
 func body_rect() -> Rect2:
 	match _enemy.enemy_type() if _enemy != null else &"scarecrow":
-		&"iron":
+		&"iron", &"iron_colossus":            # A10 run 8c: a boss's view is scaled with its body in its scene
 			return Rect2(-28, -32, 56, 66)
-		&"slime":
+		&"slime", &"slime_mother":
 			return Rect2(-25, -10, 50, 35)
 		_:
 			return Rect2(-26, -32, 52, 60)

@@ -19,8 +19,8 @@ const BRICK := Color("b0644a")
 
 ## The card ids this script draws (test_cards checks it covers every card in Tuning.CARDS).
 const DRAWN: Array[StringName] = [&"pierce", &"multishot", &"homing", &"quick_shot", &"sharp_arrows",
-	&"blaze", &"wildfire", &"frost", &"high_voltage", &"chain_lightning", &"storm", &"melt", &"overload",
-	&"repairer", &"thick_gate"]
+	&"blaze", &"wildfire", &"frost", &"brittle", &"frost_nova", &"high_voltage", &"chain_lightning", &"storm",
+	&"melt", &"overload", &"repairer", &"thick_gate"]
 
 var card_id: StringName = &"":
 	set(v):
@@ -75,6 +75,25 @@ func _draw() -> void:
 			_head(c + Vector2(6, -6), Vector2.RIGHT, 6.0)
 		&"frost":
 			_flake(c, 24.0, ICE)
+		&"brittle":
+			# A10 run 8c: a cracked ice shard with a chip breaking off
+			var shard := PackedVector2Array([c + Vector2(0, -28), c + Vector2(15, -6), c + Vector2(9, 24),
+				c + Vector2(-10, 24), c + Vector2(-15, -4)])
+			_poly(shard, ICE)
+			_poly(PackedVector2Array([c + Vector2(-2, -24), c + Vector2(7, -8), c + Vector2(-6, -2)]), ICE_LIGHT)
+			draw_polyline(PackedVector2Array([c + Vector2(-3, -14), c + Vector2(3, -2), c + Vector2(-4, 8),
+				c + Vector2(2, 20)]), OUTLINE, 2.5, true)
+			draw_line(c + Vector2(3, -2), c + Vector2(12, 4), OUTLINE, 2.0, true)
+			_poly(PackedVector2Array([c + Vector2(19, 10), c + Vector2(26, 14), c + Vector2(21, 21)]), ICE)
+		&"frost_nova":
+			# A10 run 8c: a small snowflake inside a ring of shards pointing outward
+			draw_arc(c, 22.0, 0.0, TAU, 40, OUTLINE, 4.0, true)
+			draw_arc(c, 22.0, 0.0, TAU, 40, ICE_LIGHT, 2.0, true)
+			for k in 8:
+				var d := Vector2.from_angle(k * TAU / 8.0)
+				var side := d.orthogonal() * 4.0
+				_poly(PackedVector2Array([c + d * 32.0, c + d * 22.0 + side, c + d * 22.0 - side]), ICE)
+			_flake(c, 12.0, ICE)
 		&"high_voltage":
 			_ring(c, 26.0)
 			_bolt(c, 1.0)

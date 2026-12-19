@@ -92,6 +92,16 @@ func melt_damage() -> float:
 	return float(_v(&"melt")) if level(&"melt") > 0 else Tuning.FIRE_ON_CHILL_DAMAGE
 
 
+## A10 run 8c Brittle (Revision 17.2): the extra share of damage a chilled enemy takes; 0.0 without the card.
+func brittle_bonus() -> float:
+	return float(_v(&"brittle")) if level(&"brittle") > 0 else 0.0
+
+
+## A10 run 8c Frost Nova (Revision 17.2): 0 = no Frost Nova.
+func frost_nova_radius() -> float:
+	return float(_v(&"frost_nova")) if level(&"frost_nova") > 0 else 0.0
+
+
 ## 0 = no Overload.
 func overload_damage() -> float:
 	return float(_v(&"overload")) if level(&"overload") > 0 else 0.0

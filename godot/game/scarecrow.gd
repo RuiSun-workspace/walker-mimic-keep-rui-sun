@@ -28,6 +28,11 @@ signal reacted(position: Vector2)
 signal chained(position: Vector2)
 ## A10 run 8, presentation only: an Overload burst centred here (HitFxSpawner draws it).
 signal overloaded(position: Vector2, radius: float)
+## A10 run 8c, presentation only: a Frost Nova centred here (HitFxSpawner draws its ring; Revision 17.2, 17.8).
+signal frost_novaed(position: Vector2, radius: float)
+## A10 run 8c bosses (Revision 17.6): this boss asks Main to summon `count` enemies of `type`; `n` is the
+## summon's number (1, 2, ...). Main does the spawning; only a boss (summon_every() > 0) ever emits it.
+signal summon_requested(type: StringName, count: int, n: int)
 
 const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burnt out (also used for the chill)
 
@@ -49,6 +54,18 @@ var at_wall := false
 var velocity := Vector2(0.0, Tuning.SCARECROW_SPEED)
 ## A9: set once by Game.spawn_scarecrow() before the scarecrow enters the tree; the steering tie-break.
 var spawn_index := -1
+## A10 run 8c bosses (Revision 17.6): set once by Main before the enemy enters the tree, read-only afterwards.
+## hp_scale multiplies a boss's base HP (1.6^(n-1)); summoned marks an enemy a boss summoned. 1.0 / false for
+## every other enemy, which never reads hp_scale. Setting it sets hp to the new max_hp() here, in the enemy's
+## own script, so a boss has its full scaled HP as soon as it enters the tree.
+var hp_scale := 1.0:
+	set(v):
+		hp_scale = v
+		hp = max_hp()
+var summoned := false
+## Seconds until this boss's next summon (counts only while not summon_blocked()); written only by this script.
+var summon_left := 0.0
+var summons_done := 0
 
 
 func _init() -> void:
@@ -59,6 +76,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group("enemies")
 	at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+	summon_left = summon_every()       # A10 run 8c: 0 for every enemy but a boss
 
 
 # ---- type hooks (overridden by the enemy types) ------------------------------------------------
@@ -128,6 +146,55 @@ func steer_radius() -> float:
 	return Tuning.STEER_RADIUS
 
 
+## A10 run 8c (Revision 17.1): a left click within this many px of the centre can mark this enemy.
+func pick_radius() -> float:
+	return Tuning.MARK_PICK_RADIUS
+
+
+# ---- A10 run 8c boss hooks (Revision 17.6, 17.8); every default is exactly the run-8b value ----------
+
+func is_boss() -> bool:
+	return false
+
+
+## The name the boss bar shows ("" for every other enemy).
+func boss_name() -> String:
+	return ""
+
+
+## An arrow hits this enemy when its centre is within this many px (arrow.gd).
+func hit_radius() -> float:
+	return Tuning.ARROW_HIT_RADIUS
+
+
+## Burning damage per second.
+func burn_dps() -> float:
+	return Tuning.BURN_DPS
+
+
+## Seconds between summons; 0 = never summons (every enemy but a boss).
+func summon_every() -> float:
+	return 0.0
+
+
+## While true the summon timer pauses (a boss's weakness).
+func summon_blocked() -> bool:
+	return false
+
+
+func summon_type() -> StringName:
+	return &""
+
+
+func summon_count() -> int:
+	return 0
+
+
+## Seconds of freeze immunity after a thaw (only the slime types freeze).
+func freeze_immunity_time() -> float:
+	return Tuning.FREEZE_IMMUNITY
+
+
 ## Presentation: whether a hit raises the Assignment 6 straw chips (Revision 2.4: not on iron or slime).
 func raises_straw_chips() -> bool:
 	return true
@@ -161,12 +228,32 @@ func is_dead() -> bool:
 	return hp <= 0.0
 
 
+## A10 run 8c Brittle (Revision 17.2, 17.8): the multiplier on every source of damage this enemy takes now:
+## 1 + bonus when chilled, 1 + 2 x bonus when frozen (a frozen enemy is never chilled, O3), else 1. Without
+## the card it is exactly 1.0, so every damage number is bit-identical to before run 8c.
+func damage_taken_factor() -> float:
+	var b := mods.brittle_bonus()
+	if b <= 0.0:
+		return 1.0
+	if is_frozen():
+		return 1.0 + Tuning.FROZEN_BRITTLE_SCALE * b
+	if is_chilled():
+		return 1.0 + b
+	return 1.0
+
+
+## The one place HP goes down outside hit() (burning, conduct_hit, overload_hit): amount x the factor now.
+func _lose_hp(amount: float) -> void:
+	hp -= amount * damage_taken_factor()
+
+
 # ---- hits and statuses --------------------------------------------------------------------------
 
 ## An arrow's hit. Without cards (mods at level 0) every line computes exactly the run-7 numbers.
 func hit(damage: float, element: StringName) -> void:
 	if is_dead():
 		return
+	var taken := damage_taken_factor()       # A10 run 8c Brittle: the state before this hit (Revision 17.8)
 	var dealt := damage
 	var reaction := element == &"fire" and is_chilled()
 	if reaction:
@@ -175,7 +262,7 @@ func hit(damage: float, element: StringName) -> void:
 	# A10 run 8 Overload (Revision 14.5, 14.7): only with the card; decided on the state before this hit.
 	var overload := element == &"lightning" and mods.overload_damage() > 0.0 \
 			and (is_burning() or is_shield_burning())
-	hp -= dealt * physical_factor() + bonus
+	hp -= (dealt * physical_factor() + bonus) * taken
 	if reaction:
 		chill_time_left = 0.0     # O1: the reaction uses the ice up; and no element effect from this arrow
 		reacted.emit(global_position)     # A10 run 7: presentation only (steam)
@@ -183,6 +270,9 @@ func hit(damage: float, element: StringName) -> void:
 		_apply_element(element)
 	if overload:
 		_overload()
+	# A10 run 8c Frost Nova (Revision 17.2, 17.8): every ice arrow hit, a lethal one included; never recursive.
+	if element == &"ice" and mods.frost_nova_radius() > 0.0:
+		_frost_nova()
 	hit_taken.emit(global_position)
 	struck.emit(global_position, element, bonus > 0.0)
 	# A10 run 8 Chain Lightning: a conducting (or shocking) lightning arrow hit starts a chain, even when
@@ -201,7 +291,7 @@ func conduct_hit() -> void:
 	var bonus := conduction_bonus(&"lightning")
 	if bonus <= 0.0:
 		return
-	hp -= bonus
+	_lose_hp(bonus)
 	chained.emit(global_position)
 	_check_death()
 
@@ -212,7 +302,7 @@ func conduct_hit() -> void:
 func overload_hit(amount: float, check: bool = true) -> void:
 	if is_dead():
 		return
-	hp -= amount * overload_factor()
+	_lose_hp(amount * overload_factor())
 	if check:
 		_check_death()
 
@@ -265,6 +355,32 @@ func _chain() -> void:
 		best.conduct_hit()
 
 
+## Frost Nova: every other live, on-screen enemy within the radius (centre to centre, inclusive) gets
+## frost_nova_hit(): the ice element effect of its own type, with no damage, no shield chip and no nova.
+func _frost_nova() -> void:
+	var radius := mods.frost_nova_radius()
+	frost_novaed.emit(global_position, radius)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s == self or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		var p := s.global_position
+		if p.x < 0.0 or p.x > Tuning.VIEW.x or p.y < 0.0 or p.y > Tuning.VIEW.y:
+			continue
+		if p.distance_to(global_position) <= radius:
+			s.frost_nova_hit()
+
+
+## A10 run 8c: caught in another enemy's Frost Nova. Public, so statuses stay written only by this script.
+## Exactly the ice effect an ice arrow's hit would apply (straw: put a burn out, then chill; a standing
+## shield: put its fire out, then chill; iron: chill; slime: freeze, or chill while immune, nothing while
+## frozen). No damage, so a shield is not chipped; it never starts another nova.
+func frost_nova_hit() -> void:
+	if is_dead():
+		return
+	_apply_element(&"ice")
+
+
 ## The element's effect when there is no reaction. Straw: fire ignites; ice puts a burn out, then chills
 ## (Revision 1.2); lightning does nothing.
 func _apply_element(element: StringName) -> void:
@@ -306,7 +422,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if is_burning():
 		var burned := minf(delta, burn_time_left)
-		hp -= Tuning.BURN_DPS * burned
+		_lose_hp(burn_dps() * burned)       # Tuning.BURN_DPS for every enemy but the Straw Giant
 		burn_time_left -= delta
 		# Summing 240 deltas of 1/60 leaves ~1e-14 instead of 0, which used to add a 241st tick.
 		if burn_time_left <= BURN_END_EPSILON:
@@ -322,6 +438,8 @@ func _physics_process(delta: float) -> void:
 		if chill_time_left <= BURN_END_EPSILON:
 			chill_time_left = 0.0
 	_tick_statuses(delta)
+	if summon_every() > 0.0:           # A10 run 8c: bosses only
+		_tick_summon(delta)
 	if at_wall:
 		var dps := gate_dps()
 		if dps > 0.0:                  # a frozen slime deals none (Revision 2.3)
@@ -330,6 +448,18 @@ func _physics_process(delta: float) -> void:
 		position.x += velocity.x * delta
 		position.y = minf(position.y + velocity.y * delta, Tuning.SCARECROW_STOP_Y)
 		at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+
+
+## A10 run 8c (Revision 17.6, 17.8): a boss summons every summon_every() s from when it entered, also at the
+## wall; while summon_blocked() the timer pauses (it is not reset). Main places the summoned enemies.
+func _tick_summon(delta: float) -> void:
+	if summon_blocked():
+		return
+	summon_left -= delta
+	if summon_left <= BURN_END_EPSILON:
+		summon_left += summon_every()
+		summons_done += 1
+		summon_requested.emit(summon_type(), summon_count(), summons_done)
 
 
 ## A10 run 8 Wildfire (Revision 14.3, 14.6): while burning and the card is taken, every WILDFIRE_CHECK s

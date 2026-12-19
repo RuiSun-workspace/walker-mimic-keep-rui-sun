@@ -13,6 +13,8 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/fredoka_heading.tres" id="9_heading"]
 [ext_resource type="Script" path="res://game/card_fx_view.gd" id="12_cardfx"]
 [ext_resource type="Script" path="res://game/card_bar.gd" id="13_cardbar"]
+[ext_resource type="Script" path="res://game/target_mark.gd" id="14_mark"]
+[ext_resource type="Script" path="res://game/boss_bar.gd" id="15_bossbar"]
 
 [node name="Main" type="Node2D" unique_id=1354834422]
 script = ExtResource("1_main")
@@ -55,6 +57,10 @@ position = Vector2(640, 572)
 
 [node name="CardFx" type="Node2D" parent="World" unique_id=1170422387]
 script = ExtResource("12_cardfx")
+
+[node name="TargetMark" type="Node2D" parent="World" unique_id=1738201467]
+z_index = 2
+script = ExtResource("14_mark")
 
 [node name="SteeringDebug" type="Node2D" parent="World" unique_id=1738201466]
 process_mode = 3
@@ -156,3 +162,14 @@ theme_override_font_sizes/font_size = 18
 text = "0"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BossBar" type="Control" parent="HUD" unique_id=1894407216]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_left = 390.0
+offset_top = 72.0
+offset_right = 890.0
+offset_bottom = 150.0
+mouse_filter = 2
+script = ExtResource("15_bossbar")

@@ -217,9 +217,10 @@ func _static_rules() -> void:
 	for id: StringName in Tuning.CARDS:
 		maxes[id] = Tuning.CARDS[id]["max"]
 	print("INFO max levels %s" % str(maxes))
-	_check("C9 the pool is Revision 14.3 + 14.5: 15 cards, Homing and Storm one level, the rest three; only Storm has a requirement (High Voltage 3, Chain Lightning 3)",
-			Tuning.CARDS.size() == 15 and maxes[&"homing"] == 1 and maxes[&"storm"] == 1
-			and maxes.values().count(3) == 13
+	# Revision 17.2 (changed spec): was 15 cards and 13 at three levels; Brittle and Frost Nova (three levels each) join.
+	_check("C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 3, Chain Lightning 3)",
+			Tuning.CARDS.size() == 17 and maxes[&"homing"] == 1 and maxes[&"storm"] == 1
+			and maxes.values().count(3) == 15 and maxes[&"brittle"] == 3 and maxes[&"frost_nova"] == 3
 			and Tuning.CARDS[&"storm"]["requires"] == {&"high_voltage": 3, &"chain_lightning": 3}
 			and Tuning.CARDS.keys().filter(func(k): return not Tuning.CARDS[k]["requires"].is_empty()) == [&"storm"])
 	var icon_script := load("res://front/card_icon.gd") as Script
@@ -284,8 +285,9 @@ func _first_offer() -> void:
 	_check("C1 the 10th kill offers three distinct available cards, the draw of card_rng seed %d, and pauses" % CARD_SEED,
 			game.card_offer == want and game.card_offer.size() == 3 and _distinct_and_available(game.card_offer, avail)
 			and paused and menus.screen() == &"cards", "offer %s paused %s screen %s" % [_offer_text(), paused, menus.screen()])
-	_check("C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 14 others are",
-			not avail.has(&"storm") and avail.size() == 14, str(avail))
+	# Revision 17.2 (changed spec): was "the 14 others"; Brittle and Frost Nova make 16.
+	_check("C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 16 others are",
+			not avail.has(&"storm") and avail.size() == 16, str(avail))
 	_check("C1 the draw did not touch the spawn rng (rng.state unchanged)", game.rng.state == state0)
 	_check("C1 the card screen opens with Card0 focused; the pause banner is not shown over it",
 			_focus() == "Card0" and _banner() == "", "%s / \"%s\"" % [_focus(), _banner()])
@@ -495,7 +497,7 @@ func _restart_clears() -> void:
 			on == "Restart" and not paused and game.cards_taken.is_empty() and game.card_offer.is_empty()
 			and game.card_levels.is_empty() and game.offers_made == 0 and game.storm_left == 0.0
 			and game.next_card_kills == Tuning.card_threshold(0) and game.gate_damage_factor == 1.0 and game.kills == 0
-			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 14,
+			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 16,    # Revision 17.2: was 14
 			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
 	await _frames(1)
 	_check("C6 after Restart the bar starts again from 0 of 5, the badge shows 0, Mimi is closed (Revision 15.2, 16.2)",

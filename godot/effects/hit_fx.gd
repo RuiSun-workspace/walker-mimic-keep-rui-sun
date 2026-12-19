@@ -13,7 +13,9 @@ extends Node2D
 
 ##   OVERLOAD - (A10 run 8, Revision 14.5) a lightning hit on a burning enemy with the Overload card: an
 ##            orange-yellow ring opening to the burst radius and a few short sparks; no emitters.
-enum Kind { FIZZLE, STEAM, OVERLOAD }
+##   FROST_NOVA - (A10 run 8c, Revision 17.2, 17.8) an ice hit with the Frost Nova card: a pale ring that
+##            expands to the nova radius in Tuning.FROST_NOVA_FX_TIME s, with a few frost shards on it.
+enum Kind { FIZZLE, STEAM, OVERLOAD, FROST_NOVA }
 
 @export var kind: Kind = Kind.FIZZLE
 @export var life := 0.55                    # s until queue_free; at least the longest emitter lifetime
@@ -51,6 +53,22 @@ func _draw() -> void:
 			_draw_steam()
 		Kind.OVERLOAD:
 			_draw_overload()
+		Kind.FROST_NOVA:
+			_draw_frost_nova()
+
+
+func _draw_frost_nova() -> void:
+	var k := clampf(age / life, 0.0, 1.0)
+	var out := 1.0 - pow(1.0 - k, 2.0)
+	var r := radius * out
+	draw_circle(Vector2.ZERO, r, Color(0.75, 0.92, 1.0, 0.18 * (1.0 - k)))
+	draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, Color(0.9, 0.98, 1.0, 0.9 * (1.0 - k)), lerpf(4.0, 1.5, k), true)
+	for i in 6:
+		var d := Vector2.from_angle(i * TAU / 6.0 + 0.5)
+		var p := d * r
+		var side := d.orthogonal() * 3.0
+		draw_colored_polygon(PackedVector2Array([p + d * 6.0, p + side, p - d * 3.0, p - side]),
+			Color(0.6, 0.88, 1.0, 0.85 * (1.0 - k)))
 
 
 func _draw_overload() -> void:

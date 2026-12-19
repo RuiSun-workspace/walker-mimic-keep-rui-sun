@@ -21,6 +21,20 @@ func _ready() -> void:
 	e.reacted.connect(_on_reacted)
 	e.struck.connect(_on_struck)
 	e.overloaded.connect(_on_overloaded)
+	e.frost_novaed.connect(_on_frost_novaed)
+
+
+## A10 run 8c: a Frost Nova (Revision 17.2, 17.8): a pale ring the size of its radius.
+func _on_frost_novaed(at: Vector2, radius: float) -> void:
+	var box := get_tree().get_first_node_in_group("hitfx") as Node2D
+	if box == null:
+		return
+	var fx := HIT_FX.new() as Node2D
+	fx.set("kind", 3)                  # HitFx Kind.FROST_NOVA
+	fx.set("life", Tuning.FROST_NOVA_FX_TIME)
+	fx.set("radius", radius)
+	box.add_child(fx)
+	fx.global_position = at
 
 
 ## A10 run 8: an Overload burst (Revision 14.5): a small orange burst the size of its radius.

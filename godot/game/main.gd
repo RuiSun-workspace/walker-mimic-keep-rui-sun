@@ -26,6 +26,10 @@ const ENEMY_SCENES := {
 	&"shield": preload("res://game/shield_scarecrow.tscn"),
 	&"iron": preload("res://game/iron.tscn"),
 	&"slime": preload("res://game/water_slime.tscn"),
+	# A10 run 8c bosses (Revision 17.6): spawned by the Endless boss timer (and tests) through spawn_boss().
+	&"straw_giant": preload("res://game/straw_giant.tscn"),
+	&"iron_colossus": preload("res://game/iron_colossus.tscn"),
+	&"slime_mother": preload("res://game/slime_mother.tscn"),
 }
 const ARCHER_START := Vector2(640, 572)
 ## A timed event fires on the first tick whose elapsed time is at least its time minus this (elapsed is a
@@ -74,6 +78,14 @@ var mods := RunMods.new()
 var card_rng := RandomNumberGenerator.new()
 ## A10 run 8 Storm: seconds until the next discharge (set to the period when the card is taken).
 var storm_left := 0.0
+## A10 run 8c bosses (Revision 17.6, 17.8). Written only by this script; zeroed in reset().
+var bosses_spawned := 0                  # bosses this run (the n of 1.6^(n-1))
+var last_boss: StringName = &""          # the kind of the last boss (the next is never the same)
+var pending_boss_offers := 0             # boss kills whose extra card offer has not opened yet
+var offer_is_bonus := false              # the open offer came from a boss kill (no threshold used)
+## The boss draw's own generator, separate from `rng` and `card_rng`, so neither the spawn sequence nor the
+## card draws depend on bosses. Randomized once in _ready(), never reseeded by reset(); a test sets its seed.
+var boss_rng := RandomNumberGenerator.new()
 
 var _schedule: Array = []          # encounters: [time, kind] in firing order; built in reset()
 var _next_event := 0
@@ -93,6 +105,7 @@ var save_store: SaveStore:
 func _ready() -> void:
 	rng.randomize()
 	card_rng.randomize()
+	boss_rng.randomize()
 	archer.arrows_parent = arrows
 	archer.mods = mods
 	# A10 run 5: a game session saves to user://save.json. A test session is started with
@@ -181,9 +194,15 @@ static func draw_cards(avail: Array[StringName], r: RandomNumberGenerator, k: in
 	return out
 
 
-func _offer_cards() -> void:
-	offers_made += 1
-	next_card_kills = Tuning.card_threshold(offers_made)
+## `bonus` = a boss kill's extra offer (Revision 17.6): it uses up one pending offer and never touches
+## offers_made or next_card_kills, so the kill thresholds are unchanged.
+func _offer_cards(bonus: bool = false) -> void:
+	if bonus:
+		pending_boss_offers -= 1
+	else:
+		offers_made += 1
+		next_card_kills = Tuning.card_threshold(offers_made)
+	offer_is_bonus = bonus
 	var avail := available_cards()
 	if avail.is_empty():
 		return
@@ -204,6 +223,7 @@ func take_card(id: StringName) -> bool:
 			storm_left = mods.storm_period()      # Revision 14.6: the 6 s start when the card is taken
 	cards_taken.append(id)
 	card_offer.clear()
+	offer_is_bonus = false
 	return true
 
 
@@ -240,6 +260,7 @@ func reset() -> void:
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
 	archer.reset_element()
+	archer.clear_mark()                # A10 run 8c: a restart clears the mouse mark (Revision 17.1)
 	card_offer.clear()                 # A10 run 6: a restart clears the card state
 	cards_taken.clear()
 	offers_made = 0
@@ -247,6 +268,10 @@ func reset() -> void:
 	gate_damage_factor = 1.0
 	mods.levels.clear()                # A10 run 8: every card level back to 0 (same RunMods object)
 	storm_left = 0.0
+	bosses_spawned = 0                 # A10 run 8c: the boss schedule starts again (boss_rng is not reseeded)
+	last_boss = &""
+	pending_boss_offers = 0
+	offer_is_bonus = false
 	# A10 run 4: PROTOTYPE and ENDLESS make no rng call here (today's rng sequence is untouched).
 	match mode:
 		Mode.ENCOUNTER_1:
@@ -277,17 +302,89 @@ func has_time_limit() -> bool:
 
 
 func spawn_scarecrow(at: Vector2, type: StringName = &"scarecrow") -> Scarecrow:
+	return _spawn(at, type, 1.0, false)
+
+
+## The one place an enemy is made. hp_scale and summoned are set before the enemy enters the tree (a boss's
+## _ready() sets its own hp from hp_scale); this script never writes hp (Revision 16.4's growth was removed by
+## Revision 17.3).
+func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> Scarecrow:
 	var s := (ENEMY_SCENES[type] as PackedScene).instantiate() as Scarecrow
 	s.position = at
 	s.spawn_index = next_spawn_index
 	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
-	if mode == Mode.ENDLESS:           # Revision 16: later Endless enemies are tougher (1.0 before 210 s)
-		s.hp = s.max_hp() * Tuning.endless_hp_factor(elapsed)
+	s.hp_scale = hp_scale              # A10 run 8c: 1.0 for everyone but a boss
+	s.summoned = summoned
 	next_spawn_index += 1
 	s.died.connect(func() -> void: kills += 1)
 	s.attacking_gate.connect(_on_attacking_gate)
+	if s.is_boss():                    # A10 run 8c: a boss asks for summons; its death brings an extra offer
+		s.summon_requested.connect(_on_summon_requested.bind(s))
+		s.died.connect(_on_boss_died)
 	enemies.add_child(s)
 	return s
+
+
+## A10 run 8c (Revision 17.6): one boss of `kind` at `at`; it is the next boss of the run (bosses_spawned + 1)
+## and gets that boss's HP scale, 1.6^(n-1). The Endless timer calls it; tests may too.
+func spawn_boss(kind: StringName, at: Vector2) -> Scarecrow:
+	bosses_spawned += 1
+	last_boss = kind
+	return _spawn(at, kind, Tuning.boss_hp_scale(bosses_spawned), false)
+
+
+## A boss kill opens an extra card offer at once, where cards are offered (Revision 17.6).
+func _on_boss_died() -> void:
+	if cards_enabled() and state == State.PLAYING:
+		pending_boss_offers += 1
+
+
+## The boss timer (Endless only, while spawning): a boss on the first tick at or after 120, 240, 360 ... s;
+## kind from draw_boss(), then x, both from boss_rng.
+func _boss_tick() -> void:
+	if elapsed < Tuning.BOSS_EVERY * (bosses_spawned + 1) - EVENT_EPSILON:
+		return
+	var kind := draw_boss(boss_rng, last_boss)
+	var x := boss_rng.randf_range(Tuning.BOSS_X_MIN, Tuning.BOSS_X_MAX)
+	spawn_boss(kind, Vector2(x, Tuning.BOSS_SPAWN_Y))
+
+
+## Revision 17.6: the next boss kind, uniform among the kinds that are not `last` (all three for the first).
+static func draw_boss(r: RandomNumberGenerator, last: StringName) -> StringName:
+	var kinds: Array[StringName] = []
+	for k: StringName in Tuning.BOSS_KINDS:
+		if k != last:
+			kinds.append(k)
+	return kinds[r.randi_range(0, kinds.size() - 1)]
+
+
+## A boss's summon (Revision 17.8): placed round the boss with no rng call, x kept in [60, 1220] and y at
+## most SCARECROW_STOP_Y - 20; each summoned enemy has summoned = true.
+##   Straw Giant: (x - 80, y), (x + 80, y), (x, y - 90). Iron Colossus: one at x - 90, then x + 90, alternating.
+##   Slime Mother: a pack (PACK_SIZE, PACK_GAP) centred on x at y - 90.
+func _on_summon_requested(type: StringName, count: int, n: int, boss: Scarecrow) -> void:
+	if state != State.PLAYING or not is_instance_valid(boss):
+		return
+	var b := boss.position
+	var at: Array[Vector2] = []
+	match type:
+		&"scarecrow":
+			at.append(b + Vector2(-Tuning.BOSS_SUMMON_SIDE, 0))
+			at.append(b + Vector2(Tuning.BOSS_SUMMON_SIDE, 0))
+			at.append(b + Vector2(0, -Tuning.BOSS_SUMMON_UP))
+		&"iron":
+			at.append(b + Vector2(-Tuning.BOSS_IRON_SIDE if n % 2 == 1 else Tuning.BOSS_IRON_SIDE, 0))
+		_:
+			var half := Tuning.PACK_GAP * (count - 1) / 2.0
+			for k in count:
+				at.append(b + Vector2(-half + k * Tuning.PACK_GAP, -Tuning.BOSS_SUMMON_UP))
+	for p: Vector2 in at.slice(0, count):
+		_spawn(summon_position(p), type, 1.0, true)
+
+
+## Where a summon offset from the boss lands: x kept in [60, 1220], y at most SCARECROW_STOP_Y - 20.
+static func summon_position(p: Vector2) -> Vector2:
+	return Vector2(clampf(p.x, 60.0, Tuning.VIEW.x - 60.0), minf(p.y, Tuning.SCARECROW_STOP_Y - 20.0))
 
 
 func spawn_interval() -> float:
@@ -301,8 +398,9 @@ func _physics_process(delta: float) -> void:
 	if state != State.PLAYING:
 		return
 	# A10 run 6: an offer pauses the tree (run_menus.gd) before this tick advances anything.
-	if cards_enabled() and card_offer.is_empty() and kills >= next_card_kills:
-		_offer_cards()
+	# A10 run 8c: a boss kill's extra offer (pending_boss_offers) comes after a threshold offer due on the same tick.
+	if cards_enabled() and card_offer.is_empty() and (kills >= next_card_kills or pending_boss_offers > 0):
+		_offer_cards(kills < next_card_kills)
 		if not card_offer.is_empty():
 			return
 	elapsed += delta
@@ -325,6 +423,7 @@ func _physics_process(delta: float) -> void:
 					spawn_timer += spawn_interval()
 					spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0))
 		Mode.ENDLESS:
+			_boss_tick()                  # A10 run 8c: a boss every BOSS_EVERY s (boss_rng only)
 			_endless_tick(delta)
 		_:
 			_encounter_tick()
@@ -402,19 +501,24 @@ func _encounter_tick() -> void:
 ## Revision 4.4: one event whenever the timer runs out; the type is drawn by weight from the types
 ## unlocked at this elapsed time, then (single enemies) the x. A slime event is a pack and the next event
 ## waits PACK_TIMER_SCALE intervals.
+## Revision 17.3, 17.8: an event brings Tuning.endless_spawn_count(elapsed) members; each draws its own type,
+## then its x (or the pack's x), in that order; the timer waits PACK_TIMER_SCALE intervals if any member was a
+## slime pack. With one member (every event before 150 s) the rng calls are exactly the run-8b ones.
 func _endless_tick(delta: float) -> void:
 	spawn_timer -= delta
 	if spawn_timer > 0.0:
 		return
 	spawn_events += 1
-	var type := _endless_type()
 	var interval := Tuning.endless_interval(elapsed)
-	if type == &"slime":
-		spawn_timer += interval * Tuning.PACK_TIMER_SCALE
-		_place_pack(&"slime")
-	else:
-		spawn_timer += interval
-		spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
+	var pack := false
+	for k in Tuning.endless_spawn_count(elapsed):
+		var type := _endless_type()
+		if type == &"slime":
+			pack = true
+			_place_pack(&"slime")
+		else:
+			spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
+	spawn_timer += interval * (Tuning.PACK_TIMER_SCALE if pack else 1.0)
 
 
 func _endless_type() -> StringName:
@@ -470,6 +574,7 @@ func _on_attacking_gate(amount: float) -> void:
 
 func _end(result: State) -> void:
 	world.process_mode = Node.PROCESS_MODE_DISABLED   # freeze the field; HUD shows the result
+	archer.clear_mark()                               # A10 run 8c: the end of a run clears the mark (Revision 17.1)
 	if _save:                                         # A10 run 5: a new record is saved, nothing else
 		_save.record_run(save_slot(), result == State.WON, gate_hp, elapsed)
 	_set_state(result)
