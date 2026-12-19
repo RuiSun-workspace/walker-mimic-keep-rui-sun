@@ -832,3 +832,23 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`: the second card came but
    - The encounters are unchanged.
 5. Every test value that follows these numbers is rewritten to this revision as a changed spec, and HANDOFF.md lists each one. Rui plays again before any further change.
 6. Mimi's moment (not noticed in play) and the Overload and Storm looks are recorded as open and come later.
+
+### Revision 17 — 2026-12-19, after Rui played Revision 16 (`361a0b7`)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md`: the numbers are "还是可以的", but the three arrows are not balanced. With Chain Lightning "基本上完全不需要冰冻箭处理这个史莱姆"; the cards are not balanced with each other; the ice arrow "迫切需要加强". For the late game Rui prefers more enemies to the HP growth of Revision 16.4, and suggested periodic bosses with rising HP. Rui also asked to choose the target with the mouse, with the nearest enemy as the fallback. Rui's answers (2026-12-19): ice gets "易伤和群体减速 … 在强化卡中加, 你自己测试一下数值"; targeting "左键点敌人锁定，右键取消"; the deadline is 12/20 23:59. Rui skipped the Boss question, so **no boss is built in this revision**.
+
+1. **Mouse target lock** (Rui's choice):
+   - Left click on an enemy locks it: within its body radius (28 px) of the click, the nearest such enemy. A ring marks the locked enemy.
+   - While the locked enemy is alive, on screen and inside the archer's 120 degree cone, the archer aims at it. Otherwise it aims at the nearest enemy, as before. It does not wait.
+   - Right click, or a left click on empty ground, clears the lock. So does the locked enemy dying, a restart, quitting to the title and the end of a run.
+   - Clicks change nothing while the tree is paused (menus and card screen) or the run has ended. Menus keep their keyboard focus rules; mouse clicks on buttons work as before.
+   - Keyboard-only play is unchanged: with no lock, the archer behaves exactly as in run 8b.
+   - `archer.nearest_target()` keeps its meaning (the bots read it). A new read-only `archer.locked_target_choice()` (or similar) exposes the lock to tests.
+   - Encounter 2's lesson (which enemy first) can now be played directly. The bots still use movement.
+2. **Two ice cards** (Rui: "易伤和群体减速 … 在强化卡中加"; Claude sets and tunes the numbers with `tools/balance_endless.gd`):
+   - **Brittle** (3 levels): a chilled enemy takes +20 / +35 / +50 % from every source of damage (arrows, reactions, burning, conduction, chain, Storm, Overload). A frozen slime takes twice that bonus. First numbers; tuned after the build.
+   - **Frost Nova** (3 levels): an ice arrow's hit also chills every other enemy within 70 / 100 / 130 px, and freezes every slime there that is not immune. A standing shield's chill rules are unchanged. First numbers; tuned after the build.
+   - The pool becomes 16 cards plus Storm.
+3. **The late game**: Revision 16.4's HP growth is removed (`endless_hp_factor` goes). Instead each Endless spawn event brings more enemies later in a run: 1 before 150 s, then one more every 90 s (first numbers; tuned with the balance bot so a lightning, a fire and an ice build each last about 5–6 minutes and no build runs past 15 minutes).
+4. **Balance work after the build** (Claude): `tools/balance_endless.gd` gains an ice-build card policy. Card and spawn numbers are tuned until the three builds are comparable, with random picks clearly worse. The table goes into a later revision.
+5. **Not in this revision:** a boss (Rui has not decided), Mimi's card moment, the Overload and Storm looks, teaching levels.
