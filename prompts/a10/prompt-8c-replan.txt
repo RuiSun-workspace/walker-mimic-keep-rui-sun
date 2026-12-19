@@ -1,0 +1,28 @@
+Not approved yet: the task grew. Read CHANGE-BRIEF.md Revision 17
+items 6 and 7 first (three bosses, committed as a89fe16 after your
+plan). Your plan for items 1-3 is accepted as written, with your
+recommended answers to questions 1-10 (Claude accepts them; they go
+into Revision 17.8).
+
+Still read-only. Extend the plan with item 6 only, in the same form:
+1. Boss scheduling in Endless: the 120 s timer, its own RNG (seeded how;
+   the spawn and card RNGs untouched), never the same boss twice, the
+   HP rule 1.6^(n-1), what happens if a boss is still alive at the next
+   120 s, and restart/quit/end clearing.
+2. The three boss scripts and scenes: which existing class each extends
+   (straw, iron, slime), how each overrides max_hp, speed, gate damage,
+   physical factor, conduction, burning, freeze/immunity, and the
+   "cannot summon while ..." rules; the summon timers and where the
+   summoned minions appear; the 2.2x body and crown in enemy_body.gd;
+   steering radius.
+3. The boss HP bar (HUD, name + bar, reads only), and the extra card
+   offer on a boss kill without changing the kill thresholds.
+4. How Brittle, Frost Nova, Chain, Storm, Overload, Melt, Wildfire and
+   the mouse lock reach bosses through the existing hooks.
+5. Tests: a new suite for the bosses (scheduling with a seed, each
+   boss's weakness and summon rule, the HP bar, the extra offer), at
+   30/60/144, and any existing check that changes. The balance tool
+   only needs to keep working.
+6. Order of work inside run 8c, so that if time runs out a coherent
+   subset (items 1-3) is complete and clean first.
+7. Questions for Rui, each with your recommended answer.

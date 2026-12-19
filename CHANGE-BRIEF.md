@@ -861,3 +861,20 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`: the numbers are "还是�
    - Brittle, Frost Nova, Chain Lightning, Storm, Overload, Melt and Wildfire apply to bosses by the same rules as to their minion type.
    - The mouse lock (item 1) works on bosses.
 7. **Schedule** (Rui, 2026-12-19): items 1–3 and 6 are built in one run (8c) tonight, then tuned. After Rui plays it, the game is frozen except for bug fixes, and 12/20 goes to export, documents and the two films.
+8. **Run-8c plan answers** (Claude, 2026-12-19; Rui delegated the numbers and details):
+   - From the items 1–3 plan (`sessions/a10/session-8c-plan.md`):
+     - A shot already being drawn keeps its target; the next draw uses the mark.
+     - Brittle is judged on the state before the hit, and does not raise shield chip. Burning and chill still never coexist.
+     - Frost Nova puts out burning neighbours (Revision 1.2) and reaches only on-screen enemies, measured centre to centre and inclusive. Its look is a pale ring that expands for 0.3 s.
+     - In a multi-enemy spawn event each member draws its own type and x, and the timer is x3 if any member was a slime pack.
+     - The bot's ice build uses ice on any target that is neither chilled nor frozen; otherwise fire on straw and lightning on iron and slimes.
+     - The mouse lock works in every mode.
+   - From the boss plan (`sessions/a10/session-8c-replan.md`):
+     - A boss still alive at the next 120 s does not delay the next one; the bars stack.
+     - Bosses summon at the wall. A blocked summon timer pauses.
+     - Frost scales the Mother's freeze to 2 / 2.5 / 3 s; her 4 s immunity stays. Brittle and her frozen x2 multiply.
+     - First speeds: Giant 15, Colossus 10, Mother 70 px/s. The body is drawn at 2.2x and raised so its bottom matches a normal enemy; the hit and pick radii are 57 / 62 px.
+     - The Colossus's chilled x2 applies after High Voltage, and to Chain and Storm too.
+     - A boss-kill offer shows the experience bar's real progress.
+     - The bot gets boss branches.
+     - Boss kills and summoned minions count as normal kills.

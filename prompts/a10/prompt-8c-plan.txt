@@ -1,0 +1,58 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- HANDOFF.md is Revision 16's (361a0b7, Claude, interactive). This
+  planning run may only read: use evidence/a10-rev16/summary.txt (81
+  rows, all as expected) as today's result. Say what you would run.
+  CLAUDE.md "Checks": Godot is started only through ./scripts/run-all.sh,
+  ./scripts/run-one.sh and ./scripts/import.sh (scratch user:// folder),
+  never run-test.sh or godot directly.
+
+- The brief's Revisions section overrides the original text above it.
+  Revision 17 is this run's specification.
+
+- <one task from my brief> = run 8c: CHANGE-BRIEF.md Revision 17 items
+  1 (mouse target lock), 2 (Brittle and Frost Nova cards, first numbers)
+  and 3 (spawn count instead of HP growth, first numbers). NOT in this
+  run: item 4's tuning (Claude does it afterwards with
+  tools/balance_endless.gd), a boss, Mimi, the Overload/Storm looks,
+  any other rule or number, sound, export.
+
+- Also cover in the plan:
+  1. Mouse lock: input actions (mouse left/right) in project.godot, which
+     node reads the click and how it finds the enemy (radius 28 px), how
+     the archer chooses locked vs nearest each tick without changing
+     nearest_target(), the ring's node, every way the lock clears, and
+     that paused/ended runs ignore clicks. Which A7/A9/A10 archer tests
+     could notice the change (none should: no lock = run 8b behaviour).
+  2. Brittle: where the multiplier enters damage so it covers every
+     source listed, the frozen-slime double bonus, and that no card
+     means x1 exactly (every earlier number unchanged).
+  3. Frost Nova: radius, who is chilled or frozen, slime immunity,
+     standing shields, and that it never chains or recurses.
+  4. Spawn count: how Endless spawns n enemies per event (positions,
+     the slime pack rule), removal of endless_hp_factor and its
+     test_modes check (a changed spec), and a new check of the count.
+  5. Tests: a new suite for the lock (real InputEventMouseButton events
+     at 30/60/144), the two cards at every level in test_card_effects,
+     the pool size and icons in test_cards, card_icon.gd icons for the
+     two cards, and tools/balance_endless.gd gaining an "ice" policy.
+  6. Any question for Rui, each with your recommended answer.
