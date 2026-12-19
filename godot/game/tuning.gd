@@ -122,23 +122,71 @@ const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 20.0, &"iron": 45.0, &"sl
 const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
 
 
-# A10 run 6 level-up cards (CHANGE-BRIEF.md §2.6, Revision 7.3). EVERY NUMBER AND CARD BELOW IS A STAND-IN
-# until Rui designs the thresholds and the pool (§13 T1, T2). Endless only, and only in a run the title
-# started. The draw takes the first CARD_OFFER_SIZE cards still available, in this order (no rng, so the
-# Endless spawn sequence is untouched); "requires" names the card that unlocks a second-tier card.
-const CARD_STANDIN_EVERY := 10         # stand-in (T1): an offer every 10 kills
+# A10 run 8 level-up cards (CHANGE-BRIEF.md §2.6, Revision 13.1 thresholds, Revision 14 pool and levels;
+# they replace the run-6 stand-ins of Revision 7.3). Endless only, and only in a run the title started.
+# Numbers are the first build's (Revision 14.3, 14.5); Rui tunes them after playing.
+const CARD_THRESHOLDS: Array[int] = [10, 25, 45, 70, 100]   # Revision 13.1; then each gap CARD_GAP_STEP more
+const CARD_GAP_STEP := 5
 const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
 const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
-const CARD_STANDIN_MEND := 20.0        # stand-in: gate HP restored, capped at GATE_HP
-const CARD_STANDIN_MEND_2 := 40.0      # stand-in, tier 2 after Mend
-const CARD_STANDIN_BREATHER := 5.0     # stand-in: s added to the next spawn's wait
-const CARD_STANDIN_THICK_GATE := 0.75  # stand-in: gate damage factor (25 % less)
-const CARD_STANDIN_POOL := {
-	&"mend": {"name": "Mend (stand-in)", "text": "Gate +20 HP", "requires": &""},
-	&"breather": {"name": "Breather (stand-in)", "text": "The next enemy comes 5 s later", "requires": &""},
-	&"thick_gate": {"name": "Thick gate (stand-in)", "text": "The gate takes 25 % less damage", "requires": &""},
-	&"mend_2": {"name": "Mend II (stand-in)", "text": "Gate +40 HP", "requires": &"mend"},
+const HV_SHOCK := 5.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
+const WILDFIRE_CHECK := 1.0            # s between Wildfire's spread checks (Revision 14.3)
+const HOMING_TURN_DEG := 270.0         # deg/s, Homing's largest turn (Revision 14.6)
+const MULTISHOT_GAP := 12.0            # px between Multishot Lv 1's two parallel arrows (Revision 14.6)
+const MULTISHOT_FAN_DEG := 8.0         # deg between neighbouring arrows of a fan (Revision 14.6)
+const OVERLOAD_IRON_FACTOR := 0.5      # iron takes 50 % of the Overload burst (Revision 14.7)
+## One table: id -> name, maximum level, requirement {card: level}, the value per level ("values", and
+## "range" where a level has two numbers) and the card's one line per level. Pool order = this order.
+const CARDS := {
+	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 3],
+		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 3 enemies"]},
+	&"multishot": {"name": "Multishot", "max": 3, "requires": {}, "values": [2, 3, 5],
+		"text": ["2 arrows side by side", "3 arrows in a fan", "5 arrows in a fan"]},
+	&"homing": {"name": "Homing", "max": 1, "requires": {}, "values": [1],
+		"text": ["Arrows turn towards their target"]},
+	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.52, 0.45, 0.38],
+		"text": ["An arrow every 0.52 s", "An arrow every 0.45 s", "An arrow every 0.38 s"]},
+	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [12.0, 14.0, 16.0],
+		"text": ["Arrows deal 12", "Arrows deal 14", "Arrows deal 16"]},
+	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [5.0, 6.0, 7.0],
+		"text": ["Burning lasts 5 s", "Burning lasts 6 s", "Burning lasts 7 s"]},
+	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [50.0, 70.0, 90.0],
+		"text": ["Burning scarecrows light others within 50 px", "Burning scarecrows light others within 70 px",
+			"Burning scarecrows light others within 90 px"]},
+	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [3.5, 4.0, 4.5],
+		"text": ["Chill and freeze last 3.5 s", "Chill and freeze last 4 s", "Chill and freeze last 4.5 s"]},
+	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
+		"text": ["Lightning shocks scarecrows for 5", "Conduction +50 %, shock 7.5", "Conduction +100 %, shock 10"]},
+	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [1, 2, 3],
+		"range": [120.0, 160.0, 200.0],
+		"text": ["Conduction jumps once, 120 px", "Conduction jumps twice, 160 px", "Conduction jumps 3 times, 200 px"]},
+	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 3, &"chain_lightning": 3}, "values": [6.0],
+		"text": ["Every 6 s lightning strikes every enemy on screen"]},
+	&"melt": {"name": "Melt", "max": 3, "requires": {}, "values": [25.0, 35.0, 45.0],
+		"text": ["Fire on a chilled enemy deals +25", "Fire on a chilled enemy deals +35", "Fire on a chilled enemy deals +45"]},
+	&"overload": {"name": "Overload", "max": 3, "requires": {}, "values": [20.0, 30.0, 40.0],
+		"range": [60.0, 80.0, 100.0],
+		"text": ["Lightning on a burning enemy bursts: 20 within 60 px", "Lightning on a burning enemy bursts: 30 within 80 px",
+			"Lightning on a burning enemy bursts: 40 within 100 px"]},
+	&"repairer": {"name": "Repairer", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
+		"text": ["A worker repairs the gate 1 HP/s", "A worker repairs the gate 1.5 HP/s", "A worker repairs the gate 2 HP/s"]},
+	&"thick_gate": {"name": "Thick Gate", "max": 3, "requires": {}, "values": [0.85, 0.75, 0.65],
+		"text": ["The gate takes 15 % less damage", "The gate takes 25 % less damage", "The gate takes 35 % less damage"]},
 }
+
+
+## Revision 13.1: the kill count of the i-th offer (0-based): 10, 25, 45, 70, 100, then each gap
+## CARD_GAP_STEP more than the last (135, 175, 220, 270 ...).
+static func card_threshold(i: int) -> int:
+	var n := CARD_THRESHOLDS.size()
+	if i < n:
+		return CARD_THRESHOLDS[i]
+	var t := CARD_THRESHOLDS[n - 1]
+	var gap := CARD_THRESHOLDS[n - 1] - CARD_THRESHOLDS[n - 2]
+	for k in range(n, i + 1):
+		gap += CARD_GAP_STEP
+		t += gap
+	return t
 
 
 ## A10 run 4: the Endless spawn interval at elapsed time t (Revision 4.4, Claude's proposal).

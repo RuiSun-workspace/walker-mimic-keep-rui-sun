@@ -51,9 +51,9 @@ func display_state() -> Dictionary:
 	if e == null:
 		return out
 	if e.is_chilled():
-		out.chilled = clampf(e.chill_time_left / Tuning.CHILL_DURATION, 0.0, 1.0)
+		out.chilled = clampf(e.chill_time_left / e.chill_duration(), 0.0, 1.0)     # A10 run 8: run's duration
 	if e.is_frozen():
-		out.frozen = clampf(float(e.get("freeze_time_left")) / Tuning.FREEZE_DURATION, 0.0, 1.0)
+		out.frozen = clampf(float(e.get("freeze_time_left")) / e.freeze_duration(), 0.0, 1.0)
 	if e.is_freeze_immune():
 		out.immune = clampf(float(e.get("freeze_immune_left")) / Tuning.FREEZE_IMMUNITY, 0.0, 1.0)
 	if e.is_shield_standing():

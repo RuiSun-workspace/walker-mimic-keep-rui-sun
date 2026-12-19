@@ -56,6 +56,9 @@ func _process(delta: float) -> void:
 		Game.Mode.ENDLESS:
 			status.text = "%s     Gate %d / %d     Survived %s     Burned down %d" % [
 				game.mode_name(), ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), game.kills]
+			# A10 run 8 (§2.7, Revision 14.4): kills until the next card, only where cards are offered.
+			if game.cards_enabled():
+				status.text += "     Next card in %d" % maxi(game.next_card_kills - game.kills, 0)
 		_:
 			status.text = "%s     %s" % [game.mode_name(), line]
 

@@ -32,7 +32,8 @@ func _process(delta: float) -> void:
 		return
 	if _scarecrow == null:
 		return
-	_set_ratio(clampf(_scarecrow.burn_time_left / Tuning.BURN_DURATION, 0.0, 1.0))
+	# A10 run 8: the run's burn duration (Tuning.BURN_DURATION without Blaze, Revision 14.4).
+	_set_ratio(clampf(_scarecrow.burn_time_left / _scarecrow.burn_duration(), 0.0, 1.0))
 
 
 func _on_burning_started() -> void:

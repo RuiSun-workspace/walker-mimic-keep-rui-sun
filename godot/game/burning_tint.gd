@@ -9,5 +9,6 @@ const BURN_MIX_MAX := 0.65
 
 func _process(_delta: float) -> void:
 	var s := get_parent() as Scarecrow
-	var mix := BURN_MIX_MAX * clampf(s.burn_time_left / Tuning.BURN_DURATION, 0.0, 1.0)
+	# A10 run 8: divided by the run's burn duration (Tuning.BURN_DURATION without Blaze, Revision 14.4).
+	var mix := BURN_MIX_MAX * clampf(s.burn_time_left / s.burn_duration(), 0.0, 1.0)
 	(material as ShaderMaterial).set_shader_parameter("burn_mix", mix)

@@ -190,7 +190,7 @@ func _menus() -> void:
 	await _frames(5)
 	var g: Game = app.game
 	g.archer.process_mode = Node.PROCESS_MODE_DISABLED
-	for i in Tuning.CARD_STANDIN_EVERY:
+	for i in Tuning.card_threshold(0):            # A10 run 8: was the run-6 stand-in CARD_STANDIN_EVERY (10)
 		var s := g.spawn_scarecrow(Vector2(200 + 80 * i, 200))
 		s.hit(1000.0, &"none")
 	await _ticks(3)

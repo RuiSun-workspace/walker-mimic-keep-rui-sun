@@ -41,8 +41,13 @@ func is_freeze_immune() -> bool:
 	return freeze_immune_left > 0.0
 
 
+## A10 run 8: High Voltage Lv 2/3 multiply it by 1.5/2.0 (mods.conduction_factor() is exactly 1.0 below).
 func conduction_bonus(element: StringName) -> float:
-	return Tuning.SLIME_CONDUCTION if element == &"lightning" else 0.0
+	return Tuning.SLIME_CONDUCTION * mods.conduction_factor() if element == &"lightning" else 0.0
+
+
+func can_catch_wildfire() -> bool:
+	return false
 
 
 func gate_dps() -> float:
@@ -64,7 +69,7 @@ func _apply_element(element: StringName) -> void:
 		chill()
 	else:
 		chill_time_left = 0.0
-		freeze_time_left = Tuning.FREEZE_DURATION
+		freeze_time_left = mods.freeze_duration()     # Tuning.FREEZE_DURATION without Frost
 		frozen_started.emit()
 
 

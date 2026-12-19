@@ -45,6 +45,31 @@ outline; no text, nothing downloaded, traced or model-generated). Rui designs th
 | Breather (stand-in) | **stand-in**: an hourglass | `card_icon.gd`, `breather` |
 | Thick gate (stand-in) | **stand-in**: a brick wall | `card_icon.gd`, `thick_gate` |
 
+## A10 run 8: the card pool's icons, drawn at runtime, no PNG
+
+The run-6 stand-ins above were replaced by the Revision 14 pool (CHANGE-BRIEF.md Revision 14.3, 14.5).
+Every icon is drawn by `godot/front/card_icon.gd` (`_draw()`, flat colours plus the dark outline, the
+shared `FlameShape` for flames; no text, nothing downloaded, traced or model-generated). Author: Rui Sun
+(directing) and Claude Code (code), 2026-12-18. Rui judges the looks in play.
+
+| Card | Icon |
+|---|---|
+| Pierce | an arrow through two discs |
+| Multishot | three arrows in a fan |
+| Homing | an arrow on a dashed curve towards a target ring |
+| Quick Shot | an arrow with speed lines |
+| Sharp Arrows | a large steel arrowhead with a glint |
+| Blaze | a large flame |
+| Wildfire | two straw bundles, the flame passing from one to the other |
+| Frost | a snowflake |
+| High Voltage | a bolt in a ring |
+| Chain Lightning | three plates joined by zigzag current |
+| Storm | a cloud with three bolts |
+| Melt | a snowflake and a flame |
+| Overload | a flame and a bolt |
+| Repairer | a hammer over a brick |
+| Thick Gate | a brick wall with an iron plate |
+
 The enemy card's icons (`godot/front/enemy_icon.gd`) reuse existing looks, with no new art: frame 0 of
 `scarecrow_walk.png`, plus `enemy_body.gd`'s stand-in drawing for the shield, iron and the slime.
 

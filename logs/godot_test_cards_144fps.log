@@ -1,18 +1,30 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 PASS C0 main.tscn on its own (menus_enabled false) has no RunMenus (Revision 7.1)
+---- C9 thresholds and the pool table ----
+INFO card_threshold(0..8) = [10, 25, 45, 70, 100, 135, 175, 220, 270]
+PASS C9 offers at 10, 25, 45, 70, 100 kills, then each gap 5 more: 135, 175, 220, 270 (Revision 13.1)
+INFO max levels { &"pierce": 3, &"multishot": 3, &"homing": 1, &"quick_shot": 3, &"sharp_arrows": 3, &"blaze": 3, &"wildfire": 3, &"frost": 3, &"high_voltage": 3, &"chain_lightning": 3, &"storm": 1, &"melt": 3, &"overload": 3, &"repairer": 3, &"thick_gate": 3 }
+PASS C9 the pool is Revision 14.3 + 14.5: 15 cards, Homing and Storm one level, the rest three; only Storm has a requirement (High Voltage 3, Chain Lightning 3)
+PASS C9 card_icon.gd draws an icon for every card in the pool
+PASS C9 draw_cards: the same seed gives the same three distinct cards; with two available it returns those two; with none, none
 PASS C0 with menus_enabled, Main adds RunMenus; nothing is open
-FIXTURE archer at x 640, never moves; spawning off; scarecrows at x 20 (outside the cone); a kill = 4 lightning hits
-INFO stand-ins: a card every 10 kills, offer of 3, input guard 0.50 s, pool [&"mend", &"breather", &"thick_gate", &"mend_2"]
----- C1 Endless: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----
+FIXTURE archer at x 640, never moves; spawning off; kill fodder at x 20 (outside the cone); a kill = 4 lightning hits
+INFO pool [&"pierce", &"multishot", &"homing", &"quick_shot", &"sharp_arrows", &"blaze", &"wildfire", &"frost", &"high_voltage", &"chain_lightning", &"storm", &"melt", &"overload", &"repairer", &"thick_gate"], offer of 3, input guard 0.50 s
+---- C1 Endless, card seed 1: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----
 PASS C1 9 kills: no offer, not paused
-PASS C1 the 10th kill offers Mend, Breather, Thick gate (stand-in pool order) and pauses
+INFO HUD status at 9 kills: "Endless     Gate 71 / 100     Survived 0:06     Burned down 9     Next card in 1"
+PASS C1 the Endless HUD shows the kills until the next card (1) (§2.7, Revision 14.4)
+INFO offer 1: [&"thick_gate", &"high_voltage", &"quick_shot"], predicted [&"thick_gate", &"high_voltage", &"quick_shot"]
+PASS C1 the 10th kill offers three distinct available cards, the draw of card_rng seed 1, and pauses
+PASS C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 14 others are
+PASS C1 the draw did not touch the spawn rng (rng.state unchanged)
 PASS C1 the card screen opens with Card0 focused; the pause banner is not shown over it
-A11Y cards Card0 "Mend (stand-in): Gate +20 HP" | name "Mend (stand-in)" | text "Gate +20 HP" | icon "Mend (stand-in) icon"
-A11Y cards Card1 "Breather (stand-in): The next enemy comes 5 s later" | name "Breather (stand-in)" | text "The next enemy comes 5 s later" | icon "Breather (stand-in) icon"
-A11Y cards Card2 "Thick gate (stand-in): The gate takes 25 % less damage" | name "Thick gate (stand-in)" | text "The gate takes 25 % less damage" | icon "Thick gate (stand-in) icon"
+A11Y cards Card0 "Thick Gate, level 1: The gate takes 15 % less damage" | name "Thick Gate  Lv 1" | text "The gate takes 15 % less damage" | icon "Thick Gate icon" card_id thick_gate
+A11Y cards Card1 "High Voltage, level 1: Lightning shocks scarecrows for 5" | name "High Voltage  Lv 1" | text "Lightning shocks scarecrows for 5" | icon "High Voltage icon" card_id high_voltage
+A11Y cards Card2 "Quick Shot, level 1: An arrow every 0.52 s" | name "Quick Shot  Lv 1" | text "An arrow every 0.52 s" | icon "Quick Shot icon" card_id quick_shot
 A11Y cards CardTitle "Choose a card"
-PASS C1 every card's name ends in "(stand-in)" and the card and its icon carry an accessibility_name
+PASS C1 every card shows "<Name>  Lv 1" and level 1's line (no "(stand-in)"), its icon is that card's, and the card and icon carry an accessibility_name
 INFO keys pressed 0.0139 s after the screen opened (guard left 0.4931 s)
 PASS C1 within the 0.5 s guard: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 7.3)
 INFO guard over after a further 0.4861 s of process time
@@ -20,25 +32,36 @@ PASS C1 while the cards are open the run is frozen (elapsed and gate unchanged o
 PASS C1 after the guard, P and Esc still neither pause-toggle nor close the cards
 FOCUS cards: Card0, D Right Right A Left Left Up Down -> ["Card1", "Card2", "Card0", "Card2", "Card1", "Card0", "Card0", "Card0"]
 PASS C1 A/D and Left/Right move along the row and wrap; Up/Down stay
-INFO Mend: gate 70.0833 -> 90.0833
-PASS C1 Space after the guard takes the focused card (Mend): gate +20 exactly, offer closed, play resumes
-PASS C1 that Space did not also switch the element (still fire), and nothing is focused (§10.5 #1)
+INFO took thick_gate with Space
+PASS C1 Space after the guard takes the focused card (Card0): its level goes 0 -> 1, offer closed, play resumes
+PASS C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 25 kills (§10.5 #1)
 PASS C1 the next Space, in play, switches the element (lightning): the archer was listening
----- C2 kills to 20; Right, Right, Enter ----
-PASS C2 the 20th kill offers Breather, Thick gate and Mend II (unlocked by Mend)
-PASS C2 Enter on Card2 takes Mend II: gate +40 (capped at 100), element unchanged (lightning)
----- C3 kills to 30: two cards; Right, Right, Right, Enter (Thick gate); a scarecrow at the wall 60 ticks ----
-PASS C3 the 30th kill offers the two cards left (Breather, Thick gate); only two shown; the row wraps over them
-PASS C3 Thick gate taken: gate damage factor 0.75
-INFO gate lost in 60 ticks with one scarecrow at the wall: 3.750000 (expected 3.750000)
-PASS C3 one scarecrow at the wall now costs 5 x 0.75 = 3.75 gate HP per second
----- C4 kills to 40: one card (Breather), Enter ----
-PASS C4 the 40th kill offers only Breather; taking it adds 5 s to the next spawn's wait
----- C5 kills to 50 with every card taken ----
-PASS C5 every card is taken: the 50th kill offers nothing and the run does not pause
+---- C2 kills to 25; Right, Right, Enter ----
+PASS C2 the 25th kill (not the 20th) offers the predicted draw
+PASS C2 Card2 shows its next level ("Lv 1"); Enter on Card2 takes it: level +1, element unchanged (lightning)
+---- C3 every later offer, Enter on Card0 each time, until no card is left ----
+PASS C3 with two cards left only two are shown and the row wraps over them
+PASS C4 with one card left only that card is shown ([&"quick_shot"])
+INFO 39 further offers; kills 4510; Storm first offered at 3700 kills; taken 41 levels of 41; levels { &"thick_gate": 3, &"frost": 3, &"multishot": 3, &"high_voltage": 3, &"repairer": 3, &"blaze": 3, &"chain_lightning": 3, &"pierce": 3, &"melt": 3, &"wildfire": 3, &"overload": 3, &"homing": 1, &"sharp_arrows": 3, &"quick_shot": 3, &"storm": 1 }
+PASS C3 each offer came at the next threshold and was the seeded draw of the available cards (3, or fewer when fewer were left)
+PASS C3 each taken card rose exactly one level and play resumed; a card at its maximum was never offered
+PASS C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 3, and it was offered
+PASS C3 every card reached its maximum level (41 takes in all)
+PASS C3 the fewer-than-three cases were seen (two left, one left)
+PASS C3 no draw touched the spawn rng (rng.state unchanged over every offer and take)
+---- C5 kills to the next threshold with every card at its maximum ----
+PASS C5 nothing is left: the next threshold offers nothing and the run does not pause
 ---- C6 P, Down, Enter (Restart) ----
-PASS C6 Restart from the pause menu clears the card state (none taken, next card at 10, factor 1.0, kills 0)
+PASS C6 Restart from the pause menu clears the card state (no level, none taken, next card at 10, factor 1.0, Storm timer 0, kills 0)
 ---- C7 Encounter 1 and Encounter 2 with menus on: 12 kills each ----
 PASS C7 Encounter 1: 12 kills offer no card and never pause (§2.6)
 PASS C7 Encounter 2: 12 kills offer no card and never pause (§2.6)
-RESULT test_cards: 23 passed, 0 failed
+---- C8 Endless, spawn rng seed 7, 60 s: menus off (no cards), menus on with card seeds 1 and 2 ----
+FIXTURE card seeds 1 and 2 (first offers start with different cards)
+INFO spawn run menus=false card seed 1: 23 spawns, 23 kills, cards taken []
+INFO spawn run menus=true card seed 1: 23 spawns, 23 kills, cards taken [&"thick_gate"]
+INFO spawn run menus=true card seed 2: 23 spawns, 23 kills, cards taken [&"homing"]
+INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8662 4.0000", "2 scarecrow 936.5927 6.9500", "3 scarecrow 287.9043 9.8833"]
+PASS C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards
+PASS C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)
+RESULT test_cards: 36 passed, 0 failed

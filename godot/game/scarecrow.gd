@@ -23,8 +23,20 @@ signal struck(position: Vector2, element: StringName, conducted: bool)
 ## reaction). Emitted inside hit() on the line where the reaction uses the chill up, before hit_taken and
 ## struck, whose order and arguments are unchanged. Damage and statuses are already applied when it fires.
 signal reacted(position: Vector2)
+## A10 run 8, presentation only: this enemy took a conducted hit that was not an arrow (Chain Lightning
+## jump or Storm). ElementHitSpawner shows the conducting lightning effect on it.
+signal chained(position: Vector2)
+## A10 run 8, presentation only: an Overload burst centred here (HitFxSpawner draws it).
+signal overloaded(position: Vector2, radius: float)
 
 const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burnt out (also used for the chill)
+
+## A10 run 8: the run's card levels (RunMods). Game.spawn_scarecrow() sets it to Main's instance before
+## the enemy enters the tree; this script only reads it. An enemy made outside Main keeps its own empty
+## RunMods, so every rule below is exactly the no-card rule.
+var mods: RunMods = RunMods.new()
+## A10 run 8 Wildfire: seconds until the next spread check while burning. Written only by this script.
+var spread_left := 0.0
 
 var hp: float = Tuning.SCARECROW_HP
 var burn_time_left: float = 0.0
@@ -75,9 +87,35 @@ func physical_factor() -> float:
 	return 1.0
 
 
-## Damage a hit of `element` adds on top of physical and reaction damage (conduction). 0 for straw.
-func conduction_bonus(_element: StringName) -> float:
-	return 0.0
+## Damage a hit of `element` adds on top of physical and reaction damage (conduction). 0 for straw, unless
+## High Voltage is taken: then lightning shocks it for mods.shock() (5, 7.5, 10; Revision 14.3, 14.6).
+func conduction_bonus(element: StringName) -> float:
+	return mods.shock() if element == &"lightning" else 0.0
+
+
+## A10 run 8: the share of an Overload burst this enemy takes (Revision 14.7: straw and slime 1, iron 0.5;
+## a standing shield is blown off instead, ShieldScarecrow.overload_hit()).
+func overload_factor() -> float:
+	return 1.0
+
+
+## A10 run 8 Wildfire: whether a burning neighbour can set this enemy alight (straw, and a shield
+## scarecrow whose shield has fallen; Revision 14.6).
+func can_catch_wildfire() -> bool:
+	return true
+
+
+## A10 run 8: the full length of each status in this run (the displays divide by these; Revision 14.4).
+func burn_duration() -> float:
+	return mods.burn_duration()
+
+
+func chill_duration() -> float:
+	return mods.chill_duration()
+
+
+func freeze_duration() -> float:
+	return mods.freeze_duration()
 
 
 ## Gate damage per second while at the wall.
@@ -125,23 +163,106 @@ func is_dead() -> bool:
 
 # ---- hits and statuses --------------------------------------------------------------------------
 
+## An arrow's hit. Without cards (mods at level 0) every line computes exactly the run-7 numbers.
 func hit(damage: float, element: StringName) -> void:
 	if is_dead():
 		return
 	var dealt := damage
 	var reaction := element == &"fire" and is_chilled()
 	if reaction:
-		dealt += Tuning.FIRE_ON_CHILL_DAMAGE
+		dealt += mods.melt_damage()           # Tuning.FIRE_ON_CHILL_DAMAGE without Melt (Revision 14.5)
 	var bonus := conduction_bonus(element)
+	# A10 run 8 Overload (Revision 14.5, 14.7): only with the card; decided on the state before this hit.
+	var overload := element == &"lightning" and mods.overload_damage() > 0.0 \
+			and (is_burning() or is_shield_burning())
 	hp -= dealt * physical_factor() + bonus
 	if reaction:
 		chill_time_left = 0.0     # O1: the reaction uses the ice up; and no element effect from this arrow
 		reacted.emit(global_position)     # A10 run 7: presentation only (steam)
 	else:
 		_apply_element(element)
+	if overload:
+		_overload()
 	hit_taken.emit(global_position)
 	struck.emit(global_position, element, bonus > 0.0)
+	# A10 run 8 Chain Lightning: a conducting (or shocking) lightning arrow hit starts a chain, even when
+	# this hit is lethal (Revision 14.4); jumps never start further chains.
+	if element == &"lightning" and bonus > 0.0 and mods.chain_jumps() > 0:
+		_chain()
 	_check_death()
+
+
+## A10 run 8: a conducted hit that is not an arrow (a Chain Lightning jump, or Storm): this enemy's own
+## lightning conduction (or shock) only; no physical damage, no element effect, no further chain.
+## Public, so HP is still written only by this script. Does nothing if the bonus is 0 (a standing shield).
+func conduct_hit() -> void:
+	if is_dead():
+		return
+	var bonus := conduction_bonus(&"lightning")
+	if bonus <= 0.0:
+		return
+	hp -= bonus
+	chained.emit(global_position)
+	_check_death()
+
+
+## A10 run 8: this enemy is caught in an Overload burst of `amount` (Revision 14.7). Takes
+## amount x overload_factor(); ShieldScarecrow overrides it (a standing shield is blown off, the body
+## takes 0). `check` false is used only for the struck enemy itself, whose hit() checks death once.
+func overload_hit(amount: float, check: bool = true) -> void:
+	if is_dead():
+		return
+	hp -= amount * overload_factor()
+	if check:
+		_check_death()
+
+
+## Overload: a burning body stops burning (a burning shield keeps burning), then every live enemy within
+## the radius, centre to centre and inclusive, this one included, takes the burst.
+func _overload() -> void:
+	var amount := mods.overload_damage()
+	var radius := mods.overload_radius()
+	extinguish()
+	overloaded.emit(global_position, radius)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s == self or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		if s.global_position.distance_to(global_position) <= radius:
+			s.overload_hit(amount)
+	overload_hit(amount, false)
+
+
+## Chain Lightning: up to chain_jumps() jumps, each to the nearest on-screen live enemy within
+## chain_range() of the enemy struck last, that conducts (or can be shocked) and is not yet in this chain.
+## Ties go to the lower spawn_index.
+func _chain() -> void:
+	var visited: Array[Scarecrow] = [self]
+	var from := global_position
+	var rng_px := mods.chain_range()
+	for jump in mods.chain_jumps():
+		var best: Scarecrow = null
+		var best_d := INF
+		for e in get_tree().get_nodes_in_group("enemies"):
+			var s := e as Scarecrow
+			if s == null or visited.has(s) or s.is_dead() or s.is_queued_for_deletion():
+				continue
+			var p := s.global_position
+			if p.x < 0.0 or p.x > Tuning.VIEW.x or p.y < 0.0 or p.y > Tuning.VIEW.y:
+				continue
+			if s.conduction_bonus(&"lightning") <= 0.0:
+				continue
+			var d := p.distance_to(from)
+			if d > rng_px:
+				continue
+			if d < best_d or (d == best_d and s.spawn_index < best.spawn_index):
+				best = s
+				best_d = d
+		if best == null:
+			return
+		visited.append(best)
+		from = best.global_position
+		best.conduct_hit()
 
 
 ## The element's effect when there is no reaction. Straw: fire ignites; ice puts a burn out, then chills
@@ -157,8 +278,9 @@ func _apply_element(element: StringName) -> void:
 
 func ignite() -> void:
 	var was_burning := is_burning()
-	burn_time_left = Tuning.BURN_DURATION
+	burn_time_left = mods.burn_duration()      # Tuning.BURN_DURATION without Blaze
 	if not was_burning:
+		spread_left = Tuning.WILDFIRE_CHECK     # A10 run 8: Wildfire checks 1 s after ignition, then every 1 s
 		burning_started.emit()
 
 
@@ -171,7 +293,7 @@ func extinguish() -> void:
 
 ## Sets Chilled to the full CHILL_DURATION (a re-hit refreshes, never stacks).
 func chill() -> void:
-	chill_time_left = Tuning.CHILL_DURATION
+	chill_time_left = mods.chill_duration()    # Tuning.CHILL_DURATION without Frost
 
 
 ## The types' own timers (shield burn, freeze, immunity); called every physics tick after the chill.
@@ -193,6 +315,8 @@ func _physics_process(delta: float) -> void:
 		_check_death()
 		if is_dead():
 			return
+		if is_burning():
+			_tick_wildfire(delta)
 	if is_chilled():
 		chill_time_left -= delta
 		if chill_time_left <= BURN_END_EPSILON:
@@ -206,6 +330,27 @@ func _physics_process(delta: float) -> void:
 		position.x += velocity.x * delta
 		position.y = minf(position.y + velocity.y * delta, Tuning.SCARECROW_STOP_Y)
 		at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+
+
+## A10 run 8 Wildfire (Revision 14.3, 14.6): while burning and the card is taken, every WILDFIRE_CHECK s
+## from ignition, ignite every other live enemy within the radius (centre to centre, inclusive) that can
+## catch it (straw, a fallen-shield scarecrow), is not burning and is not chilled. Through ignite() only.
+func _tick_wildfire(delta: float) -> void:
+	var radius := mods.wildfire_radius()
+	if radius <= 0.0:
+		return
+	spread_left -= delta
+	if spread_left > BURN_END_EPSILON:
+		return
+	spread_left += Tuning.WILDFIRE_CHECK
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s == self or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		if not s.can_catch_wildfire() or s.is_burning() or s.is_chilled():
+			continue
+		if s.global_position.distance_to(global_position) <= radius:
+			s.ignite()
 
 
 func _check_death() -> void:

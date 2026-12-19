@@ -1,0 +1,101 @@
+class_name RunMods
+extends RefCounted
+## A10 run 8 (CHANGE-BRIEF.md Revision 14): the card levels of one run and what they change. Main owns one
+## instance and is the only writer of `levels` (Game.take_card() and Game.reset()); the archer, every
+## enemy and the views hold a reference and only read it through the getters below.
+## At level 0 every getter returns the Tuning constant itself (or exactly 1.0 / 0), so a run without cards
+## (every encounter, every earlier test, main.tscn on its own) computes exactly what it did before run 8.
+
+## card id -> level (absent = 0). Written only by Game.
+var levels := {}
+
+
+func level(id: StringName) -> int:
+	return int(levels.get(id, 0))
+
+
+func _v(id: StringName, key: String = "values") -> Variant:
+	return Tuning.CARDS[id][key][level(id) - 1]
+
+
+func pierce() -> int:
+	return int(_v(&"pierce")) if level(&"pierce") > 0 else 0
+
+
+## Arrows per release (1 without the card).
+func multishot() -> int:
+	return int(_v(&"multishot")) if level(&"multishot") > 0 else 1
+
+
+func homing() -> bool:
+	return level(&"homing") > 0
+
+
+func fire_interval() -> float:
+	return float(_v(&"quick_shot")) if level(&"quick_shot") > 0 else Tuning.FIRE_INTERVAL
+
+
+func arrow_damage() -> float:
+	return float(_v(&"sharp_arrows")) if level(&"sharp_arrows") > 0 else Tuning.ARROW_DAMAGE
+
+
+func burn_duration() -> float:
+	return float(_v(&"blaze")) if level(&"blaze") > 0 else Tuning.BURN_DURATION
+
+
+## 0 = no Wildfire.
+func wildfire_radius() -> float:
+	return float(_v(&"wildfire")) if level(&"wildfire") > 0 else 0.0
+
+
+func chill_duration() -> float:
+	return float(_v(&"frost")) if level(&"frost") > 0 else Tuning.CHILL_DURATION
+
+
+func freeze_duration() -> float:
+	return float(_v(&"frost")) if level(&"frost") > 0 else Tuning.FREEZE_DURATION
+
+
+## Conduction multiplier for iron and the slime: 1.0 below High Voltage Lv 2, then 1.5, 2.0.
+func conduction_factor() -> float:
+	return float(_v(&"high_voltage")) if level(&"high_voltage") >= 2 else 1.0
+
+
+## High Voltage's shock on scarecrows: 0 without the card, then 5, 7.5, 10 (Revision 14.6).
+func shock() -> float:
+	return Tuning.HV_SHOCK * float(_v(&"high_voltage")) if level(&"high_voltage") > 0 else 0.0
+
+
+func chain_jumps() -> int:
+	return int(_v(&"chain_lightning")) if level(&"chain_lightning") > 0 else 0
+
+
+func chain_range() -> float:
+	return float(_v(&"chain_lightning", "range")) if level(&"chain_lightning") > 0 else 0.0
+
+
+## 0 = no Storm.
+func storm_period() -> float:
+	return float(_v(&"storm")) if level(&"storm") > 0 else 0.0
+
+
+func repair_rate() -> float:
+	return float(_v(&"repairer")) if level(&"repairer") > 0 else 0.0
+
+
+func gate_factor() -> float:
+	return float(_v(&"thick_gate")) if level(&"thick_gate") > 0 else 1.0
+
+
+## The fire-on-chilled reaction damage (Melt): Tuning.FIRE_ON_CHILL_DAMAGE without the card.
+func melt_damage() -> float:
+	return float(_v(&"melt")) if level(&"melt") > 0 else Tuning.FIRE_ON_CHILL_DAMAGE
+
+
+## 0 = no Overload.
+func overload_damage() -> float:
+	return float(_v(&"overload")) if level(&"overload") > 0 else 0.0
+
+
+func overload_radius() -> float:
+	return float(_v(&"overload", "range")) if level(&"overload") > 0 else 0.0

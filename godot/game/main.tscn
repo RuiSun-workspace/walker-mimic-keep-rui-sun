@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://game/steering_debug.gd" id="7_debug"]
 [ext_resource type="Script" path="res://game/element_disk.gd" id="8_disk"]
 [ext_resource type="FontVariation" path="res://assets/fonts/fredoka_heading.tres" id="9_heading"]
+[ext_resource type="Script" path="res://game/card_fx_view.gd" id="12_cardfx"]
 
 [node name="Main" type="Node2D" unique_id=1354834422]
 script = ExtResource("1_main")
@@ -50,6 +51,9 @@ position = Vector2(640, 572)
 [node name="Effects" type="Node2D" parent="World" unique_id=1170422385 groups=["effects"]]
 
 [node name="HitFx" type="Node2D" parent="World" unique_id=1170422386 groups=["hitfx"]]
+
+[node name="CardFx" type="Node2D" parent="World" unique_id=1170422387]
+script = ExtResource("12_cardfx")
 
 [node name="SteeringDebug" type="Node2D" parent="World" unique_id=1738201466]
 process_mode = 3

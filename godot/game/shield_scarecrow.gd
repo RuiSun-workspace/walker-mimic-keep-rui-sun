@@ -46,6 +46,35 @@ func steer_radius() -> float:
 	return Tuning.SHIELD_RADIUS
 
 
+## A10 run 8: a standing shield blocks High Voltage's shock (O2, Revision 14.6); once it falls the body
+## is a straw scarecrow. Without the card both are 0, as before.
+func conduction_bonus(element: StringName) -> float:
+	return 0.0 if is_shield_standing() else super(element)
+
+
+## A10 run 8 Wildfire: only once the shield has fallen (Revision 14.6).
+func can_catch_wildfire() -> bool:
+	return not is_shield_standing()
+
+
+## A10 run 8 Overload (Revision 14.7): a standing shield caught in the burst is blown off at once (it falls
+## as when its burning reaches 5 s) and the burst's damage goes into the shield, so the body takes 0.
+## A fallen-shield scarecrow takes the burst in full, like straw.
+func overload_hit(amount: float, check: bool = true) -> void:
+	if is_dead():
+		return
+	if is_shield_standing():
+		_shield_falls()
+		return
+	super(amount, check)
+
+
+func _shield_falls() -> void:
+	shield_burn_left = 0.0
+	shield_burning = false
+	shield_fell.emit()
+
+
 func _apply_element(element: StringName) -> void:
 	if not is_shield_standing():
 		super(element)
@@ -66,6 +95,4 @@ func _tick_statuses(delta: float) -> void:
 	if shield_burning:
 		shield_burn_left -= delta
 		if shield_burn_left <= BURN_END_EPSILON:
-			shield_burn_left = 0.0
-			shield_burning = false
-			shield_fell.emit()
+			_shield_falls()

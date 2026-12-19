@@ -515,9 +515,25 @@ func _fonts_and_fit() -> void:
 	var menus: Node = g.get_node("RunMenus")
 	for n in ["Pause", "End", "Cards"]:
 		(menus.get_node(n) as Control).show()
+	# A10 run 8 (changed fixture, Revision 14): the run-6 stand-in text is gone; each card shows the widest
+	# real "<Name>  Lv n" and the longest real line of the pool (Tuning.CARDS), measured in its own font.
+	var name0 := menus.get_node("Cards/Row/Card0/Name") as Label
+	var widest := ""
+	var longest := ""
+	for id: StringName in Tuning.CARDS:
+		for lv in range(1, int(Tuning.CARDS[id]["max"]) + 1):
+			var t: String = menus.card_title(id, lv)
+			var f := name0.get_theme_font(&"font")
+			var fs := name0.get_theme_font_size(&"font_size")
+			if widest == "" or f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > f.get_string_size(widest, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x:
+				widest = t
+			var line: String = menus.card_text(id, lv)
+			if line.length() > longest.length():
+				longest = line
+	print("INFO card fixture: widest name \"%s\", longest line \"%s\"" % [widest, longest])
 	for i in 3:
-		(menus.get_node("Cards/Row/Card%d/Name" % i) as Label).text = "Thick gate II"
-		(menus.get_node("Cards/Row/Card%d/Text" % i) as Label).text = "Stand-in: the gate takes 25 % less damage."
+		(menus.get_node("Cards/Row/Card%d/Name" % i) as Label).text = widest
+		(menus.get_node("Cards/Row/Card%d/Text" % i) as Label).text = longest
 	await _frames(3)
 	var run_texts := []
 	_texts(g, run_texts)
@@ -532,6 +548,7 @@ func _fonts_and_fit() -> void:
 	var banner := g.get_node("HUD/Banner") as Label
 	for txt in ["Encounter 1     Gate 100 / 100     Time 1:30 / 1:30     Burned down 999",
 			"Endless     Gate 100 / 100     Survived 59:59     Burned down 999",
+			"Endless     Gate 100 / 100     Survived 59:59     Burned down 999     Next card in 99",   # A10 run 8
 			"Gate 100 / 100     Time 1:30 / 1:30     Burned down 999"]:
 		fit_ok = _fit(status, txt, fit) and fit_ok
 	for txt in ["Encounter 2 cleared, gate 100 / 100\nR / Enter to play again",

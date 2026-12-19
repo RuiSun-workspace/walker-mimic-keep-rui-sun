@@ -1,0 +1,732 @@
+extends SceneTree
+## A10 run 8: what every card does to its rule, at every level (CHANGE-BRIEF.md Revision 14.3, 14.5, 14.6,
+## 14.7), and that a run without cards keeps today's numbers.
+## Cards are taken only through real offers in an Endless run the menus started: the test picks the card
+## seed (allowed: "a test can set the card seed", Revision 13.2/14.2) so the wanted card is in the next
+## offer, kills to the threshold, waits out the input guard, then presses Right to it and Enter.
+## Reads (§4): each enemy's position, enemy_type(), hp, burn_time_left, chill_time_left, freeze_time_left,
+## freeze_immune_left, is_*(), StatusView.display_state(), the Sprite's burn_mix; main's gate_hp, kills,
+## card_level(), card_levels, card_offer, next_card_kills, available_cards(), storm_left; the archer's
+## current_element and its `fired` arrows (damage, element, velocity, position, hit_count()); the children of
+## World/Effects and World/HitFx; World/CardFx.worker_shown().
+## Writes only setup values earlier tests also write (menus_enabled before add_child, spawning_enabled,
+## gate_damage_enabled, the archer's process_mode, card_rng.seed); calls start_mode(), spawn_scarecrow() and
+## Scarecrow.hit() (public, as an arrow would). Enemies are spawned and hit in the same frame (positions
+## exact) or at the wall (y 530, where nothing moves them).
+## Player fixture (printed): the archer stands at x 640 and never moves; it is disabled except in the arrow
+## checks (A1-A5), where it shoots at the enemies the check places in its cone; kill fodder for the offers
+## is spawned at x 20 y 500 and killed with hit(1000, &"none") (no element, so no card reacts to it).
+##   ./scripts/run-one.sh test_card_effects.gd 60 600   (also 30 and 144)
+
+const MAIN := preload("res://game/main.tscn")
+const FODDER := Vector2(20, 500)
+const WALL_Y := Tuning.SCARECROW_STOP_Y
+const EPS := 1e-6
+
+var passed := 0
+var failed := 0
+var game: Game
+var menus
+var fired: Array[Arrow] = []
+var fired_tick: Array[int] = []
+var tick := 0
+var take_tick := 0                    # `tick` when the last card was taken
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	game = MAIN.instantiate() as Game
+	game.menus_enabled = true
+	game.spawning_enabled = false
+	root.add_child(game)
+	await _frames(2)
+	menus = game.get_node("RunMenus")
+	game.archer.fired.connect(func(a: Arrow) -> void:
+		fired.append(a)
+		fired_tick.append(tick))
+	physics_frame.connect(func() -> void: tick += 1)
+	print("FIXTURE archer at x 640, never moves, disabled except in A1-A5; offers made by killing fodder at x 20; cards taken with Right/Enter")
+	await _no_cards()
+	await _arrows()
+	await _blaze_frost()
+	await _wildfire()
+	await _high_voltage()
+	await _chain()
+	await _storm()
+	await _melt_overload()
+	await _gate_cards()
+	await _restart()
+	paused = false
+	game.queue_free()
+	await _frames(2)
+	print("RESULT test_card_effects: %d passed, %d failed" % [passed, failed])
+	quit(1 if failed > 0 else 0)
+
+
+# ---- helpers ---------------------------------------------------------------------------------------------
+
+func _check(name: String, ok: bool, detail: String = "") -> void:
+	if ok:
+		passed += 1
+		print("PASS %s" % name)
+	else:
+		failed += 1
+		print("FAIL %s  %s" % [name, detail])
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.keycode = code
+	ev.physical_keycode = code
+	ev.pressed = pressed
+	Input.parse_input_event(ev)
+	Input.flush_buffered_events()
+
+
+func _press(code: Key) -> void:
+	_key(code, true)
+	_key(code, false)
+	await _frames(2)
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+static func _near(a: float, b: float, tol: float = EPS) -> bool:
+	return absf(a - b) <= tol
+
+
+## A fresh Endless run: no card, spawning off, archer disabled, gate damage off, nothing on the field.
+func _fresh() -> void:
+	paused = false
+	game.start_mode(Game.Mode.ENDLESS)
+	game.spawning_enabled = false
+	game.gate_damage_enabled = false
+	game.archer.process_mode = Node.PROCESS_MODE_DISABLED
+	await _frames(2)
+
+
+## Takes card `id` once through a real offer (see the header).
+func _take(id: StringName) -> void:
+	var avail := game.available_cards()
+	if not avail.has(id):
+		_check("(setup) %s is available to take" % id, false, str(avail))
+		return
+	var r := RandomNumberGenerator.new()
+	var s := 1
+	while s < 5000:
+		r.seed = s
+		if Game.draw_cards(avail, r, Tuning.CARD_OFFER_SIZE).has(id):
+			break
+		s += 1
+	game.card_rng.seed = s
+	var lv := game.card_level(id)
+	var n := game.next_card_kills - game.kills
+	for i in n:
+		game.spawn_scarecrow(FODDER).hit(1000.0, &"none")
+	await _ticks(2)
+	await _frames(2)
+	var k := 0
+	while menus.card_guard_left > 0.0 and k < 1000:
+		await process_frame
+		k += 1
+	await _frames(1)
+	var idx := game.card_offer.find(id)
+	for i in idx:
+		await _press(KEY_RIGHT)
+	_key(KEY_ENTER, true)                 # the card is taken inside this call (Input is flushed at once)
+	_key(KEY_ENTER, false)
+	take_tick = tick
+	await _frames(2)
+	if game.card_level(id) != lv + 1 or paused:
+		_check("(setup) took %s: level %d -> %d" % [id, lv, lv + 1], false, "level %d paused %s offer %s" % [game.card_level(id), paused, str(game.card_offer)])
+
+
+func _take_to(id: StringName, lv: int) -> void:
+	while game.card_level(id) < lv:
+		await _take(id)
+
+
+func _at(x: float, type: StringName = &"scarecrow", y: float = WALL_Y) -> Scarecrow:
+	return game.spawn_scarecrow(Vector2(x, y), type)
+
+
+func _clear_field() -> void:
+	for e in game.enemies.get_children():
+		if e is Scarecrow and not (e as Scarecrow).is_dead():
+			e.remove_from_group("enemies")
+			e.queue_free()
+	for a in game.arrows.get_children():
+		a.queue_free()
+	await _frames(2)
+
+
+func _count(box: String, path: String = "", conducted_only: bool = false) -> int:
+	var n := 0
+	for c in game.get_node(box).get_children():
+		if c.is_queued_for_deletion():
+			continue
+		if path != "" and c.scene_file_path != path:
+			continue
+		if conducted_only and not bool(c.get("conducted")):
+			continue
+		n += 1
+	return n
+
+
+# ---- N: no card = today's numbers -------------------------------------------------------------------
+
+func _no_cards() -> void:
+	print("---- N no card: every rule as before run 8 ----")
+	await _fresh()
+	var st := _at(200)
+	st.hit(10.0, &"fire")
+	var ice := _at(300)
+	ice.hit(10.0, &"ice")
+	var iron := _at(500, &"iron")
+	var iron2 := _at(560, &"iron")
+	iron.hit(10.0, &"lightning")
+	var straw_l := _at(700)
+	straw_l.hit(10.0, &"lightning")
+	var melt := _at(900)
+	melt.hit(10.0, &"ice")
+	var before := melt.hp
+	melt.hit(10.0, &"fire")
+	print("INFO no card: burn %.4f chill %.4f iron %.2f (neighbour %.2f) straw lightning %.2f melt fire hit %.2f" % [
+		st.burn_time_left, ice.chill_time_left, iron.hp, iron2.hp, straw_l.hp, before - melt.hp])
+	_check("N burn 4 s, chill 3 s, iron lightning 2 + 20 with no jump to the iron 60 px away, straw lightning 10 (no shock), ice-then-fire +15",
+			st.burn_time_left == Tuning.BURN_DURATION and ice.chill_time_left == Tuning.CHILL_DURATION
+			and iron.hp == 120.0 - 22.0 and iron2.hp == 120.0 and straw_l.hp == 30.0 and before - melt.hp == 25.0)
+	var burning := _at(400)
+	burning.hit(10.0, &"fire")
+	var nb := _at(430)
+	var fx0 := _count("World/HitFx")
+	burning.hit(10.0, &"lightning")
+	_check("N lightning on a burning straw scarecrow is a plain hit: 10, it keeps burning, its neighbour 30 px away is untouched, no burst drawn",
+			burning.hp == 20.0 and burning.is_burning() and nb.hp == 40.0 and _count("World/HitFx") == fx0)
+	var a := _at(100)
+	var b := _at(140)
+	a.hit(10.0, &"fire")
+	await _ticks(70)
+	_check("N no Wildfire: a straw scarecrow 40 px from a burning one is not lit after 70 ticks", not b.is_burning())
+	var g0 := game.gate_hp
+	await _ticks(60)
+	_check("N no Repairer and no Storm: the gate stays put, storm timer 0", game.gate_hp == g0 and game.storm_left == 0.0)
+	_check("N World/CardFx draws no worker without Repairer", not game.get_node("World/CardFx").worker_shown())
+
+
+# ---- A: arrow cards -------------------------------------------------------------------------------------
+
+## Space switches the element; the archer only hears it while it processes (fixture: enabled for the press).
+func _space() -> void:
+	game.archer.process_mode = Node.PROCESS_MODE_INHERIT
+	await _press(KEY_SPACE)
+	game.archer.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## Lets the archer shoot until `n` arrows have been fired (or `cap` ticks), then disables it.
+func _shoot(n: int, cap: int = 600) -> void:
+	fired.clear()
+	fired_tick.clear()
+	game.archer.process_mode = Node.PROCESS_MODE_INHERIT
+	var k := 0
+	while fired.size() < n and k < cap:
+		await physics_frame
+		k += 1
+	game.archer.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _arrows() -> void:
+	print("---- A1 Pierce: four straw scarecrows in a column above the archer (x 640, 60 px apart), lightning arrows ----")
+	for lv in [0, 1, 2, 3]:
+		await _fresh()
+		await _take_to(&"pierce", lv)
+		await _space()                       # lightning: 10 per hit, nothing else
+		var col: Array[Scarecrow] = []
+		for k in 4:
+			col.append(_at(640, &"scarecrow", 340.0 - 60.0 * k))
+		await _shoot(1)
+		await _ticks(60)
+		var hit := 0
+		var twice := false
+		for s in col:
+			if s.hp < 40.0:
+				hit += 1
+			twice = twice or s.hp < 30.0
+		print("INFO Pierce Lv %d: HP %s" % [lv, str(col.map(func(s): return s.hp))])
+		_check("A1 Pierce Lv %d: one arrow hits %d distinct enemies, each once (10)" % [lv, lv + 1],
+				hit == lv + 1 and not twice,
+				"hit %d" % hit)
+		await _clear_field()
+
+	print("---- A2 Multishot: one iron at (640, 250) ----")
+	var want_angles := {1: [0.0, 0.0], 2: [-8.0, 0.0, 8.0], 3: [-16.0, -8.0, 0.0, 8.0, 16.0]}
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"multishot", lv)
+		await _space()
+		_at(640, &"iron", 250.0)
+		await _shoot(1)
+		await _ticks(1)
+		var volley: Array[Arrow] = []
+		for i in fired.size():
+			if fired_tick[i] == fired_tick[0]:
+				volley.append(fired[i])
+		var centre := 0.0
+		for a in volley:
+			centre += a.velocity.angle()
+		centre /= maxf(volley.size(), 1)
+		var angles: Array = volley.map(func(a: Arrow) -> float: return snappedf(rad_to_deg(angle_difference(centre, a.velocity.angle())), 0.01))
+		angles.sort()
+		var same := true
+		for a in volley:
+			same = same and a.damage == Tuning.ARROW_DAMAGE and a.element == &"lightning"
+		var gap := volley[0].position.distance_to(volley[1].position) if volley.size() == 2 else -1.0
+		print("INFO Multishot Lv %d: %d arrows in one release, angles %s, gap %.3f" % [lv, volley.size(), str(angles), gap])
+		var angles_ok := true
+		var want: Array = want_angles[lv]
+		for i in mini(angles.size(), want.size()):
+			angles_ok = angles_ok and absf(angles[i] - want[i]) < 0.02
+		_check("A2 Multishot Lv %d: %d arrows per release at %s deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element" % [lv, want.size(), str(want)],
+				volley.size() == want.size() and angles_ok and same and (lv != 1 or _near(gap, Tuning.MULTISHOT_GAP, 0.01)))
+		await _clear_field()
+
+	print("---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----")
+	var res := {}
+	for lv in [0, 1]:
+		await _fresh()
+		await _take_to(&"homing", lv)
+		var sl := _at(900, &"slime", 200.0)
+		await _shoot(1)
+		await _ticks(90)
+		res[lv] = sl.hp
+		await _clear_field()
+	print("INFO Homing: slime HP without %.1f, with %.1f" % [res[0], res[1]])
+	_check("A3 a straight arrow misses the running slime (HP 50); with Homing it turns and hits it (HP 40)",
+			res[0] == 50.0 and res[1] == 40.0)
+	await _fresh()
+	await _take(&"homing")
+	var t1 := _at(900, &"slime", 200.0)
+	var t2 := _at(980, &"slime", 130.0)
+	await _shoot(1)
+	t1.hit(1000.0, &"none")
+	await _ticks(90)
+	print("INFO Homing, target killed at release: the other slime's HP %.1f" % t2.hp)
+	_check("A3 with Homing, if the target dies first the arrow homes on the live enemy nearest to it and hits it (Revision 14.6)",
+			t2.hp == 40.0)
+	await _clear_field()
+
+	print("---- A4 Quick Shot: ticks between releases at one iron (640, 250) ----")
+	var prev := 1000
+	for lv in [0, 1, 2, 3]:
+		await _fresh()
+		await _take_to(&"quick_shot", lv)
+		_at(640, &"iron", 250.0)
+		await _shoot(3)
+		var d1 := fired_tick[1] - fired_tick[0]
+		var d2 := fired_tick[2] - fired_tick[1]
+		var interval: float = Tuning.FIRE_INTERVAL if lv == 0 else Tuning.CARDS[&"quick_shot"]["values"][lv - 1]
+		var x := (interval - Archer.DRAW_LEAD) * 60.0 + 18.0
+		print("INFO Quick Shot Lv %d: interval %.2f s -> %d and %d ticks between releases (rule: (interval - 0.3) x 60 + 18 = %.2f, rounded up)" % [lv, interval, d1, d2, x])
+		_check("A4 Quick Shot Lv %d: releases every %d ticks, the cooldown %.2f s rounded up to whole ticks, fewer than the level before" % [lv, d1, interval],
+				d1 == d2 and d1 >= floori(x) and d1 <= ceili(x + 1e-6) and float(d1) / 60.0 >= interval - EPS and d1 < prev)
+		prev = d1
+		await _clear_field()
+
+	print("---- A5 Sharp Arrows: a lightning arrow at a straw scarecrow (640, 300); the same damage on iron and a standing shield ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"sharp_arrows", lv)
+		await _space()
+		var s := _at(640, &"scarecrow", 300.0)
+		await _shoot(1)
+		var dmg := fired[0].damage
+		await _ticks(60)
+		var iron := _at(300, &"iron")
+		iron.hit(dmg, &"fire")
+		var sh := _at(900, &"shield")
+		sh.hit(dmg, &"fire")
+		var want: float = Tuning.CARDS[&"sharp_arrows"]["values"][lv - 1]
+		print("INFO Sharp Arrows Lv %d: arrow damage %.1f, straw lost %.2f, iron lost %.4f, standing shield lost %.2f" % [lv, dmg, 40.0 - s.hp, 120.0 - iron.hp, 40.0 - sh.hp])
+		_check("A5 Sharp Arrows Lv %d: arrows deal %.0f (straw), iron takes 0.2 of it, a standing shield 0" % [lv, want],
+				dmg == want and s.hp == 40.0 - want and _near(120.0 - iron.hp, want * Tuning.IRON_PHYSICAL_FACTOR) and sh.hp == 40.0)
+		await _clear_field()
+
+
+# ---- B: Blaze, Frost ------------------------------------------------------------------------------------
+
+func _blaze_frost() -> void:
+	print("---- B1 Blaze: burn time per level, the burning tint follows it, the shield still falls after 5 s ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"blaze", lv)
+		var want: float = Tuning.CARDS[&"blaze"]["values"][lv - 1]
+		var s := _at(200)
+		s.hit(10.0, &"fire")
+		var b0 := s.burn_time_left
+		await _ticks(roundi(want * 30.0))
+		await _frames(1)
+		var mix := float((s.get_node("Sprite").material as ShaderMaterial).get_shader_parameter("burn_mix"))
+		print("INFO Blaze Lv %d: burn_time_left %.4f at the hit; after half of it the tint's burn_mix is %.4f (left %.4f)" % [lv, b0, mix, s.burn_time_left])
+		_check("B1 Blaze Lv %d: a fire hit burns for %.0f s, and the tint fades over those %.0f s (half way: burn_mix 0.65 x left / %.0f)" % [lv, want, want, want],
+				b0 == want and _near(mix, 0.65 * s.burn_time_left / want, 0.02) and mix < 0.6)
+	var shb := _at(600, &"shield")
+	shb.hit(10.0, &"fire")
+	await _ticks(299)
+	var standing := shb.is_shield_standing()
+	await _ticks(2)
+	_check("B1 with Blaze Lv 3 the shield still falls after 5 s of burning (SHIELD_BURN_TO_BREAK unchanged)",
+			standing and not shb.is_shield_standing())
+
+	print("---- B2 Frost: chill on straw, shield and iron, the slime's freeze, immunity still 2 s, the displays ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"frost", lv)
+		var want: float = Tuning.CARDS[&"frost"]["values"][lv - 1]
+		var st := _at(200)
+		var sh := _at(300, &"shield")
+		var ir := _at(400, &"iron")
+		var sl := _at(600, &"slime")
+		for e in [st, sh, ir]:
+			e.hit(10.0, &"ice")
+		sl.hit(10.0, &"ice")
+		var chills := [st.chill_time_left, sh.chill_time_left, ir.chill_time_left]
+		var fz: float = sl.get("freeze_time_left")
+		var view0: Dictionary = st.get_node("StatusView").display_state()    # read in the hit's frame
+		print("INFO Frost Lv %d: chill %s, freeze %.4f, display chilled %.3f" % [lv, str(chills), fz, view0.chilled])
+		_check("B2 Frost Lv %d: chill %.1f s on straw, shield and iron; the slime freezes for %.1f s; the chill display starts full" % [lv, want, want],
+				chills == [want, want, want] and fz == want and view0.chilled == 1.0)
+		await _ticks(roundi(want * 30.0))
+		await _frames(1)
+		var view1: Dictionary = st.get_node("StatusView").display_state()
+		_check("B2 Frost Lv %d: half way through, the chill display shows half (divided by %.1f s, Revision 14.4)" % [lv, want],
+				_near(view1.chilled, st.chill_time_left / want, 1e-4) and _near(view1.chilled, 0.5, 0.03), str(view1))
+		if lv == 3:
+			var n := 0
+			while sl.is_frozen() and n < 1000:
+				await physics_frame
+				n += 1
+			var thaw_imm: float = sl.get("freeze_immune_left")
+			var m := 0
+			while sl.is_freeze_immune() and m < 1000:
+				await physics_frame
+				m += 1
+			print("INFO Frost Lv 3: immunity at the thaw %.4f s, lasted %d ticks" % [thaw_imm, m])
+			_check("B2 Frost Lv 3: freeze immunity after the thaw is still 2 s", thaw_imm == Tuning.FREEZE_IMMUNITY and absi(m - 120) <= 1)
+		await _clear_field()
+
+
+# ---- W: Wildfire ------------------------------------------------------------------------------------
+
+func _wildfire() -> void:
+	print("---- W Wildfire: at the wall; A lit at x 200, B at +R, C at -(R+1), iron at +R/2, standing shield at -R/2, chilled straw at +R/4 ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"wildfire", lv)
+		var r: float = Tuning.CARDS[&"wildfire"]["values"][lv - 1]
+		var a := _at(200)
+		var b := _at(200 + r)
+		var c := _at(200 - r - 1.0)
+		var ir := _at(200 + r / 2.0, &"iron")
+		var sh := _at(200 - r / 2.0, &"shield")
+		var d := _at(200 + r / 4.0)
+		d.hit(10.0, &"ice")
+		a.hit(10.0, &"fire")
+		await _ticks(58)
+		var early := b.is_burning()
+		await _ticks(3)
+		var on_time := b.is_burning()
+		await _ticks(60)
+		print("INFO Wildfire Lv %d (R %.0f): B lit at 58 ticks %s, at 61 %s; after 121: C %s iron %s shield %s/%s chilled %s" % [
+			lv, r, early, on_time, c.is_burning(), ir.is_burning(), sh.is_shield_burning(), sh.is_burning(), d.is_burning()])
+		_check("W Wildfire Lv %d: the straw scarecrow exactly %.0f px away catches at the 1 s check, not before" % [lv, r], not early and on_time)
+		_check("W Wildfire Lv %d: never one %.0f px away, never iron, a standing shield or a chilled scarecrow (121 ticks)" % [lv, r + 1.0],
+				not c.is_burning() and not ir.is_burning() and not sh.is_burning() and not sh.is_shield_burning() and not d.is_burning())
+		if lv == 1:
+			var f := _at(900, &"shield")
+			f.hit(10.0, &"fire")
+			await _ticks(302)
+			var fallen := not f.is_shield_standing()
+			var a2 := _at(930)
+			a2.hit(10.0, &"fire")
+			await _ticks(62)
+			_check("W Wildfire Lv 1: a shield scarecrow whose shield has fallen catches like straw (Revision 14.6)", fallen and f.is_burning())
+		await _clear_field()
+
+
+# ---- V: High Voltage --------------------------------------------------------------------------------
+
+func _high_voltage() -> void:
+	print("---- V High Voltage: one lightning hit (10) on each type, spawned and hit in the same frame ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"high_voltage", lv)
+		var f: float = Tuning.CARDS[&"high_voltage"]["values"][lv - 1]
+		var shock := Tuning.HV_SHOCK * f
+		var cond := 1.0 if lv == 1 else f
+		var st := _at(100)
+		st.hit(10.0, &"lightning")
+		var ir := _at(300, &"iron")
+		ir.hit(10.0, &"lightning")
+		var sl := _at(500, &"slime")
+		sl.hit(10.0, &"lightning")
+		var sh := _at(700, &"shield")
+		sh.hit(10.0, &"lightning")
+		print("INFO High Voltage Lv %d: straw lost %.2f, iron %.2f, slime %.2f, standing shield %.2f" % [lv, 40.0 - st.hp, 120.0 - ir.hp, 50.0 - sl.hp, 40.0 - sh.hp])
+		_check("V High Voltage Lv %d: straw 10 + shock %.1f, iron 2 + %.0f, slime 10 + %.0f, a standing shield 0 (it blocks the shock)" % [lv, shock, 20.0 * cond, 10.0 * cond],
+				_near(40.0 - st.hp, 10.0 + shock) and _near(120.0 - ir.hp, 2.0 + 20.0 * cond) and _near(50.0 - sl.hp, 10.0 + 10.0 * cond)
+				and sh.hp == 40.0)
+		if lv == 1:
+			sh.hit(10.0, &"fire")
+			await _ticks(302)
+			var hp0 := sh.hp
+			sh.hit(10.0, &"lightning")
+			_check("V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + 5)",
+					not sh.is_shield_standing() and _near(hp0 - sh.hp, 15.0), "%.2f" % (hp0 - sh.hp))
+		await _clear_field()
+
+
+# ---- L: Chain Lightning -------------------------------------------------------------------------------
+
+func _chain() -> void:
+	print("---- L Chain Lightning: irons on one line (y 300), spawned and hit in the same frame; P is struck (10 lightning) ----")
+	var lay := {1: [400.0, 520.0, 279.0], 2: [300.0, 460.0, 620.0, 139.0], 3: [100.0, 300.0, 500.0, 700.0, 900.0]}
+	var want := {1: [22.0, 20.0, 0.0], 2: [22.0, 20.0, 20.0, 0.0], 3: [22.0, 20.0, 20.0, 20.0, 0.0]}
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"chain_lightning", lv)
+		var xs: Array = lay[lv]
+		var row: Array[Scarecrow] = []
+		for x in xs:
+			row.append(_at(x, &"iron", 300.0))
+		var fx0 := _count("World/Effects", "res://effects/lightning_hit.tscn", true)
+		row[0].hit(10.0, &"lightning")
+		var lost := row.map(func(s): return 120.0 - s.hp)
+		var fx := _count("World/Effects", "res://effects/lightning_hit.tscn", true) - fx0
+		print("INFO Chain Lv %d at x %s: lost %s, conducting lightning effects +%d" % [lv, str(xs), str(lost), fx])
+		_check("L Chain Lightning Lv %d: %d jump(s), each to the nearest within %.0f px of the last struck (inclusive), the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump" % [
+				lv, lv, Tuning.CARDS[&"chain_lightning"]["range"][lv - 1]],
+				lost == want[lv] and fx == lv + 1, str(lost))
+		await _clear_field()
+	await _fresh()
+	await _take_to(&"chain_lightning", 3)
+	var p := _at(400, &"iron", 300.0)
+	var q := _at(550, &"iron", 300.0)
+	p.hit(10.0, &"lightning")
+	_check("L Lv 3 with only two irons: the second takes 20 once and the chain never returns to the first (22 only)",
+			120.0 - q.hp == 20.0 and 120.0 - p.hp == 22.0)
+	await _clear_field()
+	await _fresh()
+	await _take_to(&"chain_lightning", 1)
+	var p2 := _at(400, &"iron", 60.0)
+	var off := _at(400, &"iron", -40.0)
+	var q2 := _at(510, &"iron", 60.0)
+	var sh := _at(440, &"shield", 60.0)
+	var st := _at(380, &"scarecrow", 60.0)
+	p2.hit(10.0, &"lightning")
+	_check("L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield and the straw (no High Voltage), and jumps to the on-screen iron 110 px away",
+			off.hp == 120.0 and sh.hp == 40.0 and st.hp == 40.0 and 120.0 - q2.hp == 20.0)
+	await _clear_field()
+	await _fresh()
+	await _take_to(&"chain_lightning", 1)
+	var sl := _at(400, &"slime", 300.0)
+	var q3 := _at(500, &"iron", 300.0)
+	sl.hit(10.0, &"lightning")
+	sl.hit(10.0, &"lightning")
+	var before := q3.hp
+	sl.hit(10.0, &"lightning")
+	_check("L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes 20",
+			sl.is_dead() and before - q3.hp == 20.0, "slime %.1f iron %.1f -> %.1f" % [sl.hp, before, q3.hp])
+	await _clear_field()
+	await _fresh()
+	await _take(&"high_voltage")
+	await _take(&"chain_lightning")
+	var s0 := _at(400, &"scarecrow", 300.0)
+	var shn := _at(450, &"shield", 300.0)
+	var s1 := _at(500, &"scarecrow", 300.0)
+	s0.hit(10.0, &"lightning")
+	print("INFO HV 1 + Chain 1: struck straw lost %.1f, standing shield %.1f, straw 100 px away %.1f" % [40.0 - s0.hp, 40.0 - shn.hp, 40.0 - s1.hp])
+	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (shock 5), never to a standing shield (Revision 14.6)",
+			40.0 - s0.hp == 15.0 and shn.hp == 40.0 and 40.0 - s1.hp == 5.0)
+	await _clear_field()
+
+
+# ---- S: Storm -----------------------------------------------------------------------------------------
+
+func _storm() -> void:
+	print("---- S Storm: High Voltage 3, Chain Lightning 3, then Storm; irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----")
+	await _fresh()
+	_check("S Storm is not available before High Voltage 3 and Chain Lightning 3", not game.available_cards().has(&"storm"))
+	await _take_to(&"high_voltage", 3)
+	await _take_to(&"chain_lightning", 2)
+	_check("S ... nor with Chain Lightning at 2", not game.available_cards().has(&"storm"))
+	await _take_to(&"chain_lightning", 3)
+	_check("S Storm is available once both are at 3", game.available_cards().has(&"storm"))
+	await _take(&"storm")
+	var left := game.storm_left
+	var since := tick - take_tick
+	var a := _at(300, &"iron")
+	var b := _at(400, &"iron")
+	var c := _at(600)
+	var d := _at(800, &"shield")
+	var e := _at(1000, &"iron", -300.0)
+	var hp := [a.hp, b.hp, c.hp, d.hp, e.hp]
+	var n := 0
+	while a.hp == hp[0] and n < 1000:
+		await physics_frame
+		n += 1
+	var lost := [hp[0] - a.hp, hp[1] - b.hp, hp[2] - c.hp, hp[3] - d.hp, hp[4] - e.hp]
+	print("INFO Storm: timer %.4f s, %d ticks after the take; first discharge %d ticks later; lost %s; off-screen iron y %.1f" % [left, since, n, str(lost), e.position.y])
+	_check("S the 6 s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [left, since],
+			_near(left, 6.0 - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
+	_check("S each discharge strikes every on-screen enemy for its own conduction (iron 40, straw's shock 10), a standing shield 0, the off-screen iron 0, and no chain (the irons 100 px apart take 40 each, not more)",
+			lost == [40.0, 40.0, 10.0, 0.0, 0.0])
+	var m := 0
+	var a1 := a.hp
+	while a.hp == a1 and m < 1000:
+		await physics_frame
+		m += 1
+	print("INFO Storm: second discharge %d ticks later" % m)
+	_check("S the next discharge comes 6 s later (360 ticks)", absi(m - 360) <= 1 and e.hp == 120.0 and c.hp == 20.0)
+	await _clear_field()
+
+
+# ---- M/O: Melt and Overload -------------------------------------------------------------------------
+
+func _melt_overload() -> void:
+	print("---- M Melt: ice, then fire, spawned and hit in the same frame ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"melt", lv)
+		var m: float = Tuning.CARDS[&"melt"]["values"][lv - 1]
+		var st := _at(200)
+		var ir := _at(400, &"iron")
+		var sh := _at(600, &"shield")
+		for e in [st, ir, sh]:
+			e.hit(10.0, &"ice")
+		var h := [st.hp, ir.hp, sh.hp]
+		for e in [st, ir, sh]:
+			e.hit(10.0, &"fire")
+		var lost := [h[0] - st.hp, h[1] - ir.hp, h[2] - sh.hp]
+		print("INFO Melt Lv %d: fire on chilled lost %s" % [lv, str(lost)])
+		_check("M Melt Lv %d: the reaction deals +%.0f (straw 10 + %.0f), iron 0.2 of it, a standing shield 0 (O2 unchanged); the chill is used up, no burning" % [lv, m, m],
+				lost[0] == 10.0 + m and _near(lost[1], 0.2 * (10.0 + m)) and lost[2] == 0.0 and not st.is_chilled() and not st.is_burning())
+		await _clear_field()
+
+	print("---- O Overload: A burning straw at (400, 300) struck by lightning; B straw at +R, C straw at -(R+1), iron at +R/2, standing shield at -R/2, slime at (400, 300 - 0.6R) ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"overload", lv)
+		var dmg: float = Tuning.CARDS[&"overload"]["values"][lv - 1]
+		var r: float = Tuning.CARDS[&"overload"]["range"][lv - 1]
+		var a := _at(400, &"scarecrow", 300.0)
+		a.hit(10.0, &"fire")
+		var b := _at(400 + r, &"scarecrow", 300.0)
+		var c := _at(400 - r - 1.0, &"scarecrow", 300.0)
+		var ir := _at(400 + r / 2.0, &"iron", 300.0)
+		var sh := _at(400 - r / 2.0, &"shield", 300.0)
+		var sl := _at(400, &"slime", 300.0 - 0.6 * r)
+		var a0 := a.hp
+		var fx0 := _count("World/HitFx")
+		a.hit(10.0, &"lightning")
+		print("INFO Overload Lv %d (%.0f within %.0f px): A lost %.1f (burning %s), B %.1f, C %.1f, iron %.2f, shield standing %s body %.1f, slime %.1f, HitFx +%d" % [
+			lv, dmg, r, a0 - a.hp, a.is_burning(), 40.0 - b.hp, 40.0 - c.hp, 120.0 - ir.hp, sh.is_shield_standing(), sh.hp, 50.0 - sl.hp, _count("World/HitFx") - fx0])
+		_check("O Overload Lv %d: the struck enemy takes 10 + %.0f and stops burning; straw exactly %.0f px away and the slime take %.0f; straw %.0f px away nothing" % [lv, dmg, r, dmg, r + 1.0],
+				a0 - a.hp == 10.0 + dmg and not a.is_burning() and 40.0 - b.hp == dmg and 50.0 - sl.hp == dmg and c.hp == 40.0)
+		_check("O Overload Lv %d (Revision 14.7): iron takes exactly 50 %% (%.0f); a standing shield in the burst falls at once and its body HP is unchanged (40)" % [lv, dmg * 0.5],
+				120.0 - ir.hp == dmg * 0.5 and not sh.is_shield_standing() and sh.hp == 40.0)
+		_check("O Overload Lv %d: one burst is drawn in World/HitFx" % lv, _count("World/HitFx") - fx0 == 1)
+		if lv == 1:
+			var s2 := _at(900, &"shield", 300.0)
+			s2.hit(10.0, &"fire")
+			var nb := _at(930, &"scarecrow", 300.0)
+			var s2hp := s2.hp
+			s2.hit(10.0, &"lightning")
+			_check("O Overload Lv 1: lightning on a burning standing shield bursts (the straw 30 px away takes 20) and the burst blows that shield off; its body takes 0",
+					40.0 - nb.hp == 20.0 and not s2.is_shield_standing() and s2.hp == s2hp)
+			var cold := _at(1100, &"scarecrow", 300.0)
+			var cold_nb := _at(1130, &"scarecrow", 300.0)
+			cold.hit(10.0, &"lightning")
+			_check("O Overload Lv 1: lightning on an enemy that is not burning does not burst", cold_nb.hp == 40.0 and cold.hp == 30.0)
+		await _clear_field()
+
+
+# ---- G: Thick Gate, Repairer --------------------------------------------------------------------------
+
+func _gate_cards() -> void:
+	print("---- G1 Thick Gate: one straw scarecrow at the wall for 60 ticks, gate damage on ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		await _take_to(&"thick_gate", lv)
+		var f: float = Tuning.CARDS[&"thick_gate"]["values"][lv - 1]
+		game.gate_damage_enabled = true
+		var w := _at(1200)
+		await _ticks(2)
+		var g0 := game.gate_hp
+		await _ticks(60)
+		var lost := g0 - game.gate_hp
+		print("INFO Thick Gate Lv %d: lost %.6f in 60 ticks (factor %.2f)" % [lv, lost, game.gate_damage_factor])
+		_check("G1 Thick Gate Lv %d: the gate takes %.0f %% less: 5 x %.2f per second" % [lv, (1.0 - f) * 100.0, f],
+				game.gate_damage_factor == f and _near(lost, Tuning.SCARECROW_GATE_DPS * f, 1e-3))
+		w.hit(1000.0, &"none")
+		await _clear_field()
+
+	print("---- G2 Repairer: the gate brought down by a scarecrow at the wall for 300 ticks, then 60 ticks of repair ----")
+	for lv in [1, 2, 3]:
+		await _fresh()
+		game.gate_damage_enabled = true
+		var w := _at(1200)
+		await _ticks(300)
+		w.hit(1000.0, &"none")
+		game.gate_damage_enabled = false
+		await _ticks(2)
+		var low := game.gate_hp
+		await _take_to(&"repairer", lv)
+		var rate: float = Tuning.CARDS[&"repairer"]["values"][lv - 1]
+		await _ticks(1)                               # read on a physics_frame boundary, like the 60 below
+		var g0 := game.gate_hp
+		await _ticks(60)
+		var gain := game.gate_hp - g0
+		print("INFO Repairer Lv %d: gate %.4f after the damage, %.4f after the takes, +%.6f in 60 ticks" % [lv, low, g0, gain])
+		_check("G2 Repairer Lv %d: the gate gains %.1f HP per second; the worker is drawn" % [lv, rate],
+				_near(gain, rate, 1e-6) and game.get_node("World/CardFx").worker_shown())
+		if lv == 3:
+			var n := 0
+			while game.gate_hp < Tuning.GATE_HP and n < 2000:
+				await physics_frame
+				n += 1
+			await _ticks(30)
+			_check("G2 Repairer: the gate stops at 100 (capped)", game.gate_hp == Tuning.GATE_HP)
+		await _clear_field()
+
+
+func _restart() -> void:
+	print("---- R restart after cards: every card level back to 0 and every rule back to its no-card value ----")
+	await _fresh()
+	for id: StringName in [&"blaze", &"frost", &"high_voltage", &"repairer", &"melt"]:
+		await _take(id)
+	var had := game.card_levels.size()
+	await _fresh()
+	var st := _at(200)
+	st.hit(10.0, &"fire")
+	var ice := _at(300)
+	ice.hit(10.0, &"ice")
+	var ir := _at(500, &"iron")
+	ir.hit(10.0, &"lightning")
+	var sl := _at(700)
+	sl.hit(10.0, &"lightning")
+	_check("R after a restart (%d cards were held): no level, burn 4 s, chill 3 s, iron 2 + 20, straw lightning 10, no worker" % had,
+			had == 5 and game.card_levels.is_empty() and st.burn_time_left == Tuning.BURN_DURATION
+			and ice.chill_time_left == Tuning.CHILL_DURATION and ir.hp == 98.0 and sl.hp == 30.0
+			and not game.get_node("World/CardFx").worker_shown())
+	await _clear_field()

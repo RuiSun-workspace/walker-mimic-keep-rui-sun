@@ -12,6 +12,8 @@ signal title_requested
 signal settings_requested(return_focus: Control)
 ## A10 run 6: card_offer was filled (Endless, menus on); game/run_menus.gd opens the card screen.
 signal card_offered
+## A10 run 8, presentation only: a Storm discharge struck (World/CardFx flashes the screen).
+signal storm_discharged
 
 enum State { PLAYING, WON, LOST }
 ## A10 run 4. Written only by this script, through start_mode(); everyone else only reads it.
@@ -57,12 +59,21 @@ var rng := RandomNumberGenerator.new()
 ## False (the default) = main.tscn on its own and the previews: no pause menu, end buttons or cards, and
 ## every line below behaves exactly as before run 6.
 var menus_enabled := false
-## A10 run 6 card state (§2.6, stand-ins of Revision 7.3). Written only by this script (reset(),
-## _offer_cards(), take_card()); the card screen, HUD and tests only read it.
+## A10 run 6 card state (§2.6), run 8 pool and levels (Revision 13.1, 14). Written only by this script
+## (reset(), _offer_cards(), take_card()); the card screen, HUD and tests only read it.
 var card_offer: Array[StringName] = []
-var cards_taken: Array[StringName] = []
-var next_card_kills := Tuning.CARD_STANDIN_EVERY
-var gate_damage_factor := 1.0      # 1.0 unless the stand-in Thick gate card was taken; amount * 1.0 is exact
+var cards_taken: Array[StringName] = []   # every take, in order (a card taken twice appears twice)
+var offers_made := 0                      # offers since the start of the run; the next is at card_threshold()
+var next_card_kills := Tuning.card_threshold(0)
+var gate_damage_factor := 1.0      # Thick Gate's level value; 1.0 without it, and amount * 1.0 is exact
+## A10 run 8: the card levels of this run. This script is the only writer of mods.levels; the archer and
+## every enemy hold the same reference and only read it.
+var mods := RunMods.new()
+## A10 run 8: the card draw's own generator (Revision 14.2), separate from `rng`, so the spawn sequence
+## never depends on the cards. Randomized once in _ready(), never reseeded by reset(); a test sets its seed.
+var card_rng := RandomNumberGenerator.new()
+## A10 run 8 Storm: seconds until the next discharge (set to the period when the card is taken).
+var storm_left := 0.0
 
 var _schedule: Array = []          # encounters: [time, kind] in firing order; built in reset()
 var _next_event := 0
@@ -81,7 +92,9 @@ var save_store: SaveStore:
 
 func _ready() -> void:
 	rng.randomize()
+	card_rng.randomize()
 	archer.arrows_parent = arrows
+	archer.mods = mods
 	# A10 run 5: a game session saves to user://save.json. A test session is started with
 	# --script res://tests/<test>.gd, which makes the SceneTree an instance of the test script; a normal
 	# launch (game, editor, the play previews) has a plain SceneTree. A test session saves nothing unless
@@ -127,38 +140,68 @@ func cards_enabled() -> bool:
 	return menus_enabled and mode == Mode.ENDLESS
 
 
-## The cards that may be offered now: not taken, and their "requires" card taken (pool order).
+## A10 run 8: a card's current level in this run (0 = not taken).
+func card_level(id: StringName) -> int:
+	return mods.level(id)
+
+
+## A copy of every card level (read-only view for the HUD, the card screen and tests).
+var card_levels: Dictionary:
+	get:
+		return mods.levels.duplicate()
+
+
+## The cards that may be offered now (Revision 14.2): below their maximum level, and every required card
+## at its required level (Storm), in pool order.
 func available_cards() -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id: StringName in Tuning.CARD_STANDIN_POOL:
-		var req: StringName = Tuning.CARD_STANDIN_POOL[id]["requires"]
-		if not cards_taken.has(id) and (req == &"" or cards_taken.has(req)):
+	for id: StringName in Tuning.CARDS:
+		var card: Dictionary = Tuning.CARDS[id]
+		if mods.level(id) >= int(card["max"]):
+			continue
+		var ok := true
+		for req: StringName in card["requires"]:
+			ok = ok and mods.level(req) >= int(card["requires"][req])
+		if ok:
 			out.append(id)
 	return out
 
 
+## Revision 14.2: k distinct cards drawn at random from `avail` with `r` (a partial Fisher-Yates); fewer
+## when fewer are available. Static so a test can predict an offer from the same seed.
+static func draw_cards(avail: Array[StringName], r: RandomNumberGenerator, k: int) -> Array[StringName]:
+	var pool := avail.duplicate()
+	var out: Array[StringName] = []
+	for i in mini(k, pool.size()):
+		var j := r.randi_range(i, pool.size() - 1)
+		var tmp: StringName = pool[i]
+		pool[i] = pool[j]
+		pool[j] = tmp
+		out.append(pool[i])
+	return out
+
+
 func _offer_cards() -> void:
-	next_card_kills += Tuning.CARD_STANDIN_EVERY
+	offers_made += 1
+	next_card_kills = Tuning.card_threshold(offers_made)
 	var avail := available_cards()
 	if avail.is_empty():
 		return
-	card_offer = avail.slice(0, Tuning.CARD_OFFER_SIZE)
+	card_offer = draw_cards(avail, card_rng, Tuning.CARD_OFFER_SIZE)
 	card_offered.emit()
 
 
-## Applies one offered stand-in card and closes the offer. Returns false if `id` is not on offer.
+## Takes one offered card: raises its level by one (Revision 14.2) and closes the offer. Returns false if
+## `id` is not on offer.
 func take_card(id: StringName) -> bool:
 	if not card_offer.has(id):
 		return false
+	mods.levels[id] = mods.level(id) + 1
 	match id:
-		&"mend":
-			gate_hp = minf(gate_hp + Tuning.CARD_STANDIN_MEND, Tuning.GATE_HP)
-		&"mend_2":
-			gate_hp = minf(gate_hp + Tuning.CARD_STANDIN_MEND_2, Tuning.GATE_HP)
-		&"breather":
-			spawn_timer += Tuning.CARD_STANDIN_BREATHER
 		&"thick_gate":
-			gate_damage_factor = Tuning.CARD_STANDIN_THICK_GATE
+			gate_damage_factor = mods.gate_factor()
+		&"storm":
+			storm_left = mods.storm_period()      # Revision 14.6: the 6 s start when the card is taken
 	cards_taken.append(id)
 	card_offer.clear()
 	return true
@@ -199,8 +242,11 @@ func reset() -> void:
 	archer.reset_element()
 	card_offer.clear()                 # A10 run 6: a restart clears the card state
 	cards_taken.clear()
-	next_card_kills = Tuning.CARD_STANDIN_EVERY
+	offers_made = 0
+	next_card_kills = Tuning.card_threshold(0)
 	gate_damage_factor = 1.0
+	mods.levels.clear()                # A10 run 8: every card level back to 0 (same RunMods object)
+	storm_left = 0.0
 	# A10 run 4: PROTOTYPE and ENDLESS make no rng call here (today's rng sequence is untouched).
 	match mode:
 		Mode.ENCOUNTER_1:
@@ -234,6 +280,7 @@ func spawn_scarecrow(at: Vector2, type: StringName = &"scarecrow") -> Scarecrow:
 	var s := (ENEMY_SCENES[type] as PackedScene).instantiate() as Scarecrow
 	s.position = at
 	s.spawn_index = next_spawn_index
+	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
 	next_spawn_index += 1
 	s.died.connect(func() -> void: kills += 1)
 	s.attacking_gate.connect(_on_attacking_gate)
@@ -260,6 +307,7 @@ func _physics_process(delta: float) -> void:
 	if has_time_limit() and elapsed >= Tuning.SURVIVE_TIME:
 		_end(State.WON)
 		return
+	_tick_cards(delta)                 # A10 run 8: Repairer and Storm; nothing without those cards
 	if not spawning_enabled:
 		return
 	match mode:
@@ -381,6 +429,28 @@ func _endless_type() -> StringName:
 			if r < 0.0:
 				break
 	return chosen
+
+
+## A10 run 8 (Revision 14.3): Repairer adds its rate x delta to the gate, capped at GATE_HP (this script
+## stays the only writer of gate_hp); Storm, every storm_period() s from when it was taken, calls
+## conduct_hit() on every live enemy on screen (their own conduction or shock; no chain, no element).
+func _tick_cards(delta: float) -> void:
+	var rate := mods.repair_rate()
+	if rate > 0.0:
+		gate_hp = minf(gate_hp + rate * delta, Tuning.GATE_HP)
+	var period := mods.storm_period()
+	if period > 0.0:
+		storm_left -= delta
+		if storm_left <= EVENT_EPSILON:
+			storm_left += period
+			storm_discharged.emit()
+			for e in enemies.get_children():
+				var s := e as Scarecrow
+				if s == null or s.is_dead() or s.is_queued_for_deletion():
+					continue
+				var p := s.global_position
+				if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y:
+					s.conduct_hit()
 
 
 func _unhandled_input(event: InputEvent) -> void:

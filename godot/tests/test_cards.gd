@@ -1,24 +1,40 @@
 extends SceneTree
-## A10 run 6: the level-up card flow with the STAND-IN pool and threshold (CHANGE-BRIEF.md §2.6, §10.5 #1,
-## Revision 7.1 and 7.3). Real InputEventKey events through Input.parse_input_event only.
-## Reads: main's mode, state, elapsed, gate_hp, kills, spawn_timer, card_offer, cards_taken,
-## next_card_kills, gate_damage_factor; the archer's current_element; RunMenus.screen() and
-## card_guard_left; the card buttons' visible, name and accessibility_name and their labels' text; the
-## focus owner; get_tree().paused; the HUD Banner text.
-## Writes only setup values earlier tests also write (menus_enabled before add_child, spawning_enabled),
-## calls start_mode(), spawn_scarecrow() and Scarecrow.hit() (public; 4 lightning hits of 10 kill a 40 HP
-## scarecrow, as an arrow would).
-## Player fixture (printed): the archer stands at x 640 and never moves; every scarecrow is spawned at
-## x 20, outside its 120° cone, so it never aims at them; kills are 4 lightning hits each.
+## A10 run 6 card flow, restated in run 8 for the real pool (CHANGE-BRIEF.md §2.6, §10.5 #1, Revision 7.1,
+## 7.3, 13.1 thresholds, 14.1-14.2 levels and the draw). Real InputEventKey events through
+## Input.parse_input_event only.
+## Run 8 changed spec (not loosened): the run-6 checks of the stand-ins (pool order mend/breather/thick_gate,
+## "(stand-in)" names, Mend +20, Mend II +40 after Mend, Breather +5 s, Thick gate 0.75, an offer every 10
+## kills) are replaced by the Revision 14 rules (seeded draw from the available cards, levels, Storm's
+## requirement, "Name  Lv n" names, thresholds 10/25/45/70/100 then +5 per gap). Every flow check is kept:
+## the 0.5 s input guard, Space/Enter take a card without switching the element, A/D and Left/Right move and
+## wrap, the run is frozen while the cards are open, P/Esc do nothing there, fewer cards when fewer are
+## left, no offer when none are left, Restart clears the card state, no cards in the encounters.
+## Reads: main's mode, state, elapsed, gate_hp, kills, card_offer, cards_taken, card_level(), card_levels,
+## available_cards(), offers_made, next_card_kills, gate_damage_factor, rng.state, card_rng (seed set by the
+## test); the archer's current_element; RunMenus.screen() and card_guard_left; the card buttons' visible,
+## accessibility_name and their labels' text; the focus owner; get_tree().paused; the HUD Banner and Status
+## text; each enemy's spawn_index, enemy_type(), position. Calls Game.draw_cards() and Tuning.card_threshold()
+## (public, static) to predict.
+## Writes only setup values earlier tests also write (menus_enabled before add_child, spawning_enabled,
+## gate_damage_enabled, the archer's process_mode, rng.seed and card_rng.seed after start_mode), calls
+## start_mode(), spawn_scarecrow() and Scarecrow.hit() (public; 4 lightning hits of 10 kill a 40 HP
+## scarecrow, as arrows would).
+## Player fixture (printed): the archer stands at x 640 and never moves; kill fodder is spawned at x 20,
+## outside its 120 degree cone; every card is taken with Enter on the focused card unless stated.
 ##   ./scripts/run-one.sh test_cards.gd 60 600   (also 30 and 144)
 
 const MAIN := preload("res://game/main.tscn")
 const OUTSIDE_CONE := Vector2(20, 500)
+const CARD_SEED := 1
+const THRESHOLDS_BRIEF := [10, 25, 45, 70, 100, 135, 175, 220, 270]    # Revision 13.1, typed from the brief
+const SPAWN_SEED := 7
+const SPAWN_SECONDS := 60.0
 
 var passed := 0
 var failed := 0
 var game: Game
 var menus                     # game/run_menus.gd (no class_name), untyped
+var pred := RandomNumberGenerator.new()
 
 
 func _initialize() -> void:
@@ -34,6 +50,8 @@ func _run() -> void:
 	plain.queue_free()
 	await process_frame
 
+	_static_rules()
+
 	game = MAIN.instantiate() as Game
 	game.menus_enabled = true
 	game.spawning_enabled = false
@@ -41,20 +59,19 @@ func _run() -> void:
 	await _frames(2)
 	menus = game.get_node_or_null("RunMenus")
 	_check("C0 with menus_enabled, Main adds RunMenus; nothing is open", menus != null and menus.screen() == &"")
-	print("FIXTURE archer at x 640, never moves; spawning off; scarecrows at x 20 (outside the cone); a kill = 4 lightning hits")
-	print("INFO stand-ins: a card every %d kills, offer of %d, input guard %.2f s, pool %s" % [
-		Tuning.CARD_STANDIN_EVERY, Tuning.CARD_OFFER_SIZE, Tuning.CARD_INPUT_GUARD, str(Tuning.CARD_STANDIN_POOL.keys())])
+	print("FIXTURE archer at x 640, never moves; spawning off; kill fodder at x 20 (outside the cone); a kill = 4 lightning hits")
+	print("INFO pool %s, offer of %d, input guard %.2f s" % [str(Tuning.CARDS.keys()), Tuning.CARD_OFFER_SIZE, Tuning.CARD_INPUT_GUARD])
 
 	await _first_offer()
 	await _second_offer()
-	await _third_and_fourth()
-	await _pool_empty()
+	await _to_the_end()
 	await _restart_clears()
 	await _no_cards_in_encounters()
 
 	paused = false
 	game.queue_free()
 	await process_frame
+	await _spawns_unchanged()
 	print("RESULT test_cards: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
 
@@ -146,11 +163,69 @@ func _cards_shown() -> Array:
 	return out
 
 
-# ---- C1 first offer, the input guard, the card row, Mend -------------------------------------------
+## The offer the game should make now, from the predictor seeded like card_rng (Revision 14.2).
+func _predict() -> Array[StringName]:
+	return Game.draw_cards(game.available_cards(), pred, Tuning.CARD_OFFER_SIZE)
+
+
+func _distinct_and_available(offer: Array[StringName], avail: Array[StringName]) -> bool:
+	var seen := {}
+	for id in offer:
+		if seen.has(id) or not avail.has(id):
+			return false
+		seen[id] = true
+	return true
+
+
+# ---- C9 static rules: thresholds, the table, the icons --------------------------------------------------
+
+func _static_rules() -> void:
+	print("---- C9 thresholds and the pool table ----")
+	var got := []
+	for i in THRESHOLDS_BRIEF.size():
+		got.append(Tuning.card_threshold(i))
+	print("INFO card_threshold(0..8) = %s" % str(got))
+	_check("C9 offers at 10, 25, 45, 70, 100 kills, then each gap 5 more: 135, 175, 220, 270 (Revision 13.1)",
+			got == THRESHOLDS_BRIEF, str(got))
+	var maxes := {}
+	for id: StringName in Tuning.CARDS:
+		maxes[id] = Tuning.CARDS[id]["max"]
+	print("INFO max levels %s" % str(maxes))
+	_check("C9 the pool is Revision 14.3 + 14.5: 15 cards, Homing and Storm one level, the rest three; only Storm has a requirement (High Voltage 3, Chain Lightning 3)",
+			Tuning.CARDS.size() == 15 and maxes[&"homing"] == 1 and maxes[&"storm"] == 1
+			and maxes.values().count(3) == 13
+			and Tuning.CARDS[&"storm"]["requires"] == {&"high_voltage": 3, &"chain_lightning": 3}
+			and Tuning.CARDS.keys().filter(func(k): return not Tuning.CARDS[k]["requires"].is_empty()) == [&"storm"])
+	var icon_script := load("res://front/card_icon.gd") as Script
+	var drawn: Array = icon_script.get_script_constant_map().get("DRAWN", []) if icon_script else []
+	var all_drawn := true
+	for id: StringName in Tuning.CARDS:
+		all_drawn = all_drawn and drawn.has(id)
+	_check("C9 card_icon.gd draws an icon for every card in the pool", all_drawn and drawn.size() == Tuning.CARDS.size(),
+			str(drawn))
+	var r1 := RandomNumberGenerator.new()
+	var r2 := RandomNumberGenerator.new()
+	r1.seed = 5
+	r2.seed = 5
+	var avail: Array[StringName] = []
+	for id: StringName in Tuning.CARDS:
+		avail.append(id)
+	var a := Game.draw_cards(avail, r1, 3)
+	var b := Game.draw_cards(avail, r2, 3)
+	var two := Game.draw_cards([&"pierce", &"homing"] as Array[StringName], r1, 3)
+	_check("C9 draw_cards: the same seed gives the same three distinct cards; with two available it returns those two; with none, none",
+			a == b and a.size() == 3 and _distinct_and_available(a, avail) and two.size() == 2
+			and two.has(&"pierce") and two.has(&"homing") and Game.draw_cards([] as Array[StringName], r1, 3).is_empty(),
+			"%s %s %s" % [a, b, two])
+
+
+# ---- C1 first offer, the input guard, the card row -----------------------------------------------------
 
 func _first_offer() -> void:
-	print("---- C1 Endless: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----")
+	print("---- C1 Endless, card seed %d: a scarecrow at the wall (x 20) for 360 ticks, 9 kills, then the 10th ----" % CARD_SEED)
 	game.start_mode(Game.Mode.ENDLESS)
+	game.card_rng.seed = CARD_SEED
+	pred.seed = CARD_SEED
 	await _frames(1)
 	var wall := game.spawn_scarecrow(Vector2(OUTSIDE_CONE.x, Tuning.SCARECROW_STOP_Y))
 	await _ticks(360)
@@ -159,6 +234,12 @@ func _first_offer() -> void:
 	await _kill_to(9)
 	_check("C1 9 kills: no offer, not paused", game.kills == 9 and game.card_offer.is_empty() and not paused,
 			"kills %d offer %s paused %s" % [game.kills, _offer_text(), paused])
+	var status := (game.get_node("HUD/Status") as Label).text
+	print("INFO HUD status at 9 kills: \"%s\"" % status)
+	_check("C1 the Endless HUD shows the kills until the next card (1) (§2.7, Revision 14.4)", status.ends_with("Next card in 1"), status)
+	var state0: int = game.rng.state
+	var avail := game.available_cards()
+	var want := _predict()
 	_kill(1)
 	await _ticks(1)
 	var t := 0.0
@@ -166,20 +247,29 @@ func _first_offer() -> void:
 	t += root.get_process_delta_time()
 	await process_frame
 	t += root.get_process_delta_time()
-	_check("C1 the 10th kill offers Mend, Breather, Thick gate (stand-in pool order) and pauses",
-			game.card_offer == [&"mend", &"breather", &"thick_gate"] and paused and menus.screen() == &"cards",
-			"offer %s paused %s screen %s" % [_offer_text(), paused, menus.screen()])
+	print("INFO offer 1: %s, predicted %s" % [_offer_text(), str(want)])
+	_check("C1 the 10th kill offers three distinct available cards, the draw of card_rng seed %d, and pauses" % CARD_SEED,
+			game.card_offer == want and game.card_offer.size() == 3 and _distinct_and_available(game.card_offer, avail)
+			and paused and menus.screen() == &"cards", "offer %s paused %s screen %s" % [_offer_text(), paused, menus.screen()])
+	_check("C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 14 others are",
+			not avail.has(&"storm") and avail.size() == 14, str(avail))
+	_check("C1 the draw did not touch the spawn rng (rng.state unchanged)", game.rng.state == state0)
 	_check("C1 the card screen opens with Card0 focused; the pause banner is not shown over it",
 			_focus() == "Card0" and _banner() == "", "%s / \"%s\"" % [_focus(), _banner()])
 	var names_ok := true
 	for b: Button in _cards_shown():
+		var i: int = menus.card_buttons.find(b)
+		var id: StringName = game.card_offer[i]
 		var nm := (b.get_node("Name") as Label).text
-		print("A11Y cards %s \"%s\" | name \"%s\" | text \"%s\" | icon \"%s\"" % [b.name, b.get("accessibility_name"), nm,
-			(b.get_node("Text") as Label).text, b.get_node("Icon").get("accessibility_name")])
-		names_ok = names_ok and nm.ends_with("(stand-in)") and str(b.get("accessibility_name")) != "" \
-				and str(b.get_node("Icon").get("accessibility_name")) != ""
+		var tx := (b.get_node("Text") as Label).text
+		print("A11Y cards %s \"%s\" | name \"%s\" | text \"%s\" | icon \"%s\" card_id %s" % [b.name, b.get("accessibility_name"), nm,
+			tx, b.get_node("Icon").get("accessibility_name"), b.get_node("Icon").get("card_id")])
+		names_ok = names_ok and nm == "%s  Lv 1" % Tuning.CARDS[id]["name"] and tx == Tuning.CARDS[id]["text"][0] \
+				and not nm.contains("stand-in") and str(b.get("accessibility_name")) != "" \
+				and str(b.get_node("Icon").get("accessibility_name")) != "" and b.get_node("Icon").get("card_id") == id
 	print("A11Y cards CardTitle \"%s\"" % menus.get_node("Cards/CardTitle").get("accessibility_name"))
-	_check("C1 every card's name ends in \"(stand-in)\" and the card and its icon carry an accessibility_name", names_ok)
+	_check("C1 every card shows \"<Name>  Lv 1\" and level 1's line (no \"(stand-in)\"), its icon is that card's, and the card and icon carry an accessibility_name",
+			names_ok)
 	var e0 := game.elapsed
 	var gate0 := game.gate_hp
 	# Inside the guard: Space x5, D, Enter, P, Esc.
@@ -212,81 +302,112 @@ func _first_offer() -> void:
 	print("FOCUS cards: Card0, D Right Right A Left Left Up Down -> %s" % str(seen))
 	_check("C1 A/D and Left/Right move along the row and wrap; Up/Down stay",
 			seen == ["Card1", "Card2", "Card0", "Card2", "Card1", "Card0", "Card0", "Card0"], str(seen))
+	var first: StringName = game.card_offer[0]
 	await _press(KEY_SPACE)
-	print("INFO Mend: gate %.4f -> %.4f" % [gate0, game.gate_hp])
-	_check("C1 Space after the guard takes the focused card (Mend): gate +20 exactly, offer closed, play resumes",
-			game.cards_taken == [&"mend"] and game.card_offer.is_empty() and not paused and menus.screen() == &""
-			and game.gate_hp == minf(gate0 + Tuning.CARD_STANDIN_MEND, Tuning.GATE_HP) and gate0 < 80.0,
-			"taken %s gate %.4f paused %s" % [str(game.cards_taken), game.gate_hp, paused])
-	_check("C1 that Space did not also switch the element (still fire), and nothing is focused (§10.5 #1)",
-			game.archer.current_element == &"fire" and _focus() == "(none)" and game.next_card_kills == 20)
+	print("INFO took %s with Space" % first)
+	_check("C1 Space after the guard takes the focused card (Card0): its level goes 0 -> 1, offer closed, play resumes",
+			game.cards_taken == [first] and game.card_level(first) == 1 and game.card_offer.is_empty() and not paused
+			and menus.screen() == &"", "taken %s levels %s paused %s" % [str(game.cards_taken), str(game.card_levels), paused])
+	_check("C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 25 kills (§10.5 #1)",
+			game.archer.current_element == &"fire" and _focus() == "(none)" and game.next_card_kills == 25
+			and game.offers_made == 1)
 	await _press(KEY_SPACE)
 	_check("C1 the next Space, in play, switches the element (lightning): the archer was listening",
 			game.archer.current_element == &"lightning")
 
 
-# ---- C2 second offer: tier 2 ------------------------------------------------------------------------
+# ---- C2 second offer: Right, Right, Enter ------------------------------------------------------------
 
 func _second_offer() -> void:
-	print("---- C2 kills to 20; Right, Right, Enter ----")
-	await _kill_to(20)
-	_check("C2 the 20th kill offers Breather, Thick gate and Mend II (unlocked by Mend)",
-			game.card_offer == [&"breather", &"thick_gate", &"mend_2"] and paused, _offer_text())
+	print("---- C2 kills to 25; Right, Right, Enter ----")
+	var want := _predict()
+	await _kill_to(25)
+	_check("C2 the 25th kill (not the 20th) offers the predicted draw", game.card_offer == want and paused,
+			"%s want %s" % [_offer_text(), str(want)])
 	await _wait_guard()
-	var gate0 := game.gate_hp
+	var target: StringName = game.card_offer[2]
+	var lv0 := game.card_level(target)
+	var name_l := (menus.card_buttons[2].get_node("Name") as Label).text
 	await _press(KEY_RIGHT)
 	await _press(KEY_RIGHT)
 	var on := _focus()
 	await _press(KEY_ENTER)
-	_check("C2 Enter on Card2 takes Mend II: gate +40 (capped at 100), element unchanged (lightning)",
-			on == "Card2" and game.cards_taken == [&"mend", &"mend_2"] and not paused
-			and game.gate_hp == minf(gate0 + Tuning.CARD_STANDIN_MEND_2, Tuning.GATE_HP) and game.archer.current_element == &"lightning",
-			"focus %s taken %s gate %.4f" % [on, str(game.cards_taken), game.gate_hp])
+	_check("C2 Card2 shows its next level (\"Lv %d\"); Enter on Card2 takes it: level +1, element unchanged (lightning)" % (lv0 + 1),
+			on == "Card2" and name_l.ends_with("Lv %d" % (lv0 + 1)) and game.card_level(target) == lv0 + 1 and not paused
+			and game.archer.current_element == &"lightning",
+			"focus %s name %s levels %s" % [on, name_l, str(game.card_levels)])
 
 
-# ---- C3 two cards left, Thick gate; then one card, Breather ------------------------------------------
+# ---- C3-C5 every offer until the pool is empty ------------------------------------------------------
 
-func _third_and_fourth() -> void:
-	print("---- C3 kills to 30: two cards; Right, Right, Right, Enter (Thick gate); a scarecrow at the wall 60 ticks ----")
-	await _kill_to(30)
-	await _wait_guard()
-	var shown := _cards_shown()
-	var seen := []
-	for k in 3:
-		await _press(KEY_RIGHT)
-		seen.append(_focus())
-	_check("C3 the 30th kill offers the two cards left (Breather, Thick gate); only two shown; the row wraps over them",
-			game.card_offer == [&"breather", &"thick_gate"] and shown.size() == 2 and seen == ["Card1", "Card0", "Card1"],
-			"%s shown %d seen %s" % [_offer_text(), shown.size(), str(seen)])
-	await _press(KEY_ENTER)
-	_check("C3 Thick gate taken: gate damage factor 0.75", game.gate_damage_factor == Tuning.CARD_STANDIN_THICK_GATE and not paused)
-	var wall := game.spawn_scarecrow(Vector2(OUTSIDE_CONE.x, Tuning.SCARECROW_STOP_Y))
-	await _ticks(2)
-	var g0 := game.gate_hp
-	await _ticks(60)
-	var lost := g0 - game.gate_hp
-	print("INFO gate lost in 60 ticks with one scarecrow at the wall: %.6f (expected %.6f)" % [lost, Tuning.SCARECROW_GATE_DPS * 0.75])
-	_check("C3 one scarecrow at the wall now costs 5 x 0.75 = 3.75 gate HP per second",
-			absf(lost - Tuning.SCARECROW_GATE_DPS * Tuning.CARD_STANDIN_THICK_GATE) < 1e-3, "%.6f" % lost)
-	for k in 4:
-		wall.hit(Tuning.ARROW_DAMAGE, &"lightning")
-	print("---- C4 kills to 40: one card (Breather), Enter ----")
-	await _kill_to(40)
-	await _wait_guard()
-	var timer0 := game.spawn_timer
-	var one := _cards_shown().size()
-	await _press(KEY_ENTER)
-	_check("C4 the 40th kill offers only Breather; taking it adds 5 s to the next spawn's wait",
-			one == 1 and game.cards_taken.has(&"breather") and game.spawn_timer == timer0 + Tuning.CARD_STANDIN_BREATHER and not paused,
-			"shown %d timer %.4f -> %.4f" % [one, timer0, game.spawn_timer])
-
-
-func _pool_empty() -> void:
-	print("---- C5 kills to 50 with every card taken ----")
-	await _kill_to(50)
-	_check("C5 every card is taken: the 50th kill offers nothing and the run does not pause",
-			game.card_offer.is_empty() and not paused and menus.screen() == &"" and game.cards_taken.size() == 4,
-			"%s paused %s" % [_offer_text(), paused])
+func _to_the_end() -> void:
+	print("---- C3 every later offer, Enter on Card0 each time, until no card is left ----")
+	var state0: int = game.rng.state
+	var total := 0
+	for id: StringName in Tuning.CARDS:
+		total += int(Tuning.CARDS[id]["max"])
+	var all_predicted := true
+	var all_levels_ok := true
+	var max_never_offered := true
+	var storm_ok := true
+	var storm_seen_at := -1
+	var two_checked := false
+	var one_checked := false
+	var thresholds_ok := true
+	var n := 0
+	while not game.available_cards().is_empty() and n < 60:
+		n += 1
+		var avail := game.available_cards()
+		var want := _predict()
+		var at := game.next_card_kills
+		thresholds_ok = thresholds_ok and at == Tuning.card_threshold(game.offers_made)
+		await _kill_to(at)
+		var offer := game.card_offer.duplicate()
+		all_predicted = all_predicted and offer == want and paused and offer.size() == mini(3, avail.size())
+		for id: StringName in offer:
+			max_never_offered = max_never_offered and game.card_level(id) < int(Tuning.CARDS[id]["max"])
+			if id == &"storm":
+				storm_ok = storm_ok and game.card_level(&"high_voltage") == 3 and game.card_level(&"chain_lightning") == 3
+				if storm_seen_at < 0:
+					storm_seen_at = game.kills
+		if game.card_level(&"storm") == 0 and avail.has(&"storm") != (game.card_level(&"high_voltage") == 3 and game.card_level(&"chain_lightning") == 3):
+			storm_ok = false
+		await _wait_guard()
+		var shown := _cards_shown()
+		if avail.size() == 2 and not two_checked:
+			two_checked = true
+			var seen := []
+			for k in 3:
+				await _press(KEY_RIGHT)
+				seen.append(_focus())
+			_check("C3 with two cards left only two are shown and the row wraps over them",
+					shown.size() == 2 and seen == ["Card1", "Card0", "Card1"], "shown %d seen %s" % [shown.size(), str(seen)])
+			await _press(KEY_RIGHT)                   # back on Card0
+		if avail.size() == 1 and not one_checked:
+			one_checked = true
+			_check("C4 with one card left only that card is shown (%s)" % str(offer), shown.size() == 1 and offer.size() == 1)
+		var id0: StringName = game.card_offer[0]
+		var lv := game.card_level(id0)
+		await _press(KEY_ENTER)
+		all_levels_ok = all_levels_ok and game.card_level(id0) == lv + 1 and not paused and game.card_offer.is_empty()
+	var levels_full := true
+	for id: StringName in Tuning.CARDS:
+		levels_full = levels_full and game.card_level(id) == int(Tuning.CARDS[id]["max"])
+	print("INFO %d further offers; kills %d; Storm first offered at %d kills; taken %d levels of %d; levels %s" % [
+		n, game.kills, storm_seen_at, game.cards_taken.size(), total, str(game.card_levels)])
+	_check("C3 each offer came at the next threshold and was the seeded draw of the available cards (3, or fewer when fewer were left)",
+			all_predicted and thresholds_ok)
+	_check("C3 each taken card rose exactly one level and play resumed; a card at its maximum was never offered",
+			all_levels_ok and max_never_offered)
+	_check("C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 3, and it was offered",
+			storm_ok and storm_seen_at > 0)
+	_check("C3 every card reached its maximum level (%d takes in all)" % total, levels_full and game.cards_taken.size() == total)
+	_check("C3 the fewer-than-three cases were seen (two left, one left)", two_checked and one_checked)
+	_check("C3 no draw touched the spawn rng (rng.state unchanged over every offer and take)", game.rng.state == state0)
+	print("---- C5 kills to the next threshold with every card at its maximum ----")
+	await _kill_to(game.next_card_kills)
+	_check("C5 nothing is left: the next threshold offers nothing and the run does not pause",
+			game.card_offer.is_empty() and not paused and menus.screen() == &"", "%s paused %s" % [_offer_text(), paused])
 
 
 func _restart_clears() -> void:
@@ -295,10 +416,12 @@ func _restart_clears() -> void:
 	await _press(KEY_DOWN)
 	var on := _focus()
 	await _press(KEY_ENTER)
-	_check("C6 Restart from the pause menu clears the card state (none taken, next card at 10, factor 1.0, kills 0)",
+	_check("C6 Restart from the pause menu clears the card state (no level, none taken, next card at 10, factor 1.0, Storm timer 0, kills 0)",
 			on == "Restart" and not paused and game.cards_taken.is_empty() and game.card_offer.is_empty()
-			and game.next_card_kills == Tuning.CARD_STANDIN_EVERY and game.gate_damage_factor == 1.0 and game.kills == 0
-			and game.gate_hp == Tuning.GATE_HP, "focus %s taken %s" % [on, str(game.cards_taken)])
+			and game.card_levels.is_empty() and game.offers_made == 0 and game.storm_left == 0.0
+			and game.next_card_kills == Tuning.card_threshold(0) and game.gate_damage_factor == 1.0 and game.kills == 0
+			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 14,
+			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
 
 
 func _no_cards_in_encounters() -> void:
@@ -309,3 +432,85 @@ func _no_cards_in_encounters() -> void:
 		await _kill_to(12)
 		_check("C7 %s: 12 kills offer no card and never pause (§2.6)" % game.mode_name(),
 				game.kills == 12 and game.card_offer.is_empty() and not paused and not game.cards_enabled())
+
+
+# ---- C8 the Endless spawn sequence does not depend on the cards ----------------------------------------
+
+## One Endless run, spawn rng seeded SPAWN_SEED, spawning on, gate damage off, archer disabled; every enemy
+## is killed the tick it is seen (4 lightning hits, or a fire hit and its 5 s shield burn for a shield),
+## and with menus on every offer is taken with Enter. Returns "index type x elapsed" per spawn.
+func _spawn_list(with_menus: bool, card_seed: int) -> Array:
+	var g := MAIN.instantiate() as Game
+	g.menus_enabled = with_menus
+	g.gate_damage_enabled = false
+	root.add_child(g)
+	await _frames(2)
+	g.start_mode(Game.Mode.ENDLESS)
+	g.rng.seed = SPAWN_SEED
+	g.card_rng.seed = card_seed
+	g.archer.process_mode = Node.PROCESS_MODE_DISABLED
+	game = g
+	menus = g.get_node_or_null("RunMenus")
+	var out := []
+	var seen := {}
+	var taken := []
+	var guard := 0
+	# Recorded as each enemy enters the tree: the x Main placed it at, before anything moves it.
+	g.enemies.child_entered_tree.connect(func(n: Node) -> void:
+		var s0 := n as Scarecrow
+		if s0 != null:
+			out.append("%d %s %.4f %.4f" % [s0.spawn_index, s0.enemy_type(), s0.position.x, g.elapsed]))
+	while g.elapsed < SPAWN_SECONDS and guard < 20000:
+		guard += 1
+		await physics_frame
+		if not g.card_offer.is_empty():
+			await _wait_guard()
+			taken.append(g.card_offer[0])
+			await _press(KEY_ENTER)
+			continue
+		for e in g.enemies.get_children():
+			var s := e as Scarecrow
+			if s == null or seen.has(s.spawn_index):
+				continue
+			seen[s.spawn_index] = true
+			for k in 6:
+				s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+			if s.enemy_type() == &"shield":
+				s.hit(Tuning.ARROW_DAMAGE, &"fire")     # its shield burns away in 5 s; killed below once it falls
+		for e in g.enemies.get_children():
+			var s := e as Scarecrow
+			if s != null and not s.is_dead() and not s.is_shield_standing():
+				for k in 6:
+					s.hit(Tuning.ARROW_DAMAGE, &"lightning")
+	print("INFO spawn run menus=%s card seed %d: %d spawns, %d kills, cards taken %s" % [with_menus, card_seed, out.size(), g.kills, str(taken)])
+	g.queue_free()
+	paused = false
+	await _frames(2)
+	return [out, taken]
+
+
+func _spawns_unchanged() -> void:
+	print("---- C8 Endless, spawn rng seed %d, %.0f s: menus off (no cards), menus on with card seeds 1 and 2 ----" % [SPAWN_SEED, SPAWN_SECONDS])
+	# The second card seed is the first one after 1 whose first offer starts with a different card (printed).
+	var all14: Array[StringName] = []
+	for id: StringName in Tuning.CARDS:
+		if Tuning.CARDS[id]["requires"].is_empty():
+			all14.append(id)
+	var r := RandomNumberGenerator.new()
+	r.seed = 1
+	var first1: StringName = Game.draw_cards(all14, r, 3)[0]
+	var seed2 := 2
+	while seed2 < 100:
+		r.seed = seed2
+		if Game.draw_cards(all14, r, 3)[0] != first1:
+			break
+		seed2 += 1
+	print("FIXTURE card seeds 1 and %d (first offers start with different cards)" % seed2)
+	var a: Array = await _spawn_list(false, 1)
+	var b: Array = await _spawn_list(true, 1)
+	var c: Array = await _spawn_list(true, seed2)
+	print("INFO first spawns (no cards): %s" % str((a[0] as Array).slice(0, 4)))
+	_check("C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards",
+			not (b[1] as Array).is_empty() and not (c[1] as Array).is_empty() and b[1] != c[1], "%s / %s" % [b[1], c[1]])
+	_check("C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)",
+			(a[0] as Array).size() > 10 and a[0] == b[0] and a[0] == c[0], "%d / %d / %d spawns" % [(a[0] as Array).size(), (b[0] as Array).size(), (c[0] as Array).size()])

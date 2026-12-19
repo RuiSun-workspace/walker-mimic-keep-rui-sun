@@ -11,6 +11,7 @@ extends Node
 
 const FIZZLE_HIT := preload("res://effects/fizzle_hit.tscn")
 const STEAM_HIT := preload("res://effects/steam_hit.tscn")
+const HIT_FX := preload("res://effects/hit_fx.gd")
 
 var _reaction_this_hit := false
 
@@ -19,6 +20,20 @@ func _ready() -> void:
 	var e := get_parent() as Scarecrow
 	e.reacted.connect(_on_reacted)
 	e.struck.connect(_on_struck)
+	e.overloaded.connect(_on_overloaded)
+
+
+## A10 run 8: an Overload burst (Revision 14.5): a small orange burst the size of its radius.
+func _on_overloaded(at: Vector2, radius: float) -> void:
+	var box := get_tree().get_first_node_in_group("hitfx") as Node2D
+	if box == null:
+		return
+	var fx := HIT_FX.new() as Node2D
+	fx.set("kind", 2)                  # HitFx Kind.OVERLOAD
+	fx.set("life", 0.4)
+	fx.set("radius", radius)
+	box.add_child(fx)
+	fx.global_position = at
 
 
 func _on_reacted(at: Vector2) -> void:

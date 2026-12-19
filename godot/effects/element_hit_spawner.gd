@@ -10,6 +10,8 @@ const LIGHTNING_HIT := preload("res://effects/lightning_hit.tscn")
 
 func _ready() -> void:
 	(get_parent() as Scarecrow).struck.connect(_on_struck)
+	# A10 run 8: a Chain Lightning jump or a Storm discharge shows the conducting lightning effect.
+	(get_parent() as Scarecrow).chained.connect(func(at: Vector2) -> void: _on_struck(at, &"lightning", true))
 
 
 func _on_struck(at: Vector2, element: StringName, conducted: bool) -> void:

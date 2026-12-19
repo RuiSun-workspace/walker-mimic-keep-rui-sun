@@ -109,18 +109,30 @@ func _on_card_offered() -> void:
 		if not b.visible:
 			continue
 		var id: StringName = game.card_offer[i]
-		var card: Dictionary = Tuning.CARD_STANDIN_POOL[id]
+		var lv := game.card_level(id) + 1                # A10 run 8: the level this card would become
+		var title := card_title(id, lv)
+		var line := card_text(id, lv)
 		(b.get_node("Icon") as Control).set("card_id", id)
-		(b.get_node("Name") as Label).text = card["name"]
-		(b.get_node("Text") as Label).text = card["text"]
-		MenuUtil.name_it(b, "%s: %s" % [card["name"], card["text"]])
-		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % card["name"])
-		MenuUtil.name_it(b.get_node("Name") as Label, card["name"])
-		MenuUtil.name_it(b.get_node("Text") as Label, card["text"])
+		(b.get_node("Name") as Label).text = title
+		(b.get_node("Text") as Label).text = line
+		MenuUtil.name_it(b, "%s, level %d: %s" % [Tuning.CARDS[id]["name"], lv, line])
+		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % Tuning.CARDS[id]["name"])
+		MenuUtil.name_it(b.get_node("Name") as Label, "%s, level %d" % [Tuning.CARDS[id]["name"], lv])
+		MenuUtil.name_it(b.get_node("Text") as Label, line)
 		shown.append(b)
 	MenuUtil.chain(shown, false)
 	card_guard_left = Tuning.CARD_INPUT_GUARD
 	hud.set_paused(true)                              # emits paused_changed -> _refresh opens the cards
+
+
+## A10 run 8: the card's on-screen name with the level it would become ("Pierce  Lv 2").
+static func card_title(id: StringName, lv: int) -> String:
+	return "%s  Lv %d" % [Tuning.CARDS[id]["name"], lv]
+
+
+## What that level does (Tuning.CARDS text for level lv).
+static func card_text(id: StringName, lv: int) -> String:
+	return Tuning.CARDS[id]["text"][lv - 1]
 
 
 func _process(delta: float) -> void:

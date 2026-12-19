@@ -11,10 +11,13 @@ extends Node2D
 ## counted in _process, so it freezes while paused and after game over like every other effect.
 ## Never reads or writes game state.
 
-enum Kind { FIZZLE, STEAM }
+##   OVERLOAD - (A10 run 8, Revision 14.5) a lightning hit on a burning enemy with the Overload card: an
+##            orange-yellow ring opening to the burst radius and a few short sparks; no emitters.
+enum Kind { FIZZLE, STEAM, OVERLOAD }
 
 @export var kind: Kind = Kind.FIZZLE
 @export var life := 0.55                    # s until queue_free; at least the longest emitter lifetime
+var radius := 60.0                          # OVERLOAD only: the burst radius (px)
 
 var age := 0.0
 
@@ -46,6 +49,21 @@ func _draw() -> void:
 			_draw_fizzle()
 		Kind.STEAM:
 			_draw_steam()
+		Kind.OVERLOAD:
+			_draw_overload()
+
+
+func _draw_overload() -> void:
+	var k := clampf(age / life, 0.0, 1.0)
+	var out := 1.0 - pow(1.0 - minf(age / 0.18, 1.0), 2.0)
+	if age < 0.1:
+		draw_circle(Vector2.ZERO, lerpf(10.0, 22.0, age / 0.1), Color(1.0, 0.95, 0.6, 0.8 * (1.0 - age / 0.1)))
+	draw_circle(Vector2.ZERO, radius * out, Color(1.0, 0.55, 0.15, 0.22 * (1.0 - k)))
+	draw_arc(Vector2.ZERO, radius * out, 0.0, TAU, 48, Color(1.0, 0.7, 0.2, 0.9 * (1.0 - k)), lerpf(5.0, 1.5, k), true)
+	for i in 8:
+		var d := Vector2.from_angle(i * TAU / 8.0 + 0.2)
+		var p := d * radius * out
+		draw_line(p, p - d * 8.0 * (1.0 - k), Color(1.0, 0.92, 0.4, 1.0 - k), 2.0, true)
 
 
 
