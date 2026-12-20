@@ -5,8 +5,8 @@ extends Control
 ## writes only its own visibility, drawing, row Labels and their accessibility names
 ## ("Boss: Straw Giant, 420 of 600 HP"). Runs while paused so it stays current under the card screen.
 
-const ROW_H := 34.0
-const BAR_H := 10.0
+const ROW_H := 40.0
+const BAR_H := 7.0
 const BACK := Color(0.1, 0.11, 0.16, 0.8)
 const FILL := Color("ff7363")
 const EDGE := Color("121d35")
@@ -93,7 +93,7 @@ func _update() -> void:
 		var l := Label.new()
 		l.add_theme_color_override("font_color", Color(1, 1, 1))
 		l.add_theme_color_override("font_outline_color", EDGE)
-		l.add_theme_constant_override("outline_size", 5)
+		l.add_theme_constant_override("outline_size", 1)
 		l.add_theme_font_size_override("font_size", 16)
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(l)
@@ -106,22 +106,22 @@ func _update() -> void:
 		if not l.visible:
 			continue
 		var r: Array = _rows[i]
-		l.position = Vector2(0, i * ROW_H - 2.0)
-		l.size = Vector2(size.x, 20)
+		l.position = Vector2(48, i * ROW_H + 1.0)
+		l.size = Vector2(160, 20)
 		if l.text != r[0]:
 			l.text = r[0]
 		while _notes.size() <= i:
 			var n := Label.new()
 			n.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
 			n.add_theme_color_override("font_outline_color", EDGE)
-			n.add_theme_constant_override("outline_size", 5)
+			n.add_theme_constant_override("outline_size", 1)
 			n.add_theme_font_size_override("font_size", 14)
 			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			add_child(n)
 			_notes.append(n)
-		_notes[i].position = Vector2(0, i * ROW_H)
-		_notes[i].size = Vector2(size.x, 20)
+		_notes[i].position = Vector2(176, i * ROW_H + 2)
+		_notes[i].size = Vector2(size.x-191, 20)
 		_notes[i].text = _note_text[i]
 		# Revision 31: the max is shown with ceili too (was roundi): R31's boss HP is fractional (350 x 1.15 = 402.4999...),
 		# and roundi gave "403 of 402".
@@ -129,15 +129,40 @@ func _update() -> void:
 	queue_redraw()
 
 
+const TRIM := preload("res://art/regalia/trim.gd")
+const KINGS := {
+	"Straw Giant":preload("res://art/siege/straw.png"),
+	"Iron Colossus":preload("res://art/siege/iron.png"),
+	"Slime Mother":preload("res://art/siege/slime.png")
+}
+const HEAD := {
+	"Straw Giant":Rect2(127,27,246,199),
+	"Iron Colossus":Rect2(112,50,277,172),
+	"Slime Mother":Rect2(116,94,280,260)
+}
+
+
 func _draw() -> void:
-	for i in _rows.size():
+	var n := _rows.size()
+	if n == 0:
+		return
+	TRIM.plate(self,Rect2(0,0,size.x,n*ROW_H+1),12)
+	for i in n:
 		var r: Array = _rows[i]
-		var y := i * ROW_H + 20.0
-		draw_rect(Rect2(-8, y-22, size.x+16, ROW_H), Color("111d34e5"))
-		var back := Rect2(0, y, size.x, BAR_H)
-		draw_rect(back, BACK, true)
-		draw_rect(Rect2(0, y, size.x * clampf(float(r[1]) / float(r[2]), 0.0, 1.0), BAR_H), FILL, true)
-		draw_rect(back, EDGE, false, 2.0)
+		var y := float(i*ROW_H)
+		if i > 0:
+			draw_line(Vector2(16,y),Vector2(size.x-16,y),Color("5c6784"),1.0,true)
+		# Small portraits are cropped from the exact same boss pose as the field.
+		var c := Vector2(25,y+20)
+		draw_circle(c,15.5,TRIM.INK,true,-1,true)
+		draw_circle(c,15.5,Color("ac8249"),false,1.5,true)
+		if KINGS.has(r[0]):
+			var from: Rect2 = HEAD[r[0]]
+			var dim := Vector2(34,34*from.size.y/from.size.x)
+			draw_texture_rect_region(KINGS[r[0]],Rect2(c-dim*.5,dim),from,Color.WHITE,false,true)
+		var track := Rect2(48,y+25,size.x-64,BAR_H)
+		TRIM.meter(self,track,clampf(float(r[1])/float(r[2]),0,1),Color("ff665d"),10)
 		if _split_mark[i] > 0.0:
-			var x := size.x * _split_mark[i]
-			draw_line(Vector2(x, y - 3.0), Vector2(x, y + BAR_H + 3.0), Color(1, 1, 1, 0.95), 2.0)
+			var x := track.position.x+track.size.x*_split_mark[i]
+			draw_line(Vector2(x,y+22),Vector2(x,y+35),TRIM.INK,4)
+			TRIM.gem(self,Vector2(x,y+28.5),5.2,TRIM.PALE)

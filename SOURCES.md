@@ -207,3 +207,7 @@ is described in the tutorial.
 
 **Assets and licence.** `teach/` has no third-party assets: everything is drawn with Godot `draw_*`
 calls. Code is under MIT and text under CC BY 4.0 (`teach/LICENSE.md`).
+
+# A10 Revision 31 UI art (20 December 2026)
+
+OpenAI Codex, directed by Rui Sun, modelled and rendered the archer, the ordinary enemies, the three bosses, the wall and gate, Mimi and the element dial in Blender 5.1.2, baked the meadow background, and drew the new HUD, card frames and title in Godot. No external models, textures, image-generation services or extra fonts were used (Codex's statement in `godot/art/README.md` and `godot/assets/sprites/keep/ATTRIBUTION.md`). The editable `.blend` scenes and builders are in `art-source/r31-ui/`. Claude Code merged the package and ran the checks. Revision 12's keep art (Claude's `tools/blender/build_keep_art.py`) stays in the project but is no longer what the game shows.

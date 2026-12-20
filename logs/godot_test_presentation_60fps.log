@@ -43,7 +43,7 @@ INFO particles allocated per effect: fizzle_hit.tscn 0 (cap 20), steam_hit.tscn 
 PASS P6 no new hit effect allocates more particles than its cap
 ---- P7/P8 fonts and text fit: the title (front/app.tscn), the enemy card (Endless), Settings, a title-started Endless run (HUD, pause menu, card row) ----
 INFO card fixture: widest name "Chain Lightning  Lv 2", longest line "Burning scarecrows light others within 3.25 m; the main fire arrow's first hit deals 18 within 3.25 m"
-FIT ok   /root/App/Title/Root/Backdrop/@Panel@45/@Label@46 size 31: needs 213.0 px, has 488.0 px
+FIT ok   /root/App/Title/Root/Backdrop/@Panel@54/@Label@55 size 31: needs 213.0 px, has 488.0 px
 FIT ok   /root/App/Title/Root/GameTitle size 108: needs 542.0 px, has 736.0 px
 FIT ok   /root/App/Title/Root/Subtitle size 24: needs 354.0 px, has 700.0 px
 FIT ok   /root/App/Title/Root/Menu/Level1Row/Level1 size 22: needs 220.0 px, has 380.0 px
@@ -71,17 +71,29 @@ FIT ok   /root/App/Settings/Root/SettingsTitle size 34: needs 122.0 px, has 500.
 FIT ok   /root/App/Settings/Root/VolumeName size 22: needs 147.0 px, has 260.0 px
 FIT ok   /root/App/Settings/Root/VolumeValue size 22: needs 57.0 px, has 120.0 px
 FIT ok   /root/App/Settings/Root/Back size 22: needs 52.0 px, has 200.0 px
-FIT ok   /root/App/Main/HUD/Controls size 16: needs 400.0 px, has 470.0 px
-FIT ok   /root/App/Main/HUD/ElementDisk/Key size 15: needs 41.0 px, has 132.0 px
-FIT ok   /root/App/Main/HUD/CardBar/Badge size 18: needs 11.0 px, has 30.0 px
-FIT ok   /root/App/Main/HUD/@Panel@56/@Label@57 size 16: needs 319.0 px, has 472.0 px
-FIT ok   /root/App/Main/HUD/@Panel@56/@Label@58 size 15: needs 320.0 px, has 472.0 px
-FIT ok   /root/App/Main/HUD/@Label@59 size 15: needs 55.0 px, has 300.0 px
-FIT ok   /root/App/Main/RunMenus/@ColorRect@72/@Panel@73/@Label@74 size 42: needs 138.0 px, has 366.0 px
-FIT ok   /root/App/Main/RunMenus/@ColorRect@72/@Panel@73/@Label@75 size 18: needs 152.0 px, has 366.0 px
-FIT ok   /root/App/Main/RunMenus/@ColorRect@72/@Panel@76/@Label@78 size 16: needs 258.0 px, has 597.0 px
-FIT ok   /root/App/Main/RunMenus/@ColorRect@72/@Panel@79/@Label@80 size 38: needs 233.0 px, has 666.0 px
-FIT ok   /root/App/Main/RunMenus/@ColorRect@72/@Panel@79/@Label@81 size 18: needs 130.0 px, has 698.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@61 size 19: needs 42.0 px, has 74.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@62 size 19: needs 78.0 px, has 129.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@63 size 15: needs 53.0 px, has 124.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@64 size 17: needs 34.0 px, has 86.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@65 size 18: needs 11.0 px, has 54.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@66 size 15: needs 28.0 px, has 80.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@67 size 15: needs 36.0 px, has 45.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@68 size 15: needs 41.0 px, has 63.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@69 size 15: needs 48.0 px, has 65.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@70 size 17: needs 100.0 px, has 114.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@71 size 17: needs 47.0 px, has 56.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@72 size 17: needs 92.0 px, has 124.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@73 size 17: needs 86.0 px, has 125.0 px
+FIT ok   /root/App/Main/HUD/BattleReadout/@Label@74 size 15: needs 320.0 px, has 488.0 px
+FIT ok   /root/App/Main/HUD/Controls size 17: needs 41.0 px, has 63.0 px
+FIT ok   /root/App/Main/HUD/ElementDisk/Key size 15: needs 41.0 px, has 70.0 px
+FIT ok   /root/App/Main/HUD/CardBar/Badge size 16: needs 10.0 px, has 36.0 px
+FIT ok   /root/App/Main/HUD/@Label@76 size 16: needs 59.0 px, has 148.0 px
+FIT ok   /root/App/Main/RunMenus/@ColorRect@89/@Panel@90/@Label@91 size 42: needs 138.0 px, has 366.0 px
+FIT ok   /root/App/Main/RunMenus/@ColorRect@89/@Panel@90/@Label@92 size 18: needs 152.0 px, has 366.0 px
+FIT ok   /root/App/Main/RunMenus/@ColorRect@89/@Panel@93/@Label@95 size 16: needs 258.0 px, has 597.0 px
+FIT ok   /root/App/Main/RunMenus/@ColorRect@89/@Panel@96/@Label@97 size 38: needs 233.0 px, has 666.0 px
+FIT ok   /root/App/Main/RunMenus/@ColorRect@89/@Panel@96/@Label@98 size 18: needs 130.0 px, has 698.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Resume size 22: needs 81.0 px, has 274.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Restart size 22: needs 77.0 px, has 274.0 px
 FIT ok   /root/App/Main/RunMenus/Pause/Settings size 22: needs 82.0 px, has 274.0 px
@@ -98,14 +110,15 @@ FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Current size 16: needs 95.0 px,
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Name size 24: needs 224.0 px, has 344.0 px
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Text size 18: needs 785.0 px, has 320.0 px (not judged)
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Current size 16: needs 95.0 px, has 326.0 px (not judged)
-FIT ok   /root/App/Main/RunMenus/Cards/@Label@85 size 19: needs 549.0 px, has 1100.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/@Label@103 size 19: needs 276.0 px, has 442.0 px
+FIT ok   /root/App/Main/RunMenus/Cards/@Label@104 size 19: needs 226.0 px, has 442.0 px
 FIT ok   /root/App/Main/HUD/Status size 18: needs 474.0 px, has 507.0 px
 FIT ok   /root/App/Main/HUD/Status size 18: needs 431.0 px, has 507.0 px
 FIT ok   /root/App/Main/HUD/Status size 18: needs 356.0 px, has 507.0 px
-FIT ok   /root/App/Main/HUD/CardBar/Badge size 18: needs 17.0 px, has 30.0 px
+FIT ok   /root/App/Main/HUD/CardBar/Badge size 16: needs 15.0 px, has 36.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 640.0 px, has 800.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 432.0 px, has 800.0 px
-INFO 70 Labels and Buttons read
+INFO 83 Labels and Buttons read
 PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, card row) uses Fredoka: weight 600 for [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"Banner"], 500 for the rest
 PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
 PASS P9 no new run-7 script (nor hud.gd) calls draw_string (10 files read)

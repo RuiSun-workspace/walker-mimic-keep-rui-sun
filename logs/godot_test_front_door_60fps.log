@@ -10,8 +10,8 @@ PASS S0 the injected save path loads (missing file: defaults)
 PASS T1 the title is open and Encounter 1 has focus (grab_focus on open)
 A11Y title control Control Root "Title screen"
 A11Y title control ColorRect Backdrop "Title backdrop"
-A11Y title control Panel @Panel@3 "Panel background"
-A11Y title control Label @Label@4 "Choose a mode"
+A11Y title control Panel @Panel@4 "Panel background"
+A11Y title control Label @Label@5 "Choose a mode"
 A11Y title control Label GameTitle "Mimic Keep"
 A11Y title control Label Subtitle "Defend Mimi from the castle wall"
 A11Y title layout VBoxContainer Menu ""
@@ -51,7 +51,7 @@ CARD slime: icon slime, "Water slime", "Very fast, comes in threes, does not bur
 PASS T2 Encounter 1's card lists the scarecrow and the slime with Revision 7.2's lines and their icons
 A11Y enemy_card_e1 control Control Root "Enemy card"
 A11Y enemy_card_e1 control ColorRect Backdrop "Enemy card backdrop"
-A11Y enemy_card_e1 control Panel @Panel@6 "Panel background"
+A11Y enemy_card_e1 control Panel @Panel@7 "Panel background"
 A11Y enemy_card_e1 control Label Heading "Encounter 1: the fast enemy"
 A11Y enemy_card_e1 control Label Sub "Hold the gate for 90 seconds. Learn which enemies to target first."
 A11Y enemy_card_e1 layout VBoxContainer Rows ""
@@ -95,7 +95,7 @@ PASS T4 Settings from the pause menu opens the panel over the paused run, slider
 A11Y settings control Control Root "Settings"
 A11Y settings control ColorRect Dim "Settings backdrop"
 A11Y settings control ColorRect Panel "Settings panel"
-A11Y settings control Panel @Panel@7 "Panel background"
+A11Y settings control Panel @Panel@8 "Panel background"
 A11Y settings control Label SettingsTitle "Settings"
 A11Y settings control Label VolumeName "Master volume"
 A11Y settings control Label VolumeValue "Master volume value"
@@ -125,7 +125,7 @@ CARD slime: icon slime, "Water slime", "Very fast, comes in threes, does not bur
 PASS T6 Endless's card lists all four enemies with Revision 7.2's lines
 A11Y enemy_card_endless control Control Root "Enemy card"
 A11Y enemy_card_endless control ColorRect Backdrop "Enemy card backdrop"
-A11Y enemy_card_endless control Panel @Panel@6 "Panel background"
+A11Y enemy_card_endless control Panel @Panel@7 "Panel background"
 A11Y enemy_card_endless control Label Heading "Endless"
 A11Y enemy_card_endless control Label Sub "Hold the gate. A boss arrives every 2:30. Each boss kill grants an extra card."
 A11Y enemy_card_endless layout VBoxContainer Rows ""

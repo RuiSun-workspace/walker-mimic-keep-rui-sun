@@ -1,13 +1,10 @@
 extends Control
-## A10 run 8 (CHANGE-BRIEF.md §2.6 "every card has a drawn icon", Revision 14.3, 14.5): the icon of each
-## level-up card, one branch per card id in Tuning.CARDS (replaces the run-6 stand-in icons). Shapes only,
-## drawn with _draw() in flat colours plus the game's dark outline; no text, no image file.
-## Recorded in godot/assets/sprites/ATTRIBUTION.md.
-
+## Elemental cards reuse the wheel tokens. Other symbols use local vector drawing.
+const COINS := preload("res://art/regalia/tokens.png")
 const OUTLINE := Color("2b2b2b")
-const STONE := Color("a39a8c")
-const WOOD := Color("8a5a32")
-const STEEL := Color("c9d0d8")
+const STONE := Color("acbed6")
+const WOOD := Color("eeac57")
+const STEEL := Color("e3f1ff")
 const FLETCH := Color("e05a4a")
 const BOLT := Color(1.0, 0.92, 0.25)
 const ICE := Color(0.6, 0.88, 1.0)
@@ -29,8 +26,13 @@ var card_id: StringName = &"":
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	custom_minimum_size = Vector2(64, 64)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _coin(i:int,p:Vector2,s:float) -> void:
+	draw_texture_rect_region(COINS,Rect2(p-Vector2.ONE*s*.5,Vector2.ONE*s),Rect2(i*256,0,256,256))
 
 
 func _draw() -> void:
@@ -65,7 +67,7 @@ func _draw() -> void:
 			draw_line(c + Vector2(0, 2), c + Vector2(0, 26), WOOD, 3.0, true)
 			draw_line(c + Vector2(-5, -12), c + Vector2(-1, -20), Color(1, 1, 1, 0.9), 2.0, true)
 		&"blaze":
-			FlameShape.draw(self, c + Vector2(0, 24), 20.0, 48.0)
+			_coin(0,c,61)
 		&"wildfire":
 			_straw(c + Vector2(-18, 16))
 			_straw(c + Vector2(18, 16))
@@ -74,7 +76,7 @@ func _draw() -> void:
 			draw_line(c + Vector2(-6, -6), c + Vector2(6, -6), OUTLINE, 2.5, true)
 			_head(c + Vector2(6, -6), Vector2.RIGHT, 6.0)
 		&"frost":
-			_flake(c, 24.0, ICE)
+			_coin(2,c,61)
 		&"brittle":
 			# A10 run 8c: a cracked ice shard with a chip breaking off
 			var shard := PackedVector2Array([c + Vector2(0, -28), c + Vector2(15, -6), c + Vector2(9, 24),
@@ -95,8 +97,7 @@ func _draw() -> void:
 				_poly(PackedVector2Array([c + d * 32.0, c + d * 22.0 + side, c + d * 22.0 - side]), ICE)
 			_flake(c, 12.0, ICE)
 		&"high_voltage":
-			_ring(c, 26.0)
-			_bolt(c, 1.0)
+			_coin(1,c,61)
 		&"chain_lightning":
 			var a := c + Vector2(-22, 12)
 			var b := c + Vector2(0, -14)
@@ -114,11 +115,11 @@ func _draw() -> void:
 			for p in [Vector2(-14, -10), Vector2(0, -16), Vector2(14, -10), Vector2(0, -4)]:
 				draw_circle(c + p, 11.0, CLOUD)
 		&"melt":
-			_flake(c + Vector2(-12, -6), 15.0, ICE)
-			FlameShape.draw(self, c + Vector2(12, 26), 12.0, 32.0)
+			_coin(2,c+Vector2(-12,-8),41)
+			_coin(0,c+Vector2(11,9),41)
 		&"overload":
-			FlameShape.draw(self, c + Vector2(-8, 26), 15.0, 42.0)
-			_bolt(c + Vector2(10, -2), 0.7)
+			_coin(1,c+Vector2(11,-9),41)
+			_coin(0,c+Vector2(-12,8),41)
 		&"repairer":
 			_rect(Rect2(c + Vector2(-24, 8), Vector2(30, 16)), BRICK)
 			# hammer: handle and head, tilted

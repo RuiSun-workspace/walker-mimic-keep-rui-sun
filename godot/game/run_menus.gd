@@ -55,6 +55,9 @@ var result_panel: Panel
 var result_title: Label
 var details_panel: Panel
 var blessing_note: Label
+const Offer := preload("res://art/regalia/offer.gd")
+const CardFrame := preload("res://art/regalia/card_frame.gd")
+var _stage: Offer
 
 
 func _style_menus() -> void:
@@ -84,34 +87,55 @@ func _style_menus() -> void:
 	for b in [resume_btn,restart_btn,settings_btn,quit_btn,retry_btn,title_btn]:
 		KeepUI.button(b,b == resume_btn or b == retry_btn)
 		b.custom_minimum_size = Vector2(274,52)
-	$Cards/Dim.color = Color("091128f5")
-	KeepUI.place($Cards/CardTitle,240,42,800,62)
+	$Cards/Dim.color = Color("08162de8")
+	_stage=Offer.new()
+	cards_box.add_child(_stage)
+	cards_box.move_child(_stage,1)
+	KeepUI.place($Cards/CardTitle,240,32,800,62)
 	$Cards/CardTitle.add_theme_constant_override("outline_size",0)
 	$Cards/CardTitle.add_theme_color_override("font_color",KeepUI.GOLD)
 	$Cards/CardTitle.add_theme_font_size_override("font_size",42)
-	KeepUI.place(cards_row,70,132,1140,462)
+	KeepUI.place(cards_row,70,118,1140,446)
 	cards_row.add_theme_constant_override("separation",24)
 	for b in card_buttons:
 		KeepUI.button(b,false,true)
-		b.custom_minimum_size = Vector2(364,462)
-		KeepUI.place(b.get_node("Icon"),150,24,64,64)
+		b.custom_minimum_size = Vector2(364,446)
+		var frame := CardFrame.new()
+		frame.name = "Inlay"
+		b.add_child(frame)
+		b.move_child(frame,0)
+		frame.size = b.custom_minimum_size
+		b.focus_entered.connect(frame.queue_redraw)
+		b.focus_exited.connect(frame.queue_redraw)
+		for state in ["normal","hover","pressed","hover_pressed"]:
+			var over: bool = state!="normal"
+			var gold := Color("bd8649") if over else Color("597897")
+			var skin := KeepUI.style(Color("29476a") if over else Color("1a304e"),gold,17,2)
+			skin.border_width_bottom=5
+			skin.shadow_color=Color("02091990")
+			skin.shadow_size=10
+			skin.shadow_offset=Vector2(0,7)
+			b.add_theme_stylebox_override(state,skin)
+		KeepUI.place(b.get_node("Icon"),150,34,64,64)
 		var heading := b.get_node("Name") as Label
-		KeepUI.place(heading,10,98,344,38)
+		KeepUI.place(heading,10,117,344,37)
 		heading.add_theme_color_override("font_color",KeepUI.GOLD)
 		heading.add_theme_font_size_override("font_size",24)
 		var body := b.get_node("Text") as Label
-		KeepUI.place(body,22,152,320,134)
+		KeepUI.place(body,22,184,320,126)
 		body.add_theme_font_size_override("font_size",18)
 		body.add_theme_constant_override("line_spacing",1)
-		var current := KeepUI.caption(b,Rect2(19,294,326,148),"Current level",16,KeepUI.SOFT)
+		var current := KeepUI.caption(b,Rect2(19,294,326,130),"Current level",16,KeepUI.SOFT)
 		current.name = "Current"
 		current.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		current.add_theme_constant_override("line_spacing",1)
+		current.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		var s := KeepUI.style(Color("172946"),Color("385273"),12,1)
 		s.content_margin_left = 9
 		s.content_margin_right = 9
 		current.add_theme_stylebox_override("normal",s)
-	KeepUI.caption(cards_box,Rect2(90,630,1100,36),"A / D   or   Left / Right     Choose          Enter / Space     Take card",19,KeepUI.SOFT)
+	KeepUI.caption(cards_box,Rect2(98,626,442,40),"A / D   or   Left / Right     Choose",19,KeepUI.SOFT)
+	KeepUI.caption(cards_box,Rect2(740,626,442,40),"Enter / Space     Take card",19,KeepUI.SOFT)
 
 
 func _refresh_panels() -> void:
@@ -271,6 +295,7 @@ func _on_card_offered() -> void:
 		var id: StringName = game.card_offer[i]
 		var lv := game.card_level(id) + 1                # A10 run 8: the level this card would become
 		var title := card_title(id, lv)
+		(b.get_node("Inlay") as CardFrame).dress(id,lv)
 		var line := card_text(id, lv)
 		(b.get_node("Icon") as Control).set("card_id", id)
 		(b.get_node("Name") as Label).text = title
@@ -280,8 +305,8 @@ func _on_card_offered() -> void:
 		var current := b.get_node("Current") as Label
 		current.text = "NEW CARD" if lv == 1 else "Now   /   Lv %d\n%s" % [lv - 1,card_text(id, lv - 1)]
 		current.accessibility_name = current.text
-		current.position.y = 378 if lv == 1 else 294
-		current.size.y = 54 if lv == 1 else 148
+		current.position.y = 355 if lv == 1 else 294
+		current.size.y = 54 if lv == 1 else 131
 		MenuUtil.name_it(b, "%s, level %d: %s" % [Tuning.CARDS[id]["name"], lv, line])
 		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % Tuning.CARDS[id]["name"])
 		MenuUtil.name_it(b.get_node("Name") as Label, "%s, level %d" % [Tuning.CARDS[id]["name"], lv])
@@ -291,6 +316,8 @@ func _on_card_offered() -> void:
 	# A10 run 8b (Revision 15.2): the fly-in first; the guard starts when it ends (_process).
 	card_guard_left = 0.0
 	card_fly_left = Tuning.CARD_FLY_TIME
+	_stage.mouth = _mouth()
+	_stage.flight = 0.0
 	cards_row.pivot_offset = _mouth() - cards_row.position
 	cards_row.scale = Vector2.ONE * Tuning.CARD_FLY_START_SCALE
 	hud.set_paused(true)                              # emits paused_changed -> _refresh opens the cards
@@ -323,6 +350,7 @@ func _process(delta: float) -> void:
 	if card_fly_left > 0.0:
 		card_fly_left = maxf(card_fly_left - delta, 0.0)
 		var u := 1.0 - card_fly_left / Tuning.CARD_FLY_TIME
+		_stage.flight=u
 		var ease_out := 1.0 - pow(1.0 - u, 3.0)
 		var s := Tuning.CARD_FLY_START_SCALE + (1.0 - Tuning.CARD_FLY_START_SCALE) * ease_out
 		cards_row.scale = Vector2.ONE if card_fly_left == 0.0 else Vector2(s, s)

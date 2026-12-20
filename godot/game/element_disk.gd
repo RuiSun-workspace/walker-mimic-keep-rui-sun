@@ -9,11 +9,14 @@ extends Control
 ## a running turn is replaced by one from the current angle to the new target, so the picture is never
 ## more than TURN_TIME behind the last press. A restart (elapsed goes back) snaps to fire with no turn.
 
+const TRIM := preload("res://art/regalia/trim.gd")
+const COMPASS := preload("res://art/regalia/dial.png")
+const COINS := preload("res://art/regalia/tokens.png")
 const NAMES := {&"fire": "Fire", &"lightning": "Lightning", &"ice": "Ice"}
 const TURN_TIME := 0.2                      # s per turn (any number of queued steps)
 const STEP := TAU / 3.0
-const RADIUS := 54.0                        # disk radius, px
-const SLOT_R := 31.0                        # icon centres from the disk centre
+const RADIUS := 58.5                        # disk radius, px
+const SLOT_R := 29.0                        # icon centres from the disk centre
 const CENTRE := Vector2(66, 62)             # in this control's 132 x 150 box
 const BACK := Color(0.11, 0.13, 0.2, 0.86)
 const RIM_DARK := Color(0.05, 0.05, 0.08, 0.9)
@@ -34,10 +37,16 @@ var _last_elapsed := 0.0
 ## Main's @onready `archer` is set after this child's _ready, so the archer is first read in _process;
 ## until then the disk shows fire, where every run starts.
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_snap(Tuning.ELEMENTS[0])
 	var key := get_node_or_null("Key") as Label
 	if key != null:
+		key.position = Vector2(31,118)
+		key.size = Vector2(70,25)
+		key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		key.add_theme_color_override("font_color",TRIM.INK)
+		key.add_theme_constant_override("outline_size",0)
 		key.set("accessibility_name", "Space switches the arrow element")
 	queue_redraw()
 
@@ -105,32 +114,38 @@ func _settle() -> void:
 
 func _draw() -> void:
 	var col := rim_color()
-	draw_circle(CENTRE + Vector2(0, 3), RADIUS + 2.0, Color(0, 0, 0, 0.35))
-	draw_circle(CENTRE, RADIUS, BACK)
-	draw_arc(CENTRE, RADIUS - 1.0, 0.0, TAU, 64, RIM_DARK, 4.0, true)
-	draw_arc(CENTRE, RADIUS - 2.0, 0.0, TAU, 64, col, 3.0, true)
-	draw_arc(CENTRE, SLOT_R, 0.0, TAU, 48, Color(1, 1, 1, 0.1), 1.5, true)
-	# the triangle joining the three slots, turning with the disk
-	var tri := PackedVector2Array()
-	for i in 3:
-		tri.append(CENTRE + Vector2.from_angle(-PI / 2.0 + i * STEP + angle) * SLOT_R)
-	tri.append(tri[0])
-	draw_polyline(tri, Color(1, 1, 1, 0.16), 1.5, true)
-	# the top slot: a glow behind whatever icon is there, and a notch on the rim
-	var top := CENTRE + Vector2(0, -SLOT_R)
-	draw_circle(top, 20.0, Color(col, 0.28))
-	draw_arc(top, 20.0, 0.0, TAU, 32, Color(col, 0.75), 2.0, true)
-	var n := CENTRE + Vector2(0, -RADIUS - 1.0)
-	draw_colored_polygon(PackedVector2Array([n + Vector2(-7, -6), n + Vector2(7, -6), n + Vector2(0, 5)]), col)
-	draw_polyline(PackedVector2Array([n + Vector2(-7, -6), n + Vector2(7, -6), n + Vector2(0, 5), n + Vector2(-7, -6)]),
-		OUTLINE, 1.5, true)
-	for i in Tuning.ELEMENTS.size():
-		var a := -PI / 2.0 + i * STEP + angle
-		var p := CENTRE + Vector2.from_angle(a) * SLOT_R
-		var near := clampf(absf(angle_difference(a, -PI / 2.0)) / STEP, 0.0, 1.0)
-		var s := lerpf(1.3, 0.78, near)
-		var alpha := lerpf(1.0, 0.5, near)
-		draw_icon(self, Tuning.ELEMENTS[i], p, s, alpha)
+	var top := CENTRE-Vector2(0,SLOT_R)
+	draw_circle(CENTRE+Vector2(0,4),RADIUS+2,Color("06132970"),true,-1,true)
+	draw_texture_rect(COMPASS,Rect2(CENTRE-Vector2(64,64),Vector2(128,128)),false)
+	# Keep the top aperture and colour index fixed as the three coins travel under it.
+	draw_arc(CENTRE,48.5,-2.33,-.81,40,col,2,true)
+	for side in [-1,1]:
+		var pts := PackedVector2Array()
+		for j in 3:
+			var a: float = -PI/2 + side*(.97+.14*j)
+			pts.append(CENTRE+Vector2.from_angle(a)*45)
+		draw_polyline(pts,Color(col,.78),1.8,true)
+	var idx := Tuning.ELEMENTS.find(shown_element)
+	for k in 3:
+		# Draw the selected element last and leave the pictograms upright.
+		var i := (idx+k+1)%3
+		var a := -PI/2 + i*STEP + angle
+		var focus := 1.0-clampf(absf(angle_difference(a,-PI/2))/STEP,0,1)
+		var p := CENTRE+Vector2.from_angle(a)*SLOT_R
+		var d := lerpf(35.5,50.0,focus)
+		draw_circle(p+Vector2(0,1),d*.5+1.2,TRIM.INK,true,-1,true)
+		if i==idx:
+			draw_arc(p,d*.5+.7,0,TAU,52,Color(TRIM.PALE,.98),2,true)
+			draw_arc(p,d*.5+2,0,TAU,52,col,1.7,true)
+		var brightness := lerpf(.80,1.0,focus)
+		draw_texture_rect_region(COINS,Rect2(p-Vector2.ONE*d*.5,Vector2.ONE*d),Rect2(i*256,0,256,256),Color(brightness,brightness,brightness,1))
+	var tip := top-Vector2(0,23.5)
+	var marker := PackedVector2Array([tip+Vector2(-10,-11),tip+Vector2(10,-11),tip])
+	draw_colored_polygon(marker,TRIM.GOLD)
+	marker.append(marker[0])
+	draw_polyline(marker,TRIM.INK,2,true)
+	draw_line(tip+Vector2(-7,-9),tip+Vector2(7,-9),TRIM.PALE,1.5,true)
+	TRIM.key(self,Rect2(31,118,70,27))
 
 
 ## One element icon, about 20 px tall at s = 1. Static so other drawn UI can reuse it.

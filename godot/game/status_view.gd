@@ -30,6 +30,7 @@ const BAR_BACK := Color(0.17, 0.12, 0.08, 0.85)
 const BAR_BURN := Color(1.0, 0.55, 0.12, 1.0)
 const BAR_OUT := Color(0.55, 0.4, 0.28, 1.0)
 
+const FX := preload("res://art/siege/impact.gd")
 var _enemy: Scarecrow
 var _t := 0.0
 
@@ -65,6 +66,16 @@ func display_state() -> Dictionary:
 
 func _draw() -> void:
 	var st := display_state()
+	if _enemy != null and _enemy.summoned and _t < .48:
+		var u := _t/.48
+		var w := 12.0+25.0*sqrt(u)
+		var feet := Vector2(0,body_rect().end.y)
+		var kind := _enemy.enemy_type()
+		var hue := Color("75e6ff") if kind == &"slime" else (Color("ffad43") if kind == &"iron" else Color("fff19b"))
+		FX.ring(self,feet,Vector2(w,w*.31),Color(hue,1.0-u),2.4)
+		for side in [-1,1]:
+			var p := feet + Vector2((w-5.0)*side,-u*55)
+			FX.glint(self,p,4.0*(1.0-u),9*(1.0-u),Color(hue,1.0-u))
 	if st.chilled >= 0.0:
 		_draw_chill(st.chilled)
 	if st.frozen >= 0.0:
@@ -77,18 +88,39 @@ func _draw() -> void:
 			var x := b.position.x + b.size.x * (0.25 + 0.25 * k)
 			draw_line(Vector2(x, b.position.y - 4.0), Vector2(x, b.position.y - 14.0), Color(1.0, 0.95, 0.7, 0.85), 2.0, true)
 	if st.shield >= 0.0:
-		var back := Rect2(-22, -50, 44, 7)
-		draw_rect(back, BAR_BACK, true)
-		draw_rect(Rect2(back.position + Vector2(1, 1), Vector2(42.0 * st.shield, 5)),
-			BAR_BURN if st.shield_burning else BAR_OUT, true)
+		# Wood remaining is gold. A growing layer of char retains the original used fraction.
+		var x := -17.0
+		var end := x+36.0
+		var used := float(st.shield)
+		var tone := Color("ff8337") if st.shield_burning else Color("e8ae60")
+		var center := Vector2(x-3,-46)
+		draw_line(Vector2(x,-46),Vector2(end,-46),Color("17182e"),7,true)
+		draw_circle(Vector2(end,-46),3.5,Color("17182e"),true,-1,true)
+		draw_line(Vector2(x,-46),Vector2(end,-46),Color("74412c"),4,true)
+		draw_line(Vector2(x+36*used,-46),Vector2(end,-46),tone,4,true)
+		draw_line(Vector2(x+36*used,-47),Vector2(end,-47),Color("ffe6a6"),1,true)
+		var ring := PackedVector2Array()
+		for point: Vector2 in [Vector2(-5,-3),Vector2(0,-5),Vector2(5,-3),Vector2(4,2),Vector2(0,6),Vector2(-4,2)]:
+			ring.append(center+point)
+		draw_colored_polygon(ring,tone)
+		ring.append(ring[0])
+		draw_polyline(ring,Color("17182e"),1.6,true)
+		draw_line(center-Vector2(0,3),center+Vector2(0,3),Color("ffedb8"),1.4,true)
 
 
 ## The drawn extent of the parent enemy (local px), by type, so frost and ice fit each body.
 func body_rect() -> Rect2:
 	match _enemy.enemy_type() if _enemy != null else &"scarecrow":
-		&"iron", &"iron_colossus":            # A10 run 8c: a boss's view is scaled with its body in its scene
+		# Boss views have a 2.2x local transform. Fit the new arms, eyes and foot baseline.
+		&"straw_giant":
+			return Rect2(-40,-46,80,86)
+		&"iron_colossus":
+			return Rect2(-43,-47,86,83)
+		&"slime_mother":
+			return Rect2(-46,-44,92,74)
+		&"iron":
 			return Rect2(-28, -32, 56, 66)
-		&"slime", &"slime_mother":
+		&"slime":
 			return Rect2(-25, -10, 50, 35)
 		_:
 			return Rect2(-26, -32, 52, 60)
@@ -121,13 +153,17 @@ func _draw_chill(frac: float) -> void:
 func _draw_frozen(frac: float) -> void:
 	var b := body_rect()
 	var bottom := b.end.y + 3.0
+	if _enemy is SlimeMother:
+		var body := _enemy.get_node_or_null("BossLook")
+		if body != null:
+			bottom -= float(body.get("lift")) / scale.y
 	var full_h := b.size.y + 8.0
 	var h := full_h * (0.45 + 0.55 * frac)
 	var hw := b.size.x * 0.5 + 3.0
 	var poly := PackedVector2Array()
 	for v: Vector2 in CHUNK:
 		poly.append(Vector2(v.x * hw, bottom + v.y * h))
-	draw_colored_polygon(poly, ICE_FILL)
+	draw_colored_polygon(poly, Color(ICE_FILL, .28) if _enemy.is_boss() else ICE_FILL)
 	draw_colored_polygon(PackedVector2Array([poly[6], poly[5], poly[4], Vector2(-0.15 * hw, bottom - 0.5 * h)]), ICE_LIT)
 	var edge := poly.duplicate()
 	edge.append(poly[0])

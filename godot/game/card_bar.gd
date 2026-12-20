@@ -21,9 +21,15 @@ const BADGE_BG := Color(0.95, 0.66, 0.2)
 ## Kills toward the next card, and the kills that span needs (read-only for tests).
 var progress_kills := 0
 var progress_needed := 1
+var _total := 0
 
 
 func _ready() -> void:
+	for card: Dictionary in Tuning.CARDS.values():
+		_total += int(card["max"])
+	badge.add_theme_font_size_override("font_size",16)
+	badge.add_theme_color_override("font_color",Color("fff2ca"))
+	badge.add_theme_constant_override("outline_size",1)
 	process_mode = Node.PROCESS_MODE_ALWAYS      # the bar shows full while the card offer pauses the tree
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_update()
@@ -62,11 +68,19 @@ func _update() -> void:
 	queue_redraw()
 
 
+const TRIM := preload("res://art/regalia/trim.gd")
+
+
 func _draw() -> void:
-	var r := Rect2(Vector2.ZERO, size)
-	draw_rect(r, BG, true)
-	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x * fill(), size.y)), FILL, true)
-	draw_rect(r, EDGE, false, 2.0)
-	var c := badge.position + badge.size * 0.5
-	draw_circle(c, 15.0, BADGE_BG, true)
-	draw_circle(c, 15.0, EDGE, false, 2.0, true)
+	draw_rect(Rect2(0,0,size.x,size.y),Color("101d31f7"))
+	draw_line(Vector2.ZERO,Vector2(size.x,0),Color("b78448"),2)
+	draw_line(Vector2(0,2),Vector2(size.x,2),Color("4b4d51"),1)
+	var p := Vector2(28,14)
+	draw_circle(p,16.4,TRIM.INK,true,-1,true)
+	draw_circle(p,14.8,TRIM.GOLD,true,-1,true)
+	draw_circle(p,12.7,Color("9e5328"),true,-1,true)
+	draw_circle(p+Vector2(0,-.6),11.5,Color("5a382c"),true,-1,true)
+	var start := 210.0 if game.cards_taken.size() >= _total else 168.0
+	TRIM.gem(self,Vector2(start-14,14.5),5.5,TRIM.GOLD)
+	TRIM.meter(self,Rect2(start,10,size.x-start-22,10),fill(),Color("ffbc43"))
+	TRIM.gem(self,Vector2(size.x-12,15),4,TRIM.GOLD)

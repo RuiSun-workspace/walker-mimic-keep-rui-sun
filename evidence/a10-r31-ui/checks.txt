@@ -1,0 +1,79 @@
+﻿Mimic Keep / R31 / Mimi and HUD / Godot 4.7.2 / Windows x64
+32 test groups passed at 60 Hz. The full course project has additional tests outside this visual review.
+PASS test_archer_shot_readback 60 RESULT PASS: 166 passed, 0 failed
+PASS test_archer_parts 60 RESULT PASS: 13 passed, 0 failed
+PASS test_archer_edges 60 RESULT test_archer_edges: 321 passed, 0 failed
+PASS test_archer_state_machine 60 RESULT test_archer_state_machine: 93 passed, 0 failed
+PASS test_scarecrow_sheet 60 RESULT PASS (0 failures)
+PASS test_scarecrow_walk_readback 60 RESULT PASS (0 failures)
+PASS test_burning_tint 60 test_burning_tint: 49 passed, 0 failed
+PASS test_presentation 60 RESULT test_presentation: 30 passed, 0 failed
+PASS test_element_effects 60 RESULT test_element_effects: 27 passed, 0 failed
+PASS test_homing 60 RESULT test_homing: 19 passed, 0 failed
+PASS test_front_door 60 RESULT test_front_door: 58 passed, 0 failed
+PASS test_elements 60 RESULT test_elements: 30 passed, 0 failed
+PASS test_element_input 60 RESULT test_element_input: 14 passed, 0 failed
+PASS test_enemy_table 60 RESULT test_enemy_table: 121 passed, 0 failed
+PASS test_encounter_bots 60 RESULT test_encounter_bots: 27 passed, 0 failed
+PASS test_target_lock 60 RESULT test_target_lock: 19 passed, 0 failed
+PASS test_auto_aim 60 RESULT test_auto_aim: 7 passed, 0 failed
+PASS test_modes 60 RESULT test_modes: 30 passed, 0 failed
+PASS test_input 60 test_input: 14 passed, 0 failed
+PASS test_wall_targeting 60 10 passed, 0 failed
+PASS test_bosses 60 RESULT test_bosses: 52 passed, 0 failed
+PASS test_enemy_steering 60 RESULT test_enemy_steering: 30 passed, 0 failed
+PASS test_burning_embers_state 60 test_burning_embers_state: 54 passed, 0 failed
+PASS test_impact_burst_state 60 test_impact_burst_state: 29 passed, 0 failed
+PASS test_cards 60 RESULT test_cards: 52 passed, 0 failed
+PASS test_card_effects 60 RESULT test_card_effects: 125 passed, 0 failed
+PASS test_main_extra 60 RESULT test_main_extra: 20 passed, 0 failed
+PASS test_chill_steering 60 RESULT test_chill_steering: 10 passed, 0 failed
+PASS test_steering_game 60 RESULT test_steering_game: 17 passed, 0 failed
+PASS test_impact_burst_config 60 test_impact_burst_config: 128 passed, 0 failed
+PASS test_burning_embers_config 60 test_burning_embers_config: 156 passed, 0 failed
+PASS test_sfx 60 RESULT test_sfx: 18 passed, 0 failed
+
+Additional controlled game simulation. Siege vs Polish (190 physics ticks each).
+Matches byte for byte. State includes gate HP, entity type, position, HP, frozen/haste/wall/summon state, skill timers and RNG state.
+Siege SHA-256: 14ee97a04bfa82dcff38a54796287534ddc59668869c504701659a0f71aaf754
+Polish SHA-256: 14ee97a04bfa82dcff38a54796287534ddc59668869c504701659a0f71aaf754
+DONE ticks 190, gate 15.0666666666668 checks 80
+7 paused actor checks and 73 frozen attack checks.
+Windows launch, 100 frames, dummy audio, exit 0
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+Layout test in editor build, all 17 types and all levels
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+DONE types=17 cards x levels=47 errors=0 max next text bottom=255.0 max current bottom=379.0
+Exported Windows PCK tested using the Godot runtime and independent scenario scripts at 1280x720.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+title  (1280, 720)
+guide  (1280, 720)
+field_fire    Mimi=false  fire  fly=0.0  paused=false
+field_turn    Mimi=false  lightning  fly=0.0  paused=false
+field_second    Mimi=false  lightning  fly=0.0  paused=false
+field_third    Mimi=false  ice  fly=0.0  paused=false
+card_start  cards  Mimi=true  ice  fly=0.583  paused=true
+card_fly  cards  Mimi=true  ice  fly=0.383  paused=true
+card_ready  cards  Mimi=true  ice  fly=0.0  paused=true
+card_focus  cards  Mimi=true  ice  fly=0.0  paused=true
+after_card    Mimi=false  ice  fly=0.0  paused=false
+pause  pause  Mimi=false  ice  fly=0.0  paused=true
+blink    Mimi=false  ice  fly=0.0  paused=false
+low_gate    Mimi=false  ice  fly=0.0  paused=false
+DONE 14 views
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+SHOT host gate 100.0 states [[&"straw_giant", 1, []], [&"iron_colossus", 0, []], [&"slime_mother", 1, []]]
+SHOT wind gate 100.0 states [[&"straw_giant", 4, [&"stomp_windup"]], [&"iron_colossus", 4, [&"charge_windup", &"bulwark"]], [&"slime_mother", 0, []]]
+SHOT skills gate 99.8666666666667 states [[&"straw_giant", 4, [&"stomp_windup"]], [&"iron_colossus", 4, [&"charge_windup", &"bulwark"]], [&"slime_mother", 5, [&"leaping"]]]
+SHOT impact gate 97.3333333333332 states [[&"straw_giant", 5, []], [&"iron_colossus", 5, [&"charging", &"bulwark"]], [&"slime_mother", 4, [&"splash"]]]
+SHOT ice gate 94.6666666666664 states [[&"straw_giant", 1, []], [&"iron_colossus", 5, [&"charging", &"bulwark"]], [&"slime_mother", 1, [&"splash"]]]
+DONE
+Movie: 14 seconds of real scripted game scenes, 1280 x 720 at 60 fps, H.264 and AAC. Positions and skill timings were set for visibility.
+The source project and original save path are separate from this build.

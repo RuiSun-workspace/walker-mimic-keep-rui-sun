@@ -1,3 +1,14 @@
+# HANDOFF — A10 Revision 31 UI (Codex's art package, merged by Claude), 2026-12-20
+
+- Applied `Mimic-Keep-UI-for-Claude.zip` by its manifest: all 63 local files equalled its baseline, so all were replaced
+  and now equal its "after" hashes. Sources in `art-source/r31-ui/`; stills, checks, manifest in `evidence/a10-r31-ui/`.
+- Real results: import clean; run-all 99 rows, 0 not as expected, per-row counts identical to Revision 31, no ERROR
+  lines; real save folder unchanged.
+- Unverified: nobody has played this build; the earlier visual layers (burning tint shader, particles, archer animation)
+  have not been looked at on the new sprites by a person. The 14 s preview video is outside the repository.
+
+---
+
 # HANDOFF — A10 Revision 31 (Codex-written instruction, Rui's order; built and run by Claude), 2026-12-20
 
 Rui handed over `prompts/a10/revision-31-for-claude.md` ("按照这个指令对游戏进行修改"). Sections 1-7 are implemented; section 8's

@@ -1,5 +1,6 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
+[ext_resource type="Script" path="res://art/ranger.gd" id="6_ranger"]
 [ext_resource type="Script" path="res://game/archer.gd" id="1_script"]
 [ext_resource type="Script" path="res://game/string_tint.gd" id="5_tint"]
 [ext_resource type="Texture2D" uid="uid://bdpmivghjplrl" path="res://assets/sprites/archer_body.png" id="2_body"]
@@ -174,6 +175,7 @@ transitions = ["Start", "idle", SubResource("Transition_start_idle"), "idle", "s
 script = ExtResource("1_script")
 
 [node name="Rig" type="Node2D" parent="."]
+script = ExtResource("6_ranger")
 
 [node name="Body" type="Sprite2D" parent="Rig"]
 texture = ExtResource("2_body")

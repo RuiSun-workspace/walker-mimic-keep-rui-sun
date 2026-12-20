@@ -24,7 +24,8 @@ var boss_warning: Label
 
 
 const KeepUI := preload("res://front/keep_ui.gd")
-var gate_meter: ColorRect
+const BattleHUD := preload("res://art/regalia/battle_hud.gd")
+var panel: BattleHUD
 var blessing: Label
 var xp_note: Label
 var card_limit := 0
@@ -33,47 +34,36 @@ var card_limit := 0
 func _layout_hud() -> void:
 	for card: Dictionary in Tuning.CARDS.values():
 		card_limit += int(card["max"])
-	var board := KeepUI.plate(self, Rect2(12,10,529,50), Color("101c34ed"), Color("273c55"),12)
-	move_child(board,0)
-	KeepUI.place(status,25,13,507,30)
+	panel = BattleHUD.new()
+	panel.name = "BattleReadout"
+	add_child(panel)
+	move_child(panel,0)
+	panel.setup()
+	# Retain the original single live sentence for screen readers. Its four parts are drawn
+	# by the readout above with separate numeric fields and pictograms.
+	KeepUI.place(status,18,12,507,30)
 	status.add_theme_font_size_override("font_size",18)
-	status.add_theme_constant_override("outline_size",0)
-	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var track := KeepUI.plate(board,Rect2(16,33,497,8),KeepUI.INK,KeepUI.INK,3)
-	gate_meter = ColorRect.new()
-	gate_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	track.add_child(gate_meter)
-	gate_meter.position = Vector2(1,1)
-	KeepUI.place($BossBar,563,15,540,80)
-	boss_warning.position = Vector2(580,16)
-	blessing = KeepUI.caption(self,Rect2(18,61,435,27),"",17,KeepUI.GOLD)
-	blessing.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	blessing.add_theme_constant_override("outline_size",5)
-	blessing.add_theme_color_override("font_outline_color",KeepUI.INK)
-	var left := KeepUI.plate(self,Rect2(28,625,472,60),Color("111d34ec"),Color("536783"),12)
-	var right := KeepUI.plate(self,Rect2(780,625,472,60),Color("111d34ec"),Color("536783"),12)
+	status.visible_characters = 0
+	KeepUI.place($BossBar,534,13,581,108)
+	blessing = KeepUI.caption(self,Rect2(0,0,1,1),"",17,KeepUI.GOLD)
+	blessing.hide()
 	var controls: Label = $Controls
-	controls.text = "A / D   Move       Space   Switch arrow       Esc / P   Pause"
+	controls.text = "Move"
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	controls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	controls.add_theme_color_override("font_color",KeepUI.TEXT)
+	controls.add_theme_font_size_override("font_size",17)
 	controls.add_theme_constant_override("outline_size",0)
-	KeepUI.place(controls,29,626,470,58)
-	move_child(left,controls.get_index())
-	KeepUI.caption(right,Rect2(0,4,472,26),"Left click   Mark target        Right click   Clear",16)
-	KeepUI.caption(right,Rect2(0,29,472,24),"Without a mark, aim follows the nearest enemy.",15,KeepUI.SOFT)
-	xp_note = KeepUI.caption(self,Rect2(44,683,300,23),"",15,KeepUI.GOLD)
+	KeepUI.place(controls,98,640,63,32)
+	KeepUI.place($CardBar,0,691,1280,29)
+	KeepUI.place($CardBar/Badge,10,0,36,29)
+	xp_note = KeepUI.caption(self,Rect2(49,691,148,29),"",16,KeepUI.GOLD)
 	xp_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	xp_note.add_theme_color_override("font_outline_color",KeepUI.INK)
-	xp_note.add_theme_constant_override("outline_size",5)
 	KeepUI.place(save_notice,60,479,1160,56)
 	move_child(save_notice,get_child_count()-1)
 
 
 func _show_progress() -> void:
-	var fraction := clampf(game.gate_hp/Tuning.GATE_HP,0.0,1.0)
-	gate_meter.size = Vector2(495*fraction,6)
-	gate_meter.color = KeepUI.MINT if fraction > 0.5 else (KeepUI.GOLD if fraction > 0.25 else Color("ff6a6b"))
 	blessing.visible = false              # Revision 31: Mimi's Blessing is removed; the label stays empty and hidden
 	xp_note.visible = game.cards_enabled()
 	if xp_note.visible:
@@ -90,12 +80,14 @@ func _ready() -> void:
 	boss_warning = Label.new()
 	boss_warning.name = "BossWarning"
 	boss_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_warning.position = Vector2(390, 176)
+	boss_warning.position = Vector2(570, 17)
 	boss_warning.size = Vector2(500, 32)
 	boss_warning.add_theme_font_size_override("font_size", 24)
 	boss_warning.add_theme_color_override("font_color", Color(1.0, 0.55, 0.3))
 	boss_warning.add_theme_color_override("font_outline_color", Color("2b2b2b"))
-	boss_warning.add_theme_constant_override("outline_size", 6)
+	boss_warning.add_theme_constant_override("outline_size", 2)
+	boss_warning.add_theme_stylebox_override("normal",KeepUI.style(Color("3b2131f5"),Color("ffba57"),12))
+	boss_warning.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	boss_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	boss_warning.visible = false
 	add_child(boss_warning)
@@ -119,11 +111,16 @@ func set_paused(p: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	var time := _clock(game.elapsed)
+	if game.has_time_limit():
+		time += " / " + _clock(Tuning.SURVIVE_TIME)
+	panel.update_state(game, time, delta)
 	_update_save_notice(delta)
 	_show_progress()
 	var left := game.boss_warning_left()
 	boss_warning.visible = left > 0.0
 	if boss_warning.visible:
+		boss_warning.position.y = 19 + 39 * $BossBar.rows().size()
 		boss_warning.text = "Boss in %d s" % ceili(left)
 		boss_warning.set("accessibility_name", boss_warning.text)
 	var line := "Gate %d / %d     Time %s / %s     Kills %d" % [
@@ -139,6 +136,9 @@ func _process(delta: float) -> void:
 			# A10 run 8b (Revision 15.2): the run-8 "Next card in N" text is replaced by HUD/CardBar.
 		_:
 			status.text = "%s     %s" % [game.mode_name(), line]
+	status.visible_characters = 0
+	if status.accessibility_name != status.text:
+		status.accessibility_name = status.text
 
 
 ## Shows each new save warning once, for NOTICE_TIME seconds (the store warns at most once per case).
