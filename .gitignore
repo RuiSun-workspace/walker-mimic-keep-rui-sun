@@ -14,3 +14,6 @@ __pycache__/
 
 # Blender backups
 *.blend1
+
+# Export output (packages go to course media storage, never to git)
+build/
