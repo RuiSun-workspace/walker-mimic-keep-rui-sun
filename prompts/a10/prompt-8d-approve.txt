@@ -1,0 +1,29 @@
+Approved: your run-8d plan with every recommended answer Q1-Q17
+(CHANGE-BRIEF.md Revision 19 item 13; read it first). Implement it in
+this order:
+
+Phase A: items 1-8 (straight shots and Homing, Pierce, Quick Shot,
+Blaze, Frost Lv 3, High Voltage, Chain decay, card texts) with their
+test rewrites and the new test_straight_shots suite. Then
+./scripts/run-all.sh evidence/a10-run8d/summary-a.txt and a HANDOFF
+section for Phase A. test_encounter_bots must meet both encounter
+claims on every seed; if it does not, stop and report with the log
+kept, and change no encounter number.
+
+Phase B: item 9 (boss skills, the Mother's ice resistance, minimal
+cues) and items 10/12 (compounding HP growth, spawn count from 270 s).
+Then ./scripts/import.sh evidence/a10-run8d/import.log and
+./scripts/run-all.sh evidence/a10-run8d/summary.txt.
+
+Before any edit: ./scripts/run-all.sh evidence/a10-run8d/baseline.txt;
+it must match evidence/a10-rev18/summary.txt (87 rows, 0).
+
+Run commands one at a time, never chained with cd or &&: the allowed
+commands are ./scripts/run-all.sh, ./scripts/run-one.sh,
+./scripts/import.sh, git status/diff/log, ls and mkdir, from the repo
+root. Never delete a failing assertion or loosen an expected value; a
+changed spec is rewritten and listed in HANDOFF.md with old and new
+values. Keep the logs of first failures of rewritten checks under
+evidence/a10-run8d/first-failures/. Explain every changed line in
+logs/. List the new .uid files in your report (do not commit). Rewrite
+HANDOFF.md for run 8d. Do not commit.

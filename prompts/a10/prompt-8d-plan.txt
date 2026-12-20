@@ -1,0 +1,66 @@
+Read CLAUDE.md first, then README.md, GDD.md, CHANGE-BRIEF.md,
+HANDOFF.md if it exists, project.godot, and every script and test this
+task touches. Run every test HANDOFF.md lists through
+./scripts/run-test.sh; if any fails, stop and report.
+
+Task: <one task from my brief>. Propose the smallest plan: the files and
+nodes to add or change, what must not change, and the checks that will
+prove it, reading only the observable state my test contract names.
+Do not edit yet. After I approve, implement only that task, run every
+listed test through ./scripts/run-test.sh (60 for frame-counted tests,
+realtime for audio and networking), paste the real output, and update
+HANDOFF.md. A run is clean only if every test exits 0 and its log has
+no "SCRIPT ERROR", "SHADER ERROR" or "Failed loading resource" lines;
+list any other "ERROR:" line and say what it means. Use Godot 4.7.2
+API; if you are unsure something exists, say so instead of guessing.
+Do not open a Godot window. Do not commit.
+
+----------------------------------------------------------------------
+Filled-in values for this run (Claude, for Rui; the template above is
+the assignment's, verbatim):
+
+- HANDOFF.md is run 8c's; Revision 18 (0b30bbc, Claude, interactive)
+  changed numbers after it. This planning run may only read: use
+  evidence/a10-rev18/summary.txt (87 rows, all as expected) as today's
+  result. CLAUDE.md "Checks": Godot is started only through
+  ./scripts/run-all.sh, ./scripts/run-one.sh and ./scripts/import.sh.
+
+- The brief's Revisions section overrides the original text above it.
+  Revision 19 is this run's specification; Rui approved every number in
+  it. Do not ask Rui to re-decide them.
+
+- <one task from my brief> = run 8d: CHANGE-BRIEF.md Revision 19 items
+  1-10 (straight shots and Homing, Pierce physical-only, Quick Shot,
+  Blaze burn damage, Frost Lv 3 freeze, High Voltage, Chain decay, the
+  two card texts, the three bosses' skills and the Mother's ice
+  resistance, HP growth and spawn count with first numbers). NOT in
+  this run: the tuning of item 10 (Claude does it afterwards), new
+  looks for reactions or bosses beyond a minimal visible cue for each
+  wind-up/shield/enrage, Mimi, sound, export, teaching levels.
+
+- Also cover in the plan:
+  1. Straight shots: how the archer decides to draw (any live enemy on
+     screen), the shot direction (up, or the shootable mark), what
+     locked_target / the A7 shot-readback and animation checks read now,
+     Multishot's fan around the direction, Homing's target choice.
+     List every existing check this changes, old -> new, as changed
+     specs. The encounter bots move under their target and must still
+     meet both encounter claims on every seed (test_encounter_bots); if
+     a claim fails, stop and report instead of changing encounter
+     numbers. How the bot chooses its element when nothing is marked.
+  2. Pierce: where the first-hit rule lives so every element path
+     (effect, conduction, reaction, Frost Nova, Overload, Chain start)
+     is skipped on the pass-through hits.
+  3. Blaze, Frost Lv 3 (the freeze/immunity state on ordinary enemies,
+     its gate and movement effects, Brittle), High Voltage, Chain decay.
+  4. Boss skills: timers, wind-ups, pause rules, the haste status from
+     Stomp, Bulwark's damage factor, Charge's movement and the wall
+     limit, Leap's direction and screen limit, Split once, the Mother's
+     0.8 s / 5 s; a read-only state each test can read (e.g. a skill
+     state name) instead of internals.
+  5. HP growth (bosses and summons too) and the spawn count, with their
+     test_modes / test_bosses checks rewritten as changed specs.
+  6. Tests: every new rule at 30/60/144 in the right suite; card icons
+     unchanged unless a card's meaning changed (Blaze).
+  7. Any question, each with your recommended answer; Claude will
+     answer for Rui from the brief.
