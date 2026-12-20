@@ -11,7 +11,7 @@ PASS S2 that draw is a straight one: aim_kind &"up", no locked target, aim_targe
 INFO S3 arrow velocity (0.0, -900.0), released at tick 98; enemy HP 40.0
 PASS S3 the arrow flies straight up at full speed, (0, -900) exactly, and misses the enemy 260 px to the side (HP 40)
 ---- S4 a straw scarecrow at (760, 300) marked before the first draw ----
-INFO S4 draw kind mark, locked on it true; arrow 0.0745 deg off the enemy; enemy HP 28.4
+INFO S4 draw kind mark, locked on it true; arrow 0.0745 deg off the enemy; enemy HP 22.4
 PASS S4 with a mark in the screen and the cone the draw is a mark draw (aim_kind &"mark", locked on it) and the arrow is aimed at it and hits it
 ---- S5 M at (100, 520) marked (outside the cone), B at (900, 200) ----
 INFO S5 mark kept true, aim_target <null>, draw kind up, arrow (0.0, -900.0)

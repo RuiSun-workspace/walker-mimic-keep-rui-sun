@@ -84,6 +84,10 @@ func _amounts_ok(sn: Dictionary) -> bool:
 
 func _spawn(at: Vector2, label: String) -> Scarecrow:
 	var s := game.spawn_scarecrow(at)
+	# Revision 22 (changed fixture): every first ignition now also deals IGNITE_DAMAGE (6), so a 40 HP scarecrow
+	# died before sc9; each fixture scarecrow is spawned with hp_scale 1.5 (60 HP) through the public setter, which
+	# sets hp = max_hp() once at spawn. Nothing else writes hp.
+	s.hp_scale = 1.5
 	var fx := s.get_node("BurningEmbers") as Node2D
 	var r := {"s": s, "fx": fx, "embers": fx.get_node("Embers"), "smoke": fx.get_node("Smoke"),
 		"started": 0, "ended": 0, "died": 0, "start_snaps": [], "end_snaps": [], "died_snap": {},
@@ -521,6 +525,13 @@ func _sc10_game_over() -> void:
 			game.state == Game.State.PLAYING, "state=%d" % game.state)
 	if game.state != Game.State.PLAYING:
 		return
+	# Revision 22 (changed setup): with the 60 HP fixture the earlier scenarios end on other ticks, and an arrow still in
+	# flight from before T was spawned hit T as well. The fixture removes the arrows in flight before T is spawned.
+	if game.archer.arrows_parent != null:
+		for c in game.archer.arrows_parent.get_children():
+			if c is Arrow:
+				c.queue_free()
+	await process_frame
 	var f0 := fires.size()
 	var h0 := hits.size()
 	# A10 run 8d (Revision 19.1, changed setup): T was 40 px right of the archer and taken by an aimed arrow; it now

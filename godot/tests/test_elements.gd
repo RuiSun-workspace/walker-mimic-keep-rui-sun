@@ -109,18 +109,21 @@ func _table() -> void:
 	var hp := Tuning.SCARECROW_HP
 	var d := Tuning.ARROW_DAMAGE
 	var r := Tuning.FIRE_ON_CHILL_DAMAGE
+	# Revision 22 (changed spec): a fire hit that sets the body burning also deals IGNITE_DAMAGE (6) at once; a refresh
+	# and the reaction do not. The four fire-first rows below were hp - d (or - 2d) before.
+	var ig := Tuning.IGNITE_DAMAGE
 	print("INFO scarecrow row: HP %.0f, physical %.0f per arrow, reaction +%.0f, chill %.0f s x %.2f, burn %.0f dps x %.0f s" % [
 		hp, d, r, C, Tuning.CHILL_SPEED_FACTOR, Tuning.BURN_DPS, B])
-	await _cell([&"fire"], [hp - d, true, B, false, 0.0, 1, 0], "§2.2 + Burning")
+	await _cell([&"fire"], [hp - d - ig, true, B, false, 0.0, 1, 0], "§2.2 + Burning + ignition 6 (Revision 22)")
 	await _cell([&"lightning"], [hp - d, false, 0.0, false, 0.0, 0, 0], "§2.3: the scarecrow does not conduct")
 	await _cell([&"ice"], [hp - d, false, 0.0, true, C, 0, 0], "§2.3 Chilled")
 	await _cell([&"ice", &"fire"], [hp - d - (d + r), false, 0.0, false, 0.0, 0, 0],
 		"fire on chilled = 10 + 15, ends the chill (O1), no Burning; Revision 1.1")
 	await _cell([&"ice", &"lightning"], [hp - 2.0 * d, false, 0.0, true, C, 0, 0], "lightning leaves the chill")
 	await _cell([&"ice", &"ice"], [hp - 2.0 * d, false, 0.0, true, C, 0, 0], "re-hit refreshes, no stacking")
-	await _cell([&"fire", &"fire"], [hp - 2.0 * d, true, B, false, 0.0, 1, 0], "existing burn refresh")
-	await _cell([&"fire", &"lightning"], [hp - 2.0 * d, true, B, false, 0.0, 1, 0], "lightning leaves the burn")
-	await _cell([&"fire", &"ice"], [hp - 2.0 * d, false, 0.0, true, C, 1, 1],
+	await _cell([&"fire", &"fire"], [hp - 2.0 * d - ig, true, B, false, 0.0, 1, 0], "existing burn refresh (no second ignition)")
+	await _cell([&"fire", &"lightning"], [hp - 2.0 * d - ig, true, B, false, 0.0, 1, 0], "lightning leaves the burn")
+	await _cell([&"fire", &"ice"], [hp - 2.0 * d - ig, false, 0.0, true, C, 1, 1],
 		"ice puts the burn out, then chills; Revision 1.2")
 	# A second fire after the reaction is an ordinary fire hit on an unchilled scarecrow.
 	await _fresh()

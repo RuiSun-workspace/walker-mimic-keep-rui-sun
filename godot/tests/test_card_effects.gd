@@ -234,8 +234,9 @@ func _no_cards() -> void:
 	var nb := _at(430)
 	var fx0 := _count("World/HitFx")
 	burning.hit(10.0, &"lightning")
+	# Revision 22 (changed spec): the fire hit also dealt the 6 ignition damage, so 40 - 10 - 6 - 10 = 14 (was 20).
 	_check("N lightning on a burning straw scarecrow is a plain hit: 10, it keeps burning, its neighbour 30 px away is untouched, no burst drawn",
-			burning.hp == 20.0 and burning.is_burning() and nb.hp == 40.0 and _count("World/HitFx") == fx0)
+			burning.hp == 14.0 and burning.is_burning() and nb.hp == 40.0 and _count("World/HitFx") == fx0)
 	var a := _at(100)
 	var b := _at(140)
 	a.hit(10.0, &"fire")

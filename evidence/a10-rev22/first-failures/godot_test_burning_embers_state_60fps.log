@@ -1,0 +1,72 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS B1: spawned scarecrows: Embers and Smoke emitting=false, amount_ratio=0
+PASS B7: each scarecrow owns its own BurningEmbers, a child of the scarecrow
+INFO sc2 after ignition, fires [S1@21(x=640), none@57(x=892), S2@93(x=962), none@129(x=1207)]: frame 137 gate_hp=77.50 S1 hp=16.40 burn=2.100 S2 hp=21.20 burn=3.300
+PASS sc2 setup: exactly one hit on S1 and one on S2 (the other arrows flew straight up past both)
+PASS sc2 setup: archer at x=1240 is outside both columns (its straight arrows cannot reach S1 or S2)
+PASS B1: S1 burning_started: both emitters emitting=true, amount_ratio=1.0 in the signal
+PASS B1: S2 burning_started: both emitters emitting=true, amount_ratio=1.0 in the signal
+INFO sc3 set burn_time_left=4.0 -> now 3.9833; Embers ratio 0.9958, Smoke ratio 0.9958 (want 1.00, tol 0.0043); amount 18/8
+PASS B2: burn_time_left 4.0 -> both amount_ratio 1.00 within one frame
+PASS B2: burn_time_left 4.0 -> amount unchanged (18 / 8), emitting still true
+PASS B2: S2's amount unchanged (18 / 8) while S1 changes
+INFO sc3 set burn_time_left=3.0 -> now 2.9833; Embers ratio 0.7458, Smoke ratio 0.7458 (want 0.75, tol 0.0043); amount 18/8
+PASS B2: burn_time_left 3.0 -> both amount_ratio 0.75 within one frame
+PASS B2: burn_time_left 3.0 -> amount unchanged (18 / 8), emitting still true
+PASS B2: S2's amount unchanged (18 / 8) while S1 changes
+INFO sc3 set burn_time_left=2.0 -> now 1.9833; Embers ratio 0.4958, Smoke ratio 0.4958 (want 0.50, tol 0.0043); amount 18/8
+PASS B2: burn_time_left 2.0 -> both amount_ratio 0.50 within one frame
+PASS B2: burn_time_left 2.0 -> amount unchanged (18 / 8), emitting still true
+PASS B2: S2's amount unchanged (18 / 8) while S1 changes
+INFO sc3 set burn_time_left=1.0 -> now 0.9833; Embers ratio 0.2458, Smoke ratio 0.2458 (want 0.25, tol 0.0043); amount 18/8
+PASS B2: burn_time_left 1.0 -> both amount_ratio 0.25 within one frame
+PASS B2: burn_time_left 1.0 -> amount unchanged (18 / 8), emitting still true
+PASS B2: S2's amount unchanged (18 / 8) while S1 changes
+INFO sc4 S1=4.0 S2=1.0 -> S1 ratios 0.9958/0.9958, S2 ratios 0.2458/0.2458
+PASS B7: S1 4.0 s and S2 1.0 s -> ratios 1.00 and 0.25
+INFO sc4 S1=1.0 S2=4.0 -> S1 ratios 0.2458/0.2458, S2 ratios 0.9958/0.9958
+PASS B7: S1 1.0 s and S2 4.0 s -> ratios 0.25 and 1.00
+PASS B7: the four emitters are four distinct instances
+INFO sc5 before pause: frame 144 gate_hp=76.33 S1 hp=15.93 burn=3.983 S2 hp=20.73 burn=3.967
+PASS B5 setup: P paused the tree
+INFO sc5 paused 30 frames: S1 burn 3.9833 -> 3.9833, S2 burn 3.9667 -> 3.9667, S1 ratio 0.9958 -> 0.9958
+PASS B5: while paused no emitter can process
+PASS B5: 30 paused frames: burn_time_left, amount_ratio and emitting unchanged on all four emitters
+PASS B5 setup: P again resumed the tree
+INFO sc5 resumed 10 frames: S1 burn 3.9667 -> 3.8000, ratio 0.9500
+PASS B5: after resume the timer runs again and both ratios follow it
+INFO sc6 hidden 30 frames: Embers ratio now 0.8250, S1 burn 3.3000
+PASS B6: hidden Embers: not visible in tree, still emitting, ratio follows the timer; Smoke unaffected
+PASS B6: shown again: same instance, visible, emitting, no new burning_started
+INFO sc7 S2 lowered: burn 1.9833, ratios 0.4958/0.4958
+PASS B3 setup: S2's ratios lowered to 0.50 within one frame
+INFO sc7 hit on S2 at frame 269 (read at frame 270, archer x=960): burn 4.0000, ratios 1.0000/1.0000, hp 4.40
+PASS B3: one frame after the re-igniting hit both ratios are 1.0
+INFO sc7 end, fires [none@232(x=1135), S2@268(x=960), none@304(x=1205)]: frame 312 gate_hp=53.50 S1 hp=6.80 burn=1.700 S2 hp=1.60 burn=3.300
+PASS sc7 setup: exactly one hit on S2 and none on S1 (the other arrows flew straight up past both); S2 alive and burning
+PASS B3: no second burning_started on re-ignition
+PASS B3: emitting stayed true on both emitters in every frame (no stop/restart)
+PASS B3: the same Embers and Smoke instances (not replaced)
+PASS sc8 setup: S1 alive and burning before its burn-out
+INFO sc8 S1 burning_ended 60 frames after burn_time_left=1.0
+PASS B1: S1 burning_ended: both emitters amount_ratio=0 and emitting=false in the signal
+PASS B1/B2: 30 frames after burn-out: S1 alive, not burning, emitting=false, ratio 0.00 on both
+PASS sc8 setup: no arrow hit S1 during its burn-out
+INFO sc8 end: frame 402 gate_hp=44.00 S1 hp=2.80 burn=0.000 S2 gone
+FAIL sc9 setup: S2 alive and burning  
+SCRIPT ERROR: Trying to assign invalid previously freed instance.
+   at: _sc9_death (res://tests/test_burning_embers_state.gd:482)
+   GDScript backtrace (most recent call first):
+       [0] _sc9_death (res://tests/test_burning_embers_state.gd:482)
+PASS sc10 setup: the run is still playing before scenario 10 (gate_hp 40.67)
+INFO sc10 run lost at frame 497, fires [T@448(x=960), none@484(x=1212)], T hits 1, T burn 3.2167 hp 20.87, World/Effects children 1
+PASS sc10 setup: the run is lost with T alive and burning, hit by exactly one arrow (the later ones flew straight up past it)
+PASS B5: game over sets World to PROCESS_MODE_DISABLED
+INFO sc10 30 frames after the loss: T burn 3.2167 -> 3.2167, ratios 0.8083 -> 0.8083, emitting true
+PASS B5: after the loss T's emitters cannot process
+PASS B5: 30 frames after the loss: T's burn_time_left, ratios and emitting unchanged
+PASS sc10 setup: R restarts the run
+INFO sc10 World/Effects had 1 children at R, empty 1 frames after R
+PASS A5: after R, World/Effects is empty within 72 frames (1.20 s)
+test_burning_embers_state: 45 passed, 1 failed

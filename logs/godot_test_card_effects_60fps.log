@@ -46,7 +46,7 @@ PASS A3 a straight arrow misses the running slime (HP 50); with Homing it turns 
 INFO Homing, target killed at release: the other slime's HP 40.0
 PASS A3 with Homing, if the enemy the arrow homes on dies first, it picks the nearest live enemy ahead and hits it (Revision 19.1)
 ---- A3 Homing: B straw at (1000, 545), just ahead of the release point and behind the arrow after one tick; T straw at (400, 150) ----
-INFO Homing, enemy behind: B HP 40.0, T HP 25.9
+INFO Homing, enemy behind: B HP 40.0, T HP 19.9
 PASS A3 with Homing, an enemy that falls behind the arrow (larger y) is dropped and never chosen again; the arrow turns to the nearest one ahead and hits it (Revision 19.1)
 ---- A4 Quick Shot: ticks between releases at one iron (640, 250) ----
 INFO Quick Shot Lv 0: interval 0.60 s -> 36 and 36 ticks between releases (rule: (interval - 0.3) x 60 + 18 = 36.00, rounded up)

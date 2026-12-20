@@ -54,6 +54,10 @@ var gate_hp: float = Tuning.GATE_HP
 ## returns), so in ENDLESS it is the time survived once state is LOST.
 var elapsed := 0.0
 var kills := 0
+## Revision 22: card progress. Each kill adds Tuning.ENEMY_XP of its type (iron, shield 2; others 1); the card
+## thresholds compare this, not kills (the HUD still counts kills).
+var card_xp := 0
+var _first_boss: Scarecrow = null
 var spawn_timer := 0.0
 var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
 var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
@@ -209,7 +213,26 @@ func _offer_cards(bonus: bool = false) -> void:
 	if avail.is_empty():
 		return
 	card_offer = draw_cards(avail, card_rng, Tuning.CARD_OFFER_SIZE)
+	if not bonus and offers_made <= Tuning.FIRST_OFFERS_WITH_OUTPUT:
+		card_offer = guarantee_output(card_offer, avail, card_rng)
 	card_offered.emit()
+
+
+## Revision 22: if `offer` holds no Tuning.OUTPUT_CARDS card, its last card is replaced by one drawn with `r` from
+## the available output cards (in pool order); unchanged (and no rng call) otherwise. Static so a test can predict it.
+static func guarantee_output(offer: Array[StringName], avail: Array[StringName], r: RandomNumberGenerator) -> Array[StringName]:
+	for id in offer:
+		if Tuning.OUTPUT_CARDS.has(id):
+			return offer
+	var pick: Array[StringName] = []
+	for id in avail:
+		if Tuning.OUTPUT_CARDS.has(id) and not offer.has(id):
+			pick.append(id)
+	if pick.is_empty() or offer.is_empty():
+		return offer
+	var out := offer.duplicate()
+	out[out.size() - 1] = pick[r.randi_range(0, pick.size() - 1)]
+	return out
 
 
 ## Takes one offered card: raises its level by one (Revision 14.2) and closes the offer. Returns false if
@@ -255,6 +278,7 @@ func reset() -> void:
 	gate_hp = Tuning.GATE_HP
 	elapsed = 0.0
 	kills = 0
+	card_xp = 0
 	spawn_timer = 1.0
 	next_spawn_index = 0
 	spawn_events = 0
@@ -271,6 +295,7 @@ func reset() -> void:
 	mods.levels.clear()                # A10 run 8: every card level back to 0 (same RunMods object)
 	storm_left = 0.0
 	bosses_spawned = 0                 # A10 run 8c: the boss schedule starts again (boss_rng is not reseeded)
+	_first_boss = null
 	last_boss = &""
 	pending_boss_offers = 0
 	offer_is_bonus = false
@@ -324,7 +349,10 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 		(s as SlimeMother).archer = archer
 		(s as SlimeMother).split_requested.connect(_on_split_requested.bind(s))
 	next_spawn_index += 1
-	s.died.connect(func() -> void: kills += 1)
+	var xp: int = int(Tuning.ENEMY_XP.get(s.enemy_type(), 1))
+	s.died.connect(func() -> void:
+		kills += 1
+		card_xp += xp)
 	s.attacking_gate.connect(_on_attacking_gate)
 	if s.is_boss():                    # A10 run 8c: a boss asks for summons; its death brings an extra offer
 		s.summon_requested.connect(_on_summon_requested.bind(s))
@@ -338,7 +366,15 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 func spawn_boss(kind: StringName, at: Vector2) -> Scarecrow:
 	bosses_spawned += 1
 	last_boss = kind
-	return _spawn(at, kind, Tuning.boss_hp_scale(bosses_spawned), false)
+	var b := _spawn(at, kind, Tuning.boss_hp_scale(bosses_spawned), false)
+	if bosses_spawned == 1:
+		_first_boss = b
+	return b
+
+
+## Revision 22: the run's first boss is alive (read-only).
+func first_boss_alive() -> bool:
+	return is_instance_valid(_first_boss) and not _first_boss.is_dead() and not _first_boss.is_queued_for_deletion()
 
 
 ## A boss kill opens an extra card offer at once, where cards are offered (Revision 17.6).
@@ -417,8 +453,8 @@ func _physics_process(delta: float) -> void:
 		return
 	# A10 run 6: an offer pauses the tree (run_menus.gd) before this tick advances anything.
 	# A10 run 8c: a boss kill's extra offer (pending_boss_offers) comes after a threshold offer due on the same tick.
-	if cards_enabled() and card_offer.is_empty() and (kills >= next_card_kills or pending_boss_offers > 0):
-		_offer_cards(kills < next_card_kills)
+	if cards_enabled() and card_offer.is_empty() and (card_xp >= next_card_kills or pending_boss_offers > 0):
+		_offer_cards(card_xp < next_card_kills)
 		if not card_offer.is_empty():
 			return
 	elapsed += delta
@@ -537,6 +573,8 @@ func _endless_tick(delta: float) -> void:
 		return
 	spawn_events += 1
 	var interval := Tuning.endless_interval(elapsed)
+	if first_boss_alive():
+		interval *= Tuning.FIRST_BOSS_INTERVAL_SCALE      # Revision 22
 	var pack := false
 	for k in Tuning.endless_event_count(elapsed, spawn_events):    # Revision 21: alternates 1, 2 in 270-300 s
 		var type := _endless_type()

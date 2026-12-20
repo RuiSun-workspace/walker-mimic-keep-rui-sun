@@ -49,6 +49,12 @@ func burn_dps() -> float:
 	return float(_v(&"blaze")) if level(&"blaze") > 0 else Tuning.BURN_DPS
 
 
+## Revision 22: the damage a fire arrow deals when it sets an enemy's own body burning: 6, then 14, 16, 18.
+func ignite_damage() -> float:
+	var lv := level(&"blaze")
+	return float(Tuning.CARDS[&"blaze"]["ignite"][lv - 1]) if lv > 0 else Tuning.IGNITE_DAMAGE
+
+
 ## 0 = no Wildfire.
 func wildfire_radius() -> float:
 	return float(_v(&"wildfire")) if level(&"wildfire") > 0 else 0.0

@@ -47,7 +47,7 @@ PASS [pause] the paused burn still takes 4.000000 s of game time, 4.0 +- one fra
 PASS [retrigger] the first hit (an aimed auto-fired arrow) ignites it
 PASS [retrigger] a second aimed auto-fired arrow hits it (two hits)
 PASS [retrigger] burn_mix 0.100208 (< 0.3) returns to 0.650000 in the hit frame (1 ticks), Rule 3
-PASS [death] it burns to death while still burning (2.3833 s left)
+PASS [death] it burns to death while still burning (3.8833 s left)
 PASS [death] the next frame the scarecrow and its Sprite are freed
 PASS [death] its ShaderMaterial is freed too (weakref is null): nothing keeps the tint
 PASS [death] the sampler finds nothing to read after the death frame

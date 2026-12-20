@@ -130,6 +130,9 @@ func _release_time_element() -> void:
 	print("---- release-time element: scarecrow at (640, 200), archer x 640; Space 27 ticks after arrow 1, 6 ticks after arrow 2 ----")
 	await _fresh()
 	var s := game.spawn_scarecrow(Vector2(640, 200))
+	# Revision 22 (changed fixture): with the 6 ignition damage the 40 HP scarecrow died before arrow 3; spawned with
+	# hp_scale 1.5 (60 HP) through the public setter at spawn.
+	s.hp_scale = 1.5
 	var n := 0
 	while shots.size() < 1 and n < MAX_TICKS:
 		await physics_frame

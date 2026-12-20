@@ -982,3 +982,31 @@ Source: `evidence/a10-rev21/Endless-review-3109791.md`, a scripted review that R
    Four build runs out of 21 now meet the second boss; before, none of the first 5 seeds did. No bot run took Storm.
 8. **Captures:** `evidence/a10-rev21/captures/` (`tools/capture_rev21.gd`; held frames; the Encounter 2 warning is taken with `-- enc2` from a fresh start). Seen by Claude: the title, the two-line hint and "Kills", the ring solid and dashed with its arrow, the three notes and the split line, and the iron warning.
 9. **Not done from the review:** a shorter first cooldown for the Colossus's skills (the review: feedback first, then decide), and any change to the fire build. A human full session is still owed: the review suggests recording the time of the first mark, the fifth card, the gate HP when the second boss arrives, the final time and the cause of the loss. So is a new player's try at both encounters.
+
+### Revision 22 — 2026-12-20, after Rui played Revision 21 (four changes to test first; built by Claude in this session)
+
+Rui (`5992dde`, normal launch): "我认为目前这版难度有点高了。在前期这个强化选不好的情况下连第一个boss都打不过去。不同强化卡之间的强度差异有点明显，还有一个问题就是在拿到电强化之后电箭就能对稻草人造成额外的立即八点伤害。而火只有每秒四点。而且电还有连锁伤害……以下是我希望首先要测试的改动：火箭增加首次点燃伤害 [table] 前三次选卡增加输出卡保底，第一只 Boss 出场时降低普通怪刷新压力，然后还有就是……可以把铁怪和木盾稻草人的击杀经验设置为二，让前期获得更多的强化卡。" (full words in `prompts/a10/rui-playtest-notes.md`)
+1. **First-ignition damage (Rui's table):** a fire arrow that sets an enemy's own body burning (it was not burning before the hit) deals `IGNITE_DAMAGE` at once: 6 without Blaze, then 14 / 16 / 18 (Blaze "ignite"). Burn per second stays 4 / 6 / 8 / 10 for 4 s, so a full arrow is 32 / 48 / 58 / 68. Claude's readings, where Rui's table did not say:
+   - No ignition damage for a refresh, a Wildfire spread, a standing shield catching fire (only the shield burns), or the +15 reaction (fire on a chilled enemy does not ignite).
+   - Brittle applies, as to every hit. The Straw Giant takes the plain 6 / 14 / 16 / 18; only its burn per second is x3.
+2. **Output guarantee:** each of the first 3 threshold offers holds at least one `OUTPUT_CARDS` card. That is every card but Homing, Frost, Repairer and Thick Gate. If the draw holds none, its last card is replaced by one drawn with `card_rng` from the available output cards (`Game.guarantee_output`, static; no rng call when the draw already holds one). Boss offers are not affected.
+3. **First boss:** while the run's first boss is alive, the Endless spawn interval is x1.5 (`FIRST_BOSS_INTERVAL_SCALE`, `Game.first_boss_alive()`).
+4. **Card XP:** iron and shield-scarecrow kills give 2 card progress (`ENEMY_XP`). Every other enemy gives 1. The thresholds compare `card_xp`, and the card bar shows it; the HUD "Kills" still counts kills.
+5. **Encounter 2 consequence (Claude):** with the ignition damage, the Revision 21 who-first check failed: wrong movement + right elements lost only 6 (first failures in `evidence/a10-rev22/first-failures/`). Claude measured the iron's appearing height: y 260 lost 6, y 290 lost 56, y 320 and 380 lost 100. **`ENC2_IRON_Y` is now 290.** Right 0, wrong 100, wrong movement + right elements 56 on all five seeds. No check was changed for this.
+6. **Changed specs and fixtures** (first failures kept; old → new in comments):
+   - `test_elements` and `test_enemy_table`: the fire-first rows lose 6 more.
+   - `test_card_effects` N: 14, was 20. `test_bosses` B2: Giant fire 16, was 10.
+   - `test_pins_a7`: (a) gaps [36, 36], death at f 101; (b) 5 gaps.
+   - `test_pins_a9` (f): the chase bot wins again (tick 5401, 36 kills; the 18th event is back).
+   - `test_element_input` and `test_burning_embers_state`: their fixture scarecrows are spawned with `hp_scale` 1.5, so they live through the scenario. `test_burning_embers_state` sc10 also removes the arrows in flight before T is spawned, because one of them hit T as well.
+   - No check was deleted or loosened.
+7. **Balance** (7 seeds, `evidence/a10-rev22/balance-first.txt`; Revision 21 in brackets):
+   | policy | median | median cards |
+   |---|---|---|
+   | lightning | 310.3 s (285.8) | 11 (9) |
+   | fire | 292.4 s (240.0) | 10 (8) |
+   | ice | 303.0 s (266.5) | 11 (9) |
+   | random | 226.0 s (178.8) | 9 (5) |
+   | every card | 619.4 s (612.0) | all |
+   Fire is now 18 s behind lightning (was 46). 6 of the 7 lightning runs meet the second boss. Rui decides after playing.
+8. **Checks:** the import is clean. Run-all gives 90 rows, 0 not as expected; the real save folder is unchanged. The only count change against Revision 21: `test_archer_state_machine` 114 → 100 passed (0 failed). Its checks run once per shot, and the scarecrows now die after fewer shots.

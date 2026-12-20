@@ -32,10 +32,10 @@ const F_FROZEN_TICKS := 30                 # (f) ticks watched after the loss be
 
 # ---- TIMING: measured on baseline 2026-11-21 ----------------------------------------------------
 const A_FIRST_SHOT_F := 19                 # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
-const A_SHOT_GAPS := [36, 36, 36]          # measured on baseline 2026-11-21: (a) shots at f 1, 37, 73, 109
-const A_DEATH_F := 136                     # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
+const A_SHOT_GAPS := [36, 36]              # re-pinned 2026-12-20, A10 Revision 22 (changed spec: the 6 ignition damage kills a shot sooner); was [36, 36, 36]
+const A_DEATH_F := 101                     # re-pinned 2026-12-20, A10 Revision 22 (the ignition damage); was 136 (Revision 2, item 1)
 const B_FIRST_SHOT_F := 19                 # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
-const B_SHOT_GAPS := [36, 36, 36, 36, 36, 36, 36]   # measured on baseline 2026-11-21: 4 on B_near, 4 on B_far
+const B_SHOT_GAPS := [36, 36, 36, 36, 36]   # re-pinned 2026-12-20, A10 Revision 22 (the ignition damage); was 7 gaps (4 on B_near, 4 on B_far)
 # A10 run 8d (CHANGE-BRIEF.md Revision 19.1, changed scenario): (c) used to test the cone (C1 at (640, 450), D then
 # A: no shot while it is outside the cone; old pins: first shot 19, exit 26, cooldown 0 at 55, re-entry 62, re-entry
 # shot delay 18). The archer now draws while any enemy is on screen, so (c) tests the screen edge instead: C1 enters

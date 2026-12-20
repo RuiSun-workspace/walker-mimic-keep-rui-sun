@@ -251,8 +251,9 @@ func _b2() -> void:
 	var g: Array = rows[&"straw_giant"]
 	var c: Array = rows[&"iron_colossus"]
 	var m: Array = rows[&"slime_mother"]
-	_check("B2 Straw Giant: fire 10 and burning, ice 10 and chilled, lightning 10 (no element effect without High Voltage)",
-			g[0] == 10.0 and g[1] and g[2] == 10.0 and g[3] and g[6] == 10.0)
+	# Revision 22 (changed spec): the fire hit sets it burning, so it also deals the 6 ignition damage (fire 16, was 10).
+	_check("B2 Straw Giant: fire 10 + ignition 6 and burning, ice 10 and chilled, lightning 10 (no element effect without High Voltage)",
+			g[0] == 16.0 and g[1] and g[2] == 10.0 and g[3] and g[6] == 10.0)
 	_check("B2 Iron Colossus: 10 % of physical (fire 1, never burning; ice 1 and chilled), lightning 1 + 40",
 			_near(c[0], 1.0) and not c[1] and _near(c[2], 1.0) and c[3] and _near(c[6], 41.0))
 	# A10 run 8d (Revision 19.9, changed spec): frozen for 0.8 s (was 1.5 s).

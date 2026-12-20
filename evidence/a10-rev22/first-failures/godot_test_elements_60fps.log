@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO physics tick 0.01666666666666667 s; fixture: archer disabled (no arrows), spawning off, hits by Scarecrow.hit(10, element)
+INFO scarecrow row: HP 40, physical 10 per arrow, reaction +15, chill 3 s x 0.50, burn 4 dps x 4 s
+FAIL table [fire]: hp 30, burning true (4 s), chilled false (0 s), burning_started x1, burning_ended x0  (§2.2 + Burning)  hp=24.0000 burning=true burn_left=4.0000 chilled=false chill_left=0.0000 started=1 ended=0
+PASS table [fire]: never burning and chilled at once (Revision 1.2)
+PASS table [lightning]: hp 30, burning false (0 s), chilled false (0 s), burning_started x0, burning_ended x0  (§2.3: the scarecrow does not conduct)
+PASS table [lightning]: never burning and chilled at once (Revision 1.2)
+PASS table [ice]: hp 30, burning false (0 s), chilled true (3 s), burning_started x0, burning_ended x0  (§2.3 Chilled)
+PASS table [ice]: never burning and chilled at once (Revision 1.2)
+PASS table [ice then fire]: hp 5, burning false (0 s), chilled false (0 s), burning_started x0, burning_ended x0  (fire on chilled = 10 + 15, ends the chill (O1), no Burning; Revision 1.1)
+PASS table [ice then fire]: never burning and chilled at once (Revision 1.2)
+PASS table [ice then lightning]: hp 20, burning false (0 s), chilled true (3 s), burning_started x0, burning_ended x0  (lightning leaves the chill)
+PASS table [ice then lightning]: never burning and chilled at once (Revision 1.2)
+PASS table [ice then ice]: hp 20, burning false (0 s), chilled true (3 s), burning_started x0, burning_ended x0  (re-hit refreshes, no stacking)
+PASS table [ice then ice]: never burning and chilled at once (Revision 1.2)
+FAIL table [fire then fire]: hp 20, burning true (4 s), chilled false (0 s), burning_started x1, burning_ended x0  (existing burn refresh)  hp=14.0000 burning=true burn_left=4.0000 chilled=false chill_left=0.0000 started=1 ended=0
+PASS table [fire then fire]: never burning and chilled at once (Revision 1.2)
+FAIL table [fire then lightning]: hp 20, burning true (4 s), chilled false (0 s), burning_started x1, burning_ended x0  (lightning leaves the burn)  hp=14.0000 burning=true burn_left=4.0000 chilled=false chill_left=0.0000 started=1 ended=0
+PASS table [fire then lightning]: never burning and chilled at once (Revision 1.2)
+FAIL table [fire then ice]: hp 20, burning false (0 s), chilled true (3 s), burning_started x1, burning_ended x1  (ice puts the burn out, then chills; Revision 1.2)  hp=14.0000 burning=false burn_left=0.0000 chilled=true chill_left=3.0000 started=1 ended=1
+PASS table [fire then ice]: never burning and chilled at once (Revision 1.2)
+PASS table [ice then fire then fire]: the reaction is used up, the next fire hit is plain physical and kills (5 - 10)
+PASS Chilled lasts 3 s of physics time (180 ticks +-1)
+PASS the chill deals no damage of its own and ends at chill_time_left 0
+PASS an ice re-hit at 2 s sets chill_time_left back to 3 s (was 1.0000)
+PASS after the re-hit the chill ends 3 s later, at 5 s from the first hit (+-1 tick)
+PASS fire on a chilled scarecrow 1 s into the chill: hp 40 - 10 - (10 + 15) = 5, chill over, not burning
+PASS no burn damage follows the reaction (hp still 5 one second later)
+PASS ice 1 s into a burn: burn_time_left 0, burning_ended once, chilled 3 s
+PASS through the whole chill: no burn damage (hp 10.0), never burning and chilled, burning_ended still once
+PASS chill_time_left is frozen over 60 paused ticks (§10.5 #3)
+PASS the chill counts down again after unpause
+PASS after reset() the chilled scarecrow is gone and a new one starts unchilled at full HP
+RESULT test_elements: 26 passed, 4 failed

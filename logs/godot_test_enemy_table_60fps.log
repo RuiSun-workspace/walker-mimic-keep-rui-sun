@@ -25,7 +25,7 @@ PASS shield [fire then ice]: shield_burning false, durability 30.0, chilled true
 PASS shield [fire then ice]: never burning and chilled at once, never frozen and chilled at once
 ---- wooden shield after the shield fell (an ordinary 40 HP scarecrow: the straw row) ----
 PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
-PASS shield(fallen) [fire]: hp 30.0, burning true, burn_left 4.0  (§2.2 + Burning)
+PASS shield(fallen) [fire]: hp 24.0, burning true, burn_left 4.0  (§2.2 + Burning + ignition 6)
 PASS shield(fallen) [fire]: never burning and chilled at once, never frozen and chilled at once
 PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
 PASS shield(fallen) [lightning]: hp 30.0  (no conduction)
@@ -43,13 +43,13 @@ PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not b
 PASS shield(fallen) [ice then ice]: hp 20.0, chilled true, chill_left 3.0  (refresh, no stacking)
 PASS shield(fallen) [ice then ice]: never burning and chilled at once, never frozen and chilled at once
 PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
-PASS shield(fallen) [fire then fire]: hp 20.0, burning true, burn_left 4.0  (burn refresh)
+PASS shield(fallen) [fire then fire]: hp 14.0, burning true, burn_left 4.0  (burn refresh (no second ignition))
 PASS shield(fallen) [fire then fire]: never burning and chilled at once, never frozen and chilled at once
 PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
-PASS shield(fallen) [fire then lightning]: hp 20.0, burning true, burn_left 4.0  (lightning leaves the burn)
+PASS shield(fallen) [fire then lightning]: hp 14.0, burning true, burn_left 4.0  (lightning leaves the burn)
 PASS shield(fallen) [fire then lightning]: never burning and chilled at once, never frozen and chilled at once
 PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
-PASS shield(fallen) [fire then ice]: hp 20.0, chilled true, chill_left 3.0  (ice puts the burn out, then chills)
+PASS shield(fallen) [fire then ice]: hp 14.0, chilled true, chill_left 3.0  (ice puts the burn out, then chills)
 PASS shield(fallen) [fire then ice]: never burning and chilled at once, never frozen and chilled at once
 ---- iron (120 HP, physical x0.2, conduction +20, never burns) ----
 PASS iron [fire]: hp 118.0  (10 x 0.2 = 2, never ignites)

@@ -302,7 +302,11 @@ func hit(damage: float, element: StringName) -> void:
 		chill_time_left = 0.0     # O1: the reaction uses the ice up; and no element effect from this arrow
 		reacted.emit(global_position)     # A10 run 7: presentation only (steam)
 	else:
+		var was_burning := is_burning()
 		_apply_element(element)
+		# Revision 22: setting its own body burning deals the ignition damage at once (not a refresh, not a shield).
+		if element == &"fire" and not was_burning and is_burning():
+			hp -= mods.ignite_damage() * taken
 	if overload:
 		_overload()
 	# A10 run 8c Frost Nova (Revision 17.2, 17.8): every ice arrow hit, a lethal one included; never recursive.

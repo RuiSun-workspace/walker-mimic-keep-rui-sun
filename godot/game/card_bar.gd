@@ -53,7 +53,7 @@ func _update() -> void:
 	else:
 		var lo := Tuning.card_threshold(n_off - 1) if n_off >= 1 else 0
 		progress_needed = game.next_card_kills - lo
-		progress_kills = clampi(game.kills - lo, 0, progress_needed)
+		progress_kills = clampi(game.card_xp - lo, 0, progress_needed)    # Revision 22: card progress, not kills
 	set("accessibility_name", "Next card: %d of %d kills" % [progress_kills, progress_needed])
 	var taken := str(game.cards_taken.size())
 	if badge.text != taken:

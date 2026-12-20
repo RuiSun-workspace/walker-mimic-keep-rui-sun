@@ -1,3 +1,32 @@
+# HANDOFF — A10 Revision 22 (Claude, in the main session), 2026-12-20
+
+Rui's four changes after playing Revision 21 (CHANGE-BRIEF.md Revision 22): first-ignition damage, the output-card
+guarantee for the first 3 offers, a slower spawn while the first boss lives, and 2 card XP for iron and shield kills.
+Encounter 2's iron height becomes 290 so its who-first check holds again.
+
+## Files changed
+
+- `godot/game/tuning.gd` (Blaze "ignite" + text; IGNITE_DAMAGE, FIRST_OFFERS_WITH_OUTPUT, OUTPUT_CARDS,
+  FIRST_BOSS_INTERVAL_SCALE, ENEMY_XP; ENC2_IRON_Y 290), `godot/game/run_mods.gd` (`ignite_damage()`),
+  `godot/game/scarecrow.gd` (`hit()`: ignition damage), `godot/game/main.gd` (`card_xp`, `guarantee_output()`,
+  `first_boss_alive()`, the x1.5 interval), `godot/game/card_bar.gd` (shows `card_xp`).
+- Tests (changed specs or fixtures): `test_elements`, `test_enemy_table`, `test_card_effects`, `test_bosses`,
+  `test_pins_a7`, `test_pins_a9`, `test_element_input`, `test_burning_embers_state`.
+
+## Commands and real results
+
+- `./scripts/import.sh evidence/a10-rev22/import.log` → no ERROR or WARNING lines.
+- `./scripts/run-all.sh evidence/a10-rev22/summary.txt` → 90 rows, `not as expected: 0`.
+- Balance: `evidence/a10-rev22/balance-first.txt` (lightning 310.3 s, fire 292.4, ice 303.0, random 226.0, every card 619.4).
+- Real save folder: before = after (`evidence/a10-rev22/`).
+
+## Unverified
+
+Not played by a human yet. The output guarantee and card XP have no test of their own beyond the existing card
+checks (which kill straw only); a direct check is still to be written.
+
+---
+
 # HANDOFF — A10 Revision 21 (Claude, in the main session), 2026-12-19
 
 Written by Claude (Opus 5.5) after the external Endless review of `3109791` (CHANGE-BRIEF.md Revision 21). Revisions

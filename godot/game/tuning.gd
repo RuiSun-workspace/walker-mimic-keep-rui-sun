@@ -118,7 +118,7 @@ const ENC2_SHIELD_OFFSET := 400.0
 # Revision 21 (Rui, after the Endless review): the group's iron appears in the field at y ENC2_IRON_Y, ENC2_IRON_WARN s
 # after the shields, with a warning marker at its spot meanwhile (World/CardFx), so walking under a shield the whole
 # time lets the iron reach the wall.
-const ENC2_IRON_Y := 260.0
+const ENC2_IRON_Y := 290.0
 const ENC2_IRON_WARN := 1.5
 # Endless (Revision 4.4): every number below is CLAUDE'S PROPOSAL, kept by Rui "for now" and tuned with
 # §13 T3 after Rui plays it. Interval max(0.6, 3.0 - t/90) s (3.0 at 0 s, 2.0 at 90 s, 0.6 from 216 s);
@@ -178,8 +178,9 @@ const CARDS := {
 		"text": ["An arrow every 0.50 s", "An arrow every 0.43 s", "An arrow every 0.37 s"]},
 	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [14.0, 18.0, 24.0],
 		"text": ["Arrows deal 14", "Arrows deal 18", "Arrows deal 24"]},
-	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0],
-		"text": ["Burning deals 6 per second", "Burning deals 8 per second", "Burning deals 10 per second"]},
+	# Revision 22 (Rui): Blaze also raises the first-ignition damage (IGNITE_DAMAGE 6 without the card).
+	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0], "ignite": [14.0, 16.0, 18.0],
+		"text": ["Burning deals 6 per second for 4 s; igniting deals 14", "Burning deals 8 per second for 4 s; igniting deals 16", "Burning deals 10 per second for 4 s; igniting deals 18"]},
 	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [100.0, 140.0, 180.0],
 		"text": ["Burning scarecrows light others within 100 px", "Burning scarecrows light others within 140 px", "Burning scarecrows light others within 180 px"]},
 	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 5.0],
@@ -316,6 +317,18 @@ static func endless_hp_factor(t: float) -> float:
 const ENDLESS_ALT_FROM := 270.0
 const ENDLESS_ALT_TO := 300.0
 const STORM_FAST_PERIOD := 4.0
+# Revision 22 (Rui, after playing Revision 21):
+# - a fire arrow that sets an enemy's own body burning (it was not burning before the hit) deals IGNITE_DAMAGE at once
+#   (Blaze: its "ignite" values); a refresh, a Wildfire spread and a standing shield catching fire deal none;
+# - the first FIRST_OFFERS_WITH_OUTPUT threshold offers always hold at least one OUTPUT_CARDS card;
+# - while the first boss is alive the Endless spawn interval is x FIRST_BOSS_INTERVAL_SCALE (slower);
+# - iron and shield-scarecrow kills give ENEMY_XP card progress (2); every other enemy gives 1.
+const IGNITE_DAMAGE := 6.0
+const FIRST_OFFERS_WITH_OUTPUT := 3
+const OUTPUT_CARDS: Array[StringName] = [&"pierce", &"multishot", &"quick_shot", &"sharp_arrows", &"blaze",
+	&"wildfire", &"high_voltage", &"chain_lightning", &"melt", &"overload", &"brittle", &"frost_nova", &"storm"]
+const FIRST_BOSS_INTERVAL_SCALE := 1.5
+const ENEMY_XP := {&"iron": 2, &"shield": 2}
 
 
 static func endless_event_count(t: float, n: int) -> int:

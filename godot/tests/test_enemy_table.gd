@@ -218,16 +218,17 @@ func _shield_fallen_row() -> void:
 	print("---- wooden shield after the shield fell (an ordinary 40 HP scarecrow: the straw row) ----")
 	var B := Tuning.BURN_DURATION
 	var C := Tuning.CHILL_DURATION
+	# Revision 22 (changed spec): the four fire-first rows lose 6 more (the ignition damage); they were 30, 20, 20, 20.
 	var cells := [
-		[[&"fire"], {"hp": 30.0, "burning": true, "burn_left": B}, "§2.2 + Burning"],
+		[[&"fire"], {"hp": 24.0, "burning": true, "burn_left": B}, "§2.2 + Burning + ignition 6"],
 		[[&"lightning"], {"hp": 30.0}, "no conduction"],
 		[[&"ice"], {"hp": 30.0, "chilled": true, "chill_left": C}, "chills"],
 		[[&"ice", &"fire"], {"hp": 5.0}, "40 - 10 - (10 + 15) = 5, chill used up, no Burning"],
 		[[&"ice", &"lightning"], {"hp": 20.0, "chilled": true, "chill_left": C}, "lightning leaves the chill"],
 		[[&"ice", &"ice"], {"hp": 20.0, "chilled": true, "chill_left": C}, "refresh, no stacking"],
-		[[&"fire", &"fire"], {"hp": 20.0, "burning": true, "burn_left": B}, "burn refresh"],
-		[[&"fire", &"lightning"], {"hp": 20.0, "burning": true, "burn_left": B}, "lightning leaves the burn"],
-		[[&"fire", &"ice"], {"hp": 20.0, "chilled": true, "chill_left": C}, "ice puts the burn out, then chills"],
+		[[&"fire", &"fire"], {"hp": 14.0, "burning": true, "burn_left": B}, "burn refresh (no second ignition)"],
+		[[&"fire", &"lightning"], {"hp": 14.0, "burning": true, "burn_left": B}, "lightning leaves the burn"],
+		[[&"fire", &"ice"], {"hp": 14.0, "chilled": true, "chill_left": C}, "ice puts the burn out, then chills"],
 	]
 	for c in cells:
 		var s := await _fallen_shield()
