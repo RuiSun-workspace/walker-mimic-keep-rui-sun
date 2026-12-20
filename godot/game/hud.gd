@@ -46,7 +46,7 @@ func set_paused(p: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_save_notice(delta)
-	var line := "Gate %d / %d     Time %s / %s     Burned down %d" % [
+	var line := "Gate %d / %d     Time %s / %s     Kills %d" % [
 		ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), _clock(Tuning.SURVIVE_TIME), game.kills]
 	# A10 run 4 (minimal; run 6 brings the designed HUD): PROTOTYPE keeps today's line unchanged; the
 	# other modes put their name first, and Endless shows the time survived instead of a limit.
@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 		Game.Mode.PROTOTYPE:
 			status.text = line
 		Game.Mode.ENDLESS:
-			status.text = "%s     Gate %d / %d     Survived %s     Burned down %d" % [
+			status.text = "%s     Gate %d / %d     Survived %s     Kills %d" % [
 				game.mode_name(), ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), game.kills]
 			# A10 run 8b (Revision 15.2): the run-8 "Next card in N" text is replaced by HUD/CardBar.
 		_:

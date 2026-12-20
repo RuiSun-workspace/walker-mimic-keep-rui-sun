@@ -1,0 +1,3 @@
+FAIL C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 3, Chain Lightning 3)  
+FAIL C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 3, and it was offered  
+RESULT test_cards: 45 passed, 2 failed

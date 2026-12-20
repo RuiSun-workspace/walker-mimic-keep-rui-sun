@@ -139,8 +139,9 @@ func _prototype_unchanged() -> void:
 		ok = ok and e[1] == &"scarecrow" and e[2] == Vector2(ref.randf_range(60.0, Tuning.VIEW.x - 60.0), 0.0).x
 	_check("PROTOTYPE, seed 7: first spawn at 1 s; every spawn in 20 s is a straw scarecrow at today's rng x (%d spawns)" % spawns.size(), ok)
 	await process_frame
+	# Revision 21 (changed spec): the count is labelled "Kills" (was "Burned down"); every element's kills count.
 	_check("PROTOTYPE status line is today's format", _status().begins_with("Gate ") and _status().contains("Time ")
-			and _status().contains(" / 1:30") and _status().contains("Burned down"), _status())
+			and _status().contains(" / 1:30") and _status().contains("Kills"), _status())
 
 
 func _encounter_1() -> void:
@@ -195,10 +196,12 @@ func _encounter_2() -> void:
 			for k in 3:
 				expected.append([t, &"slime", cx - 20.0 + 20.0 * k])
 		else:
+			# Revision 21 (changed spec): the iron comes ENC2_IRON_WARN (1.5) s after the shields, in the field
+			# (was: shield, iron, shield on the group's tick). The x is still drawn once per group, in this order.
 			var ix := ref.randf_range(460.0, 820.0)
 			expected.append([t, &"shield", ix - 400.0])
-			expected.append([t, &"iron", ix])
 			expected.append([t, &"shield", ix + 400.0])
+			expected.append([t + Tuning.ENC2_IRON_WARN, &"iron", ix])
 	await _until(91.0)
 	_compare("Encounter 2 (built-in seed 2)", expected)
 	print("INFO Encounter 2 spawns: %s" % ", ".join(_fmt(spawns)))
@@ -219,6 +222,11 @@ func _endless() -> void:
 	# 16.4); the HP growth is removed and replaced by more enemies per spawn event.
 	# Revision 18 (changed spec; was 2 from 150 s, +1 every 90 s, Revision 17.3).
 	# A10 run 8d (Revision 19.10, changed spec; was 1 at 0 and 329.98 s, 2 at 330 and 449.98 s, 3 at 450 s, 4 at 570 s).
+	# Revision 21 (new check).
+	_check("endless_event_count: 1 for odd and 2 for even events in 270-300 s; endless_spawn_count(t) at 269.98 and 300 s (Revision 21)",
+			Tuning.endless_event_count(270.0, 7) == 1 and Tuning.endless_event_count(270.0, 8) == 2
+			and Tuning.endless_event_count(299.9, 9) == 1 and Tuning.endless_event_count(269.98, 8) == 1
+			and Tuning.endless_event_count(300.0, 9) == 2 and Tuning.endless_event_count(300.0, 10) == 2)
 	_check("endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s (Revision 19.10)",
 			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(269.98) == 1
 			and Tuning.endless_spawn_count(270.0) == 2 and Tuning.endless_spawn_count(389.98) == 2
@@ -334,15 +342,18 @@ func _endless_count() -> void:
 	var ok := not events.is_empty()
 	var by_count := {}
 	var bad: Array = []
-	for ev: Array in events:
-		var want := Tuning.endless_spawn_count(ev[0])
+	# Revision 21 (changed spec): event n brings endless_event_count(t, n) members (1 and 2 alternate in 270-300 s;
+	# elsewhere endless_spawn_count(t), as before).
+	for i in events.size():
+		var ev: Array = events[i]
+		var want := Tuning.endless_event_count(ev[0], i + 1)
 		var members: int = ev[1] + ev[2] / Tuning.PACK_SIZE
 		by_count[want] = int(by_count.get(want, 0)) + 1
 		if ev[2] % Tuning.PACK_SIZE != 0 or members != want:
 			ok = false
 			bad.append("%.3f: %d + %d slimes, want %d" % [ev[0], ev[1], ev[2], want])
 	print("INFO Endless count, seed 3: %d events, %d enemies in 462 s; events by count %s; not counted: %s" % [events.size(), entered.size(), str(by_count), str(others)])
-	_check("Endless (Revision 17.3): every spawn event brings endless_spawn_count(t) members (slimes in whole packs); events with 1, 2 and 3 members all happened",
+	_check("Endless (Revision 17.3, 21): every spawn event brings endless_event_count(t, n) members (slimes in whole packs); events with 1, 2 and 3 members all happened",
 			ok and by_count.has(1) and by_count.has(2) and by_count.has(3), str(bad))
 	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "every enemy entered with its full max_hp(), also after 210 s
 	# (no HP growth)". HP growth is back, compounding, for bosses and summons too.

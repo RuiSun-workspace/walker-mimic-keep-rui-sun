@@ -12,7 +12,7 @@ PASS B1 their kinds and x are boss_rng's seeded draw (slime_mother then straw_gi
 INFO B1 expected HP: 335.4102 (x 1.118034) and 1093.7500 (x 1.6 x 1.953125)
 PASS B1 the first enters with base HP x endless_hp_factor(150 s), the second with base x 1.6 x endless_hp_factor(300 s); both are alive together at 305 s (the first does not delay the second)
 INFO seed 6 bosses: ["iron_colossus@150.00", "slime_mother@300.00"]
-PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (141 spawns): bosses never touch the spawn rng
+PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (131 spawns): bosses never touch the spawn rng
 ---- B2 each boss: the three elements on a fresh boss at the wall; radii; top speed; gate damage ----
 INFO straw_giant: [10.0, true, 10.0, true, false, 0.0, 10.0, true, "Straw Giant", 123.2, 57.2, 61.6, true]
 INFO iron_colossus: [1.0, false, 1.0, true, false, 0.0, 41.0, true, "Iron Colossus", 123.2, 57.2, 61.6, true]
@@ -85,7 +85,7 @@ INFO bot e2_right: 5 Space presses; boss HP [340.0, 500.0, 130.0]
 INFO bot ice_build: 8 Space presses; boss HP [340.0, 500.0, 50.0]
 PASS B8 the bot (e2_right, then ice_build elements) plays 300 ticks each among the three bosses: it switches elements, the run goes on, a boss is hurt
 ---- B6 Endless with the menus: a boss kill opens an extra offer; the kill thresholds do not move ----
-INFO after the boss kill: kills 1, offer [&"multishot", &"frost_nova", &"homing"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
+INFO after the boss kill: kills 1, offer [&"frost_nova", &"wildfire", &"melt"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
 PASS B6 a boss kill (1 kill) opens an offer at once, marked as a boss offer; offers_made stays 0 and the next card is still at 5 kills
 PASS B6 during the boss offer the experience bar shows its real progress: "Next card: 1 of 5 kills"
 PASS B6 Enter takes a card from the boss offer: level 1, play resumes, thresholds unchanged

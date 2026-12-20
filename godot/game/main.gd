@@ -78,6 +78,8 @@ var mods := RunMods.new()
 var card_rng := RandomNumberGenerator.new()
 ## A10 run 8 Storm: seconds until the next discharge (set to the period when the card is taken).
 var storm_left := 0.0
+## Revision 21: Encounter 2's irons still to come: [time, position], oldest first (World/CardFx reads it).
+var pending_irons: Array = []
 ## A10 run 8c bosses (Revision 17.6, 17.8). Written only by this script; zeroed in reset().
 var bosses_spawned := 0                  # bosses this run (the n of 1.6^(n-1))
 var last_boss: StringName = &""          # the kind of the last boss (the next is never the same)
@@ -280,6 +282,7 @@ func reset() -> void:
 			rng.seed = Tuning.ENCOUNTER_2_SEED
 	_schedule = encounter_schedule(mode)
 	_next_event = 0
+	pending_irons.clear()
 	world.process_mode = Node.PROCESS_MODE_INHERIT
 	_set_state(State.PLAYING)
 
@@ -509,8 +512,17 @@ func _encounter_tick() -> void:
 				# Encounter 2's fixed formation: iron at cx, the shields ENC2_SHIELD_OFFSET either side.
 				var cx := rng.randf_range(Tuning.ENC2_IRON_X_MIN, Tuning.ENC2_IRON_X_MAX)
 				spawn_scarecrow(Vector2(cx - Tuning.ENC2_SHIELD_OFFSET, -40.0), &"shield")
-				spawn_scarecrow(Vector2(cx, -40.0), &"iron")
 				spawn_scarecrow(Vector2(cx + Tuning.ENC2_SHIELD_OFFSET, -40.0), &"shield")
+				# Revision 21: the iron comes ENC2_IRON_WARN s later at (cx, ENC2_IRON_Y); CardFx draws the warning.
+				pending_irons.append([elapsed + Tuning.ENC2_IRON_WARN, Vector2(cx, Tuning.ENC2_IRON_Y)])
+	_spawn_pending_irons()
+
+
+## Revision 21: Encounter 2's warned irons, each at its time (no rng call: the x was drawn with the group).
+func _spawn_pending_irons() -> void:
+	while not pending_irons.is_empty() and elapsed >= float(pending_irons[0][0]) - EVENT_EPSILON:
+		var p: Array = pending_irons.pop_front()
+		spawn_scarecrow(p[1], &"iron")
 
 
 ## Revision 4.4: one event whenever the timer runs out; the type is drawn by weight from the types
@@ -526,7 +538,7 @@ func _endless_tick(delta: float) -> void:
 	spawn_events += 1
 	var interval := Tuning.endless_interval(elapsed)
 	var pack := false
-	for k in Tuning.endless_spawn_count(elapsed):
+	for k in Tuning.endless_event_count(elapsed, spawn_events):    # Revision 21: alternates 1, 2 in 270-300 s
 		var type := _endless_type()
 		if type == &"slime":
 			pack = true

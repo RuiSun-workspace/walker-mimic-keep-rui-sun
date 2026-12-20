@@ -549,9 +549,9 @@ func _fonts_and_fit() -> void:
 	var banner := g.get_node("HUD/Banner") as Label
 	# A10 run 8b (Revision 15.2): the run-8 "... Next card in 99" status line no longer exists (HUD/CardBar
 	# replaces it); the card-count badge is fit-checked at two digits instead.
-	for txt in ["Encounter 1     Gate 100 / 100     Time 1:30 / 1:30     Burned down 999",
-			"Endless     Gate 100 / 100     Survived 59:59     Burned down 999",
-			"Gate 100 / 100     Time 1:30 / 1:30     Burned down 999"]:
+	for txt in ["Encounter 1     Gate 100 / 100     Time 1:30 / 1:30     Kills 999",
+			"Endless     Gate 100 / 100     Survived 59:59     Kills 999",
+			"Gate 100 / 100     Time 1:30 / 1:30     Kills 999"]:
 		fit_ok = _fit(status, txt, fit) and fit_ok
 	fit_ok = _fit(g.get_node("HUD/CardBar/Badge") as Label, "41", fit) and fit_ok    # 41 = every card level taken
 	for txt in ["Encounter 2 cleared, gate 100 / 100\nR / Enter to play again",

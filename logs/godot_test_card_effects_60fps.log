@@ -129,16 +129,17 @@ PASS L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (dura
 PASS L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes its jump, 20 x 0.7 = 14 (Revision 19.7)
 INFO HV 1 + Chain 1: struck straw lost 18.0, standing shield 0.0, straw 100 px away 5.6
 PASS L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock x 0.7 = 5.6, Revision 19.7), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)
----- S Storm: High Voltage 3, Chain Lightning 3, then Storm; irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----
-PASS S Storm is not available before High Voltage 3 and Chain Lightning 3
-PASS S ... nor with Chain Lightning at 2
-PASS S Storm is available once both are at 3
-INFO Storm: timer 3.9667 s, 2 ticks after the take; first discharge 239 ticks later; lost [40.0, 40.0, 16.0, 0.0, 0.0]; off-screen iron y -220.7
-PASS S the 4 s Storm timer starts when the card is taken (3.9667 s left 2 ticks after it) and the discharge comes when it runs out
-PASS S each discharge strikes every on-screen enemy for its own conduction (iron 40, straw's shock 16), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 40 each, not more)
-INFO Storm: second discharge 240 ticks later
-INFO Storm: straw HP after two discharges 8.00; third discharge 240 ticks later
-PASS S the next discharge comes 4 s later (240 ticks); the off-screen iron is untouched; the straw has 40 - 2 x 16 left after two shocks and dies of the third
+---- S Storm: High Voltage 2, Chain Lightning 1 then 2, then Storm (6 s); then both to 3 (4 s); irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----
+PASS S Storm is not available before High Voltage 2 and Chain Lightning 2
+PASS S ... nor with Chain Lightning at 1
+PASS S Storm is available once both are at 2
+INFO Storm: timer 5.9667 s, 2 ticks after the take; first discharge 359 ticks later; lost [30.0, 30.0, 12.0, 0.0, 0.0]; off-screen iron y -180.7
+PASS S the 6 s Storm timer starts when the card is taken (5.9667 s left 2 ticks after it) and the discharge comes when it runs out
+PASS S each discharge strikes every on-screen enemy for its own conduction (iron 30 at High Voltage 2, straw's shock 12), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 30 each, not more)
+INFO Storm: second discharge 360 ticks later
+PASS S at High Voltage 2 + Chain Lightning 2 the next discharge comes 6 s later (360 ticks); the off-screen iron is untouched
+INFO Storm after both at 3: storm_period 4.00; discharge after 357 ticks, then 240 ticks
+PASS S with both at 3 the period is 4 s (storm_period() 4.00) and the discharge after the next one comes 240 ticks later
 ---- M Melt: ice, then fire, spawned and hit in the same frame ----
 INFO Melt Lv 1: fire on chilled lost [40.0, 8.0, 0.0]
 PASS M Melt Lv 1: the reaction deals +30 (straw 10 + 30), iron 0.2 of it, a standing shield 0 (O2 unchanged) but the ice and the Melt arrow each chip it (durability 30, Revision 15.1); the chill is used up, no burning
@@ -211,4 +212,4 @@ PASS G2 Repairer Lv 3: the gate gains 4.0 HP per second; the worker is drawn
 PASS G2 Repairer: the gate stops at 100 (capped)
 ---- R restart after cards: every card level back to 0 and every rule back to its no-card value ----
 PASS R after a restart (5 cards were held): no level, burn 4 s, chill 3 s, iron 2 + 20, straw lightning 10, no worker
-RESULT test_card_effects: 117 passed, 0 failed
+RESULT test_card_effects: 118 passed, 0 failed

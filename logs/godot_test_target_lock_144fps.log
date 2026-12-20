@@ -33,6 +33,6 @@ PASS L6 after resuming, a left click marks again
 INFO L8 5 arrows in 180 ticks
 PASS L8 with no click, aim_target() is null on every tick and every arrow flies straight up (Revision 19.1)
 ---- L9 Encounter 2 (seed 2), archer at 640: mark the left shield at 3 s, then 180 ticks ----
-INFO L9 a draw was in progress at the click: false; shield at (313.0377, 160.6667) (durability 4.8), iron at (713.0377, 60.33324) (hp 120.0 at +60 ticks, 120.0 at +180); 5 arrows after it, worst aim 0.0000 deg off the shield
+INFO L9 a draw was in progress at the click: false; shield at (313.0377, 160.6667) (durability 4.8), iron at (713.0377, 330.3355) (hp 120.0 at +60 ticks, 120.0 at +180); 5 arrows after it, worst aim 0.0000 deg off the shield
 PASS L9 Encounter 2: the iron is the nearest, yet with the left shield marked every new draw is aimed at the shield and the iron takes nothing more
 RESULT test_target_lock: 19 passed, 0 failed

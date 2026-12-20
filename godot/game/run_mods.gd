@@ -87,7 +87,12 @@ func chain_range() -> float:
 
 ## 0 = no Storm.
 func storm_period() -> float:
-	return float(_v(&"storm")) if level(&"storm") > 0 else 0.0
+	if level(&"storm") == 0:
+		return 0.0
+	# Revision 21: 6 s, or Tuning.STORM_FAST_PERIOD (4 s) once High Voltage and Chain Lightning are both at 3.
+	if level(&"high_voltage") >= 3 and level(&"chain_lightning") >= 3:
+		return Tuning.STORM_FAST_PERIOD
+	return float(_v(&"storm"))
 
 
 func repair_rate() -> float:

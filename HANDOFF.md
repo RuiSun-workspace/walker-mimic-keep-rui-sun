@@ -1,3 +1,45 @@
+# HANDOFF — A10 Revision 21 (Claude, in the main session), 2026-12-19
+
+Written by Claude (Opus 5.5) after the external Endless review of `3109791` (CHANGE-BRIEF.md Revision 21). Revisions
+20 (`3109791`) and 21 were made in the main session rather than by a separate `claude -p` run; the run-8d handoff
+follows below unchanged.
+
+## Files changed (Revision 21)
+
+- `godot/game/tuning.gd`: Storm requires High Voltage 2 + Chain Lightning 2, value 6 s, text; `STORM_FAST_PERIOD`;
+  `ENC2_IRON_Y`, `ENC2_IRON_WARN`; `ENDLESS_ALT_FROM/TO`, `endless_event_count(t, n)`.
+- `godot/game/run_mods.gd`: `storm_period()` 6 s, 4 s with both at 3.
+- `godot/game/main.gd`: `pending_irons`, `_spawn_pending_irons()`; Encounter 2 group spawns shields now, the iron 1.5 s
+  later at y 260; `_endless_tick` uses `endless_event_count(elapsed, spawn_events)`.
+- `godot/game/main.tscn`: the two-line controls hint, BossBar moved to y 92.
+- `godot/game/hud.gd`: "Kills".
+- `godot/game/target_mark.gd`: `in_reach()`, a dashed ring and a walk arrow out of reach.
+- `godot/game/boss_bar.gd`: per-row notes, `notes()`, `note_for()`, the Mother's split line.
+- `godot/game/card_fx_view.gd`: Encounter 2's iron warning.
+- `godot/front/title_screen.gd`: the Endless button gold and larger.
+- Tests (changed specs): `test_modes`, `test_cards`, `test_card_effects`, `test_presentation`. New check:
+  `test_encounter_bots` (Encounter 2 who-first with the right elements).
+- Tools: `godot/tools/capture_rev21.gd` (new), `godot/tools/balance_endless.gd` (StrongBot, allcards; Revision 20).
+
+## Commands and real results
+
+- `./scripts/import.sh evidence/a10-rev21/import.log` → no ERROR or WARNING lines.
+- `./scripts/run-all.sh evidence/a10-rev21/summary.txt` → 90 rows, `not as expected: 0`, errlines 0 on every row.
+- `source scripts/scratch-env.sh && godot --headless --fixed-fps 60 --path godot --script res://tools/balance_endless.gd -- 900 7`
+  → `evidence/a10-rev21/balance.txt` (medians: lightning 285.8 s, fire 240.0, ice 266.5, random 178.8, every card 612.0).
+- Real save folder: `evidence/a10-rev21/real-save-folder-before.txt` = `...-after.txt` (95 files).
+
+## The next task may rely on
+
+Every rule and number in CHANGE-BRIEF.md up to Revision 21; the 90-row run-all; the captures in `evidence/a10-rev21/captures/`.
+
+## Unverified
+
+Nothing here was played by a human. The notes, the dashed ring and the iron warning were seen only in scripted
+captures. Whether a new player reads them is untested.
+
+---
+
 # HANDOFF — A10 run 8d (CHANGE-BRIEF.md Revision 19), 2026-12-19
 
 Written by Claude (Opus 5.5), build session for run 8d. Plan `sessions/a10/session-8d-plan.md`, approved in Revision

@@ -806,14 +806,17 @@ func _chain() -> void:
 # ---- S: Storm -----------------------------------------------------------------------------------------
 
 func _storm() -> void:
-	print("---- S Storm: High Voltage 3, Chain Lightning 3, then Storm; irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----")
+	# Revision 21 (changed spec): Storm is available from High Voltage 2 + Chain Lightning 2 (was 3 + 3) and strikes
+	# every 6 s, every 4 s once both are at 3 (was always 4 s). The strike rules (own conduction or shock, no chain, a
+	# standing shield and off-screen enemies untouched) are unchanged.
+	print("---- S Storm: High Voltage 2, Chain Lightning 1 then 2, then Storm (6 s); then both to 3 (4 s); irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----")
 	await _fresh()
-	_check("S Storm is not available before High Voltage 3 and Chain Lightning 3", not game.available_cards().has(&"storm"))
-	await _take_to(&"high_voltage", 3)
+	_check("S Storm is not available before High Voltage 2 and Chain Lightning 2", not game.available_cards().has(&"storm"))
+	await _take_to(&"high_voltage", 2)
+	await _take_to(&"chain_lightning", 1)
+	_check("S ... nor with Chain Lightning at 1", not game.available_cards().has(&"storm"))
 	await _take_to(&"chain_lightning", 2)
-	_check("S ... nor with Chain Lightning at 2", not game.available_cards().has(&"storm"))
-	await _take_to(&"chain_lightning", 3)
-	_check("S Storm is available once both are at 3", game.available_cards().has(&"storm"))
+	_check("S Storm is available once both are at 2", game.available_cards().has(&"storm"))
 	await _take(&"storm")
 	var left := game.storm_left
 	var since := tick - take_tick
@@ -829,14 +832,13 @@ func _storm() -> void:
 		n += 1
 	var lost := [hp[0] - a.hp, hp[1] - b.hp, hp[2] - c.hp, hp[3] - d.hp, hp[4] - e.hp]
 	print("INFO Storm: timer %.4f s, %d ticks after the take; first discharge %d ticks later; lost %s; off-screen iron y %.1f" % [left, since, n, str(lost), e.position.y])
-	# Revision 16.3 (changed spec): Storm every 4 s (was 6); High Voltage Lv 3 is x2.5 and shock 20 (was x2, 10).
-	var period: float = Tuning.CARDS[&"storm"]["values"][0]
-	var hv3: float = Tuning.CARDS[&"high_voltage"]["values"][2]
-	var w_iron := 20.0 * hv3
-	var w_straw := Tuning.HV_SHOCK * hv3
-	_check("S the %.0f s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [period, left, since],
-			_near(left, period - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
-	_check("S each discharge strikes every on-screen enemy for its own conduction (iron %.0f, straw's shock %.0f), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take %.0f each, not more)" % [w_iron, w_straw, w_iron],
+	var slow: float = Tuning.CARDS[&"storm"]["values"][0]
+	var hv2: float = Tuning.CARDS[&"high_voltage"]["values"][1]
+	var w_iron := 20.0 * hv2
+	var w_straw := Tuning.HV_SHOCK * hv2
+	_check("S the %.0f s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [slow, left, since],
+			_near(left, slow - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
+	_check("S each discharge strikes every on-screen enemy for its own conduction (iron %.0f at High Voltage 2, straw's shock %.0f), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take %.0f each, not more)" % [w_iron, w_straw, w_iron],
 			lost == [w_iron, w_iron, w_straw, 0.0, 0.0] and _dur(d) == 40.0)
 	var m := 0
 	var a1 := a.hp
@@ -844,18 +846,25 @@ func _storm() -> void:
 		await physics_frame
 		m += 1
 	print("INFO Storm: second discharge %d ticks later" % m)
-	# A10 run 8d (Revision 19.6, changed spec): was "the straw has died of two shocks" (two shocks of 20). The Lv 3
-	# shock is now 16: after two the straw has 40 - 32 = 8 left, and the third discharge kills it.
-	var straw_after_two: float = c.hp if is_instance_valid(c) else -1.0
+	_check("S at High Voltage 2 + Chain Lightning 2 the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched" % [slow, roundi(slow * 60.0)],
+			absi(m - roundi(slow * 60.0)) <= 1 and e.hp == 120.0)
+	# Both to 3: the period becomes STORM_FAST_PERIOD from the discharge after the one already counting down.
+	await _take_to(&"high_voltage", 3)
+	await _take_to(&"chain_lightning", 3)
+	var fast := Tuning.STORM_FAST_PERIOD
 	var a2 := a.hp
+	var m2 := 0
+	while is_instance_valid(a) and a.hp == a2 and m2 < 1000:
+		await physics_frame
+		m2 += 1
+	var a3 := a.hp if is_instance_valid(a) else -1.0
 	var m3 := 0
-	while is_instance_valid(a) and a.hp == a2 and m3 < 1000:
+	while is_instance_valid(a) and a.hp == a3 and m3 < 1000:
 		await physics_frame
 		m3 += 1
-	print("INFO Storm: straw HP after two discharges %.2f; third discharge %d ticks later" % [straw_after_two, m3])
-	_check("S the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched; the straw has 40 - 2 x %.0f left after two shocks and dies of the third" % [period, roundi(period * 60.0), w_straw],
-			absi(m - roundi(period * 60.0)) <= 1 and e.hp == 120.0 and _near(straw_after_two, 40.0 - 2.0 * w_straw)
-			and absi(m3 - roundi(period * 60.0)) <= 1 and (not is_instance_valid(c) or c.is_dead()))
+	print("INFO Storm after both at 3: storm_period %.2f; discharge after %d ticks, then %d ticks" % [game.mods.storm_period(), m2, m3])
+	_check("S with both at 3 the period is %.0f s (storm_period() %.2f) and the discharge after the next one comes %d ticks later" % [fast, game.mods.storm_period(), roundi(fast * 60.0)],
+			is_equal_approx(game.mods.storm_period(), fast) and absi(m3 - roundi(fast * 60.0)) <= 1)
 	await _clear_field()
 
 

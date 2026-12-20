@@ -115,6 +115,11 @@ const ENC2_SLIME_PACK_TIME := 45.0
 const ENC2_IRON_X_MIN := 460.0
 const ENC2_IRON_X_MAX := 820.0
 const ENC2_SHIELD_OFFSET := 400.0
+# Revision 21 (Rui, after the Endless review): the group's iron appears in the field at y ENC2_IRON_Y, ENC2_IRON_WARN s
+# after the shields, with a warning marker at its spot meanwhile (World/CardFx), so walking under a shield the whole
+# time lets the iron reach the wall.
+const ENC2_IRON_Y := 260.0
+const ENC2_IRON_WARN := 1.5
 # Endless (Revision 4.4): every number below is CLAUDE'S PROPOSAL, kept by Rui "for now" and tuned with
 # §13 T3 after Rui plays it. Interval max(0.6, 3.0 - t/90) s (3.0 at 0 s, 2.0 at 90 s, 0.6 from 216 s);
 # each event draws one unlocked type by weight; a slime event is a pack (next event after PACK_TIMER_SCALE
@@ -190,8 +195,10 @@ const CARDS := {
 	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 4],
 		"range": [160.0, 200.0, 240.0],
 		"text": ["Conduction jumps twice, 160 px, 70 % each", "Conduction jumps 3 times, 200 px, 70 % each", "Conduction jumps 4 times, 240 px, 70 % each"]},
-	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 3, &"chain_lightning": 3}, "values": [4.0],
-		"text": ["Every 4 s lightning strikes every enemy on screen"]},
+	# Revision 21 (Rui, after the Endless review): available from High Voltage 2 + Chain Lightning 2 (was 3 + 3);
+	# every 6 s, every STORM_FAST_PERIOD s once both are at 3.
+	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 2, &"chain_lightning": 2}, "values": [6.0],
+		"text": ["Every 6 s lightning strikes every enemy on screen (4 s with both at Lv 3)"]},
 	&"melt": {"name": "Melt", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
 		"text": ["Fire on a chilled enemy deals +30", "Fire on a chilled enemy deals +45", "Fire on a chilled enemy deals +60"]},
 	&"overload": {"name": "Overload", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
@@ -303,6 +310,20 @@ static func endless_hp_factor(t: float) -> float:
 
 ## Revision 17.3, 19.10: how many enemies one Endless spawn event brings at elapsed time t (1 before 270 s, 2 from
 ## 270 s, 3 from 390 s, ...). Each member draws its own type (a slime member is a pack of PACK_SIZE).
+## Revision 21 (Rui, after the Endless review): from ENDLESS_ALT_FROM to ENDLESS_ALT_TO s (the 30 s before the second
+## boss) events alternate 1 and 2 members, by the event's number n (Main.spawn_events after it is counted: odd 1, even
+## 2); elsewhere exactly endless_spawn_count(t).
+const ENDLESS_ALT_FROM := 270.0
+const ENDLESS_ALT_TO := 300.0
+const STORM_FAST_PERIOD := 4.0
+
+
+static func endless_event_count(t: float, n: int) -> int:
+	if t >= ENDLESS_ALT_FROM and t < ENDLESS_ALT_TO:
+		return 1 if n % 2 == 1 else 2
+	return endless_spawn_count(t)
+
+
 static func endless_spawn_count(t: float) -> int:
 	if t < ENDLESS_COUNT_START:
 		return 1

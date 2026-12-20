@@ -12,10 +12,11 @@ PASS Encounter 1 win banner names the mode and the gate
 PASS R restarts in Encounter 1
 PASS after R the encounter replays the same spawns (first 31 s, 13 spawns)
 PASS Encounter 2 (built-in seed 2): 15 spawns, each at its table time (+-half a tick), type and rng x
-INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 iron 713.037659, 1.0000 shield 1113.037598, 26.0000 shield 246.972229, 26.0000 iron 646.972229, 26.0000 shield 1046.972168, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 iron 805.056213, 51.0000 shield 1205.056152, 76.0000 shield 153.240540, 76.0000 iron 553.240540, 76.0000 shield 953.240540
+INFO Encounter 2 spawns: 1.0000 shield 313.037659, 1.0000 shield 1113.037598, 2.5000 iron 713.037659, 26.0000 shield 246.972229, 26.0000 shield 1046.972168, 27.5000 iron 646.972229, 45.0000 slime 299.089111, 45.0000 slime 319.089111, 45.0000 slime 339.089111, 51.0000 shield 405.056213, 51.0000 shield 1205.056152, 52.5000 iron 805.056213, 76.0000 shield 153.240540, 76.0000 shield 953.240540, 77.5000 iron 553.240540
 PASS Encounter 2 has no plain scarecrow
 PASS Encounter 2 is won at 90 s (+-1 tick)
 PASS endless_interval: 4.0 at 0 s, 3.0 at 120 s, 2.0 at 240 s, 1.0 at 360 s, 0.45 at 426 s and 480 s (Revision 18)
+PASS endless_event_count: 1 for odd and 2 for even events in 270-300 s; endless_spawn_count(t) at 269.98 and 300 s (Revision 21)
 PASS endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s (Revision 19.10)
 PASS endless_hp_factor: exactly 1.0 at 0 and 120 s, 1.25 at 180 s, 1.25^4 at 360 s, 1.25^0.5 at 150 s (Revision 19.12)
 FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on
@@ -30,9 +31,9 @@ PASS after the loss, elapsed (the time survived) stays 100.8667 s
 PASS Endless loss banner gives the time survived
 PASS R restarts Endless
 FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 462 s
-INFO Endless count, seed 3: 232 events, 574 enemies in 462 s; events by count { 1: 87, 2: 68, 3: 77 }; not counted: { "bosses": 3, "summoned": 0 }
-PASS Endless (Revision 17.3): every spawn event brings endless_spawn_count(t) members (slimes in whole packs); events with 1, 2 and 3 members all happened
-INFO Endless HP growth: 577 enemies checked (3 bosses), largest factor 3.5624
+INFO Endless count, seed 3: 232 events, 566 enemies in 462 s; events by count { 1: 93, 2: 62, 3: 77 }; not counted: { "bosses": 3, "summoned": 2 }
+PASS Endless (Revision 17.3, 21): every spawn event brings endless_event_count(t, n) members (slimes in whole packs); events with 1, 2 and 3 members all happened
+INFO Endless HP growth: 571 enemies checked (3 bosses), largest factor 3.5624
 PASS Endless (Revision 19.12): every enemy, bosses and summons included, entered with hp == max_hp() == base x endless_hp_factor(t at its spawn) (x 1.6^(n-1) for the n-th boss); factors above 1 seen
 INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 130.10 s, kills 32; seed 2: LOST at 106.13 s, kills 24; seed 3: LOST at 122.97 s, kills 30
 PASS start_mode(PROTOTYPE) returns to the prototype wave
@@ -42,4 +43,4 @@ play_mode: Encounter 2
 PASS res://previews/play_encounter_2.tscn starts Main in mode 2, PLAYING
 play_mode: Endless
 PASS res://previews/play_endless.tscn starts Main in mode 3, PLAYING
-RESULT test_modes: 30 passed, 0 failed
+RESULT test_modes: 31 passed, 0 failed

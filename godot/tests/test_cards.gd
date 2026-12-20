@@ -263,10 +263,11 @@ func _static_rules() -> void:
 		maxes[id] = Tuning.CARDS[id]["max"]
 	print("INFO max levels %s" % str(maxes))
 	# Revision 17.2 (changed spec): was 15 cards and 13 at three levels; Brittle and Frost Nova (three levels each) join.
-	_check("C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 3, Chain Lightning 3)",
+	# Revision 21 (changed spec): Storm's requirement is High Voltage 2 + Chain Lightning 2 (was 3 + 3).
+	_check("C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 2, Chain Lightning 2)",
 			Tuning.CARDS.size() == 17 and maxes[&"homing"] == 1 and maxes[&"storm"] == 1
 			and maxes.values().count(3) == 15 and maxes[&"brittle"] == 3 and maxes[&"frost_nova"] == 3
-			and Tuning.CARDS[&"storm"]["requires"] == {&"high_voltage": 3, &"chain_lightning": 3}
+			and Tuning.CARDS[&"storm"]["requires"] == {&"high_voltage": 2, &"chain_lightning": 2}
 			and Tuning.CARDS.keys().filter(func(k): return not Tuning.CARDS[k]["requires"].is_empty()) == [&"storm"])
 	var icon_script := load("res://front/card_icon.gd") as Script
 	var drawn: Array = icon_script.get_script_constant_map().get("DRAWN", []) if icon_script else []
@@ -342,7 +343,7 @@ func _first_offer() -> void:
 			game.card_offer == want and game.card_offer.size() == 3 and _distinct_and_available(game.card_offer, avail)
 			and paused and menus.screen() == &"cards", "offer %s paused %s screen %s" % [_offer_text(), paused, menus.screen()])
 	# Revision 17.2 (changed spec): was "the 14 others"; Brittle and Frost Nova make 16.
-	_check("C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 16 others are",
+	_check("C1 Storm (needs High Voltage 2 and Chain Lightning 2, Revision 21) is not available at the start; the 16 others are",
 			not avail.has(&"storm") and avail.size() == 16, str(avail))
 	_check("C1 the draw did not touch the spawn rng (rng.state unchanged)", game.rng.state == state0)
 	_check("C1 the card screen opens with Card0 focused; the pause banner is not shown over it",
@@ -500,10 +501,10 @@ func _to_the_end() -> void:
 		for id: StringName in offer:
 			max_never_offered = max_never_offered and game.card_level(id) < int(Tuning.CARDS[id]["max"])
 			if id == &"storm":
-				storm_ok = storm_ok and game.card_level(&"high_voltage") == 3 and game.card_level(&"chain_lightning") == 3
+				storm_ok = storm_ok and game.card_level(&"high_voltage") >= 2 and game.card_level(&"chain_lightning") >= 2
 				if storm_seen_at < 0:
 					storm_seen_at = game.kills
-		if game.card_level(&"storm") == 0 and avail.has(&"storm") != (game.card_level(&"high_voltage") == 3 and game.card_level(&"chain_lightning") == 3):
+		if game.card_level(&"storm") == 0 and avail.has(&"storm") != (game.card_level(&"high_voltage") >= 2 and game.card_level(&"chain_lightning") >= 2):
 			storm_ok = false
 		await _wait_guard()
 		var shown := _cards_shown()
@@ -532,7 +533,7 @@ func _to_the_end() -> void:
 			all_predicted and thresholds_ok)
 	_check("C3 each taken card rose exactly one level and play resumed; a card at its maximum was never offered",
 			all_levels_ok and max_never_offered)
-	_check("C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 3, and it was offered",
+	_check("C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 2 or more (Revision 21; was 3), and it was offered",
 			storm_ok and storm_seen_at > 0)
 	_check("C3 every card reached its maximum level (%d takes in all)" % total, levels_full and game.cards_taken.size() == total)
 	_check("C3 the fewer-than-three cases were seen (two left, one left)", two_checked and one_checked)

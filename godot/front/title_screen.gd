@@ -39,6 +39,12 @@ func _ready() -> void:
 	MenuUtil.name_it(encounter_1, "Encounter 1: the fast enemy")
 	MenuUtil.name_it(encounter_2, "Encounter 2: who first")
 	MenuUtil.name_it(endless, "Endless")
+	# Revision 21 (Endless review): Endless is the main mode, so its button stands out (gold, larger); the focus
+	# order and every accessible name are unchanged.
+	endless.add_theme_color_override("font_color", Color(1.0, 0.84, 0.3))
+	endless.add_theme_color_override("font_focus_color", Color(1.0, 0.9, 0.45))
+	endless.add_theme_color_override("font_hover_color", Color(1.0, 0.9, 0.45))
+	endless.add_theme_font_size_override("font_size", endless.get_theme_font_size("font_size") + 6)
 	MenuUtil.name_it(settings_btn, "Settings")
 	MenuUtil.name_it(quit_btn, "Quit the game")
 	MenuUtil.name_it(encounter_1_record, "Encounter 1 record")

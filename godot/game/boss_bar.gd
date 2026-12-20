@@ -16,6 +16,11 @@ const EDGE := Color("2b2b2b")
 @onready var game: Game = get_node(game_path)
 
 var _labels: Array[Label] = []
+## Revision 21 (Endless review): one short note per row, right-aligned beside the name, saying what the weakness
+## is doing now (notes()); the Slime Mother's bar also marks its 50 % split line until it has split.
+var _notes: Array[Label] = []
+var _note_text: Array[String] = []
+var _split_mark: Array[float] = []    # -1 or the fraction where a line is drawn
 var _rows: Array = []                 # [name, hp, max] per live boss (read-only for tests: rows())
 
 
@@ -35,6 +40,31 @@ func rows() -> Array:
 	return _rows.duplicate(true)
 
 
+## The note shown beside each row's name, oldest boss first (read-only for tests).
+func notes() -> Array[String]:
+	return _note_text.duplicate()
+
+
+static func note_for(s: Scarecrow) -> String:
+	match s.enemy_type():
+		&"straw_giant":
+			if s.is_burning():
+				return "Burning: no Stomp, no summons"
+			if s.has_method(&"is_enraged") and s.call(&"is_enraged"):
+				return "Enraged: fast"
+		&"iron_colossus":
+			if s.is_chilled():
+				return "Chilled: no Charge, no summons, lightning x2"
+			if s.has_method(&"is_bulwark_up") and s.call(&"is_bulwark_up"):
+				return "Bulwark: takes 25 %"
+		&"slime_mother":
+			if s.is_frozen():
+				return "Frozen %.1f s: double damage" % s.freeze_time_left
+			if s.is_freeze_immune():
+				return "Ice immune %.1f s" % s.freeze_immune_left
+	return ""
+
+
 ## The accessibility name of row i's Label ("" if there is no such row).
 func row_name(i: int) -> String:
 	return str(_labels[i].get("accessibility_name")) if i < _rows.size() else ""
@@ -51,8 +81,13 @@ func _update() -> void:
 				bosses.append(s)
 	bosses.sort_custom(func(a: Scarecrow, b: Scarecrow) -> bool: return a.spawn_index < b.spawn_index)
 	_rows.clear()
+	_note_text.clear()
+	_split_mark.clear()
 	for s in bosses:
 		_rows.append([s.boss_name(), s.hp, s.max_hp()])
+		_note_text.append(note_for(s))
+		var split := s.enemy_type() == &"slime_mother" and not bool(s.get(&"split_done"))
+		_split_mark.append(Tuning.MOTHER_SPLIT_HP if split else -1.0)
 	visible = not _rows.is_empty()
 	while _labels.size() < _rows.size():
 		var l := Label.new()
@@ -63,6 +98,8 @@ func _update() -> void:
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(l)
 		_labels.append(l)
+	for i in _notes.size():
+		_notes[i].visible = i < _rows.size()
 	for i in _labels.size():
 		var l := _labels[i]
 		l.visible = i < _rows.size()
@@ -73,6 +110,19 @@ func _update() -> void:
 		l.size = Vector2(size.x, 20)
 		if l.text != r[0]:
 			l.text = r[0]
+		while _notes.size() <= i:
+			var n := Label.new()
+			n.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+			n.add_theme_color_override("font_outline_color", EDGE)
+			n.add_theme_constant_override("outline_size", 5)
+			n.add_theme_font_size_override("font_size", 14)
+			n.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			n.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(n)
+			_notes.append(n)
+		_notes[i].position = Vector2(0, i * ROW_H)
+		_notes[i].size = Vector2(size.x, 20)
+		_notes[i].text = _note_text[i]
 		l.set("accessibility_name", "Boss: %s, %d of %d HP" % [r[0], ceili(r[1]), roundi(r[2])])
 	queue_redraw()
 
@@ -85,3 +135,6 @@ func _draw() -> void:
 		draw_rect(back, BACK, true)
 		draw_rect(Rect2(0, y, size.x * clampf(float(r[1]) / float(r[2]), 0.0, 1.0), BAR_H), FILL, true)
 		draw_rect(back, EDGE, false, 2.0)
+		if _split_mark[i] > 0.0:
+			var x := size.x * _split_mark[i]
+			draw_line(Vector2(x, y - 3.0), Vector2(x, y + BAR_H + 3.0), Color(1, 1, 1, 0.95), 2.0)

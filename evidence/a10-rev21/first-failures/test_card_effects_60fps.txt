@@ -1,0 +1,4 @@
+FAIL S ... nor with Chain Lightning at 2  
+FAIL S the 6 s Storm timer starts when the card is taken (3.9667 s left 2 ticks after it) and the discharge comes when it runs out  
+FAIL S the next discharge comes 6 s later (360 ticks); the off-screen iron is untouched; the straw has 40 - 2 x 16 left after two shocks and dies of the third  
+RESULT test_card_effects: 114 passed, 3 failed

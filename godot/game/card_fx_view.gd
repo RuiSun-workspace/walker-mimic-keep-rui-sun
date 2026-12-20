@@ -5,6 +5,7 @@ extends Node2D
 ##              is above 0, swinging a hammer at a brick (faster at higher levels).
 ##   Storm    - a pale flash over the whole screen for FLASH_TIME s on each discharge, and (Revision 19.11) a
 ##              lightning bolt from the sky onto every enemy on screen that Storm hurts at that moment, for BOLT_LIFE s.
+##   Encounter 2 - (Revision 21) a pulsing warning where each group's iron will appear (Main.pending_irons).
 ##   Chain    - (Revision 19.11) an arc from the enemy struck last to the next one, for each jump: Scarecrow._chain()
 ##              calls add_arc() through the "chain_fx" group (presentation only; no rule reads it).
 ## Timed in _process, so it freezes while paused and after the run ends (World disabled), like the effects.
@@ -73,6 +74,22 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Tuning.VIEW), Color(0.85, 0.92, 1.0, a), true)
 	for i in _bolts.size():
 		_draw_bolt(_bolts[i], float(i))
+	if _game != null:
+		for p: Array in _game.pending_irons:
+			_draw_iron_warning(to_local(p[1]), float(p[0]) - _game.elapsed)
+
+
+## Revision 21: where Encounter 2's iron will appear, until it does: a pulsing iron-grey ring with an "!" inside.
+func _draw_iron_warning(at: Vector2, left: float) -> void:
+	var pulse := 0.5 + 0.5 * sin(_t * 12.0)
+	var r := 26.0 + 4.0 * pulse
+	draw_circle(at, r, Color(0.35, 0.38, 0.42, 0.25 + 0.2 * pulse))
+	draw_arc(at, r, 0.0, TAU, 40, OUTLINE, 5.0, true)
+	draw_arc(at, r, 0.0, TAU * clampf(left / Tuning.ENC2_IRON_WARN, 0.0, 1.0), 40, Color(0.8, 0.85, 0.9), 3.0, true)
+	draw_rect(Rect2(at + Vector2(-3, -14), Vector2(6, 17)), OUTLINE, true)
+	draw_rect(Rect2(at + Vector2(-2, -13), Vector2(4, 15)), Color(1.0, 0.85, 0.3), true)
+	draw_circle(at + Vector2(0, 9), 3.5, OUTLINE)
+	draw_circle(at + Vector2(0, 9), 2.5, Color(1.0, 0.85, 0.3))
 
 
 static func _hash(i: float) -> float:

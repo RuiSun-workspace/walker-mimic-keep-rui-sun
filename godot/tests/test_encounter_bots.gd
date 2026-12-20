@@ -4,6 +4,7 @@ extends SceneTree
 ## seeds 1-5 with each policy. Seeds are set as game.rng.seed right after start_mode() (the convention of
 ## tools/balance_sim.gd), so they replace the encounter's built-in seed.
 ## Pass rule (Revision 4.3), judged on EVERY seed: right loss <= 0.5 x wrong loss, and wrong loss >= 30.
+## Revision 21: Encounter 2 also judges its "wrong movement + right elements" cell the same way against the right policy.
 ## Gate loss = GATE_HP - gate_hp at the end of the run; a fallen gate is a loss of 100.
 ## Printed, not judged: the 2 x 2 grid's other two cells (right movement + wrong elements, wrong movement +
 ## right elements) and the "naive" baseline (chase, fire only; for Encounter 1 that IS the wrong policy).
@@ -90,6 +91,13 @@ func _encounter(m: Game.Mode) -> void:
 		_check("%s seed %d: right loss %.2f <= 0.5 x wrong loss %.2f (= %.2f)" % [name, seed, right, wrong, 0.5 * wrong],
 				right <= 0.5 * wrong)
 		_check("%s seed %d: wrong loss %.2f >= 30" % [name, seed, wrong], wrong >= 30.0)
+		# Revision 21 (new check, the A8 comment "targeting a different enemy first protects the wall better"): in
+		# Encounter 2, with the right elements, walking under a shield the whole time loses at least 30 and at least
+		# twice what the right order loses.
+		if m == Game.Mode.ENCOUNTER_2:
+			var chase: float = losses["wrongmove+rel"]
+			_check("%s seed %d: right elements, who-first matters: right loss %.2f <= 0.5 x wrong-movement loss %.2f, which is >= 30" % [name, seed, right, chase],
+					right <= 0.5 * chase and chase >= 30.0)
 	var parts: Array[String] = []
 	for cell: Array in spec["cells"]:
 		parts.append("%s %.2f" % [cell[0], totals[cell[0]]])

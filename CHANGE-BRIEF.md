@@ -948,3 +948,37 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md` (2026-12-19). He played E
    - `game/card_fx_view.gd` (World/CardFx): each Chain Lightning jump draws a jagged arc from the enemy struck last to the next one (`Scarecrow._chain()` calls `add_arc()` through the "chain_fx" group; no rule reads it). Each Storm discharge draws a bolt from the top of the screen onto every on-screen enemy that Storm hurts. The first capture drew bolts on straw scarecrows too, which Storm does not hurt without High Voltage; that was fixed before the commit.
    - Captures: `evidence/a10-rev19/captures/` (`tools/capture_rev19.gd`; scripted, held frames; the Storm picture emits the signal directly). Seen by Claude: the bosses read at play size; the boss bars still cover the top of the field while a boss enters; the steam cloud covers a straw scarecrow for about 0.2 s.
 4. **Checks after the port:** the import is clean, and run-all gives 90 rows, 0 not as expected, the same table as run 8d (`evidence/a10-rev19/summary.txt`). The real save folder is unchanged. The only log lines that changed are wall-clock times and one INFO line in `test_bosses`: the card offer after a boss kill, which comes from an unseeded offer draw and differs from run to run. No check reads it.
+
+### Revision 21 — 2026-12-19, after an external Endless review of `3109791` (Rui's go-ahead and three decisions; built by Claude in this session)
+
+Source: `evidence/a10-rev21/Endless-review-3109791.md`, a scripted review that Rui supplied (Rui: "根据这个文件的建议进行下一步修改"). Its numbers are its own, from 15 seeds; ours below come from `tools/balance_endless.gd`. Rui decided the three open points: Encounter 2 "改，加入场预告 (Recommended)"; Storm "高压 2 级 + 连锁 2 级解锁 (Recommended)"; 270–300 s "改成交替 1、2 只".
+1. **Teaching the mark** (the review found the bot lasts about 115 s less without marking):
+   - The HUD controls hint has a second line: "Left click: mark a target · Right click: clear · no mark in range: arrows fly straight up". The boss bar moves down 20 px so the two lines do not overlap.
+   - The mark ring (`target_mark.gd`, new read-only `in_reach()`) is solid while the archer can shoot the mark. It is dashed and dim, with an arrow showing which way to walk, while the mark is outside the screen or the 120° cone; the archer then fires straight up.
+   - The HUD count reads "Kills" (was "Burned down"), because every element's kills count towards cards.
+   - On the title screen the Endless button is gold and 6 pt larger. The focus order and every accessible name are unchanged.
+2. **Showing how each boss is countered:** `boss_bar.gd` has a right-aligned note per row (read-only `notes()`, `note_for()`):
+   - Straw Giant: "Burning: no Stomp, no summons", or "Enraged: fast".
+   - Iron Colossus: "Chilled: no Charge, no summons, lightning x2", or "Bulwark: takes 25 %".
+   - Slime Mother: "Frozen N s: double damage" or "Ice immune N s". Her bar also marks the 50 % split line until she has split.
+   - The accessible names are unchanged.
+3. **Encounter 2: who-first now matters with the right elements.** The review showed that with the right elements, walking under a shield the whole time also lost 0. Now each group's shields come at the group's time as before, and its iron appears **in the field at y 260, 1.5 s later** (`ENC2_IRON_Y`, `ENC2_IRON_WARN`; no new rng call). Meanwhile World/CardFx draws a pulsing warning with an "!" and a countdown arc at that spot (`Main.pending_irons`). `test_encounter_bots` gains a check on every seed: right loss ≤ 0.5 × the "wrong movement + right elements" loss, which must be ≥ 30. Measured: right 0, wrong movement + right elements 41, wrong 100 on all five seeds, at 30, 60 and 144. The review's copy spawned the iron at once and measured about 79; the 1.5 s warning leaves the player time to react. The first claim still holds: right 0, wrong 100.
+4. **Storm:** available from High Voltage 2 + Chain Lightning 2 (was 3 + 3). It strikes every 6 s, and every 4 s (`STORM_FAST_PERIOD`) once both are at 3: `RunMods.storm_period()`. The card text says so. The strike rules are unchanged.
+5. **270–300 s:** spawn events alternate 1 and 2 members by event number (`Tuning.endless_event_count(t, n)`: odd 1, even 2). Elsewhere the count is `endless_spawn_count(t)` as before.
+6. **Changed specs** (first failures kept in `evidence/a10-rev21/first-failures/`; old → new in the test comments):
+   - `test_modes`: "Burned down" → "Kills"; the Encounter 2 table is now shield, shield at t and the iron at t + 1.5; the Endless count check uses `endless_event_count`; one new check of that function.
+   - `test_cards`: C9 (Storm requires 2 + 2) and C3 (offered only from 2 + 2).
+   - `test_card_effects`: S rewritten (2 + 2 unlock, 6 s, then 4 s with both at 3; strike amounts at High Voltage 2: iron 30, straw shock 12).
+   - `test_presentation`: the fit strings say "Kills 999".
+   - No check was deleted or loosened.
+7. **Results:** the import is clean. Run-all gives 90 rows, 0 not as expected; the counts changed only in `test_modes` (30 → 31), `test_encounter_bots` (22 → 27) and `test_card_effects` (117 → 118). The real save folder is unchanged (95 files). Balance over 7 seeds (`evidence/a10-rev21/balance.txt`):
+   | policy | median | range | median cards |
+   |---|---|---|---|
+   | lightning | 285.8 s | 177.9-315.2 | 9 |
+   | fire | 240.0 s | 151.4-304.6 | 8 |
+   | ice | 266.5 s | 167.5-318.8 | 9 |
+   | random | 178.8 s | 166.2-289.4 | 5 |
+   | every card | 612.0 s | 545.3-638.7 | 47 levels |
+   Four build runs out of 21 now meet the second boss; before, none of the first 5 seeds did. No bot run took Storm.
+8. **Captures:** `evidence/a10-rev21/captures/` (`tools/capture_rev21.gd`; held frames; the Encounter 2 warning is taken with `-- enc2` from a fresh start). Seen by Claude: the title, the two-line hint and "Kills", the ring solid and dashed with its arrow, the three notes and the split line, and the iron warning.
+9. **Not done from the review:** a shorter first cooldown for the Colossus's skills (the review: feedback first, then decide), and any change to the fire build. A human full session is still owed: the review suggests recording the time of the first mark, the fifth card, the gate HP when the second boss arrives, the final time and the cause of the loss. So is a new player's try at both encounters.
