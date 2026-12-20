@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO tick 0.01666666666666667 s (1 / physics_ticks_per_second = 0.01666666666666667); SCARECROW_SPEED x tick = 0.750000000 px
+---- scenario a ----
+MEASURED a: wall at tick 574, y 530.000000, last step 0.250000, largest error of a step against 0.750000 before it 0.000000000, x 200.000000
+---- scenario b ----
+MEASURED b: wall at ticks 581 and 581, x 612.000549 and 667.999451, gap at the wall 55.998901 px, finite true
+---- scenario c ----
+MEASURED c: wall at ticks 588 and 588, x 372.000275 and 427.999725, gap at the wall 55.999451 px, finite true
+---- scenario d ----
+MEASURED d: walker spawned after tick 1, lands at tick 779 (778 ticks) at (678.042603, 530.000000); standing one (640.0, 530.0)
+---- scenario e ----
+MEASURED e: gate 100.000000000 -> 70.000000000 in 120 ticks; expected 0.250000000000 per tick
+---- scenario f ----
+MEASURED f: 29 spawn events (11 before 30 s): [60, 560.5481, 1], [240, 880.2012, 1], [416, 1104.4673, 1], [589, 837.8662, 1], [759, 988.3707, 1], [926, 936.5927, 1], [1091, 115.7193, 1], [1252, 287.9043, 1], [1412, 1060.9705, 1], [1568, 503.1537, 1], [1722, 107.2866, 1], [1873, 472.5290, 3], [2320, 567.9755, 1], [2461, 731.8849, 1], [2600, 650.2397, 3], [3010, 1024.5717, 1], [3140, 644.8488, 1], [3267, 1132.8312, 3], [3644, 776.1727, 1], [3763, 689.0020, 1], [3881, 508.1140, 3], [4227, 503.9114, 1], [4336, 844.6903, 1], [4444, 423.3449, 3], [4762, 1158.2363, 1], [4862, 1002.2548, 1], [4961, 87.9870, 3], [5253, 773.8058, 1], [5346, 1129.9153, 1]
+MEASURED f: end at tick 5401, state WON, gate 100.000000000, kills 39, elapsed 90.016666667
+== CHANGES (changed on purpose: CHANGE-BRIEF.md R2, R3, R5, R9, R10; re-pinned after the change) ==
+PASS (b) x of both equals the pinned per-tick series (from spawn x 630, 650) on every tick until both stand at the wall (581 ticks)
+PASS (b) x gap when both stand at the wall = 56.0 px
+PASS (c) x of both equals the pinned per-tick series (from spawn x 400, 400) on every tick until both stand at the wall (588 ticks)
+PASS (c) x gap when both stand at the wall = 56.0 px
+PASS (d) the walker lands at x 678.0
+PASS (f) every spawn event from 30 s on (tick, x, count) equals the measured 18
+FAIL (f) the run ends at tick 5401, WON, gate 100.0, 36 kills  measured tick 5401 WON gate 100.000000000 kills 39
+== INVARIANT (must survive the change: R1, R5, R9, §4.2) ==
+PASS setup: the tick handed to nodes is 1 / physics_ticks_per_second
+PASS (a) x stays 200 on every tick until the wall (574 ticks)
+PASS (a) y grows by SCARECROW_SPEED x tick (0.750000 px) on every tick before the wall (+-0.0001)
+PASS (a) on the wall tick y = SCARECROW_STOP_Y exactly and the step is at most SCARECROW_SPEED x tick
+PASS (a) reaches the wall on tick 574
+PASS (d) the scarecrow standing at the wall never moves and stays at the wall (809 ticks)
+PASS (d) the walker's y never decreases
+PASS (e) gate HP falls by 3 x SCARECROW_GATE_DPS x tick (0.250000) on every tick (120 ticks)
+PASS (f) every spawn event before 30 s (tick, x, 1 scarecrow) equals the measured 11
+PASS a scarecrow at the wall never moves (1345 scarecrow-ticks in (a)-(f))
+RESULT test_pins_a9: 16 passed, 1 failed

@@ -184,9 +184,7 @@ func _aim() -> void:
 	print("---- L3 nearest A at (640, 300), B at (800, 200); without and with a mark on B ----")
 	var plain := await _shoot_layout(false)
 	print("INFO no mark: A %.1f, B %.1f" % [plain[0], plain[1]])
-	# A10 run 8d (Revision 19.1, name only): was "without a mark the archer shoots the nearest enemy"; A is
-	# straight above the archer, so a straight shot hits it.
-	_check("L3 without a mark the archer shoots straight up: A, straight above it, is hit, B untouched", plain[0] < 40.0 and plain[1] == 40.0)
+	_check("L3 without a mark the archer shoots the nearest enemy (A hit, B untouched)", plain[0] < 40.0 and plain[1] == 40.0)
 	var marked := await _shoot_layout(true)
 	print("INFO B marked: A %.1f, B %.1f, first arrow %s" % [marked[0], marked[1], marked[2]])
 	_check("L3 with B marked the next draw takes B although A is nearer (B hit, A untouched)",
@@ -203,9 +201,7 @@ func _cone() -> void:
 	var c := _at(Vector2(400, WALL_Y))
 	_left(m.global_position)
 	var out_aim := game.archer.aim_target()
-	# A10 run 8d (Revision 19.1, Q1; changed spec): was out_aim == a == nearest_target(); with the mark outside the
-	# cone aim_target() is now null and the archer shoots straight up.
-	var out_ok := game.archer.marked_target == m and out_aim == null
+	var out_ok := game.archer.marked_target == m and out_aim == a and out_aim == game.archer.nearest_target()
 	_key(KEY_A, true)
 	var n := 0
 	while game.archer.position.x > 420.0 and n < 240:
@@ -216,7 +212,7 @@ func _cone() -> void:
 	var in_aim := game.archer.aim_target()
 	var nearest := game.archer.nearest_target()
 	print("FIXTURE L4 the archer held A for %d ticks and stopped at x %.1f" % [n, x])
-	_check("L4 a mark outside the 120 degree cone stays set but aim_target() is null (the archer shoots straight up, Revision 19.1)", out_ok)
+	_check("L4 a mark outside the 120 degree cone stays set but the archer aims at the nearest (A)", out_ok)
 	_check("L4 once the mark is inside the cone the archer aims at it again (M), though C is nearer",
 			in_aim == m and nearest == c and game.archer.marked_target == m, "aim %s nearest %s" % [in_aim, nearest])
 
@@ -291,19 +287,15 @@ func _no_clicks() -> void:
 	await _fresh()
 	for i in 5:
 		_at(Vector2(200 + 220 * i, 60 + 40 * i), [&"scarecrow", &"iron", &"slime", &"shield", &"scarecrow"][i])
-	# A10 run 8d (Revision 19.1, Q1; changed spec): was "aim_target() is nearest_target() on every tick (keyboard-only
-	# play unchanged)". Keyboard-only play now shoots straight up: aim_target() is null on every tick and every arrow
-	# flies (0, -900).
 	var same := true
+	var seen_target := false
 	for t in 180:
 		await physics_frame
-		same = same and game.archer.aim_target() == null
-	var straight := not fired.is_empty()
-	for v: Vector2 in fired:
-		straight = straight and v == Vector2.UP
-	print("INFO L8 %d arrows in 180 ticks" % fired.size())
-	_check("L8 with no click, aim_target() is null on every tick and every arrow flies straight up (Revision 19.1)",
-			same and straight and game.archer.marked_target == null)
+		var aim := game.archer.aim_target()
+		same = same and aim == game.archer.nearest_target()
+		seen_target = seen_target or aim != null
+	_check("L8 with no click, aim_target() is nearest_target() on every tick (keyboard-only play unchanged)",
+			same and seen_target and game.archer.marked_target == null)
 
 
 # ---- L9 Encounter 2 with a mark --------------------------------------------------------------------------
@@ -339,7 +331,12 @@ func _encounter_2() -> void:
 			acc["skip"] -= 1
 			return
 		acc["shots"] += 1
-		var to := (shield.global_position - (game.archer.global_position + Vector2(0, -24))).normalized()
+		# Revision 24 (changed spec): every shot leads its target, so the arrow points at Archer.lead_point() of the
+		# shield (its position plus its velocity over the flight), not at its current position.
+		var from := game.archer.global_position + Vector2(0, -24)
+		var aim := Archer.lead_point(from, shield.global_position, shield.velocity, Tuning.ARROW_SPEED)
+		aim.y = minf(aim.y, Tuning.SCARECROW_STOP_Y)
+		var to := (aim - from).normalized()
 		var off := absf(rad_to_deg(a.velocity.angle_to(to)))
 		acc["worst"] = maxf(acc["worst"], off)
 		acc["ok"] = acc["ok"] and off < 1.0
@@ -350,5 +347,5 @@ func _encounter_2() -> void:
 	game.archer.fired.disconnect(watch)
 	print("INFO L9 a draw was in progress at the click: %s; shield at %s (durability %.1f), iron at %s (hp %.1f at +60 ticks, %.1f at +180); %d arrows after it, worst aim %.4f deg off the shield" % [
 		drawing, shield.position, float(shield.get("shield_durability")), iron.position, iron_hp, iron.hp, acc["shots"], acc["worst"]])
-	_check("L9 Encounter 2: the iron is the nearest, yet with the left shield marked every new draw is aimed at the shield and the iron takes nothing more",
+	_check("L9 Encounter 2: the iron is the nearest, yet with the left shield marked every new draw is aimed at the shield (led, Revision 24) and the iron takes nothing more",
 			nearest_is_iron and acc["shots"] >= 3 and acc["ok"] and iron.hp == iron_hp)

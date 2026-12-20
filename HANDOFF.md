@@ -1,3 +1,34 @@
+# HANDOFF — A10 Revision 24 (Claude, in the main session), 2026-12-20
+
+Rui's P0/P1 list plus his spoken requests (CHANGE-BRIEF.md Revision 24): slow window from 270 s, 320 px cards, a
+scrolling pause list, auto-aim back with lead (`Archer.auto_target()`, `Archer.lead_point()`), Homing after Multishot
+2, Pierce +6 on the second enemy, ignition once per burn after Wildfire, straw ignition 14/24/26, Brittle Lv 2+
+shatter, and every player-facing length in metres (40 px = 1 m).
+
+## Files changed
+
+- Game: `archer.gd`, `arrow.gd`, `scarecrow.gd`, `shield_scarecrow.gd`, `run_mods.gd`, `tuning.gd`,
+  `card_fx_view.gd`, `run_menus.gd`, `run_menus.tscn`, `main.tscn`.
+- Tests: `test_target_lock`, `test_archer_state_machine`, `test_archer_edges`, `test_pins_a7` (restored to their
+  pre-run-8d auto-aim versions, then lead-aware where needed), `test_pins_a9`, `test_rules`, `test_card_effects`,
+  `test_cards`; new `test_auto_aim.gd`; removed `test_straight_shots.gd` (spec withdrawn). `scripts/run-all.sh` runs
+  test_auto_aim instead.
+- Tools: `tools/capture_rev24.gd` (new).
+
+## Commands and real results
+
+- `./scripts/import.sh evidence/a10-rev24/import.log` → no ERROR or WARNING lines.
+- `./scripts/run-all.sh evidence/a10-rev24/summary.txt` → 90 rows, `not as expected: 0`.
+- Balance: `evidence/a10-rev24/balance-all.txt` (lightning 370.9 s, fire 299.0, ice 329.1, random 312.8, every card
+  642.7); fire items apart: `evidence/a10-rev24/balance-fire-06*-07*.txt`.
+- Real save folder: before = after.
+
+## Unverified
+
+Not played by a human. Rui asked for another tuning round after he plays.
+
+---
+
 # HANDOFF — A10 Revision 23 (Claude, in the main session), 2026-12-20
 
 Rui's tuning plan (`evidence/a10-rev23/tuning-plan-from-rui.md`; CHANGE-BRIEF.md Revision 23): the spawn slow-down

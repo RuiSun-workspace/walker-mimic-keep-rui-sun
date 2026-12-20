@@ -191,7 +191,7 @@ const F_SPAWNS_AFTER := [
 const F_END_TICK := 5401           # re-pinned A10 Revision 22; run 8d: 5314
 const F_END_STATE := "WON"         # re-pinned A10 Revision 22; run 8d: "LOST"
 const F_END_GATE_HP := 100.0       # re-pinned A10 Revision 22; run 8d: 0.0
-const F_END_KILLS := 36            # re-pinned A10 Revision 22; run 8d: 31
+const F_END_KILLS := 38            # re-pinned A10 Revision 24 (auto-aim with lead is back: 2 more kills); Revision 22: 36; run 8d: 31
 
 
 ## Reads the delta the engine hands to _physics_process; it writes nothing in the game.

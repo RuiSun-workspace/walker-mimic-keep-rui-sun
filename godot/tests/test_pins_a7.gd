@@ -32,26 +32,20 @@ const F_FROZEN_TICKS := 30                 # (f) ticks watched after the loss be
 
 # ---- TIMING: measured on baseline 2026-11-21 ----------------------------------------------------
 const A_FIRST_SHOT_F := 19                 # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
-const A_SHOT_GAPS := [36, 36]              # re-pinned 2026-12-20, A10 Revision 22 (changed spec: the 6 ignition damage kills a shot sooner); was [36, 36, 36]
-const A_DEATH_F := 101                     # re-pinned 2026-12-20, A10 Revision 22 (the ignition damage); was 136 (Revision 2, item 1)
+const A_SHOT_GAPS := [36, 36]              # re-pinned A10 Revision 22/24 (the 6 ignition damage kills a shot sooner); was [36, 36, 36] (baseline 2026-11-21)
+const A_DEATH_F := 101                     # re-pinned A10 Revision 22/24 (the ignition damage); was 136 (Revision 2, item 1)
 const B_FIRST_SHOT_F := 19                 # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
-const B_SHOT_GAPS := [36, 36, 36, 36, 36]   # re-pinned 2026-12-20, A10 Revision 22 (the ignition damage); was 7 gaps (4 on B_near, 4 on B_far)
-# A10 run 8d (CHANGE-BRIEF.md Revision 19.1, changed scenario): (c) used to test the cone (C1 at (640, 450), D then
-# A: no shot while it is outside the cone; old pins: first shot 19, exit 26, cooldown 0 at 55, re-entry 62, re-entry
-# shot delay 18). The archer now draws while any enemy is on screen, so (c) tests the screen edge instead: C1 enters
-# from (640, -30) while the same D / A keys move the archer away and back.
-const C_SPAWN := Vector2(640, -30)
-const C_ENTRY_F := 40                      # by construction: 30 px at 0.75 px per tick
-const C_FIRST_SHOT_F := 58                 # measured A10 run 8d
-const C_ENTRY_SHOT_DELAY := 18             # measured A10 run 8d (the A7 draw-to-release time)
-const C_SECOND_SHOT_F := 94                # measured A10 run 8d
+const B_SHOT_GAPS := [36, 36, 36, 36, 36]   # re-pinned A10 Revision 22/24 (the ignition damage); was 7 gaps (baseline 2026-11-21)
+const C_FIRST_SHOT_F := 19                 # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
+const C_EXIT_F := 26                       # measured on baseline 2026-11-21: first frame the target is outside the cone
+const C_CD_ZERO_F := 55                    # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
+const C_REENTRY_F := 62                    # measured on baseline 2026-11-21: first frame it is back inside the cone
+const C_REENTRY_SHOT_DELAY := 18           # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
 const D_SHOT1_F := 19                      # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 2
 const D_SHOT2_F := 85                      # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 2
 const D_PAUSE_SHIFT := 30                  # measured on baseline 2026-11-21: (shot2 - shot1) - unpaused cadence
 const E_WALL_F := 174                      # measured on baseline 2026-11-21: 130 px at 0.75 px/tick, rounded up
-# Re-pinned A10 run 8d (old pin 103, 2026-11-21, CHANGE-BRIEF.md A7 Revision 2, item 3): the new (c) target never
-# reaches the wall, so (f) starts with gate 97.5 instead of 93.67 and the 10 wall scarecrows need 4 more ticks.
-const F_LOSS_F := 107
+const F_LOSS_F := 107                      # re-pinned A10 Revision 24 (measured; the ignition damage of Revision 22 changes the gate HP (f) starts from); was 103 (Revision 2, item 3)
 const F_RESTART_SHOT_DELAY := 19           # re-pinned 2026-11-21 after the approved change: CHANGE-BRIEF.md Revision 2, item 1
 
 var game: Game
@@ -191,35 +185,21 @@ func _nearest_in_cone() -> Scarecrow:
 	return best
 
 
-## A10 run 8d (Revision 19.1): no shot in this test is marked, so every arrow flies straight up; its target is the
-## enemy it meets first: the live enemy with the largest y above the arrow whose centre is within its hit radius of
-## the arrow's x (the test's own column rule, not archer.column_target()). Null if none.
 func _aimed_at(arrow: Arrow) -> Scarecrow:
 	var best: Scarecrow = null
+	var best_a := INF
 	for n in get_nodes_in_group("enemies"):
 		var s := n as Scarecrow
 		if s == null or s.is_dead():
 			continue
-		if absf(s.global_position.x - arrow.position.x) > s.hit_radius() or s.global_position.y >= arrow.position.y:
-			continue
-		if best == null or s.global_position.y > best.global_position.y:
+		# A10 Revision 24 (changed helper): shots lead their target, so compare with Archer.lead_point() (wall-capped).
+		var aim := Archer.lead_point(arrow.position, s.global_position, s.velocity, Tuning.ARROW_SPEED)
+		aim.y = minf(aim.y, Tuning.SCARECROW_STOP_Y)
+		var a := absf(arrow.velocity.angle_to(aim - arrow.position))
+		if a < best_a:
+			best_a = a
 			best = s
-	return best
-
-
-func _aimed_col(s: Scarecrow) -> bool:
-	return absf(s.global_position.x - game.archer.global_position.x) <= s.hit_radius()
-
-
-func _on_screen_any() -> bool:
-	for n in get_nodes_in_group("enemies"):
-		var s := n as Scarecrow
-		if s == null or s.is_dead():
-			continue
-		var p := s.global_position
-		if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y:
-			return true
-	return false
+	return best if best_a < 1e-3 else null
 
 
 func _label(s: Scarecrow) -> String:
@@ -266,8 +246,7 @@ func _on_fired(arrow: Arrow) -> void:
 	var ev := {"scen": scen, "f": f + 1, "gt": gt + 1, "act": act + 1, "run": run_id,
 		"pf": Engine.get_process_frames(), "target": _label(tgt), "nearest": _label(near),
 		"in_cone": tgt != null and _in_cone(tgt), "parent_ok": arrow.get_parent() == game.arrows,
-		"paused": paused, "state": game.state, "straight": arrow.velocity == Vector2(0.0, -Tuning.ARROW_SPEED),
-		"on_screen": _on_screen_any()}
+		"paused": paused, "state": game.state}
 	pending.append(ev)
 	shots.append(ev)
 
@@ -376,15 +355,12 @@ func _scen_a() -> void:
 
 
 ## (b) Two scarecrows in the cone: which one is taken, and the cadence.
-## A10 run 8d (Revision 19.1, changed setup): was B_near at (600, 350) and B_far at (690, 250), 40 and 50 px off
-## the archer's column, taken by the nearest-target rule. The archer now shoots straight up, so both stand in its
-## column (x 640) and a shot takes the first one it meets, B_near (lower, nearer); the rule checked is the same.
 func _scen_b() -> void:
 	_begin("b")
-	var near := _spawn(Vector2(640, 350), "B_near")
-	var far := _spawn(Vector2(640, 250), "B_far")
+	var near := _spawn(Vector2(600, 350), "B_near")
+	var far := _spawn(Vector2(690, 250), "B_far")
 	var ids: Array[int] = [near.get_instance_id(), far.get_instance_id()]
-	var both_in := _in_cone(near) and _in_cone(far) and _aimed_col(near) and _aimed_col(far)
+	var both_in := _in_cone(near) and _in_cone(far)
 	while (_live(ids[0]) != null or _live(ids[1]) != null) and f < 900:
 		await _step()
 	var list := _shots_in("b")
@@ -392,7 +368,7 @@ func _scen_b() -> void:
 	print("MEASURED b: shots at f %s, targets %s, gaps %s, B_near died f %s, B_far died f %s" % [
 		str(list.map(func(e: Dictionary) -> int: return e["f"])), str(targets), str(_gaps(list)),
 		str(deaths.get("B_near", {}).get("f", -1)), str(deaths.get("B_far", {}).get("f", -1))])
-	_inv("(b) setup: both scarecrows inside the cone and in the archer's column (x 640) at spawn", both_in)
+	_inv("(b) setup: both scarecrows inside the cone at spawn", both_in)
 	var near_first: bool = not list.is_empty() and list[0]["target"] == "B_near"
 	_inv("(b) the first shot takes the nearer scarecrow (B_near)", near_first, "targets %s" % str(targets))
 	var b_near_death: int = deaths.get("B_near", {}).get("f", 1 << 30)
@@ -409,15 +385,15 @@ func _scen_b() -> void:
 	await _settle()
 
 
-## (c) A10 run 8d: the target walks onto the screen from above while the archer moves away (D held) and back (A held).
+## (c) The target leaves the cone because the archer moves away (D held), and comes back (A held).
 func _scen_c() -> void:
 	_begin("c")
-	var s := _spawn(C_SPAWN, "C1")
+	var s := _spawn(Vector2(640, 450), "C1")
 	var id := s.get_instance_id()
 	_key(KEY_D, true)
-	var entry_f := -1
-	var cd_at_entry := -1.0
-	var hp_at_second := -1.0
+	var exit_f := -1
+	var cd_zero_f := -1
+	var reentry_f := -1
 	var moved_ok := 0
 	var moved_bad := 0
 	var moved_detail := ""
@@ -434,12 +410,14 @@ func _scen_c() -> void:
 				moved_bad += 1
 				moved_detail += "[f=%d dx=%.4f] " % [f, dx]
 		var c := _live(id)
-		if c != null and entry_f < 0 and c.position.y >= 0.0:
-			entry_f = f
-			cd_at_entry = game.archer.fire_cooldown
-		var sh := _shots_in("c")
-		if sh.size() == 2 and hp_at_second < 0.0 and c != null:
-			hp_at_second = c.hp          # read on the tick of the second release: the first arrow has long left
+		if c != null:
+			var inc := _in_cone(c)
+			if exit_f < 0 and not inc:
+				exit_f = f
+			elif exit_f >= 0 and reentry_f < 0 and inc:
+				reentry_f = f
+		if exit_f >= 0 and reentry_f < 0 and cd_zero_f < 0 and game.archer.fire_cooldown == 0.0:
+			cd_zero_f = f
 		if f == C_HOLD_D_TICKS:
 			_key(KEY_D, false)
 			_key(KEY_A, true)
@@ -449,23 +427,25 @@ func _scen_c() -> void:
 	_key(KEY_A, false)
 	var list := _shots_in("c")
 	var fs := list.map(func(e: Dictionary) -> int: return e["f"])
-	var early := 0
+	var out_shots := 0
+	var reentry_shot := -1
 	for e in list:
-		if entry_f < 0 or int(e["f"]) <= entry_f:
-			early += 1
-	print("MEASURED c: shots at f %s, entry f %d (cooldown %.6f), C1 hp at the second release %.2f, died f %s" % [
-		str(fs), entry_f, cd_at_entry, hp_at_second, str(deaths.get("C1", {}).get("f", -1))])
-	_inv("(c) no shot while the target is above the screen, though the cooldown is 0 (Revision 19.1)",
-		entry_f > 0 and cd_at_entry == 0.0 and early == 0, "entry %d cd %.4f shots before %d" % [entry_f, cd_at_entry, early])
+		if exit_f >= 0 and int(e["f"]) >= exit_f and (reentry_f < 0 or int(e["f"]) < reentry_f):
+			out_shots += 1
+		if reentry_f >= 0 and reentry_shot < 0 and int(e["f"]) >= reentry_f:
+			reentry_shot = int(e["f"])
+	print("MEASURED c: shots at f %s, exit f %d, cooldown 0 at f %d, re-entry f %d, re-entry shot f %d, died f %s" % [
+		str(fs), exit_f, cd_zero_f, reentry_f, reentry_shot, str(deaths.get("C1", {}).get("f", -1))])
+	_inv("(c) no shot while the target is outside the cone, though the cooldown is 0",
+		exit_f > 0 and reentry_f > exit_f and cd_zero_f >= exit_f and out_shots == 0,
+		"exit %d cd0 %d reentry %d shots between %d" % [exit_f, cd_zero_f, reentry_f, out_shots])
 	_inv("the archer moves %.0f px per tick while the cooldown runs (%d ticks checked)" % [
 		Tuning.ARCHER_SPEED * TICK, moved_ok], moved_ok > 0 and moved_bad == 0, moved_detail)
-	_inv("(c) the first arrow, released while the archer is away from the target, flies straight up and misses it (HP 40 at the second release); later shots from under it hit",
-		list.size() >= 2 and list[0]["target"] == "none" and hp_at_second == Tuning.SCARECROW_HP and deaths.has("C1"),
-		"targets %s hp %.2f" % [str(list.map(func(e: Dictionary) -> String: return e["target"])), hp_at_second])
-	_timing("(c) frame the target enters the screen (y >= 0; spawn at y -30 = f 0)", entry_f, C_ENTRY_F)
 	_timing("(c) first fired frame after the spawn", int(fs[0]) if not fs.is_empty() else -1, C_FIRST_SHOT_F)
-	_timing("(c) fired frame - entry frame", (int(fs[0]) if not fs.is_empty() else -1) - entry_f, C_ENTRY_SHOT_DELAY)
-	_timing("(c) second fired frame", int(fs[1]) if fs.size() > 1 else -1, C_SECOND_SHOT_F)
+	_timing("(c) frame the target leaves the cone", exit_f, C_EXIT_F)
+	_timing("(c) frame the cooldown reaches 0 while it is outside", cd_zero_f, C_CD_ZERO_F)
+	_timing("(c) frame the target is back in the cone", reentry_f, C_REENTRY_F)
+	_timing("(c) fired frame - re-entry frame", reentry_shot - reentry_f, C_REENTRY_SHOT_DELAY)
 	await _settle()
 
 
@@ -553,14 +533,7 @@ func _scen_e() -> void:
 	var still := c2 != null and c2.at_wall and is_equal_approx(c2.position.y, Tuning.SCARECROW_STOP_Y)
 	print("MEASURED e: archer x %.2f, at_wall at f %d, y %.2f after %d more frames, gate %.4f -> %.4f" % [
 		game.archer.position.x, wall_f, c2.position.y if c2 else -1.0, hold, gate_at_wall, game.gate_hp])
-	# A10 run 8d (Revision 19.1, changed spec): was "... no shot". The archer now fires straight up from x 1240 while
-	# the scarecrow is on screen; no such arrow can reach it.
-	var e_shots := _shots_in("e")
-	var e_miss := not e_shots.is_empty()
-	for e in e_shots:
-		e_miss = e_miss and e["target"] == "none"
-	_inv("(e) setup: the scarecrow never enters the cone; the archer fires straight up (%d shots) and none is aimed at it" % e_shots.size(),
-		not ever_in_cone and e_miss and c2 != null and c2.hp == Tuning.SCARECROW_HP)
+	_inv("(e) setup: the scarecrow never enters the cone, no shot", not ever_in_cone and _shots_in("e").is_empty())
 	_inv("(e) the scarecrow at the wall stays at y %.0f for %d frames and hits the gate" % [
 		Tuning.SCARECROW_STOP_Y, E_WALL_HOLD_TICKS], still and hold == E_WALL_HOLD_TICKS and game.gate_hp < gate_at_wall)
 	_timing("(e) frame the scarecrow reaches the wall (spawn at y 400 = f 0)", wall_f, E_WALL_F)
@@ -655,18 +628,15 @@ func _scen_f() -> void:
 # ---- invariants over every shot of the whole test ------------------------------------------------
 
 func _global_invariants() -> void:
-	# A10 run 8d (Revision 19.1, changed specs): were "no shot without a target in the cone" and "every shot takes the
-	# nearest scarecrow in the cone". No shot in this test is marked, so: no shot while no enemy is on screen, and
-	# every shot flies straight up (0, -900).
 	var no_target := PackedStringArray()
 	var not_nearest := PackedStringArray()
 	var bad_parent := 0
 	var during_pause := 0
 	for e in shots:
-		if not e["on_screen"]:
+		if e["target"] == "none" or not e["in_cone"]:
 			no_target.append("%s f%d" % [e["scen"], e["f"]])
-		if not e["straight"]:
-			not_nearest.append("%s f%d" % [e["scen"], e["f"]])
+		if e["target"] != e["nearest"]:
+			not_nearest.append("%s f%d %s!=%s" % [e["scen"], e["f"], e["target"], e["nearest"]])
 		if not e["parent_ok"]:
 			bad_parent += 1
 		if e["paused"] or e["state"] != Game.State.PLAYING:
@@ -681,12 +651,12 @@ func _global_invariants() -> void:
 		if g * TICK < Tuning.FIRE_INTERVAL - 1e-9:
 			close.append("%s f%d gap %d" % [shots[k]["scen"], shots[k]["f"], g])
 	print("INFO %d shots in total; smallest gap in archer-active frames within a run: %d" % [shots.size(), min_gap])
-	_inv("no shot while no enemy is on screen (%d shots)" % shots.size(), no_target.is_empty(), str(no_target))
+	_inv("no shot without a target in the cone (%d shots)" % shots.size(), no_target.is_empty(), str(no_target))
 	_inv("never two shots closer than FIRE_INTERVAL in archer-active frames (min %d)" % min_gap, close.is_empty(),
 		str(close))
 	_inv("exactly one arrow under World/Arrows per fired, in the same frame",
 		inv_arrow_mismatch == 0 and bad_parent == 0, inv_arrow_detail)
 	_inv("no shot and no cooldown change on a frame the archer is paused or the game has ended",
 		inv_inactive_shots == 0 and inv_inactive_cd_changes == 0 and during_pause == 0, inv_inactive_detail)
-	_inv("every shot flies straight up, (0, -900) (no mark in this test)", not_nearest.is_empty(), str(not_nearest))
+	_inv("every shot takes the nearest scarecrow in the cone", not_nearest.is_empty(), str(not_nearest))
 	_inv("a scarecrow at the wall never moves", inv_wall_moves == 0, inv_wall_detail)

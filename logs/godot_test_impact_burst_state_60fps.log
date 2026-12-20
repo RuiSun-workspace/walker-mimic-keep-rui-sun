@@ -34,17 +34,17 @@ PASS A4: lethal hit: scarecrow freed that frame, its burst outlived it and ran i
 PASS A5: World/Effects holds no finished bursts
 PASS A1 setup: the arrow left the screen without hitting
 PASS A1: an arrow leaving the screen creates no hit_taken and no burst
-INFO burn-out: hit at frame 410, burning_ended at frame 649 (239 frames), archer x=1240, 8 arrows fired
+INFO burn-out: hit at frame 410, burning_ended at frame 649 (239 frames), archer x=1240, 1 arrows fired
 PASS burn-out setup: exactly one hit on the scarecrow (the other arrows flew straight up past it)
 PASS burn-out setup: burning_ended fired with the scarecrow alive and outside the archer's column
 PASS A1: no burst created in the burning_ended frame
 PASS A1: no burst created while it burned on its own (burn ticks, movement) or 10 frames after
-INFO reset: run lost at frame 764, 1 bursts live
+INFO reset: run lost at frame 765, 2 bursts live
 PASS A5 setup: the run is lost with a live burst
-INFO reset: 30 frames after the loss (World disabled), 1 bursts still live
+INFO reset: 30 frames after the loss (World disabled), 2 bursts still live
 PASS A1: every hit in this phase made exactly one burst
 PASS A5 setup: R restarts the run
-INFO reset: World/Effects empty 15 frames after R
+INFO reset: World/Effects empty 59 frames after R
 PASS A5: after R with a live burst, World/Effects is empty within 72 frames (1.20 s)
 PASS A1: the reset itself creates no burst
 test_impact_burst_state: 29 passed, 0 failed

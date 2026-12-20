@@ -121,17 +121,12 @@ func _test_holds_fire_without_target() -> void:
 			rec.shots == 0 and above.position.y < 0.0, "shots=%d" % rec.shots)
 	above.remove_from_group("enemies")
 	above.queue_free()
-	var arrows: Array[Vector2] = []                        # each arrow's velocity at release
-	var keep := func(a: Arrow) -> void: arrows.append(a.velocity)
-	game.archer.fired.connect(keep)
+	# A10 Revision 24 (changed spec): auto-aim is back, so the run-8d straight-shot check is replaced by the pre-8d
+	# one: a scarecrow on screen but outside the 120 degree cone gets no shot.
 	game.spawn_scarecrow(Vector2(40, 560))                 # beside the archer, far outside the cone, on screen
 	await _seconds(1.0)
-	var straight := not arrows.is_empty()
-	for v in arrows:
-		straight = straight and v == Vector2(0.0, -Tuning.ARROW_SPEED)
-	_check("archer fires straight up (0, -900) while a scarecrow outside the cone is on screen (Revision 19.1)",
-			straight, "arrows=%d" % arrows.size())
-	game.archer.fired.disconnect(keep)
+	_check("archer ignores a scarecrow outside the 120 degree cone (Revision 24; was straight shots, Revision 19.1)",
+			rec.shots == 0, "shots=%d" % rec.shots)
 	game.archer.fired.disconnect(count)
 
 

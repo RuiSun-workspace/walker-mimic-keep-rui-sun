@@ -98,14 +98,14 @@ horizontal_alignment = 1
 [node name="Row" type="HBoxContainer" parent="Cards"]
 layout_mode = 0
 offset_left = 190.0
-offset_top = 220.0
+offset_top = 190.0
 offset_right = 1090.0
-offset_bottom = 460.0
+offset_bottom = 510.0
 theme_override_constants/separation = 30
 alignment = 1
 
 [node name="Card0" type="Button" parent="Cards/Row"]
-custom_minimum_size = Vector2(260, 240)
+custom_minimum_size = Vector2(260, 320)
 layout_mode = 2
 
 [node name="Icon" type="Control" parent="Cards/Row/Card0"]
@@ -131,13 +131,13 @@ layout_mode = 0
 offset_left = 10.0
 offset_top = 146.0
 offset_right = 250.0
-offset_bottom = 226.0
+offset_bottom = 306.0
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Card1" type="Button" parent="Cards/Row"]
-custom_minimum_size = Vector2(260, 240)
+custom_minimum_size = Vector2(260, 320)
 layout_mode = 2
 
 [node name="Icon" type="Control" parent="Cards/Row/Card1"]
@@ -163,13 +163,13 @@ layout_mode = 0
 offset_left = 10.0
 offset_top = 146.0
 offset_right = 250.0
-offset_bottom = 226.0
+offset_bottom = 306.0
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Card2" type="Button" parent="Cards/Row"]
-custom_minimum_size = Vector2(260, 240)
+custom_minimum_size = Vector2(260, 320)
 layout_mode = 2
 
 [node name="Icon" type="Control" parent="Cards/Row/Card2"]
@@ -195,7 +195,7 @@ layout_mode = 0
 offset_left = 10.0
 offset_top = 146.0
 offset_right = 250.0
-offset_bottom = 226.0
+offset_bottom = 306.0
 theme_override_font_sizes/font_size = 18
 horizontal_alignment = 1
 autowrap_mode = 3

@@ -1,0 +1,8 @@
+RUN fire      seed 1: LOST at  341.4 s, kills  137, cards 13, bosses 2 | multishot@20, blaze@44, melt@62, quick_shot@86, multishot@111, blaze@137, wildfire@162, thick_gate@187, wildfire@221, multishot
+RUN fire      seed 2: LOST at  259.3 s, kills   81, cards  9, bosses 1 | blaze@20, repairer@46, wildfire@66, wildfire@91, wildfire@119, blaze@140, blaze@162, quick_shot@195, overload@230
+RUN fire      seed 3: LOST at  297.2 s, kills  102, cards 10, bosses 1 | wildfire@20, quick_shot@46, overload@72, blaze@103, quick_shot@128, wildfire@148, thick_gate@165, quick_shot@200, overload@234,
+RUN fire      seed 4: LOST at  290.2 s, kills  100, cards 10, bosses 1 | overload@20, blaze@45, wildfire@75, sharp_arrows@96, wildfire@118, sharp_arrows@136, blaze@162, pierce@188, blaze@222, quick_sh
+RUN fire      seed 5: LOST at  332.3 s, kills  146, cards 14, bosses 2 | blaze@20, quick_shot@43, sharp_arrows@67, overload@91, blaze@116, sharp_arrows@139, multishot@157, sharp_arrows@181, quick_shot
+RUN fire      seed 6: LOST at  318.4 s, kills  121, cards 12, bosses 2 | wildfire@20, repairer@43, overload@64, blaze@88, quick_shot@122, wildfire@140, wildfire@163, multishot@195, blaze@232, sharp_ar
+RUN fire      seed 7: LOST at  290.0 s, kills  102, cards 10, bosses 1 | quick_shot@20, quick_shot@48, overload@64, pierce@90, sharp_arrows@120, blaze@137, wildfire@157, wildfire@194, overload@224, fr
+SUM fire      median time 297.2 s (min 259.3, max 341.4), median cards 10

@@ -56,7 +56,8 @@ func _physics_process(delta: float) -> void:
 			if first:
 				s.hit(damage, element)
 			else:
-				s.pierce_hit(damage)               # Revision 19.2: physical only
+				# Revision 19.2: physical only; Revision 24: the second enemy hit takes PIERCE_SECOND_BONUS more.
+				s.pierce_hit(damage + (Tuning.PIERCE_SECOND_BONUS if _hits.size() == 2 else 0.0))
 			if _hits.size() > pierce:
 				queue_free()
 				return

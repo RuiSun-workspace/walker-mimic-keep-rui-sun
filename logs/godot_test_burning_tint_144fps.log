@@ -14,7 +14,7 @@ PASS all three share the one Shader; burn_color is unset (shader default) on eac
 PASS [3 scarecrows] exactly one hit (an aimed auto-fired arrow) ignites the middle one
 PASS [3 scarecrows] at the hit: (0.0000, 0.6500, 0.0000), expected (0, 0.65, 0)
 PASS [3 scarecrows] with 1.9833 s left: (0.0000, 0.3223, 0.0000), expected (0, ~0.325, 0)
-PASS [3 scarecrows] the outer two read 0.0 in all 725 frames of the middle one's burn
+PASS [3 scarecrows] the outer two read 0.0 in all 665 frames of the middle one's burn
 PASS [time_scale 1.0] one hit (an aimed auto-fired arrow) ignites it
 PASS [time_scale 1.0] burn_mix is 0.0 in every frame before the hit
 PASS [time_scale 1.0] first frame after the hit: 0.650000 (1 ticks in it), Rule 1 / revision A
@@ -46,8 +46,8 @@ PASS [pause] after resume it continues from the frozen value (2.483333 -> 2.4666
 PASS [pause] the paused burn still takes 4.000000 s of game time, 4.0 +- one frame
 PASS [retrigger] the first hit (an aimed auto-fired arrow) ignites it
 PASS [retrigger] a second aimed auto-fired arrow hits it (two hits)
-PASS [retrigger] burn_mix 0.100208 (< 0.3) returns to 0.650000 in the hit frame (1 ticks), Rule 3
-PASS [death] it burns to death while still burning (3.8833 s left)
+PASS [retrigger] burn_mix 0.108333 (< 0.3) returns to 0.650000 in the hit frame (1 ticks), Rule 3
+PASS [death] it burns to death while still burning (3.8333 s left)
 PASS [death] the next frame the scarecrow and its Sprite are freed
 PASS [death] its ShaderMaterial is freed too (weakref is null): nothing keeps the tint
 PASS [death] the sampler finds nothing to read after the death frame

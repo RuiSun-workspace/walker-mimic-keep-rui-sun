@@ -204,41 +204,19 @@ func _key(code: Key, pressed: bool) -> void:
 	Input.flush_buffered_events()
 
 
-## A10 run 8d (Revision 19.1): "cone" is now "a draw may start": a live enemy on screen (the test's own check, not
-## archer.enemy_on_screen()); "kind" is archer.aim_kind (&"mark", &"up" or &"").
 func _sample() -> Dictionary:
 	return {"f": f, "armed": archer.shot_armed, "node": String(pb.get_current_node()),
 		"pos": pb.get_current_play_position(), "rw": archer.release_window, "cd": archer.fire_cooldown,
 		"x": archer.position.x, "has_target": is_instance_valid(archer.locked_target), "fired": 0,
-		"state": game.state, "cone": _any_on_screen(), "kind": String(archer.aim_kind)}
+		"state": game.state, "cone": _any_in_cone()}
 
 
-func _any_on_screen() -> bool:   # the test's own check, not archer.enemy_on_screen()
+func _any_in_cone() -> bool:   # the test's own cone check, not archer.nearest_target()
 	for n in get_nodes_in_group("enemies"):
 		var s := n as Scarecrow
-		if s and not s.is_dead() and not s.is_queued_for_deletion():
-			var p := s.global_position
-			if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y:
-				return true
+		if s and not s.is_dead() and _in_cone(s):
+			return true
 	return false
-
-
-## A real press and release of `button` at world point p (converted to window coordinates), as test_target_lock.
-func _click(p: Vector2, button: MouseButton) -> void:
-	var at := root.get_final_transform() * (root.get_canvas_transform() * p)
-	for pressed in [true, false]:
-		var ev := InputEventMouseButton.new()
-		ev.button_index = button
-		ev.pressed = pressed
-		ev.position = at
-		ev.global_position = at
-		Input.parse_input_event(ev)
-		Input.flush_buffered_events()
-
-
-## Tick t ended a draw without an arrow (a cancel): armed on t - 1, not on t, nothing fired on t.
-func _cancelled_at(t: int) -> bool:
-	return t >= 1 and bool(rec[t - 1]["armed"]) and not bool(rec[t]["armed"]) and int(rec[t]["fired"]) == 0
 
 
 func _begin(name: String) -> void:
@@ -347,11 +325,8 @@ func _shot_checks(label: String) -> Array[int]:
 			_check("%s: threshold: still one draw on the tick after (armed, shoot)" % tag,
 				bool(rec[D + 1]["armed"]) and rec[D + 1]["node"] == "shoot")
 		else:
-			# A10 run 8d (Revision 19.1, changed spec): was "the first tick a target is in the cone". A straight draw
-			# may start while any enemy is on screen, so with the cooldown at 0 the draw starts on the first tick it
-			# may: the first tick an enemy is on screen, or the tick after a cancel (never the cancel tick itself).
-			_check("%s: cooldown already 0: the draw starts on the first tick it may (the first tick an enemy is on screen, or the tick after a cancel; f %d)" % [
-				tag, D], bool(rec[D]["cone"]) and (not bool(rec[D - 1]["cone"]) or _cancelled_at(D - 1)))
+			_check("%s: cooldown already 0: the draw starts on the first tick a target is in the cone (none after f %d)" % [
+				tag, D - 1], not bool(rec[D - 1]["cone"]) and bool(rec[D]["cone"]))
 	return fs
 
 
@@ -374,18 +349,12 @@ func _scen_cadence() -> void:
 
 
 ## A scarecrow at the wall right above the archer; D held during startup moves it out of the cone.
-## A10 run 8d (Revision 19.1, changed setup): the scarecrow is marked with a real left click at the setup, so the
-## draw on tick 1 is a mark draw, which is cancelled when its mark leaves the cone (a straight draw holds while any
-## enemy is on screen). The enemy stays on screen, so the archer then draws straight up from the next tick.
 func _scen_cancel() -> void:
 	_begin("cancel")
 	var x0 := archer.position.x
 	var s := _spawn(Vector2(x0, Tuning.SCARECROW_STOP_Y))
-	_click(s.global_position, MOUSE_BUTTON_LEFT)
-	print("FIXTURE (cancel) the scarecrow at (%.0f, %.0f) is marked with a left click at the setup" % [x0, Tuning.SCARECROW_STOP_Y])
 	await _step()
-	_check("(cancel) setup: the draw starts on tick 1 (armed, shoot), a mark draw", bool(rec[1]["armed"]) and rec[1]["node"] == "shoot"
-		and rec[1]["kind"] == "mark")
+	_check("(cancel) setup: the draw starts on tick 1 (armed, shoot)", bool(rec[1]["armed"]) and rec[1]["node"] == "shoot")
 	_key(KEY_D, true)
 	var cancel_f := -1
 	var cone_before := true
@@ -412,15 +381,10 @@ func _scen_cancel() -> void:
 			r["node"] == "idle" and not bool(r["has_target"]))
 		_check("(cancel) §5.5 the cooldown continues as normal across the cancel",
 			is_equal_approx(float(r["cd"]), maxf(float(rec[cancel_f - 1]["cd"]) - TICK, 0.0)))
-		# A10 run 8d (Revision 19.1, Q2-Q3; changed spec): was "no new draw while the target is outside the cone".
-		# The mark is not shot while it is outside the cone; the enemy is on screen, so the archer draws straight up
-		# from the tick after the cancel (never on the cancel tick).
-		var bad := ""
+		var redraw := false
 		for t in range(cancel_f, last_held + 1):
-			if bool(rec[t]["armed"]) and (t == cancel_f or rec[t]["kind"] != "up"):
-				bad += "[f=%d %s] " % [t, rec[t]["kind"]]
-		_check("(cancel) no draw on the cancel tick, and no mark draw while the target is outside the cone: the next draw is a straight one (tick %d)" % [cancel_f + 1],
-			bad == "" and bool(rec[mini(cancel_f + 1, rec.size() - 1)]["armed"]) and rec[mini(cancel_f + 1, rec.size() - 1)]["kind"] == "up", bad)
+			redraw = redraw or bool(rec[t]["armed"])
+		_check("(cancel) no new draw while the target is outside the cone", not redraw)
 	_check("(cancel) no arrow from the cancelled shot", _fired_ticks().is_empty(), str(_fired_ticks()))
 	var moved_bad := ""
 	for t in range(2, last_held + 1):
@@ -478,10 +442,7 @@ func _scen_walk() -> void:
 	fk.sort()
 	print("MEASURED walk: at_wall at f %d, current_animation hold first at f %d, frames seen while walking %s, after 20 ticks: current \"%s\" assigned \"%s\" frame %d" % [
 		wall_f, hold_f, str(fk), sp.current_animation, sp.assigned_animation, sprite.frame])
-	# A10 run 8d (Revision 19.1, changed spec): was "... and no arrow is fired". The archer now fires straight up
-	# from x 1240 while the scarecrow is on screen; none of those arrows reaches it.
-	_check("(walk) setup: the scarecrow stays outside the cone; the archer fires straight up (%d arrows) and never hits it (HP 40)" % _fired_ticks().size(),
-		not ever_cone and not _fired_ticks().is_empty() and is_equal_approx(s.hp, Tuning.SCARECROW_HP))
+	_check("(walk) setup: the scarecrow stays outside the cone and no arrow is fired", not ever_cone and _fired_ticks().is_empty())
 	_check("§1 current_animation is walk on every tick before the wall (%d ticks)" % walk_n, walk_n > 0 and walk_bad == "", walk_bad)
 	_check("§1 the walk shows all four cells 0..3 (got %s)" % str(fk), fk == [0, 1, 2, 3])
 	_check("§1 current_animation becomes hold on the tick at_wall turns true (wall f %d, hold f %d)" % [wall_f, hold_f],
@@ -491,42 +452,31 @@ func _scen_walk() -> void:
 
 
 ## Lose the run while the archer is in startup, then R: no late arrow, back in idle.
-## A10 run 8d (Revision 19.1, changed setup): the enemies at the wall keep the archer drawing straight up at its
-## cadence, so the loss is placed in a startup instead: after the first draw D0 of this scenario, N scarecrows are
-## added at the wall (N the smallest count that makes the gate fall within LOSS_WINDOW ticks, printed), so the gate
-## falls 8-10 ticks into the draw that starts at D0 + 36. "No arrow yet" now means none since that draw started.
-const LOSS_WINDOW := 46
 func _scen_restart() -> void:
 	_begin("restart")
 	for x in [100.0, 200.0, 300.0, 400.0, 500.0, 600.0, 700.0, 800.0, 900.0, 1000.0]:
 		_spawn(Vector2(x, Tuning.SCARECROW_STOP_Y))
-	var d0 := -1
-	var extra := 0
+	var target: Scarecrow = null
+	var spawn_f := -1
 	while game.state == Game.State.PLAYING and f < 900:
 		await _step()
-		if d0 < 0 and bool(rec[f]["armed"]) and not bool(rec[f - 1]["armed"]):
-			d0 = f
+		if target == null:
 			var at_wall := 0
 			for n in get_nodes_in_group("enemies"):
 				var e := n as Scarecrow
 				if e and e.at_wall and not e.is_dead():
 					at_wall += 1
-			extra = 0
-			while ceili(game.gate_hp / ((at_wall + extra) * Tuning.SCARECROW_GATE_DPS * TICK)) > LOSS_WINDOW:
-				extra += 1
-			for k in extra:
-				_spawn(Vector2(1100.0 + (k % 10) * 10.0, Tuning.SCARECROW_STOP_Y))
+			var rem := ceili(game.gate_hp / (at_wall * Tuning.SCARECROW_GATE_DPS * TICK))
+			if rem <= 10:
+				target = _spawn(Vector2(archer.position.x, 400))
+				spawn_f = f
 	var loss_f := f
 	var r: Dictionary = rec[loss_f]
-	var draw_f := loss_f
-	while draw_f > 0 and bool(rec[draw_f - 1]["armed"]):
-		draw_f -= 1
-	var since := _fired_ticks().filter(func(t: int) -> bool: return t >= draw_f)
-	print("MEASURED restart: first draw at f %d, %d scarecrows added at the wall then, LOST at f %d (the draw in progress started at f %d), node %s pos %.4f armed %s" % [
-		d0, extra, loss_f, draw_f, r["node"], r["pos"], r["armed"]])
-	_check("(restart) setup: the run is lost mid-startup (armed, shoot, pos < 8/30 s, no arrow since that draw started)",
+	print("MEASURED restart: target spawned at f %d, LOST at f %d, node %s pos %.4f armed %s" % [
+		spawn_f, loss_f, r["node"], r["pos"], r["armed"]])
+	_check("(restart) setup: the run is lost mid-startup (armed, shoot, pos < 8/30 s, no arrow yet)",
 		game.state == Game.State.LOST and bool(r["armed"]) and r["node"] == "shoot"
-		and float(r["pos"]) < ACTIVE_TIME - 1e-4 and since.is_empty())
+		and float(r["pos"]) < ACTIVE_TIME - 1e-4 and _fired_ticks().is_empty())
 	for i in 5:
 		await _step()
 	_key(KEY_R, true)
@@ -542,7 +492,5 @@ func _scen_restart() -> void:
 	var armed_any := false
 	for t in range(r_f + 1, f + 1):
 		armed_any = armed_any or bool(rec[t]["armed"])
-	# A10 run 8d (changed spec): only arrows after the loss count (the archer fired at its cadence before it).
-	var late := _fired_ticks().filter(func(t: int) -> bool: return t > loss_f)
 	_check("(restart) §5.5 no late arrow and no draw in the 41 ticks after R",
-		late.is_empty() and not armed_any, str(late))
+		_fired_ticks().is_empty() and not armed_any, str(_fired_ticks()))

@@ -141,6 +141,13 @@ func _fresh() -> void:
 ## Takes card `id` once through a real offer (see the header).
 func _take(id: StringName) -> void:
 	var avail := game.available_cards()
+	# Revision 24 (changed fixture): Homing now requires Multishot 2 (checked in test_cards C9/C1). These checks study
+	# single arrows, so Homing is given through take_card() with a one-card offer, without taking Multishot.
+	if id == &"homing" and not avail.has(id) and game.card_level(&"homing") == 0:
+		game.card_offer.assign([id])
+		game.take_card(id)
+		await _frames(1)
+		return
 	if not avail.has(id):
 		_check("(setup) %s is available to take" % id, false, str(avail))
 		return
@@ -280,16 +287,14 @@ func _arrows() -> void:
 			col.append(_at(640, &"scarecrow", 340.0 - 60.0 * k))
 		await _shoot(1)
 		await _ticks(60)
-		var hit := 0
-		var twice := false
-		for s in col:
-			if s.hp < 40.0:
-				hit += 1
-			twice = twice or s.hp < 30.0
-		print("INFO Pierce Lv %d: HP %s" % [lv, str(col.map(func(s): return s.hp))])
-		_check("A1 Pierce Lv %d: one arrow hits %d distinct enemies, each once (10)" % [lv, lv + 1],
-				hit == lv + 1 and not twice,
-				"hit %d" % hit)
+		# Revision 24 (changed spec): the second enemy hit takes 10 + 6 (PIERCE_SECOND_BONUS); was 10 for every one.
+		var want: Array = []
+		for k in 4:
+			want.append(40.0 if k > lv else (40.0 - 10.0 - (Tuning.PIERCE_SECOND_BONUS if k == 1 else 0.0)))
+		var got: Array = col.map(func(s): return s.hp)
+		print("INFO Pierce Lv %d: HP %s (want %s)" % [lv, str(got), str(want)])
+		_check("A1 Pierce Lv %d: one arrow hits %d distinct enemies, each once (10; the second 10 + 6)" % [lv, lv + 1],
+				got == want, "got %s" % str(got))
 		await _clear_field()
 
 	print("---- A2 Multishot: one iron at (640, 250) ----")
@@ -358,8 +363,9 @@ func _arrows() -> void:
 	await _shoot(1)
 	await _ticks(60)
 	print("INFO Pierce Lv 1 at two shields: durability %.2f / %.2f, hp %.1f / %.1f" % [_dur(pa), _dur(pb), pa.hp, pb.hp])
-	_check("A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips each by 5 (35 / 35), bodies untouched",
-			_dur(pa) == 35.0 and _dur(pb) == 35.0 and pa.hp == 40.0 and pb.hp == 40.0)
+	# Revision 24 (changed spec): the second takes 10 + 6, so its chip is 0.5 x 16 = 8 (32; was 35).
+	_check("A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips them 5 and 8 (35 / 32), bodies untouched",
+			_dur(pa) == 35.0 and _dur(pb) == 32.0 and pa.hp == 40.0 and pb.hp == 40.0)
 	await _clear_field()
 	await _fresh()
 	await _take(&"multishot")
@@ -386,8 +392,9 @@ func _arrows() -> void:
 	var p1b := _at(640, &"scarecrow", 280.0)
 	await _shoot(1)
 	await _ticks(60)
-	_check("P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes its 10 physical and is not chilled",
-			p1a.hp == 30.0 and p1a.is_chilled() and p1b.hp == 30.0 and not p1b.is_chilled(), "%.1f %s / %.1f %s" % [p1a.hp, p1a.is_chilled(), p1b.hp, p1b.is_chilled()])
+	# Revision 24 (changed spec, P1-P4): the enemy passed through takes 10 + 6 physical (iron 0.2 x 16 = 3.2).
+	_check("P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes 10 + 6 physical and is not chilled",
+			p1a.hp == 30.0 and p1a.is_chilled() and p1b.hp == 24.0 and not p1b.is_chilled(), "%.1f %s / %.1f %s" % [p1a.hp, p1a.is_chilled(), p1b.hp, p1b.is_chilled()])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -396,8 +403,8 @@ func _arrows() -> void:
 	var p2b := _at(640, &"iron", 280.0)
 	await _shoot(1)
 	await _ticks(60)
-	_check("P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 10 = 2 and no conduction",
-			_near(120.0 - p2a.hp, 22.0) and _near(120.0 - p2b.hp, 2.0), "%.2f / %.2f" % [120.0 - p2a.hp, 120.0 - p2b.hp])
+	_check("P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 16 = 3.2 and no conduction",
+			_near(120.0 - p2a.hp, 22.0) and _near(120.0 - p2b.hp, 3.2), "%.2f / %.2f" % [120.0 - p2a.hp, 120.0 - p2b.hp])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -406,8 +413,8 @@ func _arrows() -> void:
 	p3b.hit(0.0, &"ice")
 	await _shoot(1)
 	await _ticks(60)
-	_check("P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 (no Melt), stays chilled and does not burn",
-			p3a.is_burning() and p3b.hp == 30.0 and p3b.is_chilled() and not p3b.is_burning(), "%.1f chilled %s burning %s" % [p3b.hp, p3b.is_chilled(), p3b.is_burning()])
+	_check("P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 + 6 (no Melt), stays chilled and does not burn",
+			p3a.is_burning() and p3b.hp == 24.0 and p3b.is_chilled() and not p3b.is_burning(), "%.1f chilled %s burning %s" % [p3b.hp, p3b.is_chilled(), p3b.is_burning()])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -421,7 +428,7 @@ func _arrows() -> void:
 	await _shoot(1)
 	await _ticks(60)
 	_check("P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour %.0f px away is not chilled either" % (nr - 30.0),
-			p4a.is_chilled() and p4b.hp == 30.0 and not p4b.is_chilled() and not p4c.is_chilled())
+			p4a.is_chilled() and p4b.hp == 24.0 and not p4b.is_chilled() and not p4c.is_chilled())
 	await _clear_field()
 
 	print("---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----")
@@ -435,8 +442,10 @@ func _arrows() -> void:
 		res[lv] = sl.hp
 		await _clear_field()
 	print("INFO Homing: slime HP without %.1f, with %.1f" % [res[0], res[1]])
-	_check("A3 a straight arrow misses the running slime (HP 50); with Homing it turns and hits it (HP 40)",
-			res[0] == 50.0 and res[1] == 40.0)
+	# Revision 24 (changed spec): auto-aim leads its target, so the arrow without Homing now hits the running slime too
+	# (was "a straight arrow misses it (HP 50)": the Revision 19.1 straight shot).
+	_check("A3 the auto-aimed arrow leads the running slime and hits it (HP 40), with or without Homing",
+			res[0] == 40.0 and res[1] == 40.0)
 	await _fresh()
 	await _take(&"homing")
 	var t1 := _at(900, &"slime", 200.0)
@@ -512,7 +521,15 @@ func _blaze_frost() -> void:
 		await _take_to(&"blaze", lv)
 		var want: float = Tuning.CARDS[&"blaze"]["values"][lv - 1]
 		var s := _at(200)
-		s.hit(0.0, &"fire")       # 0 physical, so only the burn takes HP (10 / s for 4 s is exactly 40 HP at Lv 3)
+		# Revision 24 (changed fixture): the straw ignition is now 14 / 24 / 26, so a 40 HP straw died before the read;
+		# it is spawned with hp_scale 2 (80 HP) through the public setter.
+		s.hp_scale = 2.0
+		var hb := s.hp
+		s.hit(0.0, &"fire")       # 0 physical, so only the ignition and the burn take HP
+		var ig_got := hb - s.hp
+		var ig_want: float = Tuning.CARDS[&"blaze"]["ignite_straw"][lv - 1]
+		_check("B0 Blaze Lv %d: lighting a plain straw scarecrow deals the straw ignition %.0f at once (Revision 24: 14 / 24 / 26)" % [lv, ig_want],
+				_near(ig_got, ig_want, 1e-6), "got %.4f" % ig_got)
 		var b0 := s.burn_time_left
 		await physics_frame                       # read on a physics_frame boundary: exactly 120 ticks follow
 		var h0 := s.hp
@@ -525,7 +542,10 @@ func _blaze_frost() -> void:
 				b0 == Tuning.BURN_DURATION and _near(lost, 2.0 * want, 1e-6) and _near(mix, 0.65 * s.burn_time_left / Tuning.BURN_DURATION, 0.02) and mix < 0.6)
 		if lv == 3:
 			var g := _at(700, &"straw_giant")
+			var gb := g.hp
 			g.hit(0.0, &"fire")
+			_check("B0 Blaze Lv 3: lighting the Straw Giant deals the ordinary ignition 18, not the straw 26 (Revision 24)",
+					_near(gb - g.hp, float(Tuning.CARDS[&"blaze"]["ignite"][2]), 1e-6), "got %.4f" % (gb - g.hp))
 			await physics_frame
 			var gh := g.hp
 			await _ticks(60)
@@ -969,8 +989,12 @@ func _brittle() -> void:
 		var b: float = Tuning.CARDS[&"brittle"]["values"][lv - 1]
 		var r := _brittle_row(100)
 		print("INFO Brittle Lv %d (+%.0f %%): lost %s" % [lv, b * 100.0, str(r)])
-		_check("BR Brittle Lv %d: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x %.2f, a frozen slime (10 + 10) x %.2f (twice the bonus), a chilled iron (2 + 20) x %.2f" % [lv, 1.0 + b, 1.0 + 2.0 * b, 1.0 + b],
-				r[6] == 10.0 and _near(r[0], 10.0 * (1.0 + b)) and _near(r[1], 20.0 * (1.0 + 2.0 * b)) and _near(r[2], 22.0 * (1.0 + b)))
+		# Revision 24 (changed spec): from Lv 2 the frozen slime dies of its hit ((10 + 10) x 2.4 >= its 40 left) and
+		# shatters: the chilled straw (60 px away, already hit) and the chilled iron (60 px, hit after) each take
+		# SHATTER_DAMAGE x (1 + b) more; the shield (120 px) and the Melt straw (240 px) are out of its range.
+		var sh_extra := Tuning.SHATTER_DAMAGE * (1.0 + b) if lv >= Tuning.SHATTER_FROM_BRITTLE else 0.0
+		_check("BR Brittle Lv %d: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x %.2f, a frozen slime (10 + 10) x %.2f (twice the bonus), a chilled iron (2 + 20) x %.2f; plus a shatter of 10 x %.2f each from Lv 2" % [lv, 1.0 + b, 1.0 + 2.0 * b, 1.0 + b, 1.0 + b],
+				r[6] == 10.0 and _near(r[0], 10.0 * (1.0 + b) + sh_extra) and _near(r[1], 20.0 * (1.0 + 2.0 * b)) and _near(r[2], 22.0 * (1.0 + b) + sh_extra))
 		_check("BR Brittle Lv %d: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x %.2f (judged before the reaction ends the chill)" % [lv, 1.0 + b],
 				r[3] == 0.0 and r[4] == 30.0 and _near(r[5], 25.0 * (1.0 + b)))
 		await _clear_field()

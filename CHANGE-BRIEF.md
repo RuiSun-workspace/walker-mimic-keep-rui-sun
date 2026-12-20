@@ -1035,3 +1035,53 @@ Source: a plan Rui pasted, kept verbatim in `evidence/a10-rev23/tuning-plan-from
 9. **Balance** (7 seeds, `evidence/a10-rev23/balance.txt`; Revision 22 in brackets): lightning 321.6 s (310.3), fire 296.9 (292.4), ice 295.5 (303.0), random 261.5 (226.0), every card 642.5 (619.4). Median cards: 12 / 11 / 10 / 9. Ice dropped slightly, as Rui's plan warned a larger Frost Nova might. One bot run took Storm (none before).
 10. **Captures:** `evidence/a10-rev23/captures/` (`tools/capture_rev23.gd`; scripted, held frames). Seen by Claude: the title without the level rows, the boss warning, "+2 XP", the upgrade card with "Now:", the pause card list, and the end summary. The first end capture showed the summary over the Title button; it was moved below before the commit.
 11. **Checks:** the import is clean. Run-all gives 90 rows, 0 not as expected; the only count change is `test_cards` 47 → 51 (the new checks). The real save folder is unchanged.
+
+### Revision 24 — 2026-12-20, Rui's P0/P1 list, auto-aim back, metres (built by Claude in this session)
+
+Rui's words are in `prompts/a10/rui-playtest-notes.md`. His decisions, asked before he left: auto-aim "全部都做，包括自动瞄准"; scale "40 px = 1 米"; out of the cone "不射，等敌人进射界"; iron "穿透按抗性，冰碎不按"; fire items "按规则自动定" (keep both unless the fire median beats lightning by more than 30 s, then drop 07 and keep 06); after this round "还要再调一轮".
+1. **P0:**
+   - The second slow-down window starts at 270 s (was 285), x1.3 until 315 s.
+   - Cards are 320 px tall (was 240); the row moved up to y 190-510.
+   - The pause card list is a 420 x 440 scroll area.
+2. **Auto-aim is back (reverting run 8d's straight shots):**
+   - With no shootable mark, the archer aims at `Archer.auto_target()`: the nearest live enemy on screen and inside the 120° cone. With none, it holds fire.
+   - A shootable mark comes first.
+   - **Every shot leads its target:** `Archer.lead_point()` gives the point where an arrow at 900 px/s meets the target moving at its current velocity, capped at the wall line. This fixes the miss Rui described on fast, far enemies.
+   - `aim_kind` is &"mark" or &"auto" (&"up" is gone).
+   - The HUD hint and the dashed ring now say the archer aims at the nearest enemy when there is no shootable mark.
+3. **Homing** is offered only once Multishot is at level 2 (three arrows). It homes on the shot's own target first.
+4. **P1:**
+   - 05 Pierce: the second enemy hit takes +6 physical (iron x0.2 = +1.2); later pass-throughs as before; no element.
+   - 06: the first fire arrow on a body that Wildfire lit pays the ignition once per burn (`ignite_paid`, cleared when the burn ends). Refreshes and spreads pay nothing.
+   - 07: Blaze ignition on a plain straw scarecrow is 14 / 24 / 26. Other enemies and bosses keep 14 / 16 / 18; a fallen-shield scarecrow counts as "other" (Claude's reading).
+   - 08: from Brittle Lv 2, a frozen ordinary enemy that dies shatters: 10 to every other non-boss enemy within 100 px (2.5 m). The shatter is not reduced by iron's physical factor, and Brittle applies. A standing shield takes it as a chip. An enemy killed by a shatter does not shatter in turn; bosses neither shatter nor take it. A ring of shards is drawn.
+5. **Metres:** every length shown to the player is in metres at 40 px = 1 m (`Tuning.metres()`). The card texts are Wildfire 3.25 / 4.25 / 5.25 m, Frost Nova 2.75 / 3.75 / 4.75 m, Chain 4 / 5 / 6 m, Overload 2 / 2.75 / 3.5 m, and Brittle's shatter 2.5 m. Internal values stay in px. `test_cards` C10 checks that no card line says px.
+6. **A bug of Claude's own, caught by the tests:** while adding item 06, a text replacement moved one `burning_ended.emit()` out of its `if`, so every burn ended after one tick.
+   - It was found when `test_rules`, `test_elements`, `test_enemy_table` and `test_burning_embers_state` failed on burn timing.
+   - It was fixed before any number was rewritten. The diff against HEAD shows those lines unchanged.
+   - The first all-changes balance run used the broken burn, so it was discarded (`balance-all-INVALID-burn-bug.txt`) and rerun.
+7. **Changed specs** (first failures in `evidence/a10-rev24/first-failures/`):
+   - Restored to their pre-run-8d auto-aim versions (`git show b326c63~1:…`): `test_target_lock`, `test_archer_state_machine` and `test_archer_edges`. `test_target_lock` L9 now compares shots with `lead_point()`.
+   - `test_pins_a7`: also restored to its pre-run-8d version. `_aimed_at()` compares with `lead_point()`. Re-pinned to measured values: (a) gaps [36, 36], death at f 101; (b) 5 gaps; (f) LOST at 107.
+   - `test_pins_a9` (f): 38 kills (was 36).
+   - `test_rules`: "ignores a scarecrow outside the cone" is back in place of the straight-shot check.
+   - `test_card_effects`:
+     - Pierce A1 / A6 / P1-P4 include +6.
+     - A3: the unmarked arrow now leads and hits the slime.
+     - BR: from Lv 2, the frozen slime's death shatters into its two chilled neighbours.
+     - B0 (new): straw ignition 14 / 24 / 26, Giant 18.
+     - Homing is given directly in this suite (its requirement is checked in `test_cards`).
+     - The Blaze fixture straw has hp_scale 2.
+   - `test_cards`: C9 (Homing requires Multishot 2), C1 / C6 (15 cards available at the start), C10 in metres, and a new no-px check.
+   - **`test_straight_shots.gd` is removed** (its spec was withdrawn). In its place, **`test_auto_aim.gd`** (7 checks, at 30, 60 and 144) covers `lead_point()`, holding fire above the screen and outside the cone, auto-aim with lead, a fast slime 560 px away hit without Homing, the mark first, and a mark outside the cone. AA4 shows that the led arrow hits; it does not measure how often an unled one would have missed.
+8. **Checks:** the import is clean. Run-all gives 90 rows, 0 not as expected (`evidence/a10-rev24/summary.txt`). The real save folder is unchanged.
+9. **Fire items measured apart** (fire policy, 7 seeds, both switches in `tuning.gd`: `IGNITE_AFTER_WILDFIRE`, `IGNITE_STRAW_TABLE`). Fire medians:
+   | 06 | 07 | median |
+   |---|---|---|
+   | off | off | 291.3 s |
+   | on | off | 297.2 s |
+   | off | on | 291.5 s |
+   | on | on | 299.0 s |
+   Both effects are small. By Rui's rule both stay: fire (299.0 s) is 71.9 s behind lightning, not ahead of it.
+10. **Balance with every change** (7 seeds, `evidence/a10-rev24/balance-all.txt`; Revision 23 in brackets): lightning 370.9 s (321.6), fire 299.0 (296.9), ice 329.1 (295.5), random 312.8 (261.5), every card 642.7 (642.5). Median cards: 16 / 11 / 12 / 11. Lightning gained most (auto-aim with lead plus Pierce +6). One bot run took Homing and one took Storm.
+11. **Captures:** `evidence/a10-rev24/captures/` (`tools/capture_rev24.gd`; held frames). Seen by Claude: the 320 px cards (the metre text fits), the scrolling list of 18 cards, and a shatter (each chilled neighbour lost 17 = 10 x 1.7).

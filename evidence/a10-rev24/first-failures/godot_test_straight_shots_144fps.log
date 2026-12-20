@@ -1,0 +1,27 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE archer at x 640, never moves; spawning off, gate damage off; clicks in world coordinates through the root window's final transform
+---- S1 no enemy for 60 ticks, then one enemy above the screen (x 900, y -100) for 60 ticks ----
+INFO S1 enemy y after 60 ticks -55.00
+FAIL S1 with no enemy on screen the archer never draws and fires nothing (none at all, then one above the screen at y < 0)  
+---- S2 a straw scarecrow from (900, -60) walks down; the archer at 640 ----
+INFO S2 first tick on screen -1, first draw 1
+FAIL S2 the first draw starts on the tick the enemy is first on screen (y >= 0), not before (Revision 19.1)  
+FAIL S2 that draw is a straight one: aim_kind &"up", no locked target, aim_target() null (no mark)  
+INFO S3 arrow velocity (377.4722, -817.0157), released at tick 19; enemy HP 22.7
+FAIL S3 the arrow flies straight up at full speed, (0, -900) exactly, and misses the enemy 260 px to the side (HP 40)  
+---- S4 a straw scarecrow at (760, 300) marked before the first draw ----
+INFO S4 draw kind mark, locked on it true; arrow 1.3830 deg off the enemy; enemy HP 22.4
+FAIL S4 with a mark in the screen and the cone the draw is a mark draw (aim_kind &"mark", locked on it) and the arrow is aimed at it and hits it  
+---- S5 M at (100, 520) marked (outside the cone), B at (900, 200) ----
+INFO S5 mark kept true, aim_target @Node2D@7:<Node2D#62243473092>, draw kind auto, arrow (574.6538, -692.6566)
+FAIL S5 a mark outside the cone stays set, aim_target() is null and the archer fires straight up (0, -900)  
+---- S6 the only enemy, at (900, 300), dies 5 ticks into a straight draw ----
+INFO S6 armed before false, cancelled true, node idle, redraw false, arrows 0
+FAIL S6 (plan Q2) a straight draw whose last on-screen enemy dies during startup is cancelled on the next tick (back to idle), no arrow, no new draw  
+---- S7 a straight draw with B at (900, 200); 5 ticks in, A (700, 300) is marked; the next draw ----
+INFO S7 first draw auto, first arrow (234.5816, -868.8909), second draw mark
+FAIL S7 a straight draw in progress when a mark is made keeps its kind (its arrow flies straight up); the next draw takes the mark (Revision 17.8)  
+---- S8 column_target(), archer disabled: A (660, 300), B (640, 450), C (700, 500), D (614, 200) ----
+PASS S8 column_target() is the live enemy with the largest y within its hit radius (26 px) of the archer's x: B, then A, then D (26 px away, inclusive), never C (60 px), then null
+RESULT test_straight_shots: 1 passed, 8 failed

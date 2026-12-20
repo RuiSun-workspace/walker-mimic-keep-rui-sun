@@ -91,6 +91,18 @@ func pierce_hit(damage: float) -> void:
 ## A10 run 8 Overload (Revision 14.7): a standing shield caught in the burst is blown off at once and the
 ## burst's damage goes into the shield, so the body takes 0. A fallen-shield scarecrow takes the burst in
 ## full, like straw.
+## Revision 24: a standing shield takes a shatter as a chip (SHIELD_CHIP_FACTOR x amount); the body takes nothing.
+func shatter_hit(amount: float) -> void:
+	if is_dead():
+		return
+	if is_shield_standing():
+		shield_durability -= Tuning.SHIELD_CHIP_FACTOR * amount
+		if shield_durability <= BURN_END_EPSILON:
+			_shield_falls()
+		return
+	super(amount)
+
+
 func overload_hit(amount: float, check: bool = true) -> void:
 	if is_dead():
 		return

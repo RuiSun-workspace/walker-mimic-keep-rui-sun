@@ -2,14 +2,14 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 INFO tick 0.01666666666666667 s; seed 7; PACK_START 30.0 s, every 3-th event, 3 members 20 px apart, next wait x3.0
 ---- run A (steering on) ----
-MEASURED run A (steering on): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+MEASURED run A (steering on): ended at tick 5401, WON, gate 100.000000, kills 38; 29 spawn events, 41 scarecrows
 ---- run B (steering on, same seed and input) ----
-MEASURED run B (steering on, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+MEASURED run B (steering on, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 38; 29 spawn events, 41 scarecrows
 ---- run C (steering off, same seed and input) ----
-MEASURED run C (steering off, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
+MEASURED run C (steering off, same seed and input): ended at tick 5401, WON, gate 100.000000, kills 38; 29 spawn events, 41 scarecrows
 ---- R7 ----
-MEASURED R7: run A 5401 ticks (WON, kills 36), run B 5401 ticks (WON, kills 36); 12545 scarecrow-ticks compared; 0 ticks differ
-PASS R7 two seeded runs with the same scripted input end on the same tick in the same state  (A tick 5401 WON kills 36, B tick 5401 WON kills 36)
+MEASURED R7: run A 5401 ticks (WON, kills 38), run B 5401 ticks (WON, kills 38); 9429 scarecrow-ticks compared; 0 ticks differ
+PASS R7 two seeded runs with the same scripted input end on the same tick in the same state  (A tick 5401 WON kills 38, B tick 5401 WON kills 38)
 PASS R7 identical scarecrow positions on every tick, matched by spawn index, to the end of the run  (0 ticks differ; first: none)
 ---- R9 (run A) ----
 PASS R9 before 30 s: every spawn event (tick, x, one scarecrow) equals today's 11 (test_pins_a9.gd:45-48)  (measured 11 events, pinned 11; all equal)
@@ -36,8 +36,8 @@ PASS R11 after the run ended (World DISABLED): one F3 shows the view, a second h
 MEASURED R11 in play (state PLAYING true): F3 -> visible true, F3 -> visible false
 PASS R11 in play: one F3 press flips SteeringDebug.visible to true, a second flips it back  (playing true, visible true then false)
 ---- run D (steering on, debug view on from tick 0, run A's seed and input) ----
-MEASURED run D (steering on, debug view on from tick 0, run A's seed and input): ended at tick 5401, WON, gate 100.000000, kills 36; 29 spawn events, 41 scarecrows
-MEASURED R11 run D: view on at start true, visible on 5401 of 5401 ticks; ended at tick 5401 (WON, kills 36) vs run A 5401 (WON, kills 36); 0 ticks differ
+MEASURED run D (steering on, debug view on from tick 0, run A's seed and input): ended at tick 5401, WON, gate 100.000000, kills 38; 29 spawn events, 41 scarecrows
+MEASURED R11 run D: view on at start true, visible on 5401 of 5401 ticks; ended at tick 5401 (WON, kills 38) vs run A 5401 (WON, kills 38); 0 ticks differ
 PASS R11 run D: the view is visible from tick 0 on every tick of the run  (on at start true, visible on 5401 of 5401 ticks)
 PASS R11 a seeded S1 run with the view on gives identical scarecrow positions on every tick to run A (view off), by spawn index  (0 ticks differ; first: none; run A 5401 ticks, run D 5401 ticks)
 RESULT test_steering_game: 17 passed, 0 failed

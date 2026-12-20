@@ -46,6 +46,10 @@ const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burn
 var mods: RunMods = RunMods.new()
 ## A10 run 8 Wildfire: seconds until the next spread check while burning. Written only by this script.
 var spread_left := 0.0
+## Revision 24: this burn's ignition damage has been dealt (cleared when the burn ends; Wildfire does not set it).
+var ignite_paid := false
+## Revision 24: killed by a shatter (so it does not shatter in turn).
+var _shattered_by := false
 
 var hp: float = Tuning.SCARECROW_HP
 var burn_time_left: float = 0.0
@@ -304,9 +308,12 @@ func hit(damage: float, element: StringName) -> void:
 	else:
 		var was_burning := is_burning()
 		_apply_element(element)
-		# Revision 22: setting its own body burning deals the ignition damage at once (not a refresh, not a shield).
-		if element == &"fire" and not was_burning and is_burning():
-			hp -= mods.ignite_damage() * taken
+		# Revision 22, 24: the first fire arrow on a burning body in this burn deals the ignition damage once: the one
+		# that lit it, or (06) the first arrow on a body Wildfire lit. Refreshes pay nothing; the flag clears when the
+		# burn ends. A standing shield burning is not the body. Straw takes the straw values (07).
+		if element == &"fire" and is_burning() and not ignite_paid and (Tuning.IGNITE_AFTER_WILDFIRE or not was_burning):
+			ignite_paid = true
+			hp -= mods.ignite_damage(Tuning.IGNITE_STRAW_TABLE and enemy_type() == &"scarecrow") * taken
 	if overload:
 		_overload()
 	# A10 run 8c Frost Nova (Revision 17.2, 17.8): every ice arrow hit, a lethal one included; never recursive.
@@ -345,6 +352,29 @@ func conduct_hit(factor: float = 1.0) -> void:
 		return
 	_lose_hp(bonus * factor)
 	chained.emit(global_position)
+	_check_death()
+
+
+## Revision 24 (Brittle Lv 2+): a frozen ordinary enemy died: every other live non-boss enemy within SHATTER_RADIUS
+## takes shatter_hit(SHATTER_DAMAGE). Presentation through the "chain_fx" group. No recursion (_shattered_by).
+func _shatter() -> void:
+	get_tree().call_group(&"chain_fx", &"add_shatter", global_position)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s == self or s.is_dead() or s.is_queued_for_deletion() or s.is_boss():
+			continue
+		if s.global_position.distance_to(global_position) <= Tuning.SHATTER_RADIUS:
+			s.shatter_hit(Tuning.SHATTER_DAMAGE)
+
+
+## Revision 24: a shatter's damage (not reduced by the physical factor; Brittle applies). Public so HP is still
+## written only here; ShieldScarecrow turns it into a chip while its shield stands.
+func shatter_hit(amount: float) -> void:
+	if is_dead():
+		return
+	_lose_hp(amount)
+	if is_dead():
+		_shattered_by = true
 	_check_death()
 
 
@@ -477,6 +507,7 @@ func ignite() -> void:
 func extinguish() -> void:
 	if is_burning():
 		burn_time_left = 0.0
+		ignite_paid = false
 		burning_ended.emit()
 
 
@@ -500,6 +531,7 @@ func _physics_process(delta: float) -> void:
 		# Summing 240 deltas of 1/60 leaves ~1e-14 instead of 0, which used to add a 241st tick.
 		if burn_time_left <= BURN_END_EPSILON:
 			burn_time_left = 0.0
+			ignite_paid = false
 			burning_ended.emit()
 		_check_death()
 		if is_dead():
@@ -578,6 +610,9 @@ func _tick_wildfire(delta: float) -> void:
 
 func _check_death() -> void:
 	if is_dead():
+		var shatter := is_frozen() and not is_boss() and not _shattered_by and mods.shatters()
 		remove_from_group("enemies")
+		if shatter:
+			_shatter()
 		died.emit()
 		queue_free()

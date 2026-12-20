@@ -1,0 +1,137 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+INFO physics tick 0.01666666666666667 s; fixture: archer disabled (no arrows), spawning off, hits by Enemy.hit(10, element)
+INFO numbers: physical 10; reaction +15 (Revision 1.1); shield physical factor 0 while standing, durability 40, chip 0.5 x damage, burning 8/s;
+INFO   iron HP 120, armour x0.2 (10 -> 2, reaction 15 -> 3), conduction +20; slime HP 50, conduction +10, freeze 3 s, immunity 2 s
+PASS each spawned type reports its enemy_type(), HP and speed (§2.4): scarecrow: type scarecrow hp 40 base_speed 45; shield: type shield hp 40 base_speed 40; iron: type iron hp 120 base_speed 20; slime: type slime hp 50 base_speed 130
+---- wooden shield, shield standing (40 HP, physical x0, reaction x0; durability 40, each arrow chips 5) ----
+PASS shield [fire]: shield_burning true, durability 35.0  (fire ignites the shield, never the body; 0 damage; chips 5)
+PASS shield [fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [lightning]: durability 35.0  (no element effect, 0 damage; chips 5)
+PASS shield [lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [ice]: chilled true, chill_left 3.0, durability 35.0  (chills, 0 damage; chips 5)
+PASS shield [ice]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [ice then fire]: durability 30.0  (O2 trap: reaction blocked (0), chill used up (O1), nothing lit; the Melt arrow chips too (Revision 15.1))
+PASS shield [ice then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [ice then lightning]: chilled true, chill_left 3.0, durability 30.0  (lightning leaves the chill)
+PASS shield [ice then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [ice then ice]: chilled true, chill_left 3.0, durability 30.0  (re-hit refreshes, no stacking)
+PASS shield [ice then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [fire then fire]: shield_burning true, durability 30.0  (fire on a burning shield changes nothing but the chip (Revision 2.5, 15.1))
+PASS shield [fire then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [fire then lightning]: shield_burning true, durability 30.0  (lightning leaves the shield burning)
+PASS shield [fire then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield [fire then ice]: shield_burning false, durability 30.0, chilled true, chill_left 3.0  (ice puts the shield out, durability lost stays lost, then chills)
+PASS shield [fire then ice]: never burning and chilled at once, never frozen and chilled at once
+---- wooden shield after the shield fell (an ordinary 40 HP scarecrow: the straw row) ----
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [fire]: hp 24.0, burning true, burn_left 4.0  (§2.2 + Burning + ignition 6)
+PASS shield(fallen) [fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [lightning]: hp 30.0  (no conduction)
+PASS shield(fallen) [lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [ice]: hp 30.0, chilled true, chill_left 3.0  (chills)
+PASS shield(fallen) [ice]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [ice then fire]: hp 5.0  (40 - 10 - (10 + 15) = 5, chill used up, no Burning)
+PASS shield(fallen) [ice then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [ice then lightning]: hp 20.0, chilled true, chill_left 3.0  (lightning leaves the chill)
+PASS shield(fallen) [ice then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [ice then ice]: hp 20.0, chilled true, chill_left 3.0  (refresh, no stacking)
+PASS shield(fallen) [ice then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [fire then fire]: hp 14.0, burning true, burn_left 4.0  (burn refresh (no second ignition))
+PASS shield(fallen) [fire then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [fire then lightning]: hp 14.0, burning true, burn_left 4.0  (lightning leaves the burn)
+PASS shield(fallen) [fire then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS shield fell after one fire hit + 4.375 s of burning, at full HP, body not burning, speed 45 (Revision 2.5, 15.1, §2.4)
+PASS shield(fallen) [fire then ice]: hp 14.0, chilled true, chill_left 3.0  (ice puts the burn out, then chills)
+PASS shield(fallen) [fire then ice]: never burning and chilled at once, never frozen and chilled at once
+---- iron (120 HP, physical x0.2, conduction +20, never burns) ----
+PASS iron [fire]: hp 118.0  (10 x 0.2 = 2, never ignites)
+PASS iron [fire]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [lightning]: hp 98.0  (2 + 20 conduction = 22)
+PASS iron [lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [ice]: hp 118.0, chilled true, chill_left 3.0  (2, chills)
+PASS iron [ice]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [ice then fire]: hp 113.0  (2 + (10 + 15) x 0.2 = 2 + 5: the pair is 7 (Revision 1.1), chill used up)
+PASS iron [ice then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [ice then lightning]: hp 96.0, chilled true, chill_left 3.0  (2 + 22, still chilled)
+PASS iron [ice then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [ice then ice]: hp 116.0, chilled true, chill_left 3.0  (refresh, no stacking)
+PASS iron [ice then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [fire then fire]: hp 116.0  (2 + 2, never burns)
+PASS iron [fire then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [fire then lightning]: hp 96.0  (2 + 22)
+PASS iron [fire then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [fire then ice]: hp 116.0, chilled true, chill_left 3.0  (2 + 2, chilled)
+PASS iron [fire then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS iron [lightning then lightning]: hp 76.0  (22 + 22, no chaining)
+PASS iron [lightning then lightning]: never burning and chilled at once, never frozen and chilled at once
+---- water slime (50 HP, physical x1, conduction +10, never burns, freezes) ----
+PASS slime [fire]: hp 40.0  (10, never ignites)
+PASS slime [fire]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [lightning]: hp 30.0  (10 + 10 conduction)
+PASS slime [lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [ice]: hp 40.0, frozen true, freeze_left 3.0  (freezes for 3 s, not chilled (O3))
+PASS slime [ice]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [ice then fire]: hp 30.0, frozen true, freeze_left 3.0  (fire on frozen = 10 and nothing else (O3))
+PASS slime [ice then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [ice then lightning]: hp 20.0, frozen true, freeze_left 3.0  (10 + 10, still frozen)
+PASS slime [ice then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [ice then ice]: hp 30.0, frozen true, freeze_left 3.0  (10; ice on frozen does not refresh (Revision 2.2, timed below))
+PASS slime [ice then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [fire then fire]: hp 30.0  (10 + 10)
+PASS slime [fire then fire]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [fire then lightning]: hp 20.0  (10 + 20)
+PASS slime [fire then lightning]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [fire then ice]: hp 30.0, frozen true, freeze_left 3.0  (10 + 10, frozen)
+PASS slime [fire then ice]: never burning and chilled at once, never frozen and chilled at once
+PASS slime [lightning then lightning]: hp 10.0  (20 + 20, no chaining)
+PASS slime [lightning then lightning]: never burning and chilled at once, never frozen and chilled at once
+---- shield (Revision 15.1): durability 40, each arrow chips 5, burning 8/s; ice keeps what is lost ----
+PASS one fire hit (chip 5): the shield falls after 4.375 s of burning (263 ticks +-1); burning never stops by itself
+PASS burning removes 8 durability per second: 35.0000 -> 27.0000 over 1 s (+-1 tick)
+PASS ice after 2 s of burning: shield out, durability 14.0000 (14 +- one tick of burning), chilled
+PASS 1 s later the put-out shield still has exactly 14.0000 and stands (durability lost stays lost, no burning)
+PASS fire on the chilled, put-out shield: chill used up, shield NOT relit (O2), the Melt arrow chips 5 (14.0000 -> 9.0000)
+PASS the next fire hit chips 9.0000 -> 4.0000 and relights: the shield falls 30 ticks later (+-1)
+PASS when the shield falls: hp 40, body not burning, base_speed 45, shield_durability 0 (Revision 2.5)
+---- shield (Revision 15.1, 15.4): arrows alone break it; the breaking arrow spends its element on the shield ----
+PASS 7 lightning arrows leave the shield standing at 5, the body untouched (hp 40)
+PASS the 8th arrow breaks it: shield down, durability 0, hp 40, base_speed 45, not burning
+PASS after it falls an arrow hits the body like straw (40 -> 30)
+PASS a fire arrow that breaks the shield: shield down, the body not lit, the shield not burning, hp 40 (Revision 15.4)
+PASS an ice arrow that breaks the shield: shield down, hp 40, and its chill stays on the enemy (3 s) (Revision 15.4)
+---- slime: freeze 3 s, immunity 2 s, ice on frozen does not refresh, O3, O4 ----
+PASS Frozen lasts 3 s (180 ticks +-1)
+PASS at the thaw it is immune and not chilled
+PASS freeze immunity lasts 2 s after the thaw (120 ticks +-1)
+PASS after the immunity an ice hit freezes it again
+PASS ice on a slime frozen 1 s ago: 10 damage, freeze_time_left stays 2.0000 (not refreshed, Revision 2.2)
+PASS so the freeze still ends 3 s after the FIRST ice hit (120 more ticks +-1)
+PASS O4: ice during the immunity chills (3 s) instead of freezing
+PASS fire on the chilled slime: 10 + 15 = 25, chill over, no Burning (Revision 2.5)
+PASS O3: chilled when the immunity ends (true), the next ice hit freezes and ends the chill
+---- gate damage per type; a frozen slime deals none, a chilled enemy deals its normal amount ----
+PASS scarecrow at the wall: gate loss over 1 s = 5 (+-0.01) (§2.4)
+PASS chilled scarecrow at the wall: gate loss over 1 s still 5 (+-0.01) (Revision 2.3)
+PASS shield at the wall: gate loss over 1 s = 5 (+-0.01) (§2.4)
+PASS chilled shield at the wall: gate loss over 1 s still 5 (+-0.01) (Revision 2.3)
+PASS iron at the wall: gate loss over 1 s = 10 (+-0.01) (§2.4)
+PASS chilled iron at the wall: gate loss over 1 s still 10 (+-0.01) (Revision 2.3)
+PASS slime at the wall: gate loss over 1 s = 8 (+-0.01) (§2.4)
+PASS frozen slime at the wall: gate loss over 2 s of its freeze = 0 exactly (Revision 2.3)
+---- freeze, immunity and shield timers stop while paused (§10.5 #3) ----
+PASS over 60 paused ticks: freeze_time_left 2.5000, shield_durability 7.0000, freeze_immune_left 1.5000 unchanged, frozen slime unmoved
+PASS after unpause they count down again
+PASS after reset() the frozen slime and burning shield are gone; new ones start with no status
+---- burning_ended before died (HANDOFF run 1 loose end) ----
+PASS an ice arrow that kills a burning scarecrow emits burning_ended then died, once each
+PASS its embers end detached under World/Effects with Embers and Smoke not emitting (A6 B4)
+FAIL a burn tick that kills emits died once and no burning_ended (the burn had time left); embers off, detached  ["burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "burning_ended", "died"] embers=1
+RESULT test_enemy_table: 120 passed, 1 failed

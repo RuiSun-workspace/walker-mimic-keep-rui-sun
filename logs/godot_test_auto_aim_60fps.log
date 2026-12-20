@@ -1,0 +1,22 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE archer at x 640, never moves; spawning off, gate damage off; clicks in world coordinates through the root window's final transform
+INFO AA1 lead_point: still (640.0, 200.0); moving (300.0, 200.0) -> (364.5605, 200.0) (t 0.4966 s, arrow path 446.957 px, speed x t 446.957 px)
+PASS AA1 lead_point: a still target is aimed at where it is; a moving one at the point the arrow reaches when it does (|lead - from| = speed x t)
+---- AA2 one scarecrow above the screen inside the cone, then one on screen outside the cone ----
+INFO AA2 above: armed or fired false; side (outside the cone): fired 0, auto_target <null>
+PASS AA2 the archer holds fire for an enemy above the screen and for one on screen outside the cone (aim_target() null)
+---- AA3 two scarecrows in the cone, no mark: the nearer is the auto target ----
+INFO AA3 first arrow after 19 ticks; auto_target Scarecrow:<Node2D#57143199435> near Scarecrow:<Node2D#57143199435> far @Node2D@3:<Node2D#57361303244>; off the lead point 0.0000 deg
+PASS AA3 with no mark the archer auto-aims at the nearest enemy on screen in the cone and leads it (within 0.5 deg of lead_point)
+PASS AA3 the draw kind of an unmarked shot is auto, and aim_target() is auto_target()
+---- AA4 one water slime at (260, 120), 560 px from the archer, no mark, no Homing ----
+INFO AA4 slime speed 130.0 px/s; first arrow after 19 ticks; slime HP 50.0 -> 40.0
+PASS AA4 the first unmarked arrow at a fast slime far away hits it (the lead keeps it from walking out of the arrow's path)
+---- AA5 a nearer scarecrow and a marked farther one, both in the cone ----
+INFO AA5 marked true; aim_target @Node2D@4:<Node2D#60146321112>; off the marked one's lead point 0.0000 deg
+PASS AA5 a mark on screen in the cone is aimed at (led) before the nearer unmarked enemy
+---- AA6 a marked scarecrow outside the cone and an unmarked one in it ----
+INFO AA6 marked true; aim_target @Node2D@5:<Node2D#61505275601> (inside @Node2D@5:<Node2D#61505275601>)
+PASS AA6 a mark outside the cone stays set, and aim_target() is the auto target in the cone meanwhile
+RESULT test_auto_aim: 7 passed, 0 failed

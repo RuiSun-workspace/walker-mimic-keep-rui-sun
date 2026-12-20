@@ -1,0 +1,76 @@
+Endless balance, Godot 4.7.2-stable (official), cap 900 s, card thresholds [5, 12, 20, 30, 42, 50, 72, 90, 110, 132]
+RUN lightning seed 1: LOST at  370.9 s, kills  188, cards 16, bosses 2 | multishot@20, repairer@44, chain_lightning@62, quick_shot@86, multishot@111, sharp_arrows@138, sharp_arrows@162, thick_gate@187, multishot@222, chain_lightning@250, chain_lightning@278, o
+    bosses: straw_giant@150, killed straw_giant in 12 s, iron_colossus@300, killed iron_colossus in 28 s
+RUN lightning seed 2: LOST at  332.5 s, kills  140, cards 13, bosses 2 | chain_lightning@20, repairer@46, multishot@66, high_voltage@89, sharp_arrows@117, chain_lightning@136, multishot@159, high_voltage@195, quick_shot@226, multishot@258, chain_lightning@290,
+    bosses: iron_colossus@150, killed iron_colossus in 9 s, straw_giant@300
+RUN lightning seed 3: LOST at  349.9 s, kills  163, cards 14, bosses 2 | high_voltage@20, quick_shot@46, overload@72, multishot@103, quick_shot@128, multishot@147, multishot@163, quick_shot@200, chain_lightning@231, high_voltage@262, wildfire@286, thick_gate@3
+    bosses: straw_giant@150, killed straw_giant in 13 s, slime_mother@300, killed slime_mother in 11 s
+RUN lightning seed 4: LOST at  421.9 s, kills  314, cards 20, bosses 2 | high_voltage@20, high_voltage@45, multishot@75, high_voltage@92, multishot@114, quick_shot@135, sharp_arrows@164, pierce@185, sharp_arrows@218, pierce@250, repairer@282, sharp_arrows@317,
+    bosses: straw_giant@150, killed straw_giant in 14 s, iron_colossus@300, killed iron_colossus in 23 s
+RUN lightning seed 5: LOST at  412.5 s, kills  296, cards 20, bosses 2 | chain_lightning@20, quick_shot@44, chain_lightning@67, overload@92, sharp_arrows@117, sharp_arrows@139, multishot@157, sharp_arrows@182, quick_shot@210, repairer@242, frost@270, pierce@29
+    bosses: slime_mother@150, killed slime_mother in 7 s, straw_giant@300, killed straw_giant in 20 s
+RUN lightning seed 6: LOST at  423.7 s, kills  343, cards 21, bosses 2 | multishot@20, high_voltage@40, high_voltage@63, sharp_arrows@86, quick_shot@116, sharp_arrows@138, quick_shot@159, blaze@190, chain_lightning@230, high_voltage@257, sharp_arrows@283, mult
+    bosses: iron_colossus@150, killed iron_colossus in 9 s, slime_mother@300, killed slime_mother in 6 s
+RUN lightning seed 7: LOST at  307.9 s, kills  118, cards 11, bosses 2 | quick_shot@20, quick_shot@48, overload@64, high_voltage@90, high_voltage@120, high_voltage@137, chain_lightning@156, frost@196, chain_lightning@228, storm@263, chain_lightning@290
+    bosses: slime_mother@150, killed slime_mother in 6 s, iron_colossus@300
+SUM lightning median time 370.9 s (min 307.9, max 423.7), median cards 16
+RUN fire      seed 1: LOST at  353.6 s, kills  160, cards 15, bosses 2 | multishot@20, blaze@44, melt@62, quick_shot@86, multishot@111, blaze@137, wildfire@162, thick_gate@187, wildfire@220, multishot@253, thick_gate@278, frost@307, pierce@331, repairer@335, c
+    bosses: straw_giant@150, killed straw_giant in 12 s, iron_colossus@300, killed iron_colossus in 31 s
+RUN fire      seed 2: LOST at  259.3 s, kills   83, cards  9, bosses 1 | blaze@20, repairer@46, wildfire@66, wildfire@91, wildfire@119, blaze@140, blaze@162, quick_shot@195, overload@229
+    bosses: iron_colossus@150, killed iron_colossus in 12 s
+RUN fire      seed 3: LOST at  297.2 s, kills  102, cards 10, bosses 1 | wildfire@20, quick_shot@46, overload@72, blaze@103, quick_shot@128, wildfire@148, thick_gate@165, quick_shot@200, overload@234, pierce@268
+    bosses: straw_giant@150, killed straw_giant in 15 s
+RUN fire      seed 4: LOST at  299.0 s, kills  105, cards 11, bosses 1 | overload@20, blaze@45, wildfire@75, sharp_arrows@96, wildfire@118, sharp_arrows@136, blaze@162, pierce@186, blaze@222, quick_shot@258, frost@293
+    bosses: straw_giant@150, killed straw_giant in 12 s
+RUN fire      seed 5: LOST at  338.5 s, kills  155, cards 14, bosses 2 | blaze@20, quick_shot@43, sharp_arrows@67, overload@91, blaze@116, sharp_arrows@139, multishot@157, sharp_arrows@181, quick_shot@210, repairer@242, melt@270, wildfire@295, thick_gate@323, 
+    bosses: slime_mother@150, killed slime_mother in 7 s, straw_giant@300, killed straw_giant in 23 s
+RUN fire      seed 6: LOST at  318.9 s, kills  123, cards 12, bosses 2 | wildfire@20, repairer@43, overload@64, blaze@88, quick_shot@122, wildfire@140, wildfire@163, multishot@195, blaze@232, sharp_arrows@260, sharp_arrows@291, pierce@316
+    bosses: iron_colossus@150, killed iron_colossus in 13 s, slime_mother@300
+RUN fire      seed 7: LOST at  290.0 s, kills  102, cards 10, bosses 1 | quick_shot@20, quick_shot@48, overload@64, pierce@90, sharp_arrows@120, blaze@137, wildfire@157, wildfire@194, overload@224, frost@263
+    bosses: slime_mother@150, killed slime_mother in 7 s
+SUM fire      median time 299.0 s (min 259.3, max 353.6), median cards 11
+RUN ice       seed 1: LOST at  259.4 s, kills   82, cards  9, bosses 1 | melt@20, frost@45, frost_nova@64, frost_nova@87, frost_nova@114, thick_gate@141, melt@165, quick_shot@193, melt@224
+    bosses: straw_giant@150, killed straw_giant in 15 s
+RUN ice       seed 2: LOST at  338.6 s, kills  150, cards 13, bosses 2 | thick_gate@20, frost_nova@46, multishot@66, pierce@89, sharp_arrows@115, brittle@136, multishot@159, brittle@195, quick_shot@223, brittle@257, repairer@292, melt@312, quick_shot@330
+    bosses: iron_colossus@150, killed iron_colossus in 9 s, straw_giant@300
+RUN ice       seed 3: LOST at  323.5 s, kills  133, cards 12, bosses 2 | frost@20, quick_shot@46, brittle@72, multishot@102, quick_shot@128, multishot@147, melt@163, frost@199, pierce@225, pierce@261, melt@289, chain_lightning@315
+    bosses: straw_giant@150, killed straw_giant in 13 s, slime_mother@300
+RUN ice       seed 4: LOST at  335.8 s, kills  137, cards 12, bosses 2 | thick_gate@20, high_voltage@45, multishot@75, sharp_arrows@92, multishot@116, frost_nova@135, quick_shot@164, repairer@187, brittle@210, sharp_arrows@246, frost_nova@281, brittle@313
+    bosses: straw_giant@150, killed straw_giant in 14 s, iron_colossus@300
+RUN ice       seed 5: LOST at  329.1 s, kills  138, cards 13, bosses 2 | melt@20, quick_shot@42, brittle@67, frost_nova@92, brittle@116, sharp_arrows@137, multishot@156, melt@182, high_voltage@211, thick_gate@245, brittle@271, melt@299, pierce@327
+    bosses: slime_mother@150, killed slime_mother in 6 s, straw_giant@300
+RUN ice       seed 6: LOST at  381.6 s, kills  202, cards 16, bosses 2 | multishot@20, melt@40, brittle@63, sharp_arrows@86, quick_shot@116, sharp_arrows@139, quick_shot@159, melt@190, brittle@230, pierce@257, quick_shot@286, pierce@305, frost_nova@306, frost@
+    bosses: iron_colossus@150, killed iron_colossus in 9 s, slime_mother@300, killed slime_mother in 5 s
+RUN ice       seed 7: LOST at  294.1 s, kills  102, cards 10, bosses 1 | frost_nova@20, melt@50, frost@64, pierce@90, sharp_arrows@121, high_voltage@138, brittle@158, melt@202, brittle@224, frost_nova@263
+    bosses: slime_mother@150, killed slime_mother in 8 s
+SUM ice       median time 329.1 s (min 259.4, max 381.6), median cards 12
+RUN random    seed 1: LOST at  203.3 s, kills   54, cards  8, bosses 1 | overload@20, repairer@45, frost_nova@65, frost_nova@88, frost_nova@113, high_voltage@139, melt@169, chain_lightning@203
+    bosses: straw_giant@150, killed straw_giant in 19 s
+RUN random    seed 2: LOST at  324.5 s, kills  128, cards 12, bosses 2 | blaze@20, melt@46, multishot@66, pierce@89, wildfire@117, high_voltage@137, multishot@159, high_voltage@196, homing@226, pierce@257, overload@288, sharp_arrows@313
+    bosses: iron_colossus@150, killed iron_colossus in 9 s, straw_giant@300
+RUN random    seed 3: LOST at  321.3 s, kills  125, cards 12, bosses 2 | high_voltage@20, high_voltage@46, thick_gate@72, multishot@99, high_voltage@128, sharp_arrows@147, frost@161, blaze@198, chain_lightning@230, frost@261, blaze@285, wildfire@317
+    bosses: straw_giant@150, killed straw_giant in 11 s, slime_mother@300
+RUN random    seed 4: LOST at  293.1 s, kills  103, cards 11, bosses 1 | overload@20, wildfire@45, multishot@75, repairer@92, wildfire@118, high_voltage@135, overload@163, melt@184, repairer@221, pierce@253, high_voltage@289
+    bosses: straw_giant@150, killed straw_giant in 13 s
+RUN random    seed 5: LOST at  263.1 s, kills   86, cards 10, bosses 1 | chain_lightning@20, repairer@44, sharp_arrows@67, overload@92, blaze@118, overload@139, high_voltage@161, repairer@188, high_voltage@218, high_voltage@255
+    bosses: slime_mother@150, killed slime_mother in 11 s
+RUN random    seed 6: LOST at  315.4 s, kills  114, cards 11, bosses 2 | wildfire@20, high_voltage@43, overload@64, blaze@88, quick_shot@122, sharp_arrows@140, sharp_arrows@163, brittle@194, chain_lightning@234, high_voltage@265, quick_shot@294
+    bosses: iron_colossus@150, killed iron_colossus in 13 s, slime_mother@300
+RUN random    seed 7: LOST at  312.8 s, kills  118, cards 11, bosses 2 | quick_shot@20, chain_lightning@48, overload@64, repairer@90, repairer@121, blaze@142, chain_lightning@162, multishot@205, brittle@227, frost@262, wildfire@292
+    bosses: slime_mother@150, killed slime_mother in 12 s, iron_colossus@300
+SUM random    median time 312.8 s (min 203.3, max 324.5), median cards 11
+RUN allcards  seed 1: LOST at  646.2 s, kills 1589, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 5 s, iron_colossus@300, killed iron_colossus in 6 s, slime_mother@450, killed slime_mother in 3 s, iron_colossus@600
+RUN allcards  seed 2: LOST at  620.2 s, kills 1426, cards 47, bosses 4 | 
+    bosses: iron_colossus@150, killed iron_colossus in 8 s, straw_giant@300, killed straw_giant in 8 s, iron_colossus@450, killed iron_colossus in 10 s, straw_giant@600
+RUN allcards  seed 3: LOST at  642.7 s, kills 1536, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 1 s, slime_mother@300, killed slime_mother in 3 s, straw_giant@450, killed straw_giant in 15 s, iron_colossus@600
+RUN allcards  seed 4: LOST at  671.8 s, kills 1734, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 6 s, iron_colossus@300, killed iron_colossus in 7 s, slime_mother@450, killed slime_mother in 5 s, iron_colossus@600, killed iron_colossus in 65 s
+RUN allcards  seed 5: LOST at  623.9 s, kills 1449, cards 47, bosses 4 | 
+    bosses: slime_mother@150, killed slime_mother in 2 s, straw_giant@300, killed straw_giant in 8 s, iron_colossus@450, killed iron_colossus in 13 s, slime_mother@600
+RUN allcards  seed 6: LOST at  667.3 s, kills 1687, cards 47, bosses 4 | 
+    bosses: iron_colossus@150, killed iron_colossus in 8 s, slime_mother@300, killed slime_mother in 3 s, iron_colossus@450, killed iron_colossus in 10 s, slime_mother@600, killed slime_mother in 14 s
+RUN allcards  seed 7: LOST at  624.5 s, kills 1454, cards 47, bosses 4 | 
+    bosses: slime_mother@150, killed slime_mother in 2 s, iron_colossus@300, killed iron_colossus in 8 s, straw_giant@450, killed straw_giant in 17 s, slime_mother@600
+SUM allcards  median time 642.7 s (min 620.2, max 671.8), median cards 47

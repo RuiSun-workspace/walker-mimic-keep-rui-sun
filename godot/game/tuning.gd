@@ -171,35 +171,39 @@ const MARK_PICK_RADIUS := 28.0
 ## Frost Nova texts corrected to their Revision 18 values (19.8).
 const CARDS := {
 	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 3],
-		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 3 enemies"]},
+		"text": ["Arrows pass through 1 enemy; the second takes +6", "Arrows pass through 2 enemies; the second takes +6", "Arrows pass through 3 enemies; the second takes +6"]},
 	&"multishot": {"name": "Multishot", "max": 3, "requires": {}, "values": [2, 3, 5],
 		"text": ["2 arrows side by side", "3 arrows in a fan", "5 arrows in a fan"]},
-	&"homing": {"name": "Homing", "max": 1, "requires": {}, "values": [1],
+	# Revision 24 (Rui): offered only once Multishot is at level 2 (three arrows).
+	&"homing": {"name": "Homing", "max": 1, "requires": {&"multishot": 2}, "values": [1],
 		"text": ["Arrows turn towards their target"]},
 	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.50, 0.43, 0.37],
 		"text": ["An arrow every 0.50 s", "An arrow every 0.43 s", "An arrow every 0.37 s"]},
 	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [14.0, 18.0, 24.0],
 		"text": ["Arrows deal 14", "Arrows deal 18", "Arrows deal 24"]},
 	# Revision 22 (Rui): Blaze also raises the first-ignition damage (IGNITE_DAMAGE 6 without the card).
+	# Revision 24 (Rui, 07): on a plain straw scarecrow the ignition is 14 / 24 / 26 ("ignite_straw"); every other
+	# enemy, bosses included, keeps 14 / 16 / 18 ("ignite").
 	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0], "ignite": [14.0, 16.0, 18.0],
-		"text": ["Burning deals 6 per second for 4 s; igniting deals 14", "Burning deals 8 per second for 4 s; igniting deals 16", "Burning deals 10 per second for 4 s; igniting deals 18"]},
+		"ignite_straw": [14.0, 24.0, 26.0],
+		"text": ["Burning deals 6 per second for 4 s; igniting deals 14", "Burning deals 8 per second for 4 s; igniting deals 16 (24 on straw)", "Burning deals 10 per second for 4 s; igniting deals 18 (26 on straw)"]},
 	# Revision 23: 130 / 170 / 210 px (was 100 / 140 / 180), spread checks every 0.5 s (was 1 s).
 	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [130.0, 170.0, 210.0],
-		"text": ["Burning scarecrows light others within 130 px", "Burning scarecrows light others within 170 px", "Burning scarecrows light others within 210 px"]},
+		"text": ["Burning scarecrows light others within 3.25 m", "Burning scarecrows light others within 4.25 m", "Burning scarecrows light others within 5.25 m"]},
 	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 5.0],
 		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 5 s; ice freezes chilled enemies 1.5 s"]},
 	# Revision 17.2 (first numbers): Brittle = extra damage share a chilled enemy takes (x2 when frozen);
 	# Frost Nova = the radius (px) an ice hit chills (and freezes slimes) around the struck enemy.
 	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.7, 1.0],
-		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 70 % more damage", "Chilled enemies take 100 % more damage"]},
+		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 70 % more damage; frozen ones shatter (10 within 2.5 m)", "Chilled enemies take 100 % more damage; frozen ones shatter (10 within 2.5 m)"]},
 	# Revision 23: 110 / 150 / 190 px (was 90 / 130 / 170).
 	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [110.0, 150.0, 190.0],
-		"text": ["Ice hits chill enemies within 110 px", "Ice hits chill enemies within 150 px", "Ice hits chill enemies within 190 px"]},
+		"text": ["Ice hits chill enemies within 2.75 m", "Ice hits chill enemies within 3.75 m", "Ice hits chill enemies within 4.75 m"]},
 	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
 		"text": ["Lightning shocks scarecrows for 8", "Shock 12, conduction x1.5", "Shock 16, conduction x2"]},
 	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 4],
 		"range": [160.0, 200.0, 240.0],
-		"text": ["Conduction jumps twice, 160 px, 70 % each", "Conduction jumps 3 times, 200 px, 70 % each", "Conduction jumps 4 times, 240 px, 70 % each"]},
+		"text": ["Conduction jumps twice, 4 m, 70 % each", "Conduction jumps 3 times, 5 m, 70 % each", "Conduction jumps 4 times, 6 m, 70 % each"]},
 	# Revision 21 (Rui, after the Endless review): available from High Voltage 2 + Chain Lightning 2 (was 3 + 3);
 	# every 6 s, every STORM_FAST_PERIOD s once both are at 3.
 	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 2, &"chain_lightning": 2}, "values": [6.0],
@@ -208,7 +212,7 @@ const CARDS := {
 		"text": ["Fire on a chilled enemy deals +30", "Fire on a chilled enemy deals +45", "Fire on a chilled enemy deals +60"]},
 	&"overload": {"name": "Overload", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
 		"range": [80.0, 110.0, 140.0],
-		"text": ["Lightning on a burning enemy bursts: 30 within 80 px", "Lightning on a burning enemy bursts: 45 within 110 px", "Lightning on a burning enemy bursts: 60 within 140 px"]},
+		"text": ["Lightning on a burning enemy bursts: 30 within 2 m", "Lightning on a burning enemy bursts: 45 within 2.75 m", "Lightning on a burning enemy bursts: 60 within 3.5 m"]},
 	&"repairer": {"name": "Repairer", "max": 3, "requires": {}, "values": [2.0, 3.0, 4.0],
 		"text": ["A worker repairs the gate 2 HP/s", "A worker repairs the gate 3 HP/s", "A worker repairs the gate 4 HP/s"]},
 	&"thick_gate": {"name": "Thick Gate", "max": 3, "requires": {}, "values": [0.8, 0.65, 0.5],
@@ -339,9 +343,31 @@ const ENEMY_XP := {&"iron": 2, &"shield": 2}
 # factor that applies now (factors never stack): 2.0 in [135, 150) s, 1.5 while the first boss lives, 1.3 in
 # [285, 315) s; otherwise 1. Bosses, their summons and the slime pack's own x PACK_TIMER_SCALE are untouched, and
 # nothing is made up afterwards.
-const ENDLESS_SLOW_WINDOWS := [[135.0, 150.0, 2.0], [285.0, 315.0, 1.3]]
+const ENDLESS_SLOW_WINDOWS := [[135.0, 150.0, 2.0], [270.0, 315.0, 1.3]]   # Revision 24: the second from 270 s (was 285)
 ## Revision 23: a boss warning is shown this many seconds before each boss.
 const BOSS_WARNING := 15.0
+# Revision 24 (Rui's P1 list):
+# - Pierce: the second enemy an arrow hits (its first pass-through) takes PIERCE_SECOND_BONUS more physical damage.
+# - Brittle Lv 2+: a frozen ordinary enemy that dies shatters: SHATTER_DAMAGE to every other non-boss enemy within
+#   SHATTER_RADIUS (not reduced by iron's physical factor; a standing shield takes it as a chip). An enemy killed by a
+#   shatter does not shatter (no recursion); bosses neither shatter nor take it.
+# - Lengths shown to the player are in metres: PX_PER_M px = 1 m (the straw scarecrow is about 80 px, 2 m, tall).
+const PIERCE_SECOND_BONUS := 6.0
+const SHATTER_DAMAGE := 10.0
+const SHATTER_RADIUS := 100.0
+const SHATTER_FROM_BRITTLE := 2
+const PX_PER_M := 40.0
+## Revision 24: Rui's two fire items, each kept by its own switch so they can be measured apart (both on).
+const IGNITE_AFTER_WILDFIRE := true   # 06: the first arrow on a body Wildfire lit still pays the ignition once
+const IGNITE_STRAW_TABLE := true      # 07: plain straw takes 14 / 24 / 26
+
+
+## A length in px written for the player, in metres ("3.25 m").
+static func metres(px: float) -> String:
+	var t := String.num(px / PX_PER_M, 2)
+	if t.ends_with(".0"):
+		t = t.left(-2)
+	return "%s m" % t
 
 
 static func endless_interval_scale(t: float, first_boss_alive: bool) -> float:

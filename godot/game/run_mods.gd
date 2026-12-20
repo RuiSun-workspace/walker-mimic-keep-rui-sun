@@ -50,9 +50,16 @@ func burn_dps() -> float:
 
 
 ## Revision 22: the damage a fire arrow deals when it sets an enemy's own body burning: 6, then 14, 16, 18.
-func ignite_damage() -> float:
+func ignite_damage(straw := false) -> float:
 	var lv := level(&"blaze")
-	return float(Tuning.CARDS[&"blaze"]["ignite"][lv - 1]) if lv > 0 else Tuning.IGNITE_DAMAGE
+	if lv == 0:
+		return Tuning.IGNITE_DAMAGE
+	return float(Tuning.CARDS[&"blaze"]["ignite_straw" if straw else "ignite"][lv - 1])   # Revision 24: straw 14/24/26
+
+
+## Revision 24: frozen ordinary enemies shatter when they die (Brittle Lv 2+).
+func shatters() -> bool:
+	return level(&"brittle") >= Tuning.SHATTER_FROM_BRITTLE
 
 
 ## 0 = no Wildfire.

@@ -50,6 +50,15 @@ func _on_storm() -> void:
 		i += 1
 
 
+## Revision 24: a shatter (Brittle Lv 2+) at a frozen enemy's death: icy shards over SHATTER_RADIUS.
+var _shatters: Array = []             # [position, age]
+const SHATTER_LIFE := 0.35
+
+
+func add_shatter(at: Vector2) -> void:
+	_shatters.append([to_local(at), 0.0])
+
+
 ## Revision 23: a "+N XP" pop at a kill worth more than 1 card XP (Main, through the "chain_fx" group).
 func add_xp_pop(at: Vector2, xp: int) -> void:
 	_xp_pops.append([to_local(at), xp, 0.0])
@@ -66,6 +75,9 @@ func _process(delta: float) -> void:
 	for b: Array in _bolts:
 		b[2] += delta
 	_bolts = _bolts.filter(func(b: Array) -> bool: return b[2] < b[3])
+	for sh: Array in _shatters:
+		sh[1] += delta
+	_shatters = _shatters.filter(func(sh: Array) -> bool: return sh[1] < SHATTER_LIFE)
 	for xp: Array in _xp_pops:
 		xp[2] += delta
 	_xp_pops = _xp_pops.filter(func(xp: Array) -> bool: return xp[2] < XP_POP_LIFE)
@@ -85,6 +97,16 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Tuning.VIEW), Color(0.85, 0.92, 1.0, a), true)
 	for i in _bolts.size():
 		_draw_bolt(_bolts[i], float(i))
+	for sh: Array in _shatters:
+		var k: float = sh[1] / SHATTER_LIFE
+		var c: Vector2 = sh[0]
+		var r := Tuning.SHATTER_RADIUS * (1.0 - pow(1.0 - k, 2.0))
+		draw_arc(c, r, 0.0, TAU, 40, Color(0.8, 0.95, 1.0, 0.8 * (1.0 - k)), 3.0, true)
+		for i in 8:
+			var d := Vector2.from_angle(i * TAU / 8.0 + 0.3)
+			var tip := c + d * r
+			draw_colored_polygon(PackedVector2Array([tip + d * 8.0, tip + d.orthogonal() * 3.0, tip - d * 4.0, tip - d.orthogonal() * 3.0]),
+				Color(0.65, 0.9, 1.0, 0.9 * (1.0 - k)))
 	var font := ThemeDB.fallback_font
 	for xp: Array in _xp_pops:
 		var k: float = xp[2] / XP_POP_LIFE

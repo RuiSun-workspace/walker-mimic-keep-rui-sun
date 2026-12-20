@@ -221,7 +221,7 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 		&"blaze":
 			out.append("%d per second" % int(v))
 		&"wildfire", &"frost_nova":
-			out.append("%d px" % int(v))
+			out.append(Tuning.metres(v))             # Revision 24: lengths are shown in metres (40 px = 1 m)
 		&"frost":
 			out.append("%d s" % int(v))
 			if lv == 2:
@@ -234,14 +234,14 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 				# whole factors are written without a decimal ("x2"); String.num(2.0) gives "2.0" in Godot 4.7.2
 				out.append("x%d" % int(v) if v == floorf(v) else "x%s" % String.num(v))
 		&"chain_lightning":
-			out.append("%d px" % int(float(card["range"][lv])))
+			out.append(Tuning.metres(float(card["range"][lv])))
 			out.append("%d %%" % roundi(Tuning.CHAIN_DECAY * 100.0))
 		&"storm":
 			out.append("%d s" % int(v))
 		&"melt":
 			out.append("+%d" % int(v))
 		&"overload":
-			out.append("%d within %d px" % [int(v), int(float(card["range"][lv]))])
+			out.append("%d within %s" % [int(v), Tuning.metres(float(card["range"][lv]))])
 		&"repairer":
 			out.append("%d HP/s" % int(v))
 		&"thick_gate":
@@ -274,11 +274,13 @@ func _static_rules() -> void:
 	print("INFO max levels %s" % str(maxes))
 	# Revision 17.2 (changed spec): was 15 cards and 13 at three levels; Brittle and Frost Nova (three levels each) join.
 	# Revision 21 (changed spec): Storm's requirement is High Voltage 2 + Chain Lightning 2 (was 3 + 3).
-	_check("C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 2, Chain Lightning 2)",
+	# Revision 24 (changed spec): Homing requires Multishot 2.
+	_check("C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Homing (Multishot 2, Revision 24) and Storm (High Voltage 2, Chain Lightning 2) have requirements",
 			Tuning.CARDS.size() == 17 and maxes[&"homing"] == 1 and maxes[&"storm"] == 1
 			and maxes.values().count(3) == 15 and maxes[&"brittle"] == 3 and maxes[&"frost_nova"] == 3
 			and Tuning.CARDS[&"storm"]["requires"] == {&"high_voltage": 2, &"chain_lightning": 2}
-			and Tuning.CARDS.keys().filter(func(k): return not Tuning.CARDS[k]["requires"].is_empty()) == [&"storm"])
+			and Tuning.CARDS[&"homing"]["requires"] == {&"multishot": 2}
+			and Tuning.CARDS.keys().filter(func(k): return not Tuning.CARDS[k]["requires"].is_empty()) == [&"homing", &"storm"])
 	var icon_script := load("res://front/card_icon.gd") as Script
 	var drawn: Array = icon_script.get_script_constant_map().get("DRAWN", []) if icon_script else []
 	var all_drawn := true
@@ -295,8 +297,15 @@ func _static_rules() -> void:
 			for want: String in _card_value_texts(id, lv):
 				if not String(card["text"][lv]).contains(want):
 					text_bad.append("%s Lv %d: \"%s\" lacks \"%s\"" % [id, lv + 1, card["text"][lv], want])
-	_check("C10 every card's line names its level's value (Pierce count, Quick Shot interval, Blaze per second, Frost s, Brittle %, Frost Nova px, High Voltage shock and factor, Chain jumps and px, ...)",
+	_check("C10 every card's line names its level's value (Pierce count, Quick Shot interval, Blaze per second, Frost s, Brittle %, Frost Nova m, High Voltage shock and factor, Chain jumps and m, ...; lengths in metres, Revision 24)",
 			text_bad.is_empty(), str(text_bad))
+	# Revision 24 (new check): no card line shows a length in px.
+	var px_lines: Array = []
+	for id: StringName in Tuning.CARDS:
+		for line: String in Tuning.CARDS[id]["text"]:
+			if line.contains(" px"):
+				px_lines.append(line)
+	_check("C10 no card line shows px (lengths are in metres, 40 px = 1 m; Revision 24)", px_lines.is_empty(), str(px_lines))
 	var r1 := RandomNumberGenerator.new()
 	var r2 := RandomNumberGenerator.new()
 	r1.seed = 5
@@ -353,8 +362,9 @@ func _first_offer() -> void:
 			game.card_offer == want and game.card_offer.size() == 3 and _distinct_and_available(game.card_offer, avail)
 			and paused and menus.screen() == &"cards", "offer %s paused %s screen %s" % [_offer_text(), paused, menus.screen()])
 	# Revision 17.2 (changed spec): was "the 14 others"; Brittle and Frost Nova make 16.
-	_check("C1 Storm (needs High Voltage 2 and Chain Lightning 2, Revision 21) is not available at the start; the 16 others are",
-			not avail.has(&"storm") and avail.size() == 16, str(avail))
+	# Revision 24 (changed spec): Homing is not available at the start either (Multishot 2); was 16 others.
+	_check("C1 Storm (High Voltage 2 + Chain Lightning 2) and Homing (Multishot 2) are not available at the start; the 15 others are",
+			not avail.has(&"storm") and not avail.has(&"homing") and avail.size() == 15, str(avail))
 	_check("C1 the draw did not touch the spawn rng (rng.state unchanged)", game.rng.state == state0)
 	_check("C1 the card screen opens with Card0 focused; the pause banner is not shown over it",
 			_focus() == "Card0" and _banner() == "", "%s / \"%s\"" % [_focus(), _banner()])
@@ -564,7 +574,7 @@ func _restart_clears() -> void:
 			on == "Restart" and not paused and game.cards_taken.is_empty() and game.card_offer.is_empty()
 			and game.card_levels.is_empty() and game.offers_made == 0 and game.storm_left == 0.0
 			and game.next_card_kills == Tuning.card_threshold(0) and game.gate_damage_factor == 1.0 and game.kills == 0
-			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 16,    # Revision 17.2: was 14
+			and game.gate_hp == Tuning.GATE_HP and game.available_cards().size() == 15,    # Revision 24: was 16 (Homing now needs Multishot 2); Revision 17.2: was 14
 			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
 	await _frames(1)
 	_check("C6 after Restart the bar starts again from 0 of 5, the badge shows 0, Mimi is closed (Revision 15.2, 16.2)",

@@ -46,6 +46,8 @@ var card_fly_left := 0.0
 ## Revision 23: the cards taken so far, beside the pause menu (Endless), and the run summary under the end buttons.
 var owned_label: Label
 var summary_label: Label
+## Revision 24: the card list sits in a 420 x 440 scroll area (it can be long late in a run).
+var owned_scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -75,7 +77,18 @@ func _ready() -> void:
 	title_btn.pressed.connect(func() -> void: game.quit_to_title())
 	for i in card_buttons.size():
 		card_buttons[i].pressed.connect(_on_card_pressed.bind(i))
-	owned_label = _info_label("OwnedCards", Vector2(820, 200), Vector2(420, 400))
+	owned_scroll = ScrollContainer.new()
+	owned_scroll.name = "OwnedCardsScroll"
+	owned_scroll.position = Vector2(830, 140)
+	owned_scroll.size = Vector2(420, 440)
+	owned_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	owned_scroll.visible = false
+	add_child(owned_scroll)
+	owned_label = _info_label("OwnedCards", Vector2.ZERO, Vector2(400, 0))
+	remove_child(owned_label)
+	owned_scroll.add_child(owned_label)
+	owned_label.custom_minimum_size = Vector2(400, 0)
+	owned_label.visible = true
 	summary_label = _info_label("RunSummary", Vector2(340, 500), Vector2(600, 30))
 	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh())
@@ -92,8 +105,8 @@ func _refresh() -> void:
 	_show(pause_box, playing and get_tree().paused and not offer, resume_btn)
 	_show(end_box, not playing, retry_btn)
 	_show(cards_box, playing and offer, card_buttons[0])
-	owned_label.visible = pause_box.visible and game.cards_enabled()
-	if owned_label.visible:
+	owned_scroll.visible = pause_box.visible and game.cards_enabled()
+	if owned_scroll.visible:
 		owned_label.text = owned_text(game)
 		MenuUtil.name_it(owned_label, owned_label.text)
 	summary_label.visible = end_box.visible

@@ -5,7 +5,7 @@ PASS spawn interval starts at 3.0 s
 PASS spawn interval reaches 1.5 s at the end
 PASS archer holds fire with no scarecrow in the cone
 PASS archer holds fire while the only scarecrow is above the screen (y -55.0 < 0)
-PASS archer fires straight up (0, -900) while a scarecrow outside the cone is on screen (Revision 19.1)
+PASS archer ignores a scarecrow outside the 120 degree cone (Revision 24; was straight shots, Revision 19.1)
 PASS an auto-fired arrow hits the scarecrow
 PASS a fire arrow sets it Burning
 PASS arrows and fire burn the scarecrow down
