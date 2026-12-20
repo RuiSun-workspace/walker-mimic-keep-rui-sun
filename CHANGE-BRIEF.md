@@ -1165,5 +1165,16 @@ Rui, after replaying Encounter 2 at 285: "穿透箭后，不是把箭属性给�
 1. **Change** (presentation only): `Arrow.element_spent` turns true when a Pierce arrow passes its first enemy and flies on; the sprite's tint goes back to white and the Trail and Head look nodes (`arrow_look.gd`, new `shows_element()`) draw nothing, so the arrow is the plain sprite. `element` itself and every rule are unchanged; an arrow without Pierce is freed at its hit as before.
 2. **Checks:** two new checks in `test_main_extra` (a lightning Pierce arrow shows its tint, trail and head before its first hit and none after it, `element` still lightning; an arrow without Pierce is never marked spent): 22 passed at 60 fps. Full run-all in `evidence/a10-rev33/run-all.txt`.
 3. **Seen** (Claude, `evidence/a10-rev33/captures/`, `tools/capture_rev33.gd`; scripted, held frames, not play): fire, lightning and ice Pierce arrows with their heads before the first hit; after it, three plain arrows between the first and second scarecrow, the first one's hit effects still playing.
-4. **Encounter 2 at 285:** Rui replayed it; his verdict on the difficulty is not recorded yet (his message moved straight to this item).
+4. **Encounter 2 at 285:** Rui replayed it; his later words: "在前置关卡2中我使用的正确的策略，但是切换箭的属性稍微慢了一些，所以导致最后扣了一点血" (right strategy; a little slow switching elements cost a little gate HP).
 5. **Gate:** import clean; run-all 99 rows, 0 not as expected, no ERROR lines; the real save folder unchanged (before / after snapshots).
+
+
+### Rui's final checks — 2026-12-20, on `d356dd0` (editor and exported build)
+
+His words are in `prompts/a10/rui-playtest-notes.md`; in short (Claude's translation): the exported build plays almost
+exactly like the original; Encounter 2 with the right strategy cost a little gate HP when he switched elements slowly;
+in Endless he passed the second boss, then too many enemies piled up at the wall and he lost; no enemy walked back and
+forth, bunched up, clipped or got stuck; the burning colour change and the embers and chips are visible on the new art;
+every sound effect and the music are usable, none unpleasant (he had listened to all of them after Revision 25).
+These close the human checks of Revision 25 (listening), Revision 31 UI (the A5 and A6 layers on the new art) and the
+export. Still open: a new player (the A8 comment), the five capacities and the labour stage in his words.

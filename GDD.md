@@ -9,9 +9,9 @@ Codex wrote this supplement for revisions 25–30. Claude updated it on 2026-12-
 | Main and extra arrows, Pierce (Revisions 26, 31, 33) | tested | Arrow 0 of a release is the main arrow: 10, or Sharp Arrows 20 / 30 / 40, with the full shock, conduction and chain. Every extra arrow from Multishot deals 4 physical and 25 % of shock, conduction and chain; its other element effects are its own. Every arrow starts its own chain. The main fire or ice arrow's first hit deals the Wildfire (18 / 36 / 54) or Frost Nova (20 / 32 / 44) area damage. Pierce: the k-th enemy passed through takes 90 / 80 / 70 % of that arrow's physical damage and no element (Revision 26). After its first hit a Pierce arrow is drawn plain (Revision 33). See test_main_extra and test_card_effects A1, A2, A6, P1–P4 (M-18). |
 | Homing (Revisions 24, 27) | tested | Available after Multishot 2. With a mark or a single eligible target, every arrow focuses it. Otherwise the centre arrow keeps the auto target and side arrows each seek a different enemy within 25 degrees or fly straight. Aim and mark manually to change the tradeoff. See test_homing. |
 | Sound (Revision 25) | tested | 23 synthesised effects and a MusicGen music loop (candidate b1, provisional), played through Main/Sfx and App/Audio. See test_sfx (§13). |
-| Sound quality and the music choice | human decision pending | Rui has not recorded a listening verdict (`evidence/a10-sound/listen.html`). |
+| Sound quality and the music choice | tested | Rui's listening check (`evidence/a10-sound/listen.html`): "声音、音效和背景音乐整体都可以用，没有非常难听的。我在你添加音效之后就已经听了所有的音效，确认是都可以的。" (translation: the sound effects and the music are usable overall, none unpleasant; he listened to every effect after they were added and confirmed all of them.) The music candidate b1 is kept. |
 | Art and interface (Revisions 30, 31 UI, 32) | implemented | Codex's Blender-rendered archer, enemies, bosses, wall and gate, Mimi with four expressions, element dial, framed HUD and card offer. They are presentation only, with sources in `art-source/r31-ui/`. Gate cracks are no longer shown; Mimi's face shows the gate state (Revision 32). Whether the screen reads well in play: human decision pending (§12.2). |
-| Release | implemented | Windows release export of `d356dd0` with the 4.7.2 templates; headless and windowed launches exit 0 (`evidence/a10-final-export/NOTES.md`). Rui played the exported build; his verdict is not recorded (human decision pending). No stranger has downloaded it (Appendix C). |
+| Release | implemented | Windows release export of `d356dd0` with the 4.7.2 templates; headless and windowed launches exit 0 (`evidence/a10-final-export/NOTES.md`). Rui played the exported build: "导出版的游玩体验和原版游戏几乎没有区别" (almost no difference from the original). No stranger has downloaded it (Appendix C). |
 
 History: Mimi's Blessing (Revisions 26–29) gave flat magic for the first three boss kills plus an all-element pulse and a once-per-release claimant rule. Revision 31 removed it entirely, and `test_main_extra` replaced `test_blessing`. Revision 28's chain gating went with it. Revision 31 also removed the slow-down windows, interval and members-per-event rules of Revisions 4.4–27.
 
@@ -719,7 +719,7 @@ Revision 24 (fire policy medians: off/off 291.3 s, both 299.0 s).
 | — | Revisions 22–24 | no verdict recorded; before leaving, Rui asked for another tuning round after Revision 24 | "还要再调一轮" |
 | 2026-12-20 | Revision 31 + Codex UI (`ad80ea8`) | no Endless verdict; Encounter 2 hard to clear at full HP for an ordinary player; gate cracks hidden behind Mimi | "想要满血通关有点难" |
 | 2026-12-20 | Revision 32 (`58aa39a`) | replayed Encounter 2 at y 285, no difficulty verdict; asked to drop the element look of a pierced arrow | "玩完了" |
-| 2026-12-20 | final export of `d356dd0` | Rui played the exported build; no verdict recorded | — |
+| 2026-12-20 | final export of `d356dd0` | "导出版的游玩体验和原版游戏几乎没有区别，我玩了两个前置关卡和无尽模式，在前置关卡2中我使用的正确的策略，但是切换箭的属性稍微慢了一些，所以导致最后扣了一点血。然后在无尽模式中，我通过了第二个 boss，但是，在击杀第二个 boss 后，城墙前面堆了太多的怪，我没有处理掉这些怪，然后最终输掉了游戏。" (Claude's translation: the exported build played almost exactly like the original; he played both encounters and Endless; in Encounter 2 he used the right strategy but switched elements a little slowly and lost a little gate HP; in Endless he got past the second boss, but after killing it too many enemies piled up in front of the wall, he could not clear them, and lost.) | — |
 
 **Status of balance in the final build (Revision 31 numbers): human decision pending.**
 
@@ -870,7 +870,7 @@ effects generated with the Assignment 2 MusicGen pipeline, each picked by Rui by
 | Item | Status |
 |---|---|
 | Effects and music wired to game events, the voice limit, gate-hit rate limit, game RNG untouched, music looping | tested (TS-30 test_sfx S1–S11, 18 checks) |
-| Each effect and the music candidate, keep or change | human decision pending: Rui has not recorded a listening verdict (`evidence/a10-sound/listen.html`); every sound is a first draft by description |
+| Each effect and the music candidate, keep or change | tested: Rui listened to every effect and kept all of them, and the music (`prompts/a10/rui-playtest-notes.md`, 2026-12-20) |
 | A4 §9 plan (themes per stage, Mimi music box, mixing buses) | proposed (A4 only; not carried into A10) |
 | Master volume setting | tested (TS-21 T4, T7; TS-19 F9) |
 
@@ -973,7 +973,7 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
     instances were leaked" and "ERROR: 2 resources still in use at exit": the music loop's Ogg playback is still
     held by the Dummy mixer at quit. One run with the real audio driver printed no ERROR. The NOTES call it a
     timing-dependent shutdown message, not seen during play.
-  - Not shown: that the build runs on another machine. Rui played the exported build; no verdict is recorded.
+  - Not shown: that the build runs on another machine. Rui played the exported build: almost no difference from the original.
   The run 9 rehearsal at `4c8550e` (`evidence/a10-run9/NOTES.md`) is superseded. `build/` is git-ignored.
 - **Clean-clone check** (`evidence/a10-final-clone/`): a fresh clone of `d356dd0` imports with no ERROR line,
   `git status --short` is empty after the import, the main scene runs 120 frames (exit 0), and run-all gives 99 rows,
@@ -1005,12 +1005,12 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
 
 | ID | Question | Owner |
 |---|---|---|
-| Q-01 | Is the final build (Revision 31 numbers) balanced for a person (G-04, G-05)? Rui played the export; his verdict is not recorded. | Rui |
+| Q-01 | Is the final build (Revision 31 numbers) balanced for a person (G-04, G-05)? Rui's final session: past the second boss, then too many enemies piled up at the wall after he killed it and he lost (his words in `prompts/a10/rui-playtest-notes.md`). One player; still open for others. | Rui |
 | Q-02 | Who plays both encounters as a new player (brief §9), and when? Rui's own prediction (§13 T7) is not yet written in the brief. | Rui |
 | Q-03 | Why Fredoka (§13 T5; `godot/assets/fonts/ATTRIBUTION.md` "to be written by Rui")? | Rui |
 | Q-04 | Teaching Levels 1–2: README now records that they were never built (hidden on the title). Keep their save slots or drop them later? | Rui |
 | Q-05 | Sound: keep or change each effect and the music candidate b1 (`evidence/a10-sound/listen.html`)? | Rui |
-| Q-06 | Do Encounter 1 at 5 s and Encounter 2 with the warned iron at y 285 play right for a person? Rui replayed Encounter 2 at 285; no verdict is recorded. | Rui |
+| Q-06 | Do Encounter 1 at 5 s and Encounter 2 with the warned iron at y 285 play right for a person? Rui, final build: "在前置关卡2中我使用的正确的策略，但是切换箭的属性稍微慢了一些，所以导致最后扣了一点血" (right strategy in Encounter 2; switching elements a little slowly cost a little gate HP). A new player has not tried them. | Rui |
 | Q-07 | Are Codex's Revision 31 art and interface, Revision 33's plain pierced arrow, the Revision 20 reaction looks and the Revision 21–24 UI items acceptable? Do the A5–A7 layers still read on the new sprites? | Rui |
 | Q-08 | Mimi's card moment (Revision 16.6, redrawn in Revision 31 UI): change it or leave it? | Rui |
 | Q-09 | Any of the Revision 23 backup items (F-40–F-44)? | Rui |

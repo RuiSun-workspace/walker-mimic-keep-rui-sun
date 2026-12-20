@@ -16,7 +16,7 @@
 ## Assets added in Assignment 10
 
 - **Sound:** 23 effects synthesised from code (Revision 25); one MusicGen music loop. Rui's listening verdicts:
-  `evidence/a10-sound/listen.html` (*not recorded yet*).
+  `evidence/a10-sound/listen.html`. Rui: "声音、音效和背景音乐整体都可以用，没有非常难听的。我在你添加音效之后就已经听了所有的音效，确认是都可以的。" (translation: the sound effects and the music are usable overall, none unpleasant; he listened to every effect after they were added and confirmed all of them.)
 - **Art:** Revision 12 keep art (Claude, Blender script); Revision 31 archer, enemies, bosses, wall and gate, Mimi,
   element dial, meadow, HUD trim and card frames (OpenAI Codex under Rui's direction; no external models, textures,
   image-generation services or extra fonts, per Codex's statement in `godot/art/README.md`).
