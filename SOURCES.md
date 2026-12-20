@@ -32,8 +32,15 @@
 - **Claude Code:** see the table; it wrote no human verdict and no FRICTIONAL experience.
 - **OpenAI Codex / ChatGPT:** see the table.
 - **Playtesters:** Rui only (no other player).
-- **Stage reached in the syllabus's labour-separation scale, and the five Supervisory Capacities (PA, PF, TO, IJ, EI):**
-  *Rui to write in his own words* (FRICTIONAL.md holds the detailed moments).
+- **The five Supervisory Capacities** (Rui's choices and words; FRICTIONAL.md has them in full):
+  PA — the six-minute simulation against his seventeen-minute run (Revision 19.12 `1295b8f`, Revision 20 `3109791`),
+  and the pierce arrow that still looked elemental (`d356dd0`); PF — the A8 comment turned into four enemies, three
+  elements and two encounters with a testable right-versus-wrong standard (`f54e58a`, Revision 4); TO — runs 1-8 planned,
+  approved, built, gated, with a HANDOFF each (`439a670` … `b326c63`), and the night's hand-over to ChatGPT/Codex with the
+  balance targets (`b06feab`, `d2bf1f9`); IJ — Encounter 2 must reward only the right element and order (Revisions 21, 22,
+  32); EI — every Endless change re-checked against the two encounters.
+- **Stage reached in the syllabus's labour-separation scale:** *Rui to state* (the scale's text was not in the course
+  repository; see the Canvas syllabus).
 
 ---
 

@@ -1612,10 +1612,55 @@ is quoted from `prompts/a10/rui-playtest-notes.md`.*
   `evidence/a10-final-clone/`.
 - **Rui:** your full session and the exported build in your own words; the inspect-and-revise cycle you would cite.
 
-## The five Supervisory Capacities — **Rui**
+## The five Supervisory Capacities (Rui's choices and his words, 2026-12-20)
 
-PA, PF, TO, IJ and EI, each with one concrete moment cited by tag or commit (the film names them; this file gives
-more detail). Candidate moments from the record, for Rui to accept, replace or reject: PA — the pierce arrow that kept
-its element look (Revision 33); PF — the save rules written before the code (brief §7); TO — runs 1-8d planned, approved
-and gated one at a time, and the night's hand-off to Codex; IJ — keeping Encounter 2's who-first situation over making
-it easier (Revision 32); EI — holding the A8 comment's two encounters as the game's test through 33 revisions.
+Rui chose the moments and wrote the reasons; the Chinese is his, quoted as written (`prompts/a10/rui-playtest-notes.md`);
+the English after each is Claude's translation, and the citations were added by Claude. Where he chose two moments, the
+first is the one the GDD film names.
+
+### PA — Plausibility Auditing
+
+**1. The six-minute simulation against a seventeen-minute run** (brief Revision 19.12 `1295b8f`; Revision 20 `3109791`).
+Rui: "当时模拟显示六分钟一局，然后我当时是拿了还没有削弱过的多重箭还有穿透箭而且当时还没有小怪增加血量的机制。当时的怪物出现就会被秒掉。所以我判断当时的数值设计出现了问题，而且用来测试的脚本选择强化的策略也有问题。呃，而且当时的 BOSS 即使有每次出现增加百分之六十血量，的强化，但是血量上涨也非常慢。所以我主动结束了那局游戏。做了更强的试玩脚本，然后在每次更新之后都要做满卡测试。"
+(The simulation said a run lasted six minutes; he had Multishot and Pierce before they were weakened and ordinary
+enemies did not yet gain HP, so they died on sight; he judged that both the numbers and the test script's card policy
+were wrong, and that the boss's +60 % per appearance grew too slowly; he ended that run himself. A stronger test
+player followed, and an all-cards test after every update.)
+
+**2. The pierce arrow that still looked elemental** (run 8d `b326c63`, Revision 19.2; Revision 33 `d356dd0`).
+Rui: "初版的穿透箭穿透后是还留有原属性的。，当时在试玩结束后，就削弱了穿透箭啊，就是规定穿透之后，原来附带的属性就没有了。但是之前设计的 UI 一直忘记改了，然后所以最后就把穿透箭穿透之后附带的元素属性的特效给去掉。"
+(The first Pierce kept its element after passing through; after a playtest the rule removed it, but the look was never
+changed until he noticed it, and the element look was then removed after the first hit.)
+
+### PF — Problem Formulation
+
+**The A8 comment turned into four enemies, three elements and two testable encounters** (brief `f54e58a`; Revision 4;
+the enemy design in the questionnaire). Rui: "问题界定的原因主要是之前老师在课上点评过我们，所有人做的呃任务八，然后老师认为我的游戏过于简单，所以我需要给游戏增加一些复杂度，于是设计了呃四种敌人来对应这三种属性，让三种属性对不同敌人分别有优势区间。然后通过遭遇战，来教给玩家。在遭遇战中制定并给出了可以检验正确打法和错误打法差距的标准。"
+(The instructor's review of Assignment 8 found the game too simple; he designed four enemies against three elements so
+each element has its own range of advantage, taught them through the encounters, and set a standard that measures the
+gap between right and wrong play.)
+
+### TO — Tool Orchestration
+
+**1. Runs 1-8: plan, approval, build, gate, HANDOFF** (from run 1's plan `439a670` to run 8d `b326c63`). Rui: "工具编排之前第一到八轮都是每一轮让calude先出计划，然后由我进行。选择批准，再实现，并且最后过关检查并提交。啊，每轮结束都写，hand off"
+(In runs 1 to 8, Claude planned each run first, he approved it, then it was built, gated and committed, and every run
+ended with a HANDOFF.)
+
+**2. The night's hand-over to ChatGPT/Codex** (Revisions 26-30 `b06feab`; Revision 31 `d2bf1f9`). Rui: "然后在呃昨天晚上，呃由于游戏平衡一直没有调好，呃，但是我需要睡觉，于是我就将指挥权交给了 ChatGPT Codex，呃，并且将最终需要平衡的目标。告知了 GPT，让 GPT 对calude。进行指挥，进行游戏数值的调整。"
+(The balance was still not right and he had to sleep, so he handed command to ChatGPT/Codex with the balance targets
+and had it direct Claude's tuning.)
+
+### IJ — Interpretive Judgment
+
+**Encounter 2 must reward only the right element and the right order** (Revision 21 `5992dde`, Revision 22 `f6ff971`,
+Revision 32 `58aa39a`). Rui: "在对遭遇关的第二关进行调整的时候最开始的目标选择是没有问题的，但是后面由于对于无尽模式的调整，导致剑的伤害变高，原来的第二关在错误打法下也能正常满血通关。于是提前了铁皮怪的出现距离，确定必须。只有玩家选择了正确的属性和攻击顺序，玩家才能够满血通关。这正是这个遭遇战存在的意义。"
+(The first goal for Encounter 2 was right, but tuning Endless raised arrow damage until the wrong play also cleared it at
+full HP; he moved where the iron appears so that only the right element and the right order clear it at full HP: that is
+what the encounter exists for.)
+
+### EI — Executive Integration
+
+**Every Endless change re-checked against the two encounters.** Rui: "最终的统筹整合方面我在两个遭遇关设计完之后，对无尽模式进行了多次调整，而每次在基础数值和功能性的调整之后，都要重新验证这两个遭遇站是否还具备原有的功能性。"
+(After the two encounters were designed he changed Endless many times, and after every change to the base numbers or
+the features he re-verified that the two encounters still did their job.) Evidence: `test_encounter_bots` in every
+run-all since Revision 4, and the who-first check that forced the iron's position in Revisions 21, 22 and 32.
