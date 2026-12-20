@@ -1,3 +1,15 @@
+# HANDOFF — A10 Revision 32 (Rui's playtest of R31 + UI), 2026-12-20
+
+- `game/keep_view.gd`: the gate crack overlays are never shown (Mimi stands in front of the gate); Mimi's worried face
+  below a third of gate HP is the gate signal.
+- `game/tuning.gd`: `ENC2_IRON_Y` 285 (was 290), the farthest back that keeps the who-first check on every seed
+  (sweep in `evidence/a10-enc2-iron/`).
+- Real results: import clean; run-all 99 rows, 0 not as expected, no ERROR lines. Real save folder: only Rui's own
+  play changed it (15:41-15:45), before the run.
+- Unverified: Rui has not replayed Encounter 2 at 285.
+
+---
+
 # HANDOFF — A10 Revision 31 UI (Codex's art package, merged by Claude), 2026-12-20
 
 - Applied `Mimic-Keep-UI-for-Claude.zip` by its manifest: all 63 local files equalled its baseline, so all were replaced

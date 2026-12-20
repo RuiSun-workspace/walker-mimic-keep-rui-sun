@@ -1,8 +1,7 @@
 extends Node2D
-## Gate overlays retain their original thresholds and coordinates.
 ## All four poses share the same feet and offer pivot. Keep the stage and menu in sync.
-const GATE_TEX := [null, preload("res://assets/sprites/keep/keep_gate_1.png"),
-	preload("res://assets/sprites/keep/keep_gate_2.png")]
+## Rui's playtest, 2026-12-20: Mimi stands in front of the gate, so the crack overlays (keep_gate_1 / 2) could not be
+## seen; they are no longer shown. The gate's state is read from Mimi's face alone (worried below BROKEN_BELOW).
 const CHEST := preload("res://art/regalia/mimi.png")
 const CONTACT := preload("res://art/contact.svg")
 const MIMI_REST := Vector2(640,641)
@@ -59,9 +58,7 @@ func _process(delta: float) -> void:
 	if _game != null and "gate_hp" in _game:
 		frac = float(_game.get("gate_hp"))/Tuning.GATE_HP
 	var step := 0 if frac>=DAMAGED_BELOW else (1 if frac>=BROKEN_BELOW else 2)
-	_gate.visible = step>0
-	if step>0 and _gate.texture != GATE_TEX[step]:
-		_gate.texture = GATE_TEX[step]
+	_gate.visible = false                 # no crack overlay (see the note at the top)
 	if open:
 		_mimi.frame = 2
 	else:

@@ -32,6 +32,6 @@ PASS L6 after resuming, a left click marks again
 ---- L8 five walking enemies, no clicks, 180 ticks ----
 PASS L8 with no click, aim_target() is nearest_target() on every tick (keyboard-only play unchanged)
 ---- L9 Encounter 2 (seed 2), archer at 640: mark the left shield at 3 s, then 180 ticks ----
-INFO L9 a draw was in progress at the click: false; shield at (313.0377, 163.4332) (durability 0.0), iron at (713.0377, 360.3355) (hp 118.0 at +60 ticks, 118.0 at +180); 5 arrows after it, worst aim 0.0000 deg off the shield
+INFO L9 a draw was in progress at the click: false; shield at (313.0377, 163.4332) (durability 0.0), iron at (713.0377, 355.3355) (hp 118.0 at +60 ticks, 118.0 at +180); 5 arrows after it, worst aim 0.0000 deg off the shield
 PASS L9 Encounter 2: the iron is the nearest, yet with the left shield marked every new draw is aimed at the shield (led, Revision 24) and the iron takes nothing more
 RESULT test_target_lock: 19 passed, 0 failed

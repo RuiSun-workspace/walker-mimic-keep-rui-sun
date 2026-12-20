@@ -15,7 +15,7 @@ INFO G3 game.elapsed at state_changed(LOST) 24.29999999999990100, written as "be
 PASS G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (24.3000 s)
 PASS G3 the same Endless run again (same seed, same 24.3000 s) is no new record: no write, file unchanged
 FIXTURE G4 Encounter 2, gate damage on, archer disabled
-PASS G4 an Encounter 2 loss saves nothing (after 19.88 s)
+PASS G4 an Encounter 2 loss saves nothing (after 20.02 s)
 PASS G4 no warning was shown in G2-G4
 FIXTURE G5 PROTOTYPE, gate damage off, archer disabled, a corrupt save injected
 WARNING: Save: The save file was damaged and has been kept as save.json.bad. Starting fresh. (C:/Users/18500/Desktop/7270/Assignment5/scratch-home/save-tests/test_save_game/corrupt/save.json)

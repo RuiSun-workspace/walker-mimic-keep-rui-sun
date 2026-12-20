@@ -118,7 +118,11 @@ const ENC2_SHIELD_OFFSET := 400.0
 # Revision 21 (Rui, after the Endless review): the group's iron appears in the field at y ENC2_IRON_Y, ENC2_IRON_WARN s
 # after the shields, with a warning marker at its spot meanwhile (World/CardFx), so walking under a shield the whole
 # time lets the iron reach the wall.
-const ENC2_IRON_Y := 290.0
+# Rui's playtest of R31 (2026-12-20): full HP was hard for an ordinary player at 290; "往后挪一下，你自己决定". Claude's
+# measured choice is 285, the farthest back that keeps the who-first check on every seed: with the encounter bots, the
+# right elements but the wrong movement lose 44.5-45.0 at 285 (56.0-56.5 at 290), ~16 at 280, and 0 at 270 and below,
+# where who goes first would stop mattering (evidence/a10-enc2-iron/).
+const ENC2_IRON_Y := 285.0
 const ENC2_IRON_WARN := 1.5
 # Endless spawns. Revision 31 (Codex-written instruction, Rui's order; replaces Revision 4.4's interval, 17.3/19.10's
 # members per event and every slow-down window of Revisions 21-27): natural spawns are paid for per enemy. The first
