@@ -23,6 +23,68 @@ var _notice_left := 0.0
 var boss_warning: Label
 
 
+const KeepUI := preload("res://front/keep_ui.gd")
+var gate_meter: ColorRect
+var blessing: Label
+var xp_note: Label
+var card_limit := 0
+
+
+func _layout_hud() -> void:
+	for card: Dictionary in Tuning.CARDS.values():
+		card_limit += int(card["max"])
+	var board := KeepUI.plate(self, Rect2(12,10,529,50), Color("101c34ed"), Color("273c55"),12)
+	move_child(board,0)
+	KeepUI.place(status,25,13,507,30)
+	status.add_theme_font_size_override("font_size",18)
+	status.add_theme_constant_override("outline_size",0)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var track := KeepUI.plate(board,Rect2(16,33,497,8),KeepUI.INK,KeepUI.INK,3)
+	gate_meter = ColorRect.new()
+	gate_meter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.add_child(gate_meter)
+	gate_meter.position = Vector2(1,1)
+	KeepUI.place($BossBar,563,15,540,80)
+	boss_warning.position = Vector2(580,16)
+	blessing = KeepUI.caption(self,Rect2(18,61,435,27),"",17,KeepUI.GOLD)
+	blessing.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	blessing.add_theme_constant_override("outline_size",5)
+	blessing.add_theme_color_override("font_outline_color",KeepUI.INK)
+	var left := KeepUI.plate(self,Rect2(28,625,472,60),Color("111d34ec"),Color("536783"),12)
+	var right := KeepUI.plate(self,Rect2(780,625,472,60),Color("111d34ec"),Color("536783"),12)
+	var controls: Label = $Controls
+	controls.text = "A / D   Move       Space   Switch arrow       Esc / P   Pause"
+	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	controls.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	controls.add_theme_color_override("font_color",KeepUI.TEXT)
+	controls.add_theme_constant_override("outline_size",0)
+	KeepUI.place(controls,29,626,470,58)
+	move_child(left,controls.get_index())
+	KeepUI.caption(right,Rect2(0,4,472,26),"Left click   Mark target        Right click   Clear",16)
+	KeepUI.caption(right,Rect2(0,29,472,24),"Without a mark, aim follows the nearest enemy.",15,KeepUI.SOFT)
+	xp_note = KeepUI.caption(self,Rect2(44,683,300,23),"",15,KeepUI.GOLD)
+	xp_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	xp_note.add_theme_color_override("font_outline_color",KeepUI.INK)
+	xp_note.add_theme_constant_override("outline_size",5)
+	KeepUI.place(save_notice,60,479,1160,56)
+	move_child(save_notice,get_child_count()-1)
+
+
+func _show_progress() -> void:
+	var fraction := clampf(game.gate_hp/Tuning.GATE_HP,0.0,1.0)
+	gate_meter.size = Vector2(495*fraction,6)
+	gate_meter.color = KeepUI.MINT if fraction > 0.5 else (KeepUI.GOLD if fraction > 0.25 else Color("ff6a6b"))
+	var lv := game.mods.blessing
+	blessing.visible = game.cards_enabled() and lv > 0
+	if blessing.visible:
+		var bonus := Tuning.BLESSING_MAGIC[lv-1] + Tuning.BLESSING_MS_EXTRA[game.card_level(&"multishot")]
+		blessing.text = "Mimi's Blessing  %d     +%d magic per volley" % [lv,int(bonus)]
+	xp_note.visible = game.cards_enabled()
+	if xp_note.visible:
+		var bar = $CardBar
+		xp_note.text = "%d / %d XP" % [bar.progress_kills,bar.progress_needed] if game.cards_taken.size() < card_limit else "All cards mastered"
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	# Guarded: set only if this engine build has Control.accessibility_name (test_element_input prints which).
@@ -41,6 +103,8 @@ func _ready() -> void:
 	boss_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	boss_warning.visible = false
 	add_child(boss_warning)
+	_layout_hud()
+	KeepUI.install(self)
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh_banner())
 	_refresh_banner()
 
@@ -60,6 +124,7 @@ func set_paused(p: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_save_notice(delta)
+	_show_progress()
 	var left := game.boss_warning_left()
 	boss_warning.visible = left > 0.0
 	if boss_warning.visible:
@@ -99,6 +164,8 @@ func _update_save_notice(delta: float) -> void:
 
 
 func _refresh_banner() -> void:
+	# Menus render the same result on an opaque panel. Standalone runs use this banner.
+	banner.visible = not game.menus_enabled
 	match game.state:
 		Game.State.WON:
 			if game.mode == Game.Mode.PROTOTYPE:

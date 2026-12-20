@@ -255,7 +255,7 @@ func take_card(id: StringName) -> bool:
 		&"thick_gate":
 			gate_damage_factor = mods.gate_factor()
 		&"storm":
-			storm_left = mods.storm_period()      # Revision 14.6: the 6 s start when the card is taken
+			storm_left = mods.storm_period()      # Revision 14.6: the period starts when the card is taken (7 s, Revision 28)
 	cards_taken.append(id)
 	card_offer.clear()
 	offer_is_bonus = false
@@ -303,6 +303,7 @@ func reset() -> void:
 	next_card_kills = Tuning.card_threshold(0)
 	gate_damage_factor = 1.0
 	mods.levels.clear()                # A10 run 8: every card level back to 0 (same RunMods object)
+	mods.blessing = 0                  # Revision 26: Mimi's Blessing starts again with every run
 	storm_left = 0.0
 	bosses_spawned = 0                 # A10 run 8c: the boss schedule starts again (boss_rng is not reseeded)
 	_first_boss = null
@@ -355,7 +356,11 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
 	# A10 run 8c: a boss's 1.6^(n-1); A10 run 8d (Revision 19.10, 19.12): x the Endless HP factor at this tick, for
 	# every enemy (bosses and summons too). Outside Endless, and in Endless up to 120 s, the factor is exactly 1.0.
-	s.hp_scale = hp_scale * (Tuning.endless_hp_factor(elapsed) if mode == Mode.ENDLESS else 1.0)
+	# Revision 26: bosses keep endless_hp_factor(); ordinary enemies and summons take endless_mob_hp_factor().
+	var f := 1.0
+	if mode == Mode.ENDLESS:
+		f = Tuning.endless_hp_factor(elapsed) if s.is_boss() else Tuning.endless_mob_hp_factor(elapsed)
+	s.hp_scale = hp_scale * f
 	s.summoned = summoned
 	if s is SlimeMother:               # A10 run 8d: read-only reference for its Leap; its Split asks Main for slimes
 		(s as SlimeMother).archer = archer
@@ -380,7 +385,7 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 func spawn_boss(kind: StringName, at: Vector2) -> Scarecrow:
 	bosses_spawned += 1
 	last_boss = kind
-	var b := _spawn(at, kind, Tuning.boss_hp_scale(bosses_spawned), false)
+	var b := _spawn(at, kind, Tuning.boss_hp_multiplier(bosses_spawned), false)   # Revision 26: x the ordinal multiplier
 	if bosses_spawned == 1:
 		_first_boss = b
 	return b
@@ -404,11 +409,13 @@ func first_boss_alive() -> bool:
 func _on_boss_died() -> void:
 	if state == State.PLAYING:
 		bosses_killed += 1
+		if mode == Mode.ENDLESS:          # Revision 26: Mimi's Blessing (Endless only), no card, no offer
+			mods.blessing = mini(bosses_killed, Tuning.BLESSING_MAX)
 	if cards_enabled() and state == State.PLAYING:
 		pending_boss_offers += 1
 
 
-## The boss timer (Endless only, while spawning): a boss on the first tick at or after 120, 240, 360 ... s;
+## The boss timer (Endless only, while spawning): a boss on the first tick at or after 150, 300, 450 ... s;
 ## kind from draw_boss(), then x, both from boss_rng.
 func _boss_tick() -> void:
 	if elapsed < Tuning.BOSS_EVERY * (bosses_spawned + 1) - EVENT_EPSILON:

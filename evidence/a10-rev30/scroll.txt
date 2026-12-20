@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+LIST 26 lines, Y 0 -> 224 -> 0, focus Resume
+END The gate fell after 0:00
+RETRY cards 0 hp 100.0 blessing 0
+PASS true

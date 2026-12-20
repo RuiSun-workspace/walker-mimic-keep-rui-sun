@@ -4,6 +4,8 @@ extends SceneTree
 ## arrow, a card pick or the game itself would make (spawn_scarecrow, hit, pierce_hit, take_card, spawn_boss), the
 ## Space key and the signals Main emits. Headless runs use Godot's dummy audio driver: this checks which sound each
 ## event asks for, not what it sounds like (Rui judges that by ear: evidence/a10-sound/listen.html).
+## Audio policy (after Revision 26): headless runs start no players by default (game/audio_output.gd); this suite opts
+## into real playback first, and after freeing its scenes waits real time and frames for the mixer before quitting.
 ##   ./scripts/run-one.sh test_sfx.gd 60   (also 30 and 144)
 
 const MAIN := preload("res://game/main.tscn")
@@ -37,7 +39,23 @@ func _since(mark: int) -> Array:
 	return sfx.played.slice(mark)
 
 
+## A fresh key event for each press and release (one InputEvent object parsed twice gives a warning).
+func _tap(code: Key) -> void:
+	for pressed in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = code
+		ev.physical_keycode = code
+		ev.pressed = pressed
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+		await _frames(1)
+
+
 func _run() -> void:
+	# The audio integration test plays for real on the dummy mixer (AudioOutput's opt-in), before any scene is built;
+	# every other headless suite routes events without starting players.
+	AudioOutput.force_real_playback(true)
+	print("FIXTURE AudioOutput.force_real_playback(true): players start even though this run is headless (plays() = %s)" % AudioOutput.plays())
 	game = MAIN.instantiate() as Game
 	game.spawning_enabled = false
 	game.gate_damage_enabled = false
@@ -77,6 +95,20 @@ func _run() -> void:
 		await _frames(3)
 		_check("S4 a physical-only hit on %s plays %s" % [pair[0], pair[1]], _since(m).has(pair[1]), str(_since(m)))
 		await _clear()
+	# S4b (new, regression for the single _struck_this_hit flag): on one frame, a lightning arrow hit on a straw scarecrow
+	# and a Pierce pass-through on an iron. The straw's hit plays lightning_hit only; the iron's pass-through plays clank.
+	# Gaps are cleared first (as S10 does) so an earlier clank or lightning_hit cannot hold these back.
+	var sa := game.spawn_scarecrow(Vector2(300, 300))
+	var ib := game.spawn_scarecrow(Vector2(700, 300), &"iron")
+	await _frames(2)
+	sfx._last.clear()
+	m = sfx.played.size()
+	sa.hit(10.0, &"lightning")
+	ib.pierce_hit(9.0)
+	await _frames(3)
+	_check("S4b one frame, a direct lightning hit on straw and a pass-through on iron: lightning_hit and clank, no thud",
+			_since(m).has(&"lightning_hit") and _since(m).has(&"clank") and not _since(m).has(&"thud"), str(_since(m)))
+	await _clear()
 	# S5 reaction, freeze, death
 	m = sfx.played.size()
 	var r := game.spawn_scarecrow(Vector2(500, 300))
@@ -109,15 +141,9 @@ func _run() -> void:
 	await _frames(2)
 	# S7 element switch, storm, chain arc, shatter, boss
 	m = sfx.played.size()
-	var ev := InputEventKey.new()
-	ev.keycode = KEY_SPACE
-	ev.physical_keycode = KEY_SPACE
 	game.archer.process_mode = Node.PROCESS_MODE_INHERIT
-	for pressed in [true, false]:
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
-		Input.flush_buffered_events()
-	await _frames(2)
+	await _tap(KEY_SPACE)
+	await _frames(1)
 	game.archer.process_mode = Node.PROCESS_MODE_DISABLED
 	game.storm_discharged.emit()
 	get_root().get_tree().call_group(&"chain_fx", &"add_arc", Vector2(100, 100), Vector2(200, 100))
@@ -173,12 +199,31 @@ func _run() -> void:
 			busy += 1
 	_check("S10 at most %d effects play at once (%d busy); all 40 requests played (%d), the later ones by cutting the oldest voice" % [GameSfx.VOICES, busy, ok_plays],
 			busy <= GameSfx.VOICES and ok_plays == 40)
+	# New (audio policy): with the opt-in, the voices really start on the dummy mixer.
+	_check("S10 with real playback opted in, at least one SFX voice is playing (%d)" % busy, AudioOutput.plays() and busy >= 1)
 	_check("S10 playing sounds never touches the game's spawn rng", game.rng.state == state0)
 	game.queue_free()
 	await _frames(2)
 	await _app_audio()
+	await _drain_audio()
 	print("RESULT test_sfx: %d passed, %d failed" % [passed, failed])
 	quit(1 if failed > 0 else 0)
+
+
+## Every scene with players is freed by now (their _exit_tree stops them and drops the streams). The dummy mixer
+## releases a stopped playback on its own thread and the audio server cleans up on later frames, so before quitting
+## wait at least DRAIN_MS of real time and DRAIN_FRAMES frames.
+const DRAIN_MS := 250
+const DRAIN_FRAMES := 10
+
+
+func _drain_audio() -> void:
+	var t0 := Time.get_ticks_msec()
+	var n := 0
+	while n < DRAIN_FRAMES or Time.get_ticks_msec() - t0 < DRAIN_MS:
+		await process_frame
+		n += 1
+	print("INFO audio drain before quit: %d ms, %d frames" % [Time.get_ticks_msec() - t0, n])
 
 
 func _clear() -> void:
@@ -196,14 +241,7 @@ func _app_audio() -> void:
 	var audio = app.get_node("Audio")
 	var has_music := ResourceLoader.exists("res://assets/audio/music/keep_loop.ogg")
 	var music_ok: bool = (not has_music) or (audio.music.stream != null and audio.music.playing and (audio.music.stream as AudioStreamOggVorbis).loop)
-	var ev := InputEventKey.new()
-	ev.keycode = KEY_DOWN
-	ev.physical_keycode = KEY_DOWN
-	for pressed in [true, false]:
-		ev.pressed = pressed
-		Input.parse_input_event(ev)
-		Input.flush_buffered_events()
-		await _frames(1)
+	await _tap(KEY_DOWN)
 	await _frames(2)
 	print("INFO S11 music file %s, playing %s; menu sounds %s" % [has_music, audio.music.playing, str(audio.played)])
 	_check("S11 the music loop plays when its file exists (%s); a focus move by key plays ui_move" % has_music,

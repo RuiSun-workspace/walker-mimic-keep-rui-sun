@@ -154,6 +154,25 @@ func _b1_pure() -> void:
 	_check("B1 the n-th boss has base HP x 1.6^(n-1): 1, 1.6, 2.56, 4.096",
 			Tuning.boss_hp_scale(1) == 1.0 and _near(Tuning.boss_hp_scale(2), 1.6) and _near(Tuning.boss_hp_scale(3), 2.56)
 			and _near(Tuning.boss_hp_scale(4), 4.096))
+	# Revision 26 (new checks, Codex for Rui): the ordinal multiplier, the 4th held for later bosses, on top of 1.6^(n-1);
+	# the boss time factor stays endless_hp_factor(). Revision 27 (changed spec): the 4th value is 0.60 (was 0.75).
+	var m_ok := Tuning.boss_hp_multiplier(1) == 1.0 and _near(Tuning.boss_hp_multiplier(2), 1.6 * 1.04) \
+			and _near(Tuning.boss_hp_multiplier(3), 2.56 * 0.70) and _near(Tuning.boss_hp_multiplier(4), 4.096 * 0.60) \
+			and _near(Tuning.boss_hp_multiplier(5), pow(1.6, 4.0) * 0.60) and _near(Tuning.boss_hp_multiplier(7), pow(1.6, 6.0) * 0.60)
+	_check("B1 Revision 27: boss_hp_multiplier(n) = 1.6^(n-1) x [1, 1.04, 0.70, 0.60][min(n, 4) - 1]: 1, 1.664, 1.792, 2.4576, then x 1.6 per boss with 0.60",
+			m_ok)
+	# Revision 26 (new check): on the schedule (boss n at 150 n s) the whole factor rises strictly from each boss to the next
+	# (so also between any two of the same kind, which are never adjacent).
+	var rising := true
+	var trail: Array = []
+	var prev_f := 0.0
+	for n in range(1, 11):
+		var f := Tuning.boss_hp_multiplier(n) * Tuning.endless_hp_factor(Tuning.BOSS_EVERY * n)
+		trail.append(snappedf(f, 0.001))
+		rising = rising and f > prev_f
+		prev_f = f
+	print("INFO Revision 26 boss factors at 150 n s, n = 1..10: %s" % str(trail))
+	_check("B1 Revision 26: the boss HP factor (multiplier x endless_hp_factor(150 n)) rises strictly over bosses 1..10", rising, str(trail))
 
 
 ## Endless to 305 s (Revision 18; was 245 s), spawn rng seed 3, boss_rng seed `seed`; every non-boss enemy hit for 1000 each tick.
@@ -212,13 +231,15 @@ func _b1_live() -> void:
 	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "the first enters with its base HP, the second with base
 	# x 1.6". In Endless every enemy now also carries endless_hp_factor(t) of its spawn time (x1.25^0.5 at 150 s,
 	# x1.25^3 at 300 s).
+	# Revision 26 (changed spec, Codex for Rui): the second boss also carries the ordinal multiplier 1.04 (base x 1.6 x 1.04
+	# x endless_hp_factor(300 s); was base x 1.6 x endless_hp_factor(300 s)). The first is unchanged (multiplier 1).
 	var hp_ok: bool = false
 	if bs.size() == 2:
 		var w0: float = BASE_HP[bs[0][1]] * Tuning.endless_hp_factor(bs[0][0])
-		var w1: float = BASE_HP[bs[1][1]] * 1.6 * Tuning.endless_hp_factor(bs[1][0])
-		print("INFO B1 expected HP: %.4f (x %.6f) and %.4f (x 1.6 x %.6f)" % [w0, Tuning.endless_hp_factor(bs[0][0]), w1, Tuning.endless_hp_factor(bs[1][0])])
+		var w1: float = BASE_HP[bs[1][1]] * 1.6 * 1.04 * Tuning.endless_hp_factor(bs[1][0])
+		print("INFO B1 expected HP: %.4f (x %.6f) and %.4f (x 1.6 x 1.04 x %.6f)" % [w0, Tuning.endless_hp_factor(bs[0][0]), w1, Tuning.endless_hp_factor(bs[1][0])])
 		hp_ok = _near(bs[0][3], w0, 1e-6) and _near(bs[0][4], w0, 1e-6) and _near(bs[1][3], w1, 1e-6) and _near(bs[1][4], w1, 1e-6)
-	_check("B1 the first enters with base HP x endless_hp_factor(150 s), the second with base x 1.6 x endless_hp_factor(300 s); both are alive together at 305 s (the first does not delay the second)",
+	_check("B1 the first enters with base HP x endless_hp_factor(150 s), the second with base x 1.6 x 1.04 x endless_hp_factor(300 s) (Revision 26); both are alive together at 305 s (the first does not delay the second)",
 			hp_ok and a[2] == 2)
 	var b := await _boss_run(6)
 	print("INFO seed 6 bosses: %s" % str((b[0] as Array).map(func(e: Array) -> String: return "%s@%.2f" % [e[1], e[0]])))
@@ -450,8 +471,15 @@ func _b5() -> void:
 	game.spawn_boss(&"iron_colossus", Vector2(900, 200))
 	await _frames(2)
 	var r2: Array = bar.rows()
-	_check("B5 a second boss adds a second row below (the second boss has 500 x 1.6 = 800 HP): \"%s\" (Revision 18)" % bar.row_name(1),
-			r2.size() == 2 and r2[0][0] == "Straw Giant" and r2[1][0] == "Iron Colossus" and bar.row_name(1) == "Boss: Iron Colossus, 800 of 800 HP")
+	# Revision 26 (changed spec): the second boss has 500 x 1.6 x 1.04 = 832 HP (was 800). The expected name is built from
+	# that value with the bar's own format (ceili of HP, roundi of max), because 500 x (1.6 x 1.04) need not be exactly
+	# 832.0 in floating point; the value itself is pinned to 832 within 1e-9.
+	var w2: float = Tuning.COLOSSUS_HP * Tuning.boss_hp_multiplier(2)
+	var name2 := "Boss: Iron Colossus, %d of %d HP" % [ceili(w2), roundi(w2)]
+	print("INFO B5 second boss HP %.12f, expected name \"%s\"" % [w2, name2])
+	_check("B5 a second boss adds a second row below (the second boss has 500 x 1.6 x 1.04 = 832 HP, Revision 26): \"%s\"" % bar.row_name(1),
+			r2.size() == 2 and r2[0][0] == "Straw Giant" and r2[1][0] == "Iron Colossus" and bar.row_name(1) == name2
+			and _near(w2, 832.0, 1e-9) and _near(r2[1][2], w2, 1e-9))
 	game.start_mode(Game.Mode.ENDLESS)
 	await _frames(3)
 	_check("B5 after a restart the bar is hidden (no boss)", not bar.visible and (bar.rows() as Array).is_empty())
@@ -723,7 +751,7 @@ func _b6() -> void:
 	_check("B6 a boss kill (1 kill) opens an offer at once, marked as a boss offer; offers_made stays 0 and the next card is still at 5 kills",
 			game.kills == 1 and game.card_offer.size() == 3 and game.offer_is_bonus and paused
 			and game.offers_made == 0 and game.next_card_kills == Tuning.card_threshold(0))
-	_check("B6 during the boss offer the experience bar shows its real progress: \"Next card: 1 of 5 kills\"", name0 == "Next card: 1 of 5 kills")
+	_check("B6 during the boss offer the experience bar shows its real progress: \"Next card: 1 of 5 XP\"", name0 == "Next card: 1 of 5 XP")
 	var id := await _take_first()
 	_check("B6 Enter takes a card from the boss offer: level 1, play resumes, thresholds unchanged",
 			id != &"" and game.card_level(id) == 1 and not paused and game.card_offer.is_empty() and game.offers_made == 0 and game.next_card_kills == 5)

@@ -1,3 +1,17 @@
+# A10 R26–30 · delegated iteration log
+
+The first 144 R24 runs saw no third boss, with 64 second kills in 133 encounters. Codex proposed changes, reviewed Claude Code's plans and tested implementations under Rui's delegation. See [pre-edit instructions](prompts/a10/revisions-26-29.md), [changes](HANDOFF.md) and [data](evidence/a10-rev30/balance.txt).
+
+- R26 brought the second fight into reach and removed the reverse Pierce bonus. A 72-run trial yielded 50 second kills in 70 encounters, 22 third encounters and only five fourth encounters.
+- R27 broadened unmarked Homing, retained focus fire and adjusted the later waves. In 300 starts each strategy reached the third fight at different rates. Fire failed to kill boss four in six encounters.
+- R28 restricted chains to one claimant, slowed Storm and gave more room to Wildfire and Frost Nova. All three strategies reached boss four 12 times each. Ice won ten times and the others won zero. Broadly spacing the fourth wave further did not resolve the fire deficit.
+- R29 added 15/30/45 from Blaze at Blessing 3 across elements. Across the same 300 starts, the three policies won 2/10/6 fourth fights. Fourth kills increased from 10 to 18. Earlier results did not change. This is a compromise. Lightning still reaches the third fight more often, ice converts more late opportunities and fire has few fourth kills.
+- R30 retained the combat tuning and made progress observable. The test report separates the 96 additional runs on the UI build. Neither set estimates the player population.
+- Multishot priority on matched R28 starts gave 58/71 second kills. Taking at most one level when possible gave 56/70, avoiding it gave 44/70. The gap between the extremes is 18.8 percentage points. One level performs well here. A second level remains useful for access to Homing.
+- In 30 moving layouts per case, unmarked five-arrow Homing chilled five enemies on average compared with 2.73 without Homing. A mark focused all five for 52 primary damage compared with 32. This is a controlled shot, not a whole-run DPS multiplier.
+
+---
+
 # TUNING.md — Assignment 6 particle tuning
 
 Every preview capture in this file is a **fixture capture**: the preview scene

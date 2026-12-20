@@ -46,8 +46,91 @@ var card_fly_left := 0.0
 ## Revision 23: the cards taken so far, beside the pause menu (Endless), and the run summary under the end buttons.
 var owned_label: Label
 var summary_label: Label
-## Revision 24: the card list sits in a 420 x 440 scroll area (it can be long late in a run).
+## Revision 24: the card list sits in a 575 x 423 scroll area (it can be long late in a run).
 var owned_scroll: ScrollContainer
+const KeepUI := preload("res://front/keep_ui.gd")
+var shade: ColorRect
+var paused_panel: Panel
+var result_panel: Panel
+var result_title: Label
+var details_panel: Panel
+var blessing_note: Label
+
+
+func _style_menus() -> void:
+	shade = ColorRect.new()
+	shade.size = Tuning.VIEW
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shade.color = Color("060e22bc")
+	add_child(shade)
+	move_child(shade,0)
+	paused_panel = KeepUI.plate(shade,Rect2(0,106,366,508))
+	KeepUI.caption(paused_panel,Rect2(0,37,366,60),"Paused",42,KeepUI.GOLD)
+	KeepUI.caption(paused_panel,Rect2(0,105,366,32),"Esc / P   to resume",18,KeepUI.SOFT)
+	details_panel = KeepUI.plate(shade,Rect2(511,72,637,576))
+	blessing_note = KeepUI.caption(details_panel,Rect2(24,16,589,72),"",18,KeepUI.GOLD)
+	blessing_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	KeepUI.caption(details_panel,Rect2(20,528,597,32),"Page Up / Page Down    Scroll cards",16,KeepUI.SOFT)
+	owned_label.add_theme_constant_override("outline_size",0)
+	owned_label.add_theme_font_size_override("font_size",17)
+	owned_label.add_theme_constant_override("line_spacing",3)
+	result_panel = KeepUI.plate(shade,Rect2(291,132,698,456))
+	result_title = KeepUI.caption(result_panel,Rect2(16,46,666,66),"Run complete",38,KeepUI.GOLD)
+	KeepUI.caption(result_panel,Rect2(0,386,698,34),"R   to play again",18,KeepUI.SOFT)
+	KeepUI.place(summary_label,312,274,656,50)
+	summary_label.add_theme_constant_override("outline_size",0)
+	summary_label.add_theme_font_size_override("font_size",20)
+	KeepUI.place(end_box,503,356,274,124)
+	for b in [resume_btn,restart_btn,settings_btn,quit_btn,retry_btn,title_btn]:
+		KeepUI.button(b,b == resume_btn or b == retry_btn)
+		b.custom_minimum_size = Vector2(274,52)
+	$Cards/Dim.color = Color("091128f5")
+	KeepUI.place($Cards/CardTitle,240,42,800,62)
+	$Cards/CardTitle.add_theme_constant_override("outline_size",0)
+	$Cards/CardTitle.add_theme_color_override("font_color",KeepUI.GOLD)
+	$Cards/CardTitle.add_theme_font_size_override("font_size",42)
+	KeepUI.place(cards_row,70,132,1140,462)
+	cards_row.add_theme_constant_override("separation",24)
+	for b in card_buttons:
+		KeepUI.button(b,false,true)
+		b.custom_minimum_size = Vector2(364,462)
+		KeepUI.place(b.get_node("Icon"),150,24,64,64)
+		var heading := b.get_node("Name") as Label
+		KeepUI.place(heading,10,98,344,38)
+		heading.add_theme_color_override("font_color",KeepUI.GOLD)
+		heading.add_theme_font_size_override("font_size",24)
+		var body := b.get_node("Text") as Label
+		KeepUI.place(body,22,152,320,134)
+		body.add_theme_font_size_override("font_size",18)
+		body.add_theme_constant_override("line_spacing",1)
+		var current := KeepUI.caption(b,Rect2(19,294,326,148),"Current level",16,KeepUI.SOFT)
+		current.name = "Current"
+		current.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		current.add_theme_constant_override("line_spacing",1)
+		var s := KeepUI.style(Color("172946"),Color("385273"),12,1)
+		s.content_margin_left = 9
+		s.content_margin_right = 9
+		current.add_theme_stylebox_override("normal",s)
+	KeepUI.caption(cards_box,Rect2(90,630,1100,36),"A / D   or   Left / Right     Choose          Enter / Space     Take card",19,KeepUI.SOFT)
+
+
+func _refresh_panels() -> void:
+	shade.visible = pause_box.visible or end_box.visible
+	paused_panel.visible = pause_box.visible
+	result_panel.visible = end_box.visible
+	details_panel.visible = owned_scroll.visible
+	if pause_box.visible:
+		paused_panel.position.x = 114 if owned_scroll.visible else 457
+		KeepUI.place(pause_box,paused_panel.position.x+46,295,274,266)
+	if owned_scroll.visible:
+		owned_scroll.scroll_vertical = 0
+		var shot := Volley.from_mods(game.mods,game.archer.current_element)
+		blessing_note.text = "Defeat a boss to earn Mimi's Blessing.\nWooden shields and iron each grant 2 XP." if shot == null else "Mimi's Blessing  %d     •     First hit per volley\n+%d magic   /   %d area damage with this element" % [game.mods.blessing,int(shot.magic()),int(shot.pulse_amount())]
+		blessing_note.accessibility_name = blessing_note.text
+	if end_box.visible:
+		result_title.text = hud.banner.text.get_slice("\n",0)
+		result_title.accessibility_name = result_title.text
+
 
 
 func _ready() -> void:
@@ -79,18 +162,20 @@ func _ready() -> void:
 		card_buttons[i].pressed.connect(_on_card_pressed.bind(i))
 	owned_scroll = ScrollContainer.new()
 	owned_scroll.name = "OwnedCardsScroll"
-	owned_scroll.position = Vector2(830, 140)
-	owned_scroll.size = Vector2(420, 440)
+	owned_scroll.position = Vector2(544, 170)
+	owned_scroll.size = Vector2(575, 423)
 	owned_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	owned_scroll.visible = false
 	add_child(owned_scroll)
-	owned_label = _info_label("OwnedCards", Vector2.ZERO, Vector2(400, 0))
+	owned_label = _info_label("OwnedCards", Vector2.ZERO, Vector2(550, 0))
 	remove_child(owned_label)
 	owned_scroll.add_child(owned_label)
-	owned_label.custom_minimum_size = Vector2(400, 0)
+	owned_label.custom_minimum_size = Vector2(550, 0)
 	owned_label.visible = true
 	summary_label = _info_label("RunSummary", Vector2(340, 500), Vector2(600, 30))
 	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_menus()
+	KeepUI.install(self)
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh())
 	game.card_offered.connect(_on_card_offered)
 	hud.paused_changed.connect(func(_p: bool) -> void: _refresh())
@@ -113,6 +198,7 @@ func _refresh() -> void:
 	if summary_label.visible:
 		summary_label.text = summary_text(game)
 		MenuUtil.name_it(summary_label, summary_label.text)
+	_refresh_panels()
 
 
 func _info_label(n: String, at: Vector2, sz: Vector2) -> Label:
@@ -189,7 +275,13 @@ func _on_card_offered() -> void:
 		(b.get_node("Icon") as Control).set("card_id", id)
 		(b.get_node("Name") as Label).text = title
 		# Revision 23: an upgrade also shows what the card does now (the accessible names keep the new line only).
-		(b.get_node("Text") as Label).text = line if lv == 1 else "%s\nNow: %s" % [line, card_text(id, lv - 1)]
+		var body := b.get_node("Text") as Label
+		body.text = line
+		var current := b.get_node("Current") as Label
+		current.text = "NEW CARD" if lv == 1 else "Now   /   Lv %d\n%s" % [lv - 1,card_text(id, lv - 1)]
+		current.accessibility_name = current.text
+		current.position.y = 378 if lv == 1 else 294
+		current.size.y = 54 if lv == 1 else 148
 		MenuUtil.name_it(b, "%s, level %d: %s" % [Tuning.CARDS[id]["name"], lv, line])
 		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % Tuning.CARDS[id]["name"])
 		MenuUtil.name_it(b.get_node("Name") as Label, "%s, level %d" % [Tuning.CARDS[id]["name"], lv])
@@ -264,6 +356,11 @@ func _input(event: InputEvent) -> void:
 ## After the focused button has acted: Space/Enter stop here while a screen of this node is open, so they
 ## never also switch the element or restart the run (§2.1, §10.5 #1). R still restarts on the end screen.
 func _unhandled_input(event: InputEvent) -> void:
+	if owned_scroll.visible and event is InputEventKey and event.pressed:
+		if event.keycode == KEY_PAGEUP or event.keycode == KEY_PAGEDOWN:
+			owned_scroll.scroll_vertical += 360 if event.keycode == KEY_PAGEDOWN else -360
+			get_viewport().set_input_as_handled()
+			return
 	if screen() != &"" and event.is_action("ui_accept"):
 		get_viewport().set_input_as_handled()
 

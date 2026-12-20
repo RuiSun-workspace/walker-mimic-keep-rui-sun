@@ -64,11 +64,13 @@ func can_catch_wildfire() -> bool:
 ## Revision 15.1: an arrow's hit. Every rule of the hit itself is the base script's (the shield's element
 ## effects in _apply_element below); then, if the shield stood before the hit and still stands (an Overload
 ## from this same hit may have blown it off), the arrow chips it.
-func hit(damage: float, element: StringName) -> void:
+## Revision 26: the same signature as Scarecrow.hit(). A standing shield blocks the Blessing's magic (0 to the body);
+## the chip below follows `damage`, which a volley's other arrows pass already halved.
+func hit(damage: float, element: StringName, elec_scale: float = 1.0, magic: float = 0.0, chain_ok: bool = true) -> void:
 	if is_dead():
 		return
 	var standing := is_shield_standing()
-	super(damage, element)
+	super(damage, element, elec_scale, 0.0 if standing else magic, chain_ok)
 	if standing and is_shield_standing() and not is_dead():
 		shield_durability -= Tuning.SHIELD_CHIP_FACTOR * damage
 		if shield_durability <= BURN_END_EPSILON:

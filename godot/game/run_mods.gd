@@ -8,6 +8,9 @@ extends RefCounted
 
 ## card id -> level (absent = 0). Written only by Game.
 var levels := {}
+## Revision 26: Mimi's Blessing level, min(bosses killed this run, Tuning.BLESSING_MAX). Not a card. Written only by
+## Game (_on_boss_died(), reset()); the archer reads it at each release (Volley.from_mods()).
+var blessing := 0
 
 
 func level(id: StringName) -> int:
@@ -102,7 +105,8 @@ func chain_range() -> float:
 func storm_period() -> float:
 	if level(&"storm") == 0:
 		return 0.0
-	# Revision 21: 6 s, or Tuning.STORM_FAST_PERIOD (4 s) once High Voltage and Chain Lightning are both at 3.
+	# Revision 21: the card value, or Tuning.STORM_FAST_PERIOD once High Voltage and Chain Lightning are both at 3
+	# (Revision 28: 7 s and 5.5 s; were 6 s and 4 s).
 	if level(&"high_voltage") >= 3 and level(&"chain_lightning") >= 3:
 		return Tuning.STORM_FAST_PERIOD
 	return float(_v(&"storm"))

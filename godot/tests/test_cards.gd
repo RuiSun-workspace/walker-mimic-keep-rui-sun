@@ -30,7 +30,9 @@ extends SceneTree
 const MAIN := preload("res://game/main.tscn")
 const OUTSIDE_CONE := Vector2(20, 500)
 const CARD_SEED := 1
-const THRESHOLDS_BRIEF := [5, 12, 20, 30, 42, 50, 72, 90, 110]    # Revision 23 (changed spec: the 6th is 50, was 56; Revision 16.2), typed from the brief
+## Revision 23 (changed spec: the 6th is 50, was 56; Revision 16.2), typed from the brief.
+## Revision 26 (changed spec, Codex for Rui): the 5th is 40 (was 42); every later value is unchanged.
+const THRESHOLDS_BRIEF := [5, 12, 20, 30, 40, 50, 72, 90, 110]
 const SPAWN_SEED := 7
 const SPAWN_SECONDS := 60.0
 
@@ -212,16 +214,31 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 	match id:
 		&"pierce":
 			out.append("through %d " % int(v))
+			# Revision 26 (new): the damage share of the last enemy passed through at this level (90 / 80 / 70 %).
+			out.append("%d %%" % roundi(Tuning.PIERCE_FALLOFF[int(v) - 1] * 100.0))
 		&"multishot":
 			out.append("%d arrows" % int(v))
+			out.append("extra arrows deal half")      # Revision 26: VOLLEY_OTHER_SCALE after a boss kill
+		&"homing":
+			out.append("side arrows each seek a different enemy")   # Revision 27: the unmarked fan spreads
 		&"quick_shot":
 			out.append("%.2f s" % v)
 		&"sharp_arrows":
 			out.append("deal %d" % int(v))
 		&"blaze":
 			out.append("%d per second" % int(v))
+			# Revision 29 (new): the Blessing 3 pulse bonus and its radius.
+			out.append("after 3 boss kills, a release's first hit deals +%d within %s" % [int(Tuning.BLAZE_PULSE[lv]), Tuning.metres(Tuning.BLESSING_PULSE_RADIUS)])
 		&"wildfire", &"frost_nova":
 			out.append(Tuning.metres(v))             # Revision 24: lengths are shown in metres (40 px = 1 m)
+			if id == &"wildfire":
+				# Revision 26 (new): the Blessing pulse's radius and this level's total.
+				out.append("within %s for %d" % [Tuning.metres(Tuning.BLESSING_PULSE_RADIUS), int(Tuning.WILDFIRE_PULSE[lv])])
+				# Revision 28 (new): the total from Blessing 2.
+				out.append("(%d after 2 boss kills)" % int(Tuning.WILDFIRE_PULSE_B2[lv]))
+			else:
+				# Revision 28 (new): Frost Nova's Blessing pulse part and its radius.
+				out.append("deals %d within %s" % [int(Tuning.FROST_NOVA_PULSE[lv]), Tuning.metres(Tuning.BLESSING_PULSE_RADIUS)])
 		&"frost":
 			out.append("%d s" % int(v))
 			if lv == 2:
@@ -237,7 +254,8 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 			out.append(Tuning.metres(float(card["range"][lv])))
 			out.append("%d %%" % roundi(Tuning.CHAIN_DECAY * 100.0))
 		&"storm":
-			out.append("%d s" % int(v))
+			out.append("Every %d s" % int(v))
+			out.append("(%s s with both at Lv 3)" % String.num(Tuning.STORM_FAST_PERIOD))   # Revision 28: "5.5 s"
 		&"melt":
 			out.append("+%d" % int(v))
 		&"overload":
@@ -266,8 +284,12 @@ func _static_rules() -> void:
 	for i in THRESHOLDS_BRIEF.size():
 		got.append(Tuning.card_threshold(i))
 	print("INFO card_threshold(0..8) = %s" % str(got))
-	_check("C9 offers at 5, 12, 20, 30, 42, 50 (Revision 23), then 72, 90, 110 (the Revision 16.2 rule from 42)",
+	_check("C9 offers at 5, 12, 20, 30, 40 (Revision 26), 50 (Revision 23), then 72, 90, 110 (the Revision 16.2 rule, still from 42)",
 			got == THRESHOLDS_BRIEF, str(got))
+	# Revision 26 (new check): only the 5th threshold moved; the 10th and 11th still follow the gap rule from 42 (132, 156).
+	_check("C9 Revision 26: card_threshold(4) is 40, card_threshold(9) 132 and card_threshold(10) 156 (unchanged)",
+			Tuning.card_threshold(4) == 40 and Tuning.card_threshold(9) == 132 and Tuning.card_threshold(10) == 156,
+			"%d %d %d" % [Tuning.card_threshold(4), Tuning.card_threshold(9), Tuning.card_threshold(10)])
 	var maxes := {}
 	for id: StringName in Tuning.CARDS:
 		maxes[id] = Tuning.CARDS[id]["max"]
@@ -331,8 +353,8 @@ func _first_offer() -> void:
 	pred.seed = CARD_SEED
 	await _frames(2)
 	print("A11Y bar at the start: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
-	_check("C1 Endless (run the title started): the experience bar is shown, empty, named \"Next card: 0 of 5 kills\", badge 0, Mimi closed (Revision 15.2, 16.2)",
-			_bar().visible and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 5 kills" and _badge() == "0" and not _mimi_open(),
+	_check("C1 Endless (run the title started): the experience bar is shown, empty, named \"Next card: 0 of 5 XP\", badge 0, Mimi closed (Revision 15.2, 16.2)",
+			_bar().visible and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 5 XP" and _badge() == "0" and not _mimi_open(),
 			"visible %s fill %.3f name %s badge %s" % [_bar().visible, _bar().fill(), _bar_name(), _badge()])
 	var wall := game.spawn_scarecrow(Vector2(OUTSIDE_CONE.x, Tuning.SCARECROW_STOP_Y))
 	await _ticks(360)
@@ -344,8 +366,8 @@ func _first_offer() -> void:
 	var status := (game.get_node("HUD/Status") as Label).text
 	print("INFO HUD status at 4 kills: \"%s\"; bar \"%s\" fill %.3f" % [status, _bar_name(), _bar().fill()])
 	# A10 run 8b (changed spec, Revision 15.2): was "status ends with Next card in 1"; the bar replaces that text.
-	_check("C1 at 4 kills the experience bar shows 4 of 5 (fill 0.8, named \"Next card: 4 of 5 kills\") and the status line no longer has \"Next card\" (Revision 15.2, 16.2)",
-			_near(_bar().fill(), 0.8) and _bar_name() == "Next card: 4 of 5 kills" and not status.contains("Next card"),
+	_check("C1 at 4 kills the experience bar shows 4 of 5 (fill 0.8, named \"Next card: 4 of 5 XP\") and the status line no longer has \"Next card\" (Revision 15.2, 16.2)",
+			_near(_bar().fill(), 0.8) and _bar_name() == "Next card: 4 of 5 XP" and not status.contains("Next card"),
 			"%s / %.3f / %s" % [_bar_name(), _bar().fill(), status])
 	var state0: int = game.rng.state
 	var avail := game.available_cards()
@@ -391,7 +413,7 @@ func _first_offer() -> void:
 	print("INFO %.4f s after the screen opened: fly-in left %.4f s, guard %.4f s, row scale %.4f, Mimi open %s, bar \"%s\"" % [
 		t, fly_at, guard0, scale0, _mimi_open(), _bar_name()])
 	_check("C1 the offer opens Mimi (open lid) and the bar shows full (5 of 5) while the cards are offered (Revision 15.2, 15.4, 16.2)",
-			_mimi_open() and _bar().fill() == 1.0 and _bar_name() == "Next card: 5 of 5 kills", "%s %s" % [_mimi_open(), _bar_name()])
+			_mimi_open() and _bar().fill() == 1.0 and _bar_name() == "Next card: 5 of 5 XP", "%s %s" % [_mimi_open(), _bar_name()])
 	_check("C1 the cards are flying out (row smaller than full size, fly-in time left) and the guard has not started yet (0)",
 			fly_at > 0.0 and scale0 < 1.0 and guard0 == 0.0, "fly %.4f scale %.4f guard %.4f" % [fly_at, scale0, guard0])
 	# Inside the fly-in: Space x5, D, Enter, P, Esc.
@@ -462,7 +484,7 @@ func _first_offer() -> void:
 			and game.offers_made == 1)
 	print("A11Y bar after the take: \"%s\", badge \"%s\"" % [_bar_name(), _badge()])
 	_check("C1 after the take Mimi closes, the bar empties toward the next threshold (0 of 7) and the badge shows 1 card taken (Revision 15.2, 16.2)",
-			not _mimi_open() and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 7 kills" and _badge() == "1"
+			not _mimi_open() and _bar().fill() == 0.0 and _bar_name() == "Next card: 0 of 7 XP" and _badge() == "1"
 			and str((game.get_node("HUD/CardBar/Badge") as Label).get("accessibility_name")) == "Cards taken: 1",
 			"mimi %s bar %s badge %s" % [_mimi_open(), _bar_name(), _badge()])
 	await _press(KEY_SPACE)
@@ -578,7 +600,7 @@ func _restart_clears() -> void:
 			"focus %s taken %s levels %s" % [on, str(game.cards_taken), str(game.card_levels)])
 	await _frames(1)
 	_check("C6 after Restart the bar starts again from 0 of 5, the badge shows 0, Mimi is closed (Revision 15.2, 16.2)",
-			_bar().visible and _bar_name() == "Next card: 0 of 5 kills" and _badge() == "0" and not _mimi_open(),
+			_bar().visible and _bar_name() == "Next card: 0 of 5 XP" and _badge() == "0" and not _mimi_open(),
 			"%s badge %s mimi %s" % [_bar_name(), _badge(), _mimi_open()])
 
 
@@ -691,11 +713,14 @@ func _rev22_23_static() -> void:
 	_check("R22 guarantee_output: an offer with no output card gets one in its last slot (the first two kept); an offer that has one is unchanged and draws no rng",
 			fixed[0] == &"homing" and fixed[1] == &"frost" and Tuning.OUTPUT_CARDS.has(fixed[2]) and st != r.state
 			and same == ok_offer and r.state == st2)
-	_check("R23 endless_interval_scale: 1 before 135 s; 2.0 in 135-150 s; 1.5 while the first boss lives; 1.3 in 285-315 s; the largest only, never stacked",
+	# Revision 26 (changed spec, Codex for Rui): the 1.3 window is now followed by a ramp from 1.3 at 315 s to 1.0 at 345 s,
+	# so 315 s reads 1.3 (was 1.0) and 345 s is the first 1.0; the other values are unchanged.
+	_check("R23 endless_interval_scale: 1 before 135 s; 2.0 in 135-150 s; 1.5 while the first boss lives; 1.3 in 270-315 s, 1.3 at 315 s (Revision 26 ramp), 1.0 at 345 s; the largest only, never stacked",
 			Tuning.endless_interval_scale(100.0, false) == 1.0 and Tuning.endless_interval_scale(140.0, false) == 2.0
 			and Tuning.endless_interval_scale(140.0, true) == 2.0 and Tuning.endless_interval_scale(200.0, true) == 1.5
 			and Tuning.endless_interval_scale(290.0, false) == 1.3 and Tuning.endless_interval_scale(290.0, true) == 1.5
-			and Tuning.endless_interval_scale(315.0, false) == 1.0 and Tuning.endless_interval_scale(150.0, false) == 1.0)
+			and is_equal_approx(Tuning.endless_interval_scale(315.0, false), 1.3) and Tuning.endless_interval_scale(345.0, false) == 1.0
+			and Tuning.endless_interval_scale(150.0, false) == 1.0)
 	_check("R23 the 6th card threshold is 50 and the 7th is still 72", Tuning.card_threshold(5) == 50 and Tuning.card_threshold(6) == 72)
 
 

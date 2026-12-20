@@ -44,7 +44,25 @@ var _from: Control = null
 @onready var back_btn: Button = $Root/Buttons/Back
 
 
+const KeepUI := preload("res://front/keep_ui.gd")
+
+
+func _apply_skin() -> void:
+	var art := preload("res://front/twilight.gd").new()
+	art.show_mimi = false
+	$Root/Backdrop.add_child(art)
+	KeepUI.plate($Root/Backdrop,Rect2(155,22,970,676))
+	heading.add_theme_constant_override("outline_size",0)
+	KeepUI.place(heading,165,42,950,60)
+	KeepUI.place($Root/Sub,165,104,950,40)
+	KeepUI.place(rows,210,160,860,392)
+	KeepUI.button(start_btn,true)
+	KeepUI.button(back_btn)
+
+
 func _ready() -> void:
+	_apply_skin()
+	KeepUI.install(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	MenuUtil.name_it(root, "Enemy card")
 	MenuUtil.name_it($Root/Backdrop, "Enemy card backdrop")
@@ -69,6 +87,8 @@ func open(m: Game.Mode, from: Control = null) -> void:
 	mode = m
 	_from = from
 	heading.text = HEADINGS[m]
+	$Root/Sub.text = "Hold the gate. A boss arrives every 2:30. Your first three boss kills grant Blessings." if m == Game.Mode.ENDLESS else "Hold the gate for 90 seconds. Learn which enemies to target first."
+	$Root/Sub.accessibility_name = $Root/Sub.text
 	MenuUtil.name_it(heading, HEADINGS[m])
 	for c in rows.get_children():
 		rows.remove_child(c)
@@ -106,7 +126,7 @@ func _row(type: StringName) -> HBoxContainer:
 	fact.name = "Fact"
 	fact.text = FACTS[type]
 	fact.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fact.add_theme_font_size_override("font_size", 20)
+	fact.add_theme_font_size_override("font_size", 19)
 	MenuUtil.name_it(fact, FACTS[type])
 	text.add_child(name_label)
 	text.add_child(fact)

@@ -1,3 +1,11 @@
+# A10 supplement for revisions 26–30, 20 December 2026
+
+Rui Sun supplied the game, identified excessive difficulty and dependency on Multishot, rejected stronger hits behind a pierced target, specified later boss goals, asked about Homing and delegated iterative changes and tests. Claude completed the separate sound pass first. Codex (OpenAI) directed the balance experiments, selected values, operated Godot and the local Claude Code CLI, reviewed results, implemented the UI, wrote the test harness and assembled this evidence. Claude Code (Anthropic) planned, implemented and revised gameplay and its regression tests under that direction. Review [instructions](prompts/a10/revisions-26-29.md) and [handoff](HANDOFF.md). The title scene uses original procedural shapes by Codex based on the project's existing Mimi design, with the Fredoka font. No additional external assets. Godot 4.7.2, Git for Windows, PowerShell and Python were used for local verification and packaging.
+
+The current stage is an automated local build rehearsal. No human play or listening verdict, screen-reader evaluation, film, five-capacity reflection or course submission is claimed for this pass. Rui's personal account must be based on his own experience.
+
+---
+
 # SOURCES — Mimic Keep
 
 ## Design

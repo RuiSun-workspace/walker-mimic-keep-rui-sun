@@ -1,0 +1,102 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE Endless, spawning off, gate damage off; archer at x 640, enabled only in R; cards by take_card() with a one-card offer; bosses spawned and killed by hit(1e7); test-made arrows 20 px below their target, straight up
+---- R the archer's releases: Multishot Lv 3, one iron at (640, 300) ----
+PASS R before any boss kill: a 5-arrow release has no volley (every arrow is the pre-Revision 26 arrow)
+PASS R one boss kill: Mimi's Blessing 1 (bosses_killed 1); no card taken or offered (cards_taken 3, offers_made 0, no offer)
+INFO R volleys: first blessing 1 ms 3 element fire; second blessing 2 ms 3
+PASS R after the Blessing every release shares one Volley across its 5 arrows, and the next release has another
+PASS R a Volley keeps its release-time state: the first says Blessing 1 after the second boss kill, the second Blessing 2; both Multishot 3 and the archer's element
+PASS R the Blessing is 3 after the third boss kill and stays 3 after the fourth (bosses_killed 4)
+---- D claimant: one fire arrow on an iron at (640, 530): physical 2, never lit ----
+PASS D with no volley the arrow is exactly hit(damage, element): iron loses 2, as a direct hit does
+INFO D losses (got/want): B1 MS0 33.00/33.00, B2 MS0 65.00/65.00, B3 MS0 107.00/107.00, B1 MS1 28.00/28.00, B1 MS2 24.00/24.00, B1 MS3 24.00/24.00
+PASS D the claimant deals its hit + 22 / 54 / 96 (Blessing 1 / 2 / 3) + 9 / 4 / 0 / 0 (Multishot 0 / 1 / 2 / 3): iron 33, 65, 107, 28, 24, 24
+PASS D Revision 28: BLESSING_MS_EXTRA is exactly [9, 4, 0, 0]
+---- D Brittle Lv 1: a chilled iron, lightning claimant (Blessing 1, Multishot 0) ----
+PASS D the magic is flat, after defences and Brittle: a chilled iron with Brittle Lv 1 loses (2 + 20) x 1.4 + 31 = 61.8 (got 61.8000)
+---- O five irons at the wall, x 640 (claimant), 200, 400, 880, 1080; lightning, Blessing 1, Multishot 3 ----
+INFO O losses [44.0, 11.0, 11.0, 11.0, 11.0]
+PASS O one claimant per release: the first arrow's iron loses 2 + 20 + 22 = 44; each other arrow's iron 0.5 x 2 + 0.5 x 20 = 11
+---- O ice: claimant iron at 300, other straw at 700; fire on a chilled straw at 1000 (Blessing 1, Multishot 1) ----
+PASS O an other ice arrow still chills (straw loses 5, chilled; physical_scale 0.5); the claimant's iron loses 2 + 22 + 4 = 28 and is chilled
+PASS O Melt is not scaled: an other fire arrow on a chilled straw deals 5 + 15 = 20 (HP 20), ends the chill and lights nothing
+---- O Pierce 3, lightning, Blessing 1, Multishot 0: claimant column x 300, other column x 900; straws at y 530, 470, 410, 350 ----
+INFO O Pierce HP (-1 = dead): claimant column [-1.0, 31.0, 32.0, 33.0], other column [35.0, 35.5, 36.0, 36.5]
+PASS O Pierce, claimant: 10 + 31 kills the first (40 HP; Revision 28, was 10 + 30), then 9 / 8 / 7 (HP 31, 32, 33)
+PASS O Pierce, other arrow: 0.5 x the whole arrow, Pierce included: 5, 4.5, 4, 3.5 (HP 35, 35.5, 36, 36.5)
+---- O Pierce 1 into iron with no volley: 10 x 0.9 x 0.2 = 1.8 ----
+PASS O no volley: the iron passed through loses 10 x 0.9 x 0.2 = 1.8 (the first 2)
+---- S lightning, Blessing 1, Multishot 0: claimant on a standing shield at 300, others on a straw at 700 and a shield at 1000 ----
+INFO S shield 1 hp 40.00 durability 35.00; straw hp 35.00; shield 2 hp 40.00 durability 37.50
+PASS S a standing shield blocks the magic and the claim is spent: its body keeps 40, it chips 5 (35); the claim is that arrow's
+PASS S the other arrows: the straw loses 5 (half), the second shield chips 0.5 x 5 = 2.5 (37.5), its body untouched
+---- K two arrows of one release (lightning, Blessing 1, Multishot 0) at x 640: straw A at 530, straw B at 470 ----
+INFO K A died 1 times; kills +1, card_xp +1; B hp 35.00
+PASS K the claimant kills A (40 HP) with 10 + 31 = 41 (Revision 28, was 40): one died signal, kills +1, card XP +1
+PASS K the second arrow skips the dead A (same tick) and hits B as an other arrow: 5 (HP 35), physical_scale 0.5
+---- P fire + Wildfire level L (Blessing 1, Multishot 0) on the claimant iron C (fireproof), L = 1, 2, 3 ----
+INFO P L1: C 87.00 S1 27.00 S2 40.00 I 113.50 SH 40.00/40.00 G 350.00/350.00 pulses +1
+PASS P L1: the pulse total is 13 (not multiplied again): S1 at exactly 130 px loses 13, the iron 100 px away 6.5 (half); S2 at 130.5 px, the standing shield, the boss and the claimant (2 + 31) take nothing from it
+PASS P L1: one pulse cue (CardFx.pulses_started +1); S1 got no status (not burning, chilled or frozen) and emitted no hit_taken / struck / reacted
+INFO P L2: C 87.00 S1 14.00 S2 40.00 I 107.00 SH 40.00/40.00 G 350.00/350.00 pulses +1
+PASS P L2: the pulse total is 26 (not multiplied again): S1 at exactly 130 px loses 26, the iron 100 px away 13.0 (half); S2 at 130.5 px, the standing shield, the boss and the claimant (2 + 31) take nothing from it
+PASS P L2: one pulse cue (CardFx.pulses_started +1); S1 got no status (not burning, chilled or frozen) and emitted no hit_taken / struck / reacted
+INFO P L3: C 87.00 S1 1.00 S2 40.00 I 100.50 SH 40.00/40.00 G 350.00/350.00 pulses +1
+PASS P L3: the pulse total is 39 (not multiplied again): S1 at exactly 130 px loses 39, the iron 100 px away 19.5 (half); S2 at 130.5 px, the standing shield, the boss and the claimant (2 + 31) take nothing from it
+PASS P L3: one pulse cue (CardFx.pulses_started +1); S1 got no status (not burning, chilled or frozen) and emitted no hit_taken / struck / reacted
+---- P no pulse: lightning with Wildfire 3 (not fire), Blessing 1 ----
+PASS P a non-fire release below Blessing 3 has no pulse (S1 40, iron 120, no cue)
+---- P Blessing 3: lightning (Multishot 2), then fire + Wildfire 1, then fire + Wildfire 3 ----
+PASS P Blessing 3, any element: +25 (S1 loses 25, the iron 12.5); the claimant iron loses 2 + 20 + 96 = 118
+PASS P Blessing 3 + fire with Wildfire 1: one pulse of 19 + 25 = 44 (S1 dies, the iron loses 22)
+PASS P a pulse of 57 + 25 = 82 (Revision 28; was 39 + 25 = 64) kills S1 by the normal death: one died signal, kills +1 (the claimant and the iron live)
+---- P Brittle Lv 1 and a chilled S1; fire + Wildfire 1, Blessing 1 ----
+PASS P the pulse is flat: the chilled S1 with Brittle Lv 1 loses exactly 13 (not 13 x 1.4 = 18.2) and stays chilled
+---- P Revision 28: fire + Wildfire L at Blessing 2 (Multishot 2), L = 1, 2, 3 ----
+INFO P Blessing 2 Wildfire: L1: iron 9.50, S1 21.00, L2: iron 19.00, S1 2.00, L3: iron 28.50, S1 -1.00
+PASS P from Blessing 2 the Wildfire pulse is 19 / 38 / 57: the iron loses 9.5 / 19 / 28.5 (half), S1 keeps 21 / 2 and dies to 57
+---- P Revision 28: ice + Frost Nova N at Blessing 1 (Multishot 0), N = 1, 2, 3 (the card itself is not taken) ----
+INFO P Frost Nova pulse: N1: S1 6.00, iron 3.00, N2: S1 12.00, iron 6.00, N3: S1 18.00, iron 9.00
+PASS P an ice release with Frost Nova 1 / 2 / 3 (captured at release) pulses 6 / 12 / 18: S1 loses that, the iron half, S1 is not chilled by it; the claimant loses 2 + 31
+PASS P Blessing 3 + ice with Frost Nova 3: one pulse of 18 + 25 = 43 (S1 dies, the iron loses 21.5)
+PASS P no element part for another element: lightning with Wildfire 3 and Frost Nova 3, and fire with Frost Nova 3 only, pulse nothing (S1 40, iron 120, no cue)
+---- P Revision 28: Brittle Lv 1, a chilled S1, ice + Frost Nova 1, Blessing 1 ----
+PASS P the Frost Nova pulse is flat too: a chilled S1 with Brittle Lv 1 loses exactly 6 (not 8.4)
+PASS P Revision 29: BLAZE_PULSE is exactly [15, 30, 45]
+---- P Revision 29: lightning, Blessing 3 (Multishot 2), Blaze L = 1, 2, 3 ----
+INFO P Blaze pulse: L1: iron 20.00, S1 dead true, L2: iron 27.50, S1 dead true, L3: iron 35.00, S1 dead true
+PASS P Blessing 3 + Blaze 1 / 2 / 3, any element (lightning here): one pulse of 25 + 15 / 30 / 45 = 40 / 55 / 70; the iron loses 20 / 27.5 / 35 (half), S1 dies
+---- P Revision 29 gating: lightning with Blaze 3 at Blessing 2 and at Blessing 1 ----
+PASS P below Blessing 3 Blaze adds nothing: lightning with Blaze 3 at Blessing 1 and 2 has no pulse (S1 40, iron 120, no cue)
+---- P Revision 29 with the element parts: fire + Wildfire 3 + Blaze 3; ice + Frost Nova 3 + Blaze 2 (Blessing 3) ----
+PASS P fire + Wildfire 3 + Blaze 3 at Blessing 3: one pulse of 57 + 25 + 45 = 127 (the iron loses 63.5)
+PASS P ice + Frost Nova 3 + Blaze 2 at Blessing 3: one pulse of 18 + 25 + 30 = 73 (the iron loses 36.5)
+---- P Revision 29 flat: Brittle Lv 1, the iron chilled, lightning Blessing 3 + Blaze 1 ----
+PASS P the Blaze part is flat: the chilled iron with Brittle Lv 1 loses exactly 40 / 2 = 20 (not 28)
+---- P Revision 29 release snapshot: three boss kills, then Blaze taken 1 and 3 ----
+INFO P Blaze snapshot: blessing 3; pulses 25.0 / 40.0 / 70.0; blaze levels 0 / 1 / 3
+PASS P Blaze is taken at release: a volley made before Blaze keeps 25, one made at Blaze 1 keeps 40 after Blaze 3 is taken, a new one has 70
+PASS P a direct hit outside a volley is unchanged at Blessing 3 with Blaze 3: the iron loses 2 (fireproof), no pulse (S1 40, no cue)
+---- P the claimant on a standing shield (Blessing 3, lightning); then two arrows of one release ----
+PASS P a standing-shield claimant still pulses (straw 130 px away loses 25); the shield body keeps 40 (magic blocked)
+PASS P only the claimant pulses: the straw near it loses 25, the straw 100 px from the other arrow's iron keeps 40; one cue
+---- C no Blessing: plain lightning arrows (no volley) at A and B ----
+PASS C without a volley every lightning arrow chains as before: A and B lose 22, NA and NB 14 each
+---- C Blessing 1, Multishot 0: one volley, claimant at A, other arrow at B; then a second volley, claimant at B ----
+INFO C first volley losses A, NA, B, NB: [53.0, 14.0, 11.0, 0.0]
+PASS C only the claimant chains: A loses 2 + 20 + 31 = 53 and NA 14; the other arrow's B loses 1 + 10 = 11 (half physical, half conduction) and NB nothing
+INFO C after the second volley, losses A, NA, B, NB: [64.0, 14.0, 64.0, 14.0]
+PASS C each volley gates its own chain: the second volley's claimant B chains into NB (14); its other arrow on A adds 11 and no chain (NA stays 14)
+---- C a standing-shield claimant (300, neighbour iron 420), other arrow at iron B (900, NB 1020) ----
+PASS C a volley whose claimant hit a standing shield starts no chain: the shield body keeps 40, NS and NB 120; B still takes its 11
+---- C kills: A at 30 HP and NA at 10 HP (fire hits, 2 each), the claimant at A chains into NA ----
+INFO C kills +2, card_xp +4, deaths [1, 1]
+PASS C the claimant's lethal hit still chains and the jump kills NA: one death each, kills +2, card XP +4 (iron 2 each, unchanged)
+---- C Volley.from_mods captures Frost Nova at release ----
+PASS C a release after a boss kill records Frost Nova 2 in its volley (and Blessing 1)
+PASS G no game rng was drawn by the volley, claim and pulse checks (rng, card_rng, boss_rng states unchanged)
+---- reset: Endless restart; Encounter 2 with a boss killed ----
+PASS a restart sets Mimi's Blessing back to 0 (was 1) and bosses_killed to 0; the next release has no volley
+PASS the Blessing is Endless only: a boss killed in Encounter 2 leaves it 0 (no volley)
+RESULT test_blessing: 54 passed, 0 failed

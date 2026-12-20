@@ -214,10 +214,16 @@ func _encounter_2() -> void:
 func _endless() -> void:
 	# Revision 16.4 (changed spec): was 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 from 216 s.
 	# Revision 18 (changed spec; was 4.0 / 3.0 / 2.0 / 1.0 at 0 / 100 / 200 / 300 s, 0.45 from 355 s, Revision 16.4).
-	_check("endless_interval: 4.0 at 0 s, 3.0 at 120 s, 2.0 at 240 s, 1.0 at 360 s, 0.45 at 426 s and 480 s (Revision 18)",
+	# Revision 26 (changed spec, Codex for Rui): unchanged before 330 s; from 330 s linear through (330, 1.25), (360, 1.1),
+	# (390, 1.0), (720, 0.45), then 0.45 (was 1.0 at 360 s and 0.45 from 426 s: 426 s is now 0.94, 480 s 0.85).
+	_check("endless_interval: 4.0 at 0 s, 3.0 at 120 s, 2.0 at 240 s, 1.25 at 329.99 and 330 s; 1.175 at 345, 1.1 at 360, 1.0 at 390, 0.94 at 426, 0.85 at 480, 0.725 at 555, 0.45 at 720 and 800 s (Revision 26)",
 			is_equal_approx(Tuning.endless_interval(0.0), 4.0) and is_equal_approx(Tuning.endless_interval(120.0), 3.0)
-			and is_equal_approx(Tuning.endless_interval(240.0), 2.0) and is_equal_approx(Tuning.endless_interval(360.0), 1.0)
-			and is_equal_approx(Tuning.endless_interval(426.0), 0.45) and is_equal_approx(Tuning.endless_interval(480.0), 0.45))
+			and is_equal_approx(Tuning.endless_interval(240.0), 2.0) and absf(Tuning.endless_interval(329.99) - 1.25) < 1e-3
+			and is_equal_approx(Tuning.endless_interval(330.0), 1.25) and is_equal_approx(Tuning.endless_interval(345.0), 1.175)
+			and is_equal_approx(Tuning.endless_interval(360.0), 1.1) and is_equal_approx(Tuning.endless_interval(390.0), 1.0)
+			and is_equal_approx(Tuning.endless_interval(426.0), 0.94) and is_equal_approx(Tuning.endless_interval(480.0), 0.85)
+			and is_equal_approx(Tuning.endless_interval(555.0), 0.725) and is_equal_approx(Tuning.endless_interval(720.0), 0.45)
+			and is_equal_approx(Tuning.endless_interval(800.0), 0.45))
 	# Revision 17.3 (changed spec): was "endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s" (Revision
 	# 16.4); the HP growth is removed and replaced by more enemies per spawn event.
 	# Revision 18 (changed spec; was 2 from 150 s, +1 every 90 s, Revision 17.3).
@@ -227,15 +233,50 @@ func _endless() -> void:
 			Tuning.endless_event_count(270.0, 7) == 1 and Tuning.endless_event_count(270.0, 8) == 2
 			and Tuning.endless_event_count(299.9, 9) == 1 and Tuning.endless_event_count(269.98, 8) == 1
 			and Tuning.endless_event_count(300.0, 9) == 2 and Tuning.endless_event_count(300.0, 10) == 2)
-	_check("endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s (Revision 19.10)",
+	# Revision 26 (new check, Codex for Rui): the alternating windows 420-480 s (2 + n % 2) and 570-630 s (3 + n % 2).
+	_check("endless_event_count: 2 for odd and even events at 300 and 419.98 s; 3 / 2 for odd / even in 420-480 s; 3 at 480 and 569.98 s; 4 / 3 for odd / even in 570-630 s; 4 at 630 s (Revision 26)",
+			Tuning.endless_event_count(300.0, 11) == 2 and Tuning.endless_event_count(419.98, 11) == 2 and Tuning.endless_event_count(419.98, 12) == 2
+			and Tuning.endless_event_count(420.0, 11) == 3 and Tuning.endless_event_count(420.0, 12) == 2
+			and Tuning.endless_event_count(479.98, 13) == 3 and Tuning.endless_event_count(479.98, 14) == 2
+			and Tuning.endless_event_count(480.0, 13) == 3 and Tuning.endless_event_count(480.0, 14) == 3
+			and Tuning.endless_event_count(569.98, 15) == 3 and Tuning.endless_event_count(570.0, 15) == 4
+			and Tuning.endless_event_count(570.0, 16) == 3 and Tuning.endless_event_count(629.98, 17) == 4
+			and Tuning.endless_event_count(629.98, 18) == 3 and Tuning.endless_event_count(630.0, 17) == 4
+			and Tuning.endless_event_count(630.0, 18) == 4)
+	# Revision 26 (changed spec; was 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s, Revision 19.10).
+	_check("endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 479.98 s, 3 at 480 and 629.98 s, 4 at 630 and 749.98 s, 5 at 750 s (Revision 26)",
 			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(269.98) == 1
-			and Tuning.endless_spawn_count(270.0) == 2 and Tuning.endless_spawn_count(389.98) == 2
-			and Tuning.endless_spawn_count(390.0) == 3 and Tuning.endless_spawn_count(510.0) == 4)
-	# A10 run 8d (Revision 19.10, 19.12; new check).
-	_check("endless_hp_factor: exactly 1.0 at 0 and 120 s, 1.25 at 180 s, 1.25^4 at 360 s, 1.25^0.5 at 150 s (Revision 19.12)",
+			and Tuning.endless_spawn_count(270.0) == 2 and Tuning.endless_spawn_count(479.98) == 2
+			and Tuning.endless_spawn_count(480.0) == 3 and Tuning.endless_spawn_count(629.98) == 3
+			and Tuning.endless_spawn_count(630.0) == 4 and Tuning.endless_spawn_count(749.98) == 4
+			and Tuning.endless_spawn_count(750.0) == 5)
+	# A10 run 8d (Revision 19.10, 19.12; new check). Revision 26: endless_hp_factor() is now the bosses' time factor only;
+	# its values are unchanged.
+	_check("endless_hp_factor (bosses): exactly 1.0 at 0 and 120 s, 1.25 at 180 s, 1.25^4 at 360 s, 1.25^0.5 at 150 s (Revision 19.12)",
 			Tuning.endless_hp_factor(0.0) == 1.0 and Tuning.endless_hp_factor(120.0) == 1.0
 			and is_equal_approx(Tuning.endless_hp_factor(180.0), 1.25) and is_equal_approx(Tuning.endless_hp_factor(360.0), pow(1.25, 4.0))
 			and is_equal_approx(Tuning.endless_hp_factor(150.0), sqrt(1.25)))
+	# Revision 26 (new check, Codex for Rui): ordinary enemies and summons: x1 to 120 s, x1.25/min to 180 s, x1.18/min to
+	# 600 s, then x1.25/min, continuous at 180 and 600 s.
+	var m600 := 1.25 * pow(1.18, 7.0)
+	_check("endless_mob_hp_factor: exactly 1.0 at 0 and 120 s; 1.25^0.5 at 150, 1.25 at 180, 1.25 x 1.18^3 at 360, 1.25 x 1.18^7 at 600, that x 1.25 at 660 s; continuous at 180 and 600 s (Revision 26)",
+			Tuning.endless_mob_hp_factor(0.0) == 1.0 and Tuning.endless_mob_hp_factor(120.0) == 1.0
+			and is_equal_approx(Tuning.endless_mob_hp_factor(150.0), sqrt(1.25)) and is_equal_approx(Tuning.endless_mob_hp_factor(180.0), 1.25)
+			and is_equal_approx(Tuning.endless_mob_hp_factor(360.0), 1.25 * pow(1.18, 3.0))
+			and is_equal_approx(Tuning.endless_mob_hp_factor(600.0), m600) and is_equal_approx(Tuning.endless_mob_hp_factor(660.0), m600 * 1.25)
+			and absf(Tuning.endless_mob_hp_factor(180.0 - 1e-6) - Tuning.endless_mob_hp_factor(180.0 + 1e-6)) < 1e-6
+			and absf(Tuning.endless_mob_hp_factor(600.0 - 1e-6) - Tuning.endless_mob_hp_factor(600.0 + 1e-6)) < 1e-6)
+	# Revision 26 (new check): the slow-down factors: the Revision 23/24 windows, the 1.3 -> 1.0 ramp over [315, 345) and
+	# x1.1 in [590, 650); the largest applies (first boss x1.5 included).
+	# Revision 27 (changed spec, Codex for Rui): [590, 650) is x1.40 (was 1.1) and [420, 590) x1.12 is new.
+	_check("endless_interval_scale: 1.3 at 300 s, 1.3 at 315, 1.15 at 330, 1.0 at 345, 400 and 419.9; 1.12 at 420 and 589.9; 1.4 at 590 and 649.9, 1.0 at 650; 1.5 at 330 s while the first boss lives (Revision 26, 27)",
+			is_equal_approx(Tuning.endless_interval_scale(300.0, false), 1.3) and is_equal_approx(Tuning.endless_interval_scale(315.0, false), 1.3)
+			and is_equal_approx(Tuning.endless_interval_scale(330.0, false), 1.15) and Tuning.endless_interval_scale(345.0, false) == 1.0
+			and Tuning.endless_interval_scale(400.0, false) == 1.0 and Tuning.endless_interval_scale(419.9, false) == 1.0
+			and is_equal_approx(Tuning.endless_interval_scale(420.0, false), 1.12) and is_equal_approx(Tuning.endless_interval_scale(589.9, false), 1.12)
+			and is_equal_approx(Tuning.endless_interval_scale(590.0, false), 1.4)
+			and is_equal_approx(Tuning.endless_interval_scale(649.9, false), 1.4) and Tuning.endless_interval_scale(650.0, false) == 1.0
+			and Tuning.endless_interval_scale(330.0, true) == 1.5)
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
@@ -305,11 +346,13 @@ func _endless_count() -> void:
 		var s := n as Scarecrow
 		if s == null:
 			return
-		var f := Tuning.endless_hp_factor(game.elapsed)
+		# Revision 26 (changed spec): bosses keep endless_hp_factor() and get boss_hp_multiplier(n) (1.6^(n-1) x the ordinal
+		# multiplier); every other enemy, summons included, gets endless_mob_hp_factor() (was endless_hp_factor() for all).
+		var f := Tuning.endless_hp_factor(game.elapsed) if s.is_boss() else Tuning.endless_mob_hp_factor(game.elapsed)
 		var want: float = base_hp[s.enemy_type()] * f
 		if s.is_boss():
 			growth["bosses"] += 1
-			want *= Tuning.boss_hp_scale(growth["bosses"])
+			want *= Tuning.boss_hp_multiplier(growth["bosses"])
 		growth["n"] += 1
 		growth["max_factor"] = maxf(growth["max_factor"], f)
 		if s.hp != s.max_hp() or absf(s.max_hp() - want) > 1e-9 * want:
@@ -358,7 +401,7 @@ func _endless_count() -> void:
 	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "every enemy entered with its full max_hp(), also after 210 s
 	# (no HP growth)". HP growth is back, compounding, for bosses and summons too.
 	print("INFO Endless HP growth: %d enemies checked (%d bosses), largest factor %.4f" % [growth["n"], growth["bosses"], growth["max_factor"]])
-	_check("Endless (Revision 19.12): every enemy, bosses and summons included, entered with hp == max_hp() == base x endless_hp_factor(t at its spawn) (x 1.6^(n-1) for the n-th boss); factors above 1 seen",
+	_check("Endless (Revision 19.12, 26): every enemy entered with hp == max_hp() == base x its factor at spawn (ordinary and summons endless_mob_hp_factor; the n-th boss endless_hp_factor x boss_hp_multiplier(n)); factors above 1 seen",
 			full_hp and growth["ok"] and growth["max_factor"] > 1.0, str(growth["bad"]).left(500))
 
 

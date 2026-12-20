@@ -275,31 +275,105 @@ func _target_held() -> bool:
 ## the card; Lv 1 two parallel arrows MULTISHOT_GAP px apart; Lv 2 a fan at 0 and +-8 deg; Lv 3 at 0, +-8 and
 ## +-16 deg. Every arrow has the full damage, the release-time element, Pierce and Homing; fired is emitted per
 ## arrow.
+## Revision 26: after Mimi's Blessing every release shares one Volley (state taken here, at release); without it the
+## volley is null and every arrow is exactly the pre-Revision 26 arrow.
+## Revision 27: the arrows are listed first (centre, then -8, +8, -16, +16 deg; Lv 1's pair left then right), so the
+## Homing plan can be made for the whole release before any arrow leaves.
 func _fire_dir(dir: Vector2) -> void:
 	var from := global_position + RELEASE_OFFSET
 	var n := mods.multishot()
+	var v := Volley.from_mods(mods, current_element)
+	var shots: Array = []                     # [from, direction] in release order
 	if n == 1:
-		_release(from, dir)
+		shots.append([from, dir])
 	elif n == 2:
 		var side := dir.normalized().orthogonal() * (Tuning.MULTISHOT_GAP / 2.0)
-		_release(from - side, dir)
-		_release(from + side, dir)
+		shots.append([from - side, dir])
+		shots.append([from + side, dir])
 	else:
-		_release(from, dir)
+		shots.append([from, dir])
 		for k in range(1, (n - 1) / 2 + 1):
 			var a := deg_to_rad(Tuning.MULTISHOT_FAN_DEG * k)
-			_release(from, dir.rotated(-a))
-			_release(from, dir.rotated(a))
+			shots.append([from, dir.rotated(-a)])
+			shots.append([from, dir.rotated(a)])
+	var plan: Array = homing_plan(shots) if mods.homing() else []
+	for i in shots.size():
+		_release(shots[i][0], shots[i][1], v, plan[i] if not plan.is_empty() else [])
 
 
-func _release(from: Vector2, dir: Vector2) -> void:
+## Revision 27 (Codex-directed under Rui's delegation): the Homing of each arrow of a release, as
+## [mode, target, turn deg/s, fallback]. Read-only on the field; no rng.
+##   - one arrow, a mark shot, or at most one eligible enemy: every arrow homes on the shot's target at
+##     HOMING_TURN_DEG with the nearest-ahead fallback (&"centre" for a lone arrow, &"focus" otherwise); exactly the
+##     pre-Revision 27 Homing. With one eligible enemy and no live shot target, that enemy is the target.
+##   - an auto shot with several eligible enemies: the first arrow is &"centre" (as above, its lead kept); each side
+##     arrow, in release order, takes the eligible enemy not yet taken whose bearing from its start is within
+##     HOMING_SIDE_CONE_DEG of its direction (smallest angle, then nearest, then lower spawn_index): &"side", at
+##     HOMING_SIDE_TURN_DEG, no fallback; with none, &"straight" (no target, flies straight).
+## Eligible: live, not queued, inside the viewport (0..VIEW) and ahead of the bow (smaller y than the release point).
+func homing_plan(shots: Array) -> Array:
+	var t0: Scarecrow = locked_target if is_instance_valid(locked_target) and not locked_target.is_dead() \
+			and not locked_target.is_queued_for_deletion() else null
+	var release_y: float = (shots[0][0] as Vector2).y
+	var eligible: Array[Scarecrow] = []
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		var p := s.global_position
+		if p.x < 0.0 or p.x > Tuning.VIEW.x or p.y < 0.0 or p.y > Tuning.VIEW.y or p.y >= release_y:
+			continue
+		eligible.append(s)
+	var out: Array = []
+	if shots.size() == 1 or aim_kind == &"mark" or eligible.size() <= 1:
+		var focus: Scarecrow = t0
+		if focus == null and eligible.size() == 1:
+			focus = eligible[0]
+		var mode: StringName = &"centre" if shots.size() == 1 else &"focus"
+		for i in shots.size():
+			out.append([mode, focus, Tuning.HOMING_TURN_DEG, true])
+		return out
+	out.append([&"centre", t0, Tuning.HOMING_TURN_DEG, true])
+	var used: Array[Scarecrow] = []
+	if t0 != null:
+		used.append(t0)
+	var cone := deg_to_rad(Tuning.HOMING_SIDE_CONE_DEG)
+	for i in range(1, shots.size()):
+		var at: Vector2 = shots[i][0]
+		var dir_angle: float = (shots[i][1] as Vector2).angle()
+		var best: Scarecrow = null
+		var best_err := INF
+		var best_d := INF
+		for s in eligible:
+			if used.has(s):
+				continue
+			var to := s.global_position - at
+			var err := absf(angle_difference(dir_angle, to.angle()))
+			if err > cone:
+				continue
+			var d := to.length()
+			if err < best_err or (err == best_err and (d < best_d or (d == best_d and s.spawn_index < best.spawn_index))):
+				best = s
+				best_err = err
+				best_d = d
+		if best == null:
+			out.append([&"straight", null, Tuning.HOMING_SIDE_TURN_DEG, false])
+		else:
+			used.append(best)
+			out.append([&"side", best, Tuning.HOMING_SIDE_TURN_DEG, false])
+	return out
+
+
+func _release(from: Vector2, dir: Vector2, volley: Volley = null, homing_entry: Array = []) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.element = current_element      # the element selected at release, including a switch mid-draw (§2.1)
 	arrow.damage = mods.arrow_damage()   # Tuning.ARROW_DAMAGE without Sharp Arrows
 	arrow.pierce = mods.pierce()
-	if mods.homing():
+	arrow.volley = volley                # Revision 26: shared by this release's arrows only
+	if not homing_entry.is_empty():
 		# Revision 24: a shot homes on its target first (the mark or the auto target), then on the nearest enemy ahead.
-		arrow.set_homing(locked_target if is_instance_valid(locked_target) else null)
+		# Revision 27: the release's plan (homing_plan()) gives each arrow its target, turn rate and fallback.
+		arrow.set_homing(homing_entry[1], float(homing_entry[2]), bool(homing_entry[3]), homing_entry[0])
 	arrow.launch(from, dir)
 	(arrows_parent if arrows_parent else get_parent()).add_child(arrow)
 	fired.emit(arrow)

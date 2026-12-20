@@ -20,7 +20,23 @@ var _return_focus: Control = null
 @onready var back_btn: Button = $Root/Back
 
 
+const KeepUI := preload("res://front/keep_ui.gd")
+
+
+func _apply_skin() -> void:
+	$Root/Dim.color = Color("091126d9")
+	$Root/Panel.color = Color.TRANSPARENT
+	KeepUI.plate($Root/Panel,Rect2(-10,-12,520,304))
+	KeepUI.button(back_btn,true)
+	value_label.add_theme_color_override("font_color",KeepUI.MINT)
+	slider.add_theme_stylebox_override("slider",KeepUI.style(KeepUI.INK,KeepUI.SOFT,5,2))
+	for key in ["grabber_area","grabber_area_highlight"]:
+		slider.add_theme_stylebox_override(key,KeepUI.style(KeepUI.GOLD,KeepUI.GOLD,5,2))
+
+
 func _ready() -> void:
+	_apply_skin()
+	KeepUI.install(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	MenuUtil.name_it(root, "Settings")
 	MenuUtil.name_it($Root/Dim, "Settings backdrop")

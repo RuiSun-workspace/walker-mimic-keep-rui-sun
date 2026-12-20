@@ -58,6 +58,13 @@ func _ready() -> void:
 	_setup.call_deferred()                    # Main's @onready nodes are set after this child's _ready
 
 
+## Stops every voice and lets go of its stream when Main/Sfx leaves the tree (quit, or Main freed).
+func _exit_tree() -> void:
+	for p in _players:
+		p.stop()
+		p.stream = null
+
+
 func _setup() -> void:
 	_game = get_parent() as Game
 	if _game == null:
@@ -72,6 +79,7 @@ func _setup() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_flush_pending()
 	if _game == null:
 		return
 	if _game.archer.current_element != _element:
@@ -108,7 +116,8 @@ func play(id: StringName) -> bool:
 	p.stream = _streams[id]
 	p.volume_db = float(VOLUME.get(id, 0.0))
 	p.pitch_scale = _rng.randf_range(0.95, 1.05)
-	p.play()
+	if AudioOutput.plays():                   # no device in a headless run unless a test opts in (AudioOutput)
+		p.play()
 	_started[k] = _clock
 	_last[id] = _clock
 	played.append(id)
@@ -134,11 +143,19 @@ func _on_enemy_added(n: Node) -> void:
 			play(&"gate_hit"))
 
 
-var _struck_this_hit := false
+## [instance id, material kind] of each hit_taken not (yet) followed by its own struck, oldest first. Flushed as
+## material sounds in _process. Per enemy, so a direct hit and a Pierce pass-through on one frame cannot misroute
+## each other (the old single flag could).
+var _pending: Array = []
 
 
-func _on_struck(_p: Vector2, element: StringName, _conducted: bool, _s: Scarecrow) -> void:
-	_struck_this_hit = true
+func _on_struck(_p: Vector2, element: StringName, _conducted: bool, s: Scarecrow) -> void:
+	# struck follows its own hit_taken inside the same Scarecrow.hit() call: drop that enemy's latest pending entry.
+	var id := s.get_instance_id() if is_instance_valid(s) else 0
+	for i in range(_pending.size() - 1, -1, -1):
+		if int(_pending[i][0]) == id:
+			_pending.remove_at(i)
+			break
 	match element:
 		&"fire":
 			play(&"fire_hit")
@@ -148,21 +165,25 @@ func _on_struck(_p: Vector2, element: StringName, _conducted: bool, _s: Scarecro
 			play(&"lightning_hit")
 
 
-## hit_taken comes before struck in Scarecrow.hit(); a Pierce pass-through has hit_taken and no struck. The material
-## sound is decided on the next frame, when it is known whether struck followed.
+## hit_taken comes before struck in Scarecrow.hit(); a Pierce pass-through has hit_taken and no struck. The entry
+## waits in _pending; _on_struck removes it, and _flush_pending() plays a material sound for what is left.
 func _on_hit_taken(_p: Vector2, s: Scarecrow) -> void:
-	_struck_this_hit = false
-	var kind := s.enemy_type() if is_instance_valid(s) else &""
-	await get_tree().process_frame
-	if _struck_this_hit:
+	if not is_instance_valid(s):
 		return
-	match kind:
-		&"iron", &"iron_colossus":
-			play(&"clank")
-		&"slime", &"slime_mother":
-			play(&"splash")
-		_:
-			play(&"thud")
+	_pending.append([s.get_instance_id(), s.enemy_type()])
+
+
+func _flush_pending() -> void:
+	var left := _pending
+	_pending = []
+	for entry: Array in left:
+		match entry[1]:
+			&"iron", &"iron_colossus":
+				play(&"clank")
+			&"slime", &"slime_mother":
+				play(&"splash")
+			_:
+				play(&"thud")
 
 
 func _on_state(st: Game.State) -> void:
@@ -184,4 +205,9 @@ func add_shatter(_at: Vector2) -> void:
 
 
 func add_xp_pop(_at: Vector2, _xp: int) -> void:
+	pass
+
+
+## Revision 26: Mimi's Blessing pulse (no sound of its own this round; the group call must find the method).
+func add_pulse(_at: Vector2, _radius: float) -> void:
 	pass

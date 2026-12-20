@@ -1,3 +1,89 @@
+# A10 rehearsal on 20 December 2026 · R30
+
+Prepared by Codex on Windows with Godot 4.7.2 Forward+. This is an isolated working-tree rehearsal based on f79da8f. It is not a clone of the final course tag. Current results and harnesses are in [evidence/a10-rev30](evidence/a10-rev30).
+
+## Scope and reproduction
+
+Run from the repository root in Git Bash with Godot 4.7.2 on PATH. See scripts/run-all.sh for every file, timing mode and timeout. The first script imports godot, teach/solution and teach/starter. The scratch environment protects the Windows save folder. Use a separate scratch path for other systems.
+
+```bash
+source scripts/scratch-env.sh
+./scripts/import.sh ../import.log
+timeout 120 godot --headless --path godot --quit-after 120
+./scripts/run-all.sh ../checks.log
+```
+
+The rehearsal ran the same 99 manifest rows through scripts/run-test.sh in parallel groups, keeping save fixtures serial per suite, with the game's real user data checked before and after. See [summary](evidence/a10-rev30/summary.log.txt) and [runner result](evidence/a10-rev30/finalqa.log.txt). Five starter assertions are intentional exercise failures. The other 94 rows should exit zero. The first clean import originally failed to load a default font before the importer generated it. UI layers now resolve Fredoka after import, and the clean first import recorded zero errors. The first UI prototype also missed accessible row names and body weights. The title and presentation checks were rerun following fixes.
+
+## Supplemental probes
+
+Run the following with scratch APPDATA after the import above. Set PROBE to the absolute path of evidence/a10-rev30 (pwd -W under Git Bash). The external scripts use the game's project and are excluded from the export. The last command requires a graphical device. Its images are staged fixtures captured from the Godot viewport, using a silent audio device. They are not evidence of a live play session.
+
+```bash
+PROBE="$(pwd -W)/evidence/a10-rev30"
+godot --headless --path godot --fixed-fps 60 --script "$PROBE/card_layout.gd"
+godot --headless --path godot --fixed-fps 60 --script "$PROBE/scroll.gd"
+godot --headless --path godot --fixed-fps 60 --script "$PROBE/homing_probe.gd"
+godot --headless --path godot --fixed-fps 10 --script "$PROBE/endless_probe.gd" -- fresh30 1901 4 12 1500 fire
+godot --path godot --audio-driver Dummy --fixed-fps 60 --script "$PROBE/viewports.gd" -- "$(pwd -W)/../viewports"
+```
+
+The layout probe checked all 47 level descriptions and comparisons. The scroll probe exercised Page Down and Page Up at full cards and the end-screen retry. Automated sound assertions use the Dummy driver. No speaker, human listening or screen-reader verdict was recorded.
+
+## Endless batches
+
+Repeat the survival command with fire, ice and lightning. Each invocation in the 300-run matched sample started four consecutive seeds, stepping from 701 through 797. The 96-run UI build replication stepped from 1901 through 1929. Each seed initializes the spawn, boss and card streams. The physics tick is 60 Hz and the StrongBot acts every 12 ticks. Time excludes real deliberation on choices. These are pick priorities and element policies, not exclusive elements. Every regular run ended at gate loss before 1500 simulated seconds. Combined, the 396 starts had median survival 411.32 s, 390 first kills, 294 second kills in 390 encounters, 145 third encounters, 49 fourth encounters and 24 fourth kills. Second encounters (98.5%) and conversion (75.4%) slightly exceeded their targets. Fourth kills account for 6.1% of starts. See the [CSV](evidence/a10-rev30/runs.csv) and [breakdown](evidence/a10-rev30/balance.txt).
+
+```text
+Stats: N, median seconds, four kills/seen, median cards at 120/150/240/360 among survivors, full during play, capped
+fresh30 [96, 409.74, '92/96', '72/92', '13/31', '6/11', 5.0, 6.0, 9.0, 15, 1, 0]
+fire [32, 410.22, '30/32', '23/30', '3/11', '1/2', 5.0, 6.0, 9.0, 15.0, 0, 0]
+ice [32, 383.95, '30/32', '22/30', '4/6', '4/4', 5.0, 6.0, 9.0, 15, 1, 0]
+lightning [32, 437.1, '32/32', '27/32', '6/14', '1/5', 5.0, 6.0, 9.0, 15.0, 0, 0]
+final29 [300, 412.69, '298/299', '222/298', '42/114', '18/38', 5.0, 6, 9.0, 15, 1, 0]
+fire [100, 416.27, '100/100', '75/100', '14/38', '2/13', 5.0, 6.0, 9.0, 15.0, 0, 0]
+ice [100, 373.0, '98/99', '64/98', '14/24', '10/12', 5.0, 6, 9.0, 15.0, 1, 0]
+lightning [100, 453.16, '100/100', '83/100', '14/52', '6/13', 5.0, 6.0, 9.0, 15, 0, 0]
+full29 [8, 769.05, '8/8', '8/8', '8/8', '8/8', 47.0, 47.0, 47.0, 47.0, 8, 0]
+allcards [8, 769.05, '8/8', '8/8', '8/8', '8/8', 47.0, 47.0, 47.0, 47.0, 8, 0]
+rush28 [72, 390.02, '71/72', '58/71', '0/0', '0/0', 5.0, 6.0, 9, 15, 0, 47]
+fire [24, 390.02, '23/24', '20/23', '0/0', '0/0', 5.0, 6.0, 9, 15, 0, 17]
+ice [24, 390.02, '24/24', '20/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 14]
+lightning [24, 390.02, '24/24', '18/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 16]
+avoid28 [72, 352.65, '70/72', '44/70', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 18]
+fire [24, 335.35, '22/24', '12/22', '0/0', '0/0', 5.0, 6.0, 9.0, 15, 0, 7]
+ice [24, 347.03, '24/24', '16/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 4]
+lightning [24, 373.9, '24/24', '16/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15, 0, 7]
+one28 [72, 382.16, '70/72', '56/70', '0/0', '0/0', 5.0, 6.0, 9.0, 15, 0, 31]
+fire [24, 374.88, '22/24', '17/22', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 12]
+ice [24, 380.08, '24/24', '20/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15.0, 0, 8]
+lightning [24, 385.38, '24/24', '19/24', '0/0', '0/0', 5.0, 6.0, 9.0, 15, 0, 11]
+```
+
+Rows marked hold27 and hold28 are earlier, excluded from the final estimate. full29 uses allcards preloaded at seed 49–56 with a 1500 s ceiling. The separate avoid28, one28 and rush28 comparison used 49–72 per build and a 390 s ceiling. Only the early fights are judged there. R29's only gameplay change starts after the third kill and R30 changes presentation. Repeating the same seeds is a check on the change, not additional independent evidence.
+
+## Export state
+
+The pack and release were built from copies of the tested project using matching release templates. Their 266 recorded resource paths matched. The [pack listing](evidence/a10-rev30/pack-files.txt) includes the game and audio, excluding tests, audit, tools and previews. Keep the exe and pck together. Both local launches exited zero. Neither run establishes playability on another machine.
+
+```bash
+mkdir -p build/windows
+godot --headless --path godot --export-pack "Windows Desktop" ../build/inspect.pck
+godot --headless --path godot --export-release "Windows Desktop" ../build/windows/MimicKeep.exe
+build/windows/MimicKeep.exe --headless --quit-after 300
+build/windows/MimicKeep.exe --audio-driver Dummy --position -4000,-4000 --quit-after 180
+```
+
+```text
+d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562  MimicKeep.exe
+d34b7ce6d3198e3dea423978793ca2a09381181a889c1c33b5e1bb3349a485a9  MimicKeep.pck
+16a2c19edeab4b1b7b7c7d4346b62527d8e359ae9a10693419db4e10c24b0b4c  Mimic-Keep-R30-Windows-x64.zip
+```
+
+Pending human work includes a full exported game session, normal restart and record verification, personal observation and follow-up, listening decision, films and a final clean tag check. Performance estimates are explicitly dated in PERFORMANCE.md.
+
+---
+
 # Test Report — Mimic Keep, Assignment 5
 
 | | |

@@ -8,8 +8,8 @@ extends Control
 const ROW_H := 34.0
 const BAR_H := 10.0
 const BACK := Color(0.1, 0.11, 0.16, 0.8)
-const FILL := Color(0.86, 0.22, 0.2)
-const EDGE := Color("2b2b2b")
+const FILL := Color("ff7363")
+const EDGE := Color("121d35")
 
 @export var game_path: NodePath = ^"../.."
 
@@ -131,6 +131,7 @@ func _draw() -> void:
 	for i in _rows.size():
 		var r: Array = _rows[i]
 		var y := i * ROW_H + 20.0
+		draw_rect(Rect2(-8, y-22, size.x+16, ROW_H), Color("111d34e5"))
 		var back := Rect2(0, y, size.x, BAR_H)
 		draw_rect(back, BACK, true)
 		draw_rect(Rect2(0, y, size.x * clampf(float(r[1]) / float(r[2]), 0.0, 1.0), BAR_H), FILL, true)

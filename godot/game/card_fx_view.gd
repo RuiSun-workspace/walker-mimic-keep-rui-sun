@@ -59,6 +59,18 @@ func add_shatter(at: Vector2) -> void:
 	_shatters.append([to_local(at), 0.0])
 
 
+## Revision 26: Mimi's Blessing pulse at a volley claimant's impact (Arrow._pulse(), through the "chain_fx" group): a
+## warm ring growing to the pulse radius. pulses_started counts calls (tests read it; no rule reads it).
+var _pulses: Array = []               # [position, radius, age]
+const PULSE_LIFE := 0.3
+var pulses_started := 0
+
+
+func add_pulse(at: Vector2, radius: float) -> void:
+	_pulses.append([to_local(at), radius, 0.0])
+	pulses_started += 1
+
+
 ## Revision 23: a "+N XP" pop at a kill worth more than 1 card XP (Main, through the "chain_fx" group).
 func add_xp_pop(at: Vector2, xp: int) -> void:
 	_xp_pops.append([to_local(at), xp, 0.0])
@@ -78,6 +90,9 @@ func _process(delta: float) -> void:
 	for sh: Array in _shatters:
 		sh[1] += delta
 	_shatters = _shatters.filter(func(sh: Array) -> bool: return sh[1] < SHATTER_LIFE)
+	for pu: Array in _pulses:
+		pu[2] += delta
+	_pulses = _pulses.filter(func(pu: Array) -> bool: return pu[2] < PULSE_LIFE)
 	for xp: Array in _xp_pops:
 		xp[2] += delta
 	_xp_pops = _xp_pops.filter(func(xp: Array) -> bool: return xp[2] < XP_POP_LIFE)
@@ -107,6 +122,11 @@ func _draw() -> void:
 			var tip := c + d * r
 			draw_colored_polygon(PackedVector2Array([tip + d * 8.0, tip + d.orthogonal() * 3.0, tip - d * 4.0, tip - d.orthogonal() * 3.0]),
 				Color(0.65, 0.9, 1.0, 0.9 * (1.0 - k)))
+	for pu: Array in _pulses:
+		var kp: float = pu[2] / PULSE_LIFE
+		var rp: float = float(pu[1]) * (1.0 - pow(1.0 - kp, 2.0))
+		draw_circle(pu[0], rp, Color(1.0, 0.78, 0.35, 0.18 * (1.0 - kp)), true)
+		draw_arc(pu[0], rp, 0.0, TAU, 48, Color(1.0, 0.85, 0.45, 0.85 * (1.0 - kp)), 3.0, true)
 	var font := ThemeDB.fallback_font
 	for xp: Array in _xp_pops:
 		var k: float = xp[2] / XP_POP_LIFE

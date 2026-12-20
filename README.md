@@ -7,6 +7,15 @@ This repository is the game for CSYE 7270 from Assignment 5 on. It follows the A
 game design document (*Mimic Keep GDD v0.1*). It replaces walker-lamplight-rui-sun, the game of
 Assignments 2–3: this is the course's one allowed change of game, recorded in FRICTIONAL.md.
 
+## Current build · A10 R30
+
+Endless is the gold main mode. The initial focus is Encounter 1 for practice. Move with A/D or the arrow keys. The archer fires automatically. Space changes element. Left-click to concentrate fire on a target, right-click to return to automatic targeting. Homing spreads side arrows when several enemies are available and no mark is set. Esc/P pauses. Page Up/Down reviews your cards. Pick an upgrade with A/D or Left/Right and Enter/Space once the fly-in and brief guard finish. R retries after defeat. Defend the gate for 90 seconds in the two practice encounters.
+
+- Godot 4.7.2 Forward+, Windows x64. From a fresh checkout, run `./scripts/import.sh` before starting or testing. The Windows package contains MimicKeep.exe and its adjacent MimicKeep.pck. See [checksums](evidence/a10-rev30/windows-sha256.txt).
+- [Current tests, time modes and export evidence](TEST-REPORT.md) · [complete test manifest](scripts/run-all.sh) · [pitch ledger in Appendix C and current design](GDD.md) · [tuning](TUNING.md) · [performance](PERFORMANCE.md) · [credits and AI disclosure](SOURCES.md) · [license](LICENSE).
+- [Title](evidence/a10-rev30/title.png) · [combat](evidence/a10-rev30/boss.png) · [card comparison](evidence/a10-rev30/cards.png). These staged captures are from the running project.
+- The Windows export has passed local startup checks. Human play and persistence checks remain open. No A10 walkthrough or GDD film URL is available yet. Earlier assignment notes below describe their own revisions.
+
 ## Starting point
 
 A new, empty Godot 4.7.2 project. No starter code was copied: the walker-jumpman platformer code
@@ -28,14 +37,12 @@ Open `godot/project.godot` in Godot 4.7.2 and press F5, or:
 godot --path godot
 ```
 
-Since Assignment 10 run 6 this opens the **title screen** (`res://front/app.tscn`), keyboard only:
-Up / Down choose, Enter / Space confirm, Esc goes back. Level 1 and Level 2 are listed but disabled
-("coming soon") until run 7. Each mode first shows an enemy card (each enemy's icon and one line of
+Since Assignment 10 run 6 this opens the **title screen** (`res://front/app.tscn`), with keyboard navigation.
+Up / Down choose, Enter / Space confirm, Esc goes back. The two unfinished levels are hidden. Each mode first shows an enemy card (each enemy's icon and one line of
 facts), then starts. In a run started from the title:
 - Esc / P opens the pause menu (Resume, Restart, Settings, Quit to title).
 - The end of a run shows Retry and Title; R still restarts.
-- Endless offers level-up cards every 10 kills. The cards, the threshold and the card icons are
-  **stand-ins** until Rui designs them (CHANGE-BRIEF.md Revision 7.3, §13 T1/T2).
+- Endless awards cards at increasing XP thresholds and from bosses. Use A/D or Left/Right to highlight, then Space/Enter after the short input guard.
 - Settings has the master volume (saved).
 
 The title shows each encounter's record, the Endless best time and any save-file warning.
@@ -54,7 +61,7 @@ godot --path godot res://previews/walk_preview.tscn    # one walking scarecrow, 
 godot --path godot res://previews/shoot_preview.tscn --write-movie "$PWD/captures/shoot/rN/frame.png" --fixed-fps 30 --quit-after 90
 ```
 
-To play against all four enemy types before the modes exist (A10 run 2, temporary until run 4), launch
+For the historical A10 run 2 enemy fixture, launch
 the enemy playground. It is the real game with a mixed spawn table (straw twice as often; a slime
 spawn is a pack of three); `game/main.tscn` on its own still plays the straw-only wave:
 
@@ -62,7 +69,7 @@ spawn is a pack of three); `game/main.tscn` on its own still plays the straw-onl
 godot --path godot res://previews/enemy_playground.tscn
 ```
 
-To play the A10 modes before the title screen exists (A10 run 4, temporary until run 6). Each is the
+Historical A10 run 4 mode shortcuts follow. Each is the
 real game started in one mode; R / Enter restarts the same mode (an encounter replays its fixed seed):
 
 ```bash

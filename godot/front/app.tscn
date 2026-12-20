@@ -90,7 +90,7 @@ theme_override_font_sizes/font_size = 22
 disabled = true
 text = "Level 2 (coming soon)"
 
-[node name="Encounter1Row" type="HBoxContainer" parent="Title/Root/Menu"]
+[node name="Encounter1Row" type="Control" parent="Title/Root/Menu"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
@@ -106,7 +106,7 @@ size_flags_vertical = 4
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 18
 
-[node name="Encounter2Row" type="HBoxContainer" parent="Title/Root/Menu"]
+[node name="Encounter2Row" type="Control" parent="Title/Root/Menu"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
@@ -122,7 +122,7 @@ size_flags_vertical = 4
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 18
 
-[node name="EndlessRow" type="HBoxContainer" parent="Title/Root/Menu"]
+[node name="EndlessRow" type="Control" parent="Title/Root/Menu"]
 layout_mode = 2
 theme_override_constants/separation = 24
 
@@ -138,7 +138,7 @@ size_flags_vertical = 4
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
 theme_override_font_sizes/font_size = 18
 
-[node name="SettingsRow" type="HBoxContainer" parent="Title/Root/Menu"]
+[node name="SettingsRow" type="Control" parent="Title/Root/Menu"]
 layout_mode = 2
 
 [node name="Settings" type="Button" parent="Title/Root/Menu/SettingsRow"]
@@ -147,7 +147,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "Settings"
 
-[node name="QuitRow" type="HBoxContainer" parent="Title/Root/Menu"]
+[node name="QuitRow" type="Control" parent="Title/Root/Menu"]
 layout_mode = 2
 
 [node name="Quit" type="Button" parent="Title/Root/Menu/QuitRow"]

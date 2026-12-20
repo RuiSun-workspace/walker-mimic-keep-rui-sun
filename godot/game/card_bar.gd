@@ -1,10 +1,10 @@
 extends Control
 ## A10 run 8b (CHANGE-BRIEF.md Revision 15.2, 15.4): the experience bar across the bottom of the screen. It
-## fills with the kills from the last card threshold to the next, and a small badge at its left shows how many
+## fills with the XP from the last card threshold to the next, and a small badge at its left shows how many
 ## cards have been taken. It replaces the HUD's "Next card in N" text. Shown only where cards are offered
 ## (Endless in a run the title started: game.cards_enabled()); hidden in the encounters, in main.tscn on its
 ## own and in the previews. While an offer is open the bar stays full until a card is taken.
-## Reads game.kills, next_card_kills, offers_made, card_offer, cards_taken and cards_enabled(), and
+## Reads game.card_xp, next_card_kills, offers_made, card_offer, cards_taken and cards_enabled(), and
 ## Tuning.card_threshold() (all read-only); writes only its own drawing, its badge's text and the two
 ## accessibility names. Text a player reads is in a Label (the badge); the bar itself is drawn.
 
@@ -54,7 +54,7 @@ func _update() -> void:
 		var lo := Tuning.card_threshold(n_off - 1) if n_off >= 1 else 0
 		progress_needed = game.next_card_kills - lo
 		progress_kills = clampi(game.card_xp - lo, 0, progress_needed)    # Revision 22: card progress, not kills
-	set("accessibility_name", "Next card: %d of %d kills" % [progress_kills, progress_needed])
+	set("accessibility_name", "Next card: %d of %d XP" % [progress_kills, progress_needed])
 	var taken := str(game.cards_taken.size())
 	if badge.text != taken:
 		badge.text = taken

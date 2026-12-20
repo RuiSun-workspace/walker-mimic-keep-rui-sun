@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE AudioOutput.force_real_playback(true): players start even though this run is headless (plays() = true)
+FIXTURE main.tscn alone; spawning off; the archer disabled except where a shot is wanted
+PASS S1 Main/Sfx exists and every one of its 23 effects loads
+PASS S2 a shot plays bow
+PASS S3 a fire hit plays fire_hit (and no material thud)
+PASS S3 a ice hit plays ice_hit (and no material thud)
+PASS S3 a lightning hit plays lightning_hit (and no material thud)
+PASS S4 a physical-only hit on scarecrow plays thud
+PASS S4 a physical-only hit on iron plays clank
+PASS S4 a physical-only hit on slime plays splash
+PASS S4b one frame, a direct lightning hit on straw and a pass-through on iron: lightning_hit and clank, no thud
+PASS S5 fire on a chilled enemy plays steam; a slime freezing plays freeze; a death plays poof
+PASS S6 an enemy at the wall plays gate_hit at most once per 0.45 s (1 s: 3)
+PASS S7 Space plays element_switch; Storm plays storm; a Chain arc plays lightning_hit; a shatter plays shatter; a boss entering plays boss_appear
+PASS S8 an offer plays card_offer; taking a card plays card_pick; the boss warning starting plays boss_warning
+PASS S9 losing plays lose and winning plays win
+PASS S10 at most 10 effects play at once (10 busy); all 40 requests played (40), the later ones by cutting the oldest voice
+PASS S10 with real playback opted in, at least one SFX voice is playing (10)
+PASS S10 playing sounds never touches the game's spawn rng
+INFO S11 music file true, playing true; menu sounds [&"ui_move"]
+PASS S11 the music loop plays when its file exists (true); a focus move by key plays ui_move
+INFO audio drain before quit: 250 ms, 30011 frames
+RESULT test_sfx: 18 passed, 0 failed

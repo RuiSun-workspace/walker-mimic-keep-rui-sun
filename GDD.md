@@ -1,3 +1,21 @@
+# Current game design supplement, revisions 25–30
+
+This Codex supplement supersedes conflicting gameplay numbers and UI descriptions in the earlier draft. Appendix C below preserves the pitch comparison at that earlier point. Reaching a measurable target is provisional until a human checks the feel.
+
+| Feature | State | Behaviour and evidence |
+|---|---|---|
+| Title, two encounters, Endless | Implemented and machine-tested | Keyboard focus starts on Encounter 1. Each practice encounter lasts 90 seconds. Endless is the highlighted main challenge. See test_front_door, test_modes and test_encounter_bots. |
+| Endless progression | Implemented and machine-tested | First seven thresholds are 5, 12, 20, 30, 40, 50 and 72 XP. Iron and wooden shields award two XP. Bosses arrive every 150 seconds. Normal HP compounds at 1.25/min from 120–180 s, 1.18/min to 600 s, then 1.25/min. The final boss index adjustment stays at 0.60 for later bosses while exponential growth continues. See Tuning and test_bosses. |
+| Multishot and Pierce | Implemented and machine-tested | Pierce deals 100, 90, 80 then 70 percent physical on consecutive targets. From the first boss kill only the first impact per release can trigger Chain Lightning and claim magic. Other arrows retain half physical and immediate lightning damage with status coverage. |
+| Mimi's Blessing | Implemented and machine-tested | The first three boss kills grant 22, 54 and 96 flat magic respectively, plus 9/4/0/0 by Multishot level. A standing shield spends the claim. Wildfire adds an area hit on fire releases, Frost Nova on ice. Blessing 3 adds 25 plus 15 per Blaze level on every element. The pulse targets nearby other minor enemies within 3.25 m, excludes intact shields, and deals half to iron. See test_blessing. |
+| Homing | Implemented and machine-tested | Available after Multishot 2. With a mark or a single target, concentrate fire. Otherwise side arrows seek distinct threats within 25 degrees or continue straight. Aim and mark manually to change the tradeoff. See test_homing. |
+| Sound and presentation | Implemented, human decision pending | Music candidate b1, effects, focus, HUD, card comparison and save warnings. Playback, reading speed, comfort and learning need a live check. |
+| Pitch and release | Changed, human decision pending | Updated tuning evidence in TUNING.md. Local Windows build status in the current test report. Independent distribution check, human session and film evidence pending. |
+
+The AI labour breakdown and the distinction between machine observations and personal experience are recorded in SOURCES.md. No human acceptance is implied.
+
+---
+
 # Mimic Keep — Game Design Document (Assignment 10 update)
 
 > **Draft.** Written by Claude (Opus 5.5) on 2026-12-20 from the repository's own records, for Rui Sun to

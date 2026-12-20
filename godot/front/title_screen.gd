@@ -28,7 +28,60 @@ var store: SaveStore = null
 @onready var save_warning: Label = $Root/SaveWarning
 
 
+const KeepUI := preload("res://front/keep_ui.gd")
+
+
+func _apply_skin() -> void:
+	var art := preload("res://front/twilight.gd").new()
+	$Root/Backdrop.add_child(art)
+	var title: Label = $Root/GameTitle
+	title.add_theme_font_size_override("font_size",108)
+	title.add_theme_color_override("font_color",KeepUI.GOLD)
+	title.add_theme_color_override("font_outline_color",KeepUI.INK)
+	title.add_theme_color_override("font_shadow_color",Color("a05635"))
+	title.add_theme_constant_override("shadow_offset_y",6)
+	title.add_theme_constant_override("shadow_outline_size",5)
+	title.add_theme_constant_override("outline_size",15)
+	KeepUI.place(title,8,78,736,142)
+	$Root/Subtitle.add_theme_font_size_override("font_size",24)
+	$Root/Subtitle.add_theme_color_override("font_color",KeepUI.TEXT)
+	KeepUI.place($Root/Subtitle,26,217,700,40)
+	var paper := KeepUI.plate($Root/Backdrop,Rect2(732,55,488,575))
+	KeepUI.caption(paper,Rect2(0,20,488,44),"Choose a mode",31,KeepUI.GOLD)
+	var menu: VBoxContainer = $Root/Menu
+	KeepUI.place(menu,768,136,416,450)
+	menu.add_theme_constant_override("separation",14)
+	for btn: Button in [encounter_1,encounter_2,endless,settings_btn,quit_btn]:
+		var row := btn.get_parent() as Control
+		MenuUtil.name_it(row,btn.text + " row")
+		var featured := btn == endless
+		var simple := btn == settings_btn or btn == quit_btn
+		var h := 48 if simple else (98 if featured else 84)
+		row.custom_minimum_size = Vector2(416,h)
+		btn.custom_minimum_size = Vector2(416,h)
+		KeepUI.place(btn,0,0,416,h)
+		KeepUI.button(btn,featured)
+		btn.add_theme_font_size_override("font_size",32 if featured else (20 if simple else 23))
+		if simple:
+			continue
+		for state in ["normal","hover","pressed","hover_pressed"]:
+			btn.get_theme_stylebox(state).content_margin_bottom = 29
+		var record := row.get_child(1) as Label
+		record.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		record.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		record.add_theme_font_size_override("font_size",17)
+		record.add_theme_color_override("font_color",Color("634428") if featured else KeepUI.SOFT)
+		KeepUI.place(record,0,h-36,416,27)
+	$Root/Hint.text = "Up / Down   to choose      Enter / Space   to confirm"
+	$Root/Hint.add_theme_color_override("font_color",KeepUI.SOFT)
+	KeepUI.place($Root/Hint,740,577,472,32)
+	$Root/SaveWarning.add_theme_constant_override("outline_size",6)
+	$Root/SaveWarning.add_theme_color_override("font_outline_color",KeepUI.INK)
+
+
 func _ready() -> void:
+	_apply_skin()
+	KeepUI.install(self)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	MenuUtil.name_it(root, "Title screen")
 	MenuUtil.name_it($Root/Backdrop, "Title backdrop")
@@ -39,12 +92,6 @@ func _ready() -> void:
 	MenuUtil.name_it(encounter_1, "Encounter 1: the fast enemy")
 	MenuUtil.name_it(encounter_2, "Encounter 2: who first")
 	MenuUtil.name_it(endless, "Endless")
-	# Revision 21 (Endless review): Endless is the main mode, so its button stands out (gold, larger); the focus
-	# order and every accessible name are unchanged.
-	endless.add_theme_color_override("font_color", Color(1.0, 0.84, 0.3))
-	endless.add_theme_color_override("font_focus_color", Color(1.0, 0.9, 0.45))
-	endless.add_theme_color_override("font_hover_color", Color(1.0, 0.9, 0.45))
-	endless.add_theme_font_size_override("font_size", endless.get_theme_font_size("font_size") + 6)
 	MenuUtil.name_it(settings_btn, "Settings")
 	MenuUtil.name_it(quit_btn, "Quit the game")
 	MenuUtil.name_it(encounter_1_record, "Encounter 1 record")

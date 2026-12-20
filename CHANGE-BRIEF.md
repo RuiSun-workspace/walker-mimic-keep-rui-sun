@@ -1,3 +1,14 @@
+# Implementation record after the sound pass
+
+This is a retrospective by Codex. The pre-edit plans sent to Claude Code are in [the coordination log](prompts/a10/revisions-26-29.md). Rui requested stronger second-boss conversion, access to later bosses and less reliance on Multishot. The AI design goal uses approximately 5% of all normal starts for the fourth kill. Codex chose the exact values and accepted the combat iteration for a UI pass. The historical student brief and any original predictions remain below.
+
+- R26 separated boss and minion HP growth, softened late waves, moved the fifth offer, removed the reverse Pierce bonus, added a shared release claim and addressed audio teardown. Existing pins for the superseded values changed with the rules. Earlier encounters, save format and teaching projects stay in scope for regression.
+- R27 added split targeting and tuned late boss pressure. R28 limited chain triggers and widened the alternatives to lightning. R29 compensated Blaze after the third kill when simply spacing waves farther apart failed to give fire a fourth kill in the replay sample.
+- R30 corrects the XP bar's accessible unit and corresponding exact text checks (test_cards, test_bosses). It covers presentation, keyboard visibility, the card comparison layout, Blessing feedback and clean first import. Acceptance uses real viewport captures, checked text geometry and the existing menu, input, save and combat contracts. No new combat values.
+- Machine evaluation cannot establish readability in motion, audio quality, human enjoyment or a personal design verdict. See TEST-REPORT.md.
+
+---
+
 # CHANGE-BRIEF — Assignment 10: Final Project, From Brief to Export
 
 **Author:** Rui Sun

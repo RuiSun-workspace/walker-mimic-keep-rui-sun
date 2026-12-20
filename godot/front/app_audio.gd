@@ -31,7 +31,8 @@ func _ready() -> void:
 		if s is AudioStreamOggVorbis:
 			(s as AudioStreamOggVorbis).loop = true
 		music.stream = s
-		music.play()
+		if AudioOutput.plays():               # no device in a headless run unless a test opts in (AudioOutput)
+			music.play()
 	_ui = AudioStreamPlayer.new()
 	_ui.bus = &"Master"
 	_ui.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -64,5 +65,14 @@ func _play(s: AudioStream, id: StringName) -> void:
 	if s == null:
 		return
 	_ui.stream = s
-	_ui.play()
+	if AudioOutput.plays():
+		_ui.play()
 	played.append(id)
+
+
+## Stops the music and the menu voice and lets go of their streams when App/Audio leaves the tree.
+func _exit_tree() -> void:
+	for p: AudioStreamPlayer in [music, _ui]:
+		if p != null:
+			p.stop()
+			p.stream = null

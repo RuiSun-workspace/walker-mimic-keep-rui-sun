@@ -287,14 +287,19 @@ func _arrows() -> void:
 			col.append(_at(640, &"scarecrow", 340.0 - 60.0 * k))
 		await _shoot(1)
 		await _ticks(60)
-		# Revision 24 (changed spec): the second enemy hit takes 10 + 6 (PIERCE_SECOND_BONUS); was 10 for every one.
+		# Revision 24 (changed spec): the second enemy hit took 10 + 6 (PIERCE_SECOND_BONUS); was 10 for every one.
+		# Revision 26 (changed spec, Codex for Rui: a later target must never take more): the first takes 10, the k-th
+		# passed through 10 x PIERCE_FALLOFF[k - 1] = 9 / 8 / 7 (was 16 for the second, 10 after).
 		var want: Array = []
 		for k in 4:
-			want.append(40.0 if k > lv else (40.0 - 10.0 - (Tuning.PIERCE_SECOND_BONUS if k == 1 else 0.0)))
+			want.append(40.0 if k > lv else (40.0 - (10.0 if k == 0 else 10.0 * Tuning.PIERCE_FALLOFF[k - 1])))
 		var got: Array = col.map(func(s): return s.hp)
 		print("INFO Pierce Lv %d: HP %s (want %s)" % [lv, str(got), str(want)])
-		_check("A1 Pierce Lv %d: one arrow hits %d distinct enemies, each once (10; the second 10 + 6)" % [lv, lv + 1],
-				got == want, "got %s" % str(got))
+		var close := got.size() == want.size()
+		for k in mini(got.size(), want.size()):
+			close = close and _near(float(got[k]), float(want[k]))
+		_check("A1 Pierce Lv %d: one arrow hits %d distinct enemies, each once (10, then 9 / 8 / 7; Revision 26)" % [lv, lv + 1],
+				close, "got %s" % str(got))
 		await _clear_field()
 
 	print("---- A2 Multishot: one iron at (640, 250) ----")
@@ -363,9 +368,10 @@ func _arrows() -> void:
 	await _shoot(1)
 	await _ticks(60)
 	print("INFO Pierce Lv 1 at two shields: durability %.2f / %.2f, hp %.1f / %.1f" % [_dur(pa), _dur(pb), pa.hp, pb.hp])
-	# Revision 24 (changed spec): the second takes 10 + 6, so its chip is 0.5 x 16 = 8 (32; was 35).
-	_check("A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips them 5 and 8 (35 / 32), bodies untouched",
-			_dur(pa) == 35.0 and _dur(pb) == 32.0 and pa.hp == 40.0 and pb.hp == 40.0)
+	# Revision 24 (changed spec): the second took 10 + 6, so its chip was 0.5 x 16 = 8 (32; was 35).
+	# Revision 26 (changed spec): the second takes 10 x 0.9 = 9, so its chip is 0.5 x 9 = 4.5 (35.5; was 32).
+	_check("A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips them 5 and 4.5 (35 / 35.5), bodies untouched",
+			_dur(pa) == 35.0 and _near(_dur(pb), 35.5) and pa.hp == 40.0 and pb.hp == 40.0)
 	await _clear_field()
 	await _fresh()
 	await _take(&"multishot")
@@ -392,9 +398,10 @@ func _arrows() -> void:
 	var p1b := _at(640, &"scarecrow", 280.0)
 	await _shoot(1)
 	await _ticks(60)
-	# Revision 24 (changed spec, P1-P4): the enemy passed through takes 10 + 6 physical (iron 0.2 x 16 = 3.2).
-	_check("P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes 10 + 6 physical and is not chilled",
-			p1a.hp == 30.0 and p1a.is_chilled() and p1b.hp == 24.0 and not p1b.is_chilled(), "%.1f %s / %.1f %s" % [p1a.hp, p1a.is_chilled(), p1b.hp, p1b.is_chilled()])
+	# Revision 24 (changed spec, P1-P4): the enemy passed through took 10 + 6 physical (iron 0.2 x 16 = 3.2).
+	# Revision 26 (changed spec, P1-P4): it takes 10 x 0.9 = 9 physical (HP 31; iron 0.2 x 9 = 1.8); was 16 (HP 24).
+	_check("P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes 10 x 0.9 = 9 physical and is not chilled",
+			p1a.hp == 30.0 and p1a.is_chilled() and _near(p1b.hp, 31.0) and not p1b.is_chilled(), "%.1f %s / %.1f %s" % [p1a.hp, p1a.is_chilled(), p1b.hp, p1b.is_chilled()])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -403,8 +410,8 @@ func _arrows() -> void:
 	var p2b := _at(640, &"iron", 280.0)
 	await _shoot(1)
 	await _ticks(60)
-	_check("P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 16 = 3.2 and no conduction",
-			_near(120.0 - p2a.hp, 22.0) and _near(120.0 - p2b.hp, 3.2), "%.2f / %.2f" % [120.0 - p2a.hp, 120.0 - p2b.hp])
+	_check("P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 9 = 1.8 and no conduction (Revision 26; was 3.2)",
+			_near(120.0 - p2a.hp, 22.0) and _near(120.0 - p2b.hp, 1.8), "%.2f / %.2f" % [120.0 - p2a.hp, 120.0 - p2b.hp])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -413,8 +420,8 @@ func _arrows() -> void:
 	p3b.hit(0.0, &"ice")
 	await _shoot(1)
 	await _ticks(60)
-	_check("P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 + 6 (no Melt), stays chilled and does not burn",
-			p3a.is_burning() and p3b.hp == 24.0 and p3b.is_chilled() and not p3b.is_burning(), "%.1f chilled %s burning %s" % [p3b.hp, p3b.is_chilled(), p3b.is_burning()])
+	_check("P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 x 0.9 = 9 (no Melt; Revision 26, was 10 + 6), stays chilled and does not burn",
+			p3a.is_burning() and _near(p3b.hp, 31.0) and p3b.is_chilled() and not p3b.is_burning(), "%.1f chilled %s burning %s" % [p3b.hp, p3b.is_chilled(), p3b.is_burning()])
 	await _clear_field()
 	await _fresh()
 	await _take(&"pierce")
@@ -428,7 +435,7 @@ func _arrows() -> void:
 	await _shoot(1)
 	await _ticks(60)
 	_check("P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour %.0f px away is not chilled either" % (nr - 30.0),
-			p4a.is_chilled() and p4b.hp == 24.0 and not p4b.is_chilled() and not p4c.is_chilled())
+			p4a.is_chilled() and _near(p4b.hp, 31.0) and not p4b.is_chilled() and not p4c.is_chilled())   # Revision 26: 9 (was 16)
 	await _clear_field()
 
 	print("---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----")
@@ -831,7 +838,7 @@ func _chain() -> void:
 
 func _storm() -> void:
 	# Revision 21 (changed spec): Storm is available from High Voltage 2 + Chain Lightning 2 (was 3 + 3) and strikes
-	# every 6 s, every 4 s once both are at 3 (was always 4 s). The strike rules (own conduction or shock, no chain, a
+	# every 6 s, every 4 s once both are at 3 (was always 4 s); Revision 28: 7.0 s and 5.5 s. The strike rules (own conduction or shock, no chain, a
 	# standing shield and off-screen enemies untouched) are unchanged.
 	print("---- S Storm: High Voltage 2, Chain Lightning 1 then 2, then Storm (6 s); then both to 3 (4 s); irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----")
 	await _fresh()
@@ -860,7 +867,11 @@ func _storm() -> void:
 	var hv2: float = Tuning.CARDS[&"high_voltage"]["values"][1]
 	var w_iron := 20.0 * hv2
 	var w_straw := Tuning.HV_SHOCK * hv2
-	_check("S the %.0f s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [slow, left, since],
+	# Revision 28 (changed spec, Codex for Rui): the period is 7.0 s and 5.5 s with both at 3 (was 6 s and 4 s); the timing
+	# checks below read the constants, and this one pins them.
+	_check("S Revision 28: Storm's period is exactly 7.0 s, and STORM_FAST_PERIOD exactly 5.5 s",
+			slow == 7.0 and Tuning.STORM_FAST_PERIOD == 5.5, "%.3f / %.3f" % [slow, Tuning.STORM_FAST_PERIOD])
+	_check("S the %.1f s Storm timer starts when the card is taken (%.4f s left %d ticks after it) and the discharge comes when it runs out" % [slow, left, since],
 			_near(left, slow - since / 60.0, 1e-6) and absi(n - roundi(left * 60.0)) <= 1)
 	_check("S each discharge strikes every on-screen enemy for its own conduction (iron %.0f at High Voltage 2, straw's shock %.0f), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take %.0f each, not more)" % [w_iron, w_straw, w_iron],
 			lost == [w_iron, w_iron, w_straw, 0.0, 0.0] and _dur(d) == 40.0)
@@ -870,8 +881,9 @@ func _storm() -> void:
 		await physics_frame
 		m += 1
 	print("INFO Storm: second discharge %d ticks later" % m)
-	_check("S at High Voltage 2 + Chain Lightning 2 the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched" % [slow, roundi(slow * 60.0)],
+	_check("S at High Voltage 2 + Chain Lightning 2 the next discharge comes %.1f s later (%d ticks); the off-screen iron is untouched" % [slow, roundi(slow * 60.0)],
 			absi(m - roundi(slow * 60.0)) <= 1 and e.hp == 120.0)
+	_check("S Revision 28: that gap is 420 ticks (7.0 s; was 360)", absi(m - 420) <= 1, "%d" % m)
 	# Both to 3: the period becomes STORM_FAST_PERIOD from the discharge after the one already counting down.
 	await _take_to(&"high_voltage", 3)
 	await _take_to(&"chain_lightning", 3)
@@ -887,8 +899,9 @@ func _storm() -> void:
 		await physics_frame
 		m3 += 1
 	print("INFO Storm after both at 3: storm_period %.2f; discharge after %d ticks, then %d ticks" % [game.mods.storm_period(), m2, m3])
-	_check("S with both at 3 the period is %.0f s (storm_period() %.2f) and the discharge after the next one comes %d ticks later" % [fast, game.mods.storm_period(), roundi(fast * 60.0)],
+	_check("S with both at 3 the period is %.1f s (storm_period() %.2f) and the discharge after the next one comes %d ticks later" % [fast, game.mods.storm_period(), roundi(fast * 60.0)],
 			is_equal_approx(game.mods.storm_period(), fast) and absi(m3 - roundi(fast * 60.0)) <= 1)
+	_check("S Revision 28: with both at 3 the gap is 330 ticks (5.5 s; was 240)", absi(m3 - 330) <= 1, "%d" % m3)
 	await _clear_field()
 
 

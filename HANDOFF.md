@@ -1,3 +1,196 @@
+# A10 R30 · current working build
+
+Claude Code completed combat edits through R29 after Claude's R25 sound work. Codex exercised each iteration, accepted R29 for UI work and implemented R30. The main design and measurement references are GDD.md, TEST-REPORT.md and evidence/a10-rev30. R30 resolves the pending automated checks below, including card text fit. The export is local. Rui retains the decisions on listening, human acceptance, reflection, films, freeze, tag and submission. No publish or tag operation was performed.
+
+---
+
+# HANDOFF — A10 Revision 29 (Codex-directed under Rui's delegation; edits by Claude), 2026-12-20
+
+Revision 28 was accepted by Codex at 99/99. Claude edited files only and ran nothing; none of this is verified yet.
+
+- Behaviour: at Blessing 3 only, the once-per-release Blessing pulse adds 15 / 30 / 45 by the Blaze level taken at
+  release, for any element. The pulse stays flat with iron at half. Nothing changes below Blessing 3 or for direct hits.
+- `game/tuning.gd`: new `BLAZE_PULSE` [15, 30, 45]; the Blaze card text gains "after 3 boss kills, a release's first hit
+  deals +15 / +30 / +45 within 3.25 m".
+- `game/volley.gd`: `blaze_level` (a new last `_init` parameter, default 0; `from_mods` reads it) and the Blaze part in `pulse_amount()`.
+- `tests/test_blessing.gd`, new `_blaze_pulse()` checks:
+  - the exact constant;
+  - lightning totals 40 / 55 / 70 (iron 20 / 27.5 / 35);
+  - no pulse at Blessing 1 or 2;
+  - fire 127 and ice 73 with their element parts;
+  - flat under Brittle (20, not 28);
+  - the release snapshot (25 / 40 / 70);
+  - a direct hit is unchanged.
+- `tests/test_cards.gd` C10: the Blaze line names its +value and 3.25 m.
+- Outstanding (Codex): all rows. Only the `test_blessing` and `test_cards` counts should change.
+
+---
+
+# HANDOFF — A10 Revision 28 (Codex-directed under Rui's delegation; edits by Claude), 2026-12-20
+
+Revision 27 was accepted by Codex at 99/99. Claude edited files only and ran nothing, so none of this is verified yet.
+
+## Behaviour changes
+
+- After the first boss kill, only the arrow that claims a volley can start Chain Lightning. Its other arrows keep half
+  shock or conduction, reactions, statuses, Overload and Frost Nova. A volley whose claimant hit a standing shield
+  starts no chain. Plain hits and arrows without a volley are unchanged.
+- Storm strikes every 7.0 s (was 6), and every 5.5 s with both at Lv 3 (was 4).
+- The Blessing's no-Multishot extra is 9 (was 8).
+- The Blessing pulse:
+  - Wildfire part: 13 / 26 / 39 at Blessing 1; 19 / 38 / 57 from Blessing 2 (new).
+  - New: an ice release with Frost Nova (level taken at release) adds 6 / 12 / 18.
+  - The +25 from Blessing 3 is kept.
+  - The pulse is now flat: Brittle no longer raises it (it did in Revisions 26–27). Iron still takes half; the
+    exclusions, radius, deaths and no-recursion rules are unchanged.
+- Card texts for Storm, Wildfire and Frost Nova follow these numbers, in metres.
+
+## Files
+
+- Game:
+  - `tuning.gd`: Storm values, `STORM_FAST_PERIOD`, `BLESSING_MS_EXTRA`, `WILDFIRE_PULSE_B2`, `FROST_NOVA_PULSE`, card texts.
+  - `volley.gd`: `frost_nova_level` and `pulse_amount()`.
+  - `scarecrow.gd`: `hit(..., chain_ok = true)`; `pulse_hit()` is now flat.
+  - `shield_scarecrow.gd`: the same signature.
+  - `arrow.gd`: the other arrows pass `chain_ok = false`.
+  - `run_mods.gd` and `main.gd`: comments only.
+- Tests:
+  - `test_blessing`:
+    - Changed pins, old values in comments: D (33 / 65 / 107, Brittle + 31), P claimant 33, Blessing 3 with Wildfire 1 = 44, Wildfire 3 = 82, the Brittle pulse check (13 flat, was 18.2).
+    - New checks: the exact extra values, Wildfire at Blessing 2, Frost Nova 6 / 12 / 18, 43 at Blessing 3, no element part for another element, the Frost Nova pulse flat under Brittle, and section C (chain gating with no volley, two volleys in turn and a shield claimant, chain kills with unchanged card XP, Frost Nova captured at release).
+  - `test_card_effects` S: exact pins 7.0 / 5.5 and 420 / 330 ticks; labels now print one decimal.
+  - `test_cards` C10: the Storm "Every 7 s" / "(5.5 s with both at Lv 3)", Wildfire "(19 after 2 boss kills)" and Frost Nova "deals 6 within 3.25 m" lines.
+
+## Outstanding (Codex)
+
+- Run all 99 rows. Only the counts of `test_blessing`, `test_card_effects` and `test_cards` should change.
+- The Wildfire and Frost Nova card lines are long. `test_presentation` reports their fit as information only.
+
+---
+
+# HANDOFF — A10 Revision 27 (Codex-directed under Rui's delegation; edits by Claude), 2026-12-20
+
+Codex reran the Revision 26 follow-up: 96/96 rows as expected, no ERROR lines, real save unchanged. Revision 27 is
+Codex's decision. Claude edited files only and ran nothing, so none of it is verified yet.
+
+## Edits
+
+- `game/tuning.gd`:
+  - Slow windows: [420, 590) ×1.12 is new, and [590, 650) is ×1.40 (was 1.1).
+  - `BOSS_ORDINAL_MULT[3]` is 0.60 (was 0.75).
+  - `BLESSING_MAGIC[2]` is 96 (was 92).
+  - New `HOMING_SIDE_CONE_DEG` 25 and `HOMING_SIDE_TURN_DEG` 150.
+  - Homing card text: "Arrows home in; without a mark, side arrows each seek a different enemy".
+- `game/archer.gd`: `_fire_dir` lists the release's arrows, then `homing_plan(shots)` gives each one
+  [mode, target, turn, fallback]:
+  - one arrow, a mark shot, or at most one eligible enemy: every arrow does exactly the old Homing (`centre` / `focus`);
+  - otherwise the first arrow is `centre` and each side arrow, greedily in fan order, gets `side` (an unused eligible
+    enemy within 25°: smallest angle, then nearest, then spawn_index) or `straight`.
+  - Eligible means live, not queued, inside the viewport, and at smaller y than the release point. No rng.
+- `game/arrow.gd`:
+  - `set_homing(target, turn_deg, fallback, mode)`; the defaults are the old behaviour.
+  - New read-only fields `homing_mode`, `homing_turn_deg` and `homing_fallback`.
+  - Without a fallback, a target that dies or falls behind is dropped and the arrow flies straight.
+- `game/main.gd`: the `_boss_tick` comment now says 150, 300, 450 s.
+- Changed pins (old values in the comments):
+  - `test_modes`: interval scale, with new points at 419.9, 420 and 589.9 s and 1.4 at 590 and 649.9 s.
+  - `test_bosses`: B1 multiplier with 0.60.
+  - `test_blessing`: the D label (106) and the P Blessing 3 claimant (118).
+  - `test_cards`: C10 now checks the Homing text.
+- New suite `tests/test_homing.gd` (H0–H9), added to `scripts/run-all.sh` at 30, 60 and 144. That makes 99 rows if it passes.
+
+## Outstanding (Codex)
+
+- Import (new .uid for `test_homing.gd`), then all rows.
+- Most likely to need a measured fix: H1/H2 (5 arrows converge and all hit) and H3 (all five chilled). Both depend on
+  real flight geometry with walking irons.
+- The single-arrow Homing checks in `test_card_effects` A3 should be unchanged: a lone arrow is planned as `centre`
+  with the old fallback.
+
+---
+
+# HANDOFF — A10 Revision 26 follow-up (Codex review of f79da8f + Revision 26; edits by Claude), 2026-12-20
+
+Codex ran the full 96 rows. Only the three `test_blessing` rows failed, plus the known audio ERROR lines at exit. The
+failures were post-free reads of arrow fields at lines 278, 342 and 367. Codex's gameplay pilot: B1 70/72, B2 50/70,
+B3 22/72, B4 5/72 (1 kill). Late-game tuning and Homing are deferred. Claude edited files only and ran nothing; none
+of the items below is verified yet.
+
+## Edits
+
+- `tests/test_blessing.gd`: `_record()` / `_fact()` keep an arrow's `physical_scale` and `claimed_volley` in a test
+  dictionary. The values are taken at creation and again on `tree_exiting`. The three checks now read through them,
+  with the same predicates. I found no other post-free read: the R volleys are read right after release, and freed
+  enemies go through `_gone()`.
+- New `game/audio_output.gd` (`AudioOutput`, static, no autoload): `plays()` is false when the display is headless,
+  unless `force_real_playback(true)` was called.
+  - `game/sfx.gd` and `front/app_audio.gd` call `.play()` only when `plays()` is true. Routing, streams and `played`
+    are unchanged.
+  - Both scripts stop their players and set `stream = null` in `_exit_tree()`.
+  - No change to assets, the bus or the volume.
+- `game/sfx.gd`: the single `_struck_this_hit` flag is replaced by a per-enemy `_pending` list. `struck` removes its
+  own enemy's latest entry, and `_process` flushes the rest as clank, splash or thud.
+- `tests/test_sfx.gd`:
+  - Opts into real playback before building any scene.
+  - Uses a fresh InputEventKey per press and per release (S7, S11).
+  - New S4b: on one frame, a direct lightning hit plus a Pierce pass-through gives lightning_hit and clank, and no thud.
+  - New S10 check: at least one SFX voice is playing.
+  - Waits ≥250 ms and ≥10 frames after freeing its scenes, then quits.
+  - Every earlier assertion is kept, `music.playing` included.
+
+## Outstanding checks (Codex)
+
+- Import (new class `AudioOutput`, a new .uid), then all 96 rows.
+- Expected `test_sfx` count: +2 checks.
+- Check that the exit ERROR / leaked-resource lines are gone from every log. That includes `test_sfx`, which still
+  plays for real and relies on its drain.
+- A graphical launch still plays music and effects.
+
+---
+
+# HANDOFF — A10 Revision 26 (Endless balance; design: Codex under Rui's delegation; code: Claude), 2026-12-20
+
+Codex's design, approved by Codex for Rui, plus Codex's correction: a release's other arrows take 0.5 of the whole
+arrow, Pierce included. It is not in CHANGE-BRIEF.md; Rui or Codex records Revision 26 there. Claude edited files only.
+It ran no command, import, test or git. Every result below is still to be produced by Codex.
+
+## Files changed
+
+- Game:
+  - `tuning.gd`: Endless HP for ordinary enemies and summons, `boss_hp_multiplier` with the ordinal values [1, 1.04, 0.70, 0.75], the new interval points, the 315-345 s ramp and the 590-650 s window, event counts, threshold 5 = 40 as an override, `PIERCE_FALLOFF` (the +6 is gone), the Blessing constants and the card texts for Pierce, Multishot and Wildfire.
+  - `main.gd`, `run_mods.gd` (`blessing`), `archer.gd`, `arrow.gd`, `scarecrow.gd` (`hit()` gains optional `elec_scale` and `magic`, plus a new `pulse_hit()`) and `shield_scarecrow.gd` (the same `hit()` signature; a standing shield blocks the magic).
+  - `card_fx_view.gd` (`add_pulse`, `pulses_started`) and `sfx.gd` (a no-op `add_pulse` only).
+  - New: `game/volley.gd`.
+- Tests:
+  - Changed specs (old → new, written in each test's comments):
+    - `test_card_effects`: A1, A6, P1-P4 (Pierce 10 / 9 / 8 / 7; a shield chips 4.5 when passed through).
+    - `test_cards`: C9 thresholds (42 → 40), R23 (315 s now 1.3), C10 extended to the new texts.
+    - `test_modes`: interval, spawn count, HP check split into ordinary and boss.
+    - `test_bosses`: B1 live (×1.04), B5 (800 → 832).
+  - New checks:
+    - `test_modes`: event-count windows, mob HP curve, interval scale.
+    - `test_bosses`: B1 multiplier, strictly rising boss factor.
+    - `test_cards`: C9 for thresholds 4, 9 and 10.
+    - New suite `test_blessing.gd`: releases and snapshots, magic, other arrows, Pierce, shield, dead skip, pulse, rng, reset.
+- `scripts/run-all.sh`: `test_blessing` at 30, 60 and 144 (300 s). That makes 96 rows if it passes.
+
+## To run (Codex)
+
+`./scripts/import.sh` (registers `Volley`; new .uid files for `volley.gd` and `test_blessing.gd`), then
+`./scripts/run-all.sh`. Counts change in `test_cards`, `test_modes` and `test_bosses` (new checks), plus three new rows.
+The encounter suites should be unchanged: the Blessing is Endless-only and cards are Endless-only.
+
+## Unverified / risks
+
+- Nothing here has been run. A parse error or a wrong pin is possible.
+- The B5 name is built with the bar's own format, because 500 × (1.6 × 1.04) may not be exactly 832.0. If it lands just above 832, the bar would read "833 of 832". That would be a display artifact for a boss at time factor 1, which only tests spawn.
+- `test_blessing` R uses the real archer, the multishot fan and an iron at (640, 300). Every other `test_blessing` check uses arrows the test makes.
+- In P, separation from the boss could move the walking iron slightly. The check allows 1e-6 on HP, not on position.
+- Arrows now skip dead or queued enemies everywhere. That is neutral wherever enemies leave the group on death.
+- Audio shutdown is not touched (a separate pass).
+
+---
+
 # HANDOFF — A10 Revision 25 (sound; Claude, main session), 2026-12-20
 
 Rui's order before sleeping: sound first. CHANGE-BRIEF.md Revision 25.
