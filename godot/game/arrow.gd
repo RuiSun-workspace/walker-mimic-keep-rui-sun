@@ -38,6 +38,10 @@ var is_main := true
 var elec_scale := 1.0
 var area_damage := 0.0
 var area_radius := 0.0
+## Revision 33 (Rui, presentation only): true once a Pierce arrow has passed its first enemy and flies on carrying only
+## physical damage (Revision 19.2); from then on it is drawn as a plain arrow (no element tint, trail or head). No rule
+## reads it; tests do. `element` itself is unchanged.
+var element_spent := false
 var _hits: Array[int] = []             # instance ids of the enemies this arrow has hit
 
 
@@ -83,6 +87,8 @@ func _physics_process(delta: float) -> void:
 			if _hits.size() > pierce:
 				queue_free()
 				return
+			if first:
+				_spend_element()
 			break                                  # Pierce: at most one enemy per tick
 	if position.y < -60.0 or position.x < -60.0 or position.x > Tuning.VIEW.x + 60.0:
 		queue_free()
@@ -108,6 +114,14 @@ func _area(primary: Scarecrow, at: Vector2) -> void:
 			continue
 		if t.global_position.distance_to(at) <= area_radius:
 			t.pulse_hit(area_damage)
+
+
+## Revision 33: the look of an arrow that has spent its element: the plain sprite (no tint); Trail and Head draw nothing.
+func _spend_element() -> void:
+	element_spent = true
+	$Sprite.modulate = Color.WHITE
+	for n in [$Trail, $Head]:
+		(n as CanvasItem).queue_redraw()
 
 
 func _steer(delta: float) -> void:

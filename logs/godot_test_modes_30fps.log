@@ -31,9 +31,9 @@ PASS after the loss, elapsed (the time survived) stays 100.8667 s
 PASS Endless loss banner gives the time survived
 PASS R restarts Endless
 FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 462 s
-INFO Endless count, seed 3: 285 groups, 361 natural enemies in 462 s; not counted: { "bosses": 3, "summoned": 2 }; replay 285 groups replayed, 285 recorded
+INFO Endless count, seed 3: 285 groups, 361 natural enemies in 462 s; not counted: { "bosses": 3, "summoned": 0 }; replay 285 groups replayed, 285 recorded
 PASS R31 Endless: every natural group is one type (a non-slime alone, or a whole pack of 3 slimes on one tick); the 3 bosses came and were not paid for; the groups follow the per-enemy rate to 462 s
-INFO Endless HP growth: 366 enemies checked (3 bosses), largest factor 1.6770
+INFO Endless HP growth: 364 enemies checked (3 bosses), largest factor 1.6770
 PASS R31 Endless: every enemy entered with hp == max_hp() == base x its factor at spawn (ordinary enemies and summons endless_mob_hp_factor of their own type; the n-th boss boss_hp_multiplier(n) only); factors above 1 seen
 INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 129.88 s, kills 34; seed 2: LOST at 122.10 s, kills 31; seed 3: LOST at 121.23 s, kills 31
 PASS start_mode(PROTOTYPE) returns to the prototype wave

@@ -1157,3 +1157,13 @@ Rui: "目前宝箱把门给挡住了……门的裂缝……其实已经看不�
 2. **Encounter 2's iron appears at y 285** (was 290; `Tuning.ENC2_IRON_Y`). Claude's choice, measured with the encounter bots at 60 fps (`evidence/a10-enc2-iron/`): the right elements with the wrong movement lose 56.0-56.5 at 290, 44.5-45.0 at 285, 15.7-22.0 at 280, and 0 at 270, 260, 240 and 220. The who-first check (wrong movement loses at least 30 and at least twice the right play, on every seed) fails from 280 back, so 285 is the farthest back on the 5 px grid that keeps the teacher's who-first situation. Right play still loses 0; wrong elements still lose 100.
 3. **Checks:** `test_encounter_bots`, `test_modes`, `test_presentation` and `test_cards` pass at 30, 60 and 144 with 285; the full run-all result is in `evidence/a10-enc2-iron/run-all.txt`.
 4. **Gate:** import clean; run-all 99 rows, 0 not as expected, no ERROR lines; Encounter 2 wrong movement with the right elements 44.50-45.00 on the five seeds. The real save folder differs from the last snapshot only by Rui's own play (a Godot log at 15:41 and `save.json` at 15:45, before the import at 16:22 and the run-all that ended 16:47); nothing in it is newer than his session.
+
+### Revision 33 — 2026-12-20, a piercing arrow drops its element look (Rui)
+
+Rui, after replaying Encounter 2 at 285: "穿透箭后，不是把箭属性给取消了吗？但是剑的特效还在。应该在穿透之后把箭特效删掉。……马上把这个修改完，然后确认显示没有问题，然后就准备导出吧。" (Revision 19.2 made every enemy after a Pierce arrow's first take physical damage only; the arrow still looked elemental.)
+
+1. **Change** (presentation only): `Arrow.element_spent` turns true when a Pierce arrow passes its first enemy and flies on; the sprite's tint goes back to white and the Trail and Head look nodes (`arrow_look.gd`, new `shows_element()`) draw nothing, so the arrow is the plain sprite. `element` itself and every rule are unchanged; an arrow without Pierce is freed at its hit as before.
+2. **Checks:** two new checks in `test_main_extra` (a lightning Pierce arrow shows its tint, trail and head before its first hit and none after it, `element` still lightning; an arrow without Pierce is never marked spent): 22 passed at 60 fps. Full run-all in `evidence/a10-rev33/run-all.txt`.
+3. **Seen** (Claude, `evidence/a10-rev33/captures/`, `tools/capture_rev33.gd`; scripted, held frames, not play): fire, lightning and ice Pierce arrows with their heads before the first hit; after it, three plain arrows between the first and second scarecrow, the first one's hit effects still playing.
+4. **Encounter 2 at 285:** Rui replayed it; his verdict on the difficulty is not recorded yet (his message moved straight to this item).
+5. **Gate:** import clean; run-all 99 rows, 0 not as expected, no ERROR lines; the real save folder unchanged (before / after snapshots).

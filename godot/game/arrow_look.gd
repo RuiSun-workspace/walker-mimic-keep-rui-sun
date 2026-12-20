@@ -45,7 +45,15 @@ func trail_length() -> float:
 	return minf(a.position.distance_to(_start), TRAIL_MAX)
 
 
+## Revision 33: false once the parent arrow has spent its element (a Pierce arrow past its first enemy); then this node
+## draws nothing and the arrow is the plain sprite.
+func shows_element() -> bool:
+	return not bool(get_parent().get("element_spent"))
+
+
 func _draw() -> void:
+	if not shows_element():
+		return
 	if part == Part.TRAIL:
 		_draw_trail(trail_length())
 	else:

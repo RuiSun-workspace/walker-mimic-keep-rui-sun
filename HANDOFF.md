@@ -1,3 +1,13 @@
+# HANDOFF — A10 Revision 33 (Rui: a piercing arrow drops its element look), 2026-12-20
+
+- `game/arrow.gd` (`element_spent`, `_spend_element()`) and `game/arrow_look.gd` (`shows_element()`): after a Pierce
+  arrow's first hit it is drawn as the plain sprite. Presentation only.
+- Tests: `test_main_extra` +2 checks (22). Captures in `evidence/a10-rev33/captures/` (held frames, scripted).
+- Real results: import clean; run-all 99 rows, 0 not as expected, no ERROR lines; real save folder unchanged.
+- Next: freeze (Rui: "然后就准备导出吧"), final export, clean clone of the final commit, documents.
+
+---
+
 # HANDOFF — A10 Revision 32 (Rui's playtest of R31 + UI), 2026-12-20
 
 - `game/keep_view.gd`: the gate crack overlays are never shown (Mimi stands in front of the gate); Mimi's worried face

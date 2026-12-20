@@ -15,6 +15,10 @@ PASS X a second extra fire arrow on the burning straw only refreshes it: 4 plus 
 PASS X extra ice arrows keep their element: a slime is frozen (50 - 4 = 46) and a straw chilled (36)
 INFO extra fire arrow with Pierce 3 through four straw: lost [12.5333, 3.6, 3.2, 2.8], burning [true, false, false, false]
 PASS X an extra arrow's Pierce falls off from its own 4: 3.6 / 3.2 / 2.8, and only its first enemy takes the element (the others are not burning)
+---- X Revision 33: a lightning main arrow with Pierce 2, released 200 px below a column of three straw ----
+INFO before the first hit [false, (1.0, 0.92, 0.25, 1.0), true, true, 0]; after it [true, (1.0, 1.0, 1.0, 1.0), false, false, 1, &"lightning"]
+PASS X Revision 33: before its first hit the arrow shows its element (lightning tint, trail and head); after it, flying on to pierce, it is a plain arrow (white, no trail, no head) while `element` stays lightning
+PASS X Revision 33: an arrow without Pierce is freed at its hit and never marked spent
 ---- L Chain Lightning Lv 3, no Sharp Arrows, no High Voltage, five irons 150 px apart ----
 INFO main arrow losses [22.0, 14.0, 9.8, 6.86, 4.802]; extra arrow losses [5.8, 3.5, 2.45, 1.715, 1.2005]
 PASS L the main arrow: 22 (2 + 20) on the first iron, then jumps 14 / 9.8 / 6.86 / 4.802
@@ -36,4 +40,4 @@ INFO offers_made 5 -> 6, next threshold 50 -> 62, offers seen ["threshold", "bon
 PASS O a threshold (50) and a boss card due on the same tick: both open, the threshold first, then the boss card; offers_made +1 only and the next threshold is 62 (none skipped)
 PASS O with every card at its top level (47 levels), a threshold and a boss kill open no card screen
 PASS O the pool has 17 cards and 47 levels; a restart clears the progress (no levels, card XP 0, offers 0, next threshold 5)
-RESULT test_main_extra: 20 passed, 0 failed
+RESULT test_main_extra: 22 passed, 0 failed

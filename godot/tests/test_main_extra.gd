@@ -282,6 +282,46 @@ func _extra_alone() -> void:
 	_check("X an extra arrow's Pierce falls off from its own 4: 3.6 / 3.2 / 2.8, and only its first enemy takes the element (the others are not burning)",
 			_near(lost[1], 3.6) and _near(lost[2], 3.2) and _near(lost[3], 2.8) and burning == [true, false, false, false])
 	await _clear_field()
+	await _spent_look()
+
+
+## Revision 33 (Rui, new check): a Pierce arrow drops its element look after its first enemy.
+func _spent_look() -> void:
+	print("---- X Revision 33: a lightning main arrow with Pierce 2, released 200 px below a column of three straw ----")
+	await _fresh()
+	await _card(&"pierce", 2)
+	var col: Array[Scarecrow] = []
+	for k in 3:
+		var e := _at(640, &"scarecrow", 300.0 - 60.0 * k)
+		e.hp_scale = 3.0
+		col.append(e)
+	var a := _arrow(col[0].global_position + Vector2(0, 180), &"lightning", true, 2)
+	await _ticks(2)
+	var before := [a.element_spent, a.get_node("Sprite").modulate, a.get_node("Trail").shows_element(), a.get_node("Head").shows_element(), a.hit_count()]
+	var k := 0
+	while is_instance_valid(a) and a.hit_count() < 1 and k < 60:
+		await physics_frame
+		k += 1
+	await _frames(1)
+	var after: Array = [a.element_spent, a.get_node("Sprite").modulate, a.get_node("Trail").shows_element(), a.get_node("Head").shows_element(), a.hit_count(), a.element] if is_instance_valid(a) else []
+	print("INFO before the first hit %s; after it %s" % [str(before), str(after)])
+	_check("X Revision 33: before its first hit the arrow shows its element (lightning tint, trail and head); after it, flying on to pierce, it is a plain arrow (white, no trail, no head) while `element` stays lightning",
+			before[0] == false and before[1] == Tuning.ELEMENT_COLORS[&"lightning"] and before[2] and before[3] and before[4] == 0
+			and after.size() == 6 and after[0] == true and after[1] == Color.WHITE and not after[2] and not after[3] and after[4] == 1
+			and after[5] == &"lightning", "%s / %s" % [str(before), str(after)])
+	await _clear_field()
+	await _fresh()
+	var lone := _at(640, &"scarecrow", 300.0)
+	lone.hp_scale = 3.0
+	var b := _arrow(lone.global_position + Vector2(0, 180), &"ice", true, 0)
+	var spent_seen := {"v": false}
+	b.tree_exiting.connect(func() -> void: spent_seen["v"] = b.element_spent)
+	var k2 := 0
+	while is_instance_valid(b) and k2 < 60:
+		await physics_frame
+		k2 += 1
+	_check("X Revision 33: an arrow without Pierce is freed at its hit and never marked spent", not spent_seen["v"] and not is_instance_valid(b))
+	await _clear_field()
 
 
 # ---- L: Chain Lightning ----------------------------------------------------------------------------------

@@ -21,5 +21,5 @@ PASS S10 with real playback opted in, at least one SFX voice is playing (10)
 PASS S10 playing sounds never touches the game's spawn rng
 INFO S11 music file true, playing true; menu sounds [&"ui_move"]
 PASS S11 the music loop plays when its file exists (true); a focus move by key plays ui_move
-INFO audio drain before quit: 250 ms, 60312 frames
+INFO audio drain before quit: 250 ms, 65758 frames
 RESULT test_sfx: 18 passed, 0 failed
