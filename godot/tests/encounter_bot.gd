@@ -13,6 +13,11 @@ extends RefCounted
 ##   - archer.position.x (where the archer stands, to steer toward a chosen x);
 ##   - archer.nearest_target() (the public, side-effect-free query of whom the archer aims at, so the bot
 ##     does not copy the 120 degree cone rule). Below it is called N.
+## A10 run 8d (Revision 19.1, plan Q17): the archer no longer aims at the nearest enemy; it shoots straight up
+## unless a mark can be shot. N is now shot_for(): archer.aim_target() (the mark), else archer.column_target()
+## (the public, side-effect-free query of whom a straight shot meets first), else the bot's own move target.
+## A10 run 8d (Revision 19.14): every policy also marks its current move target with a real left click (see
+## _mark()); the archer aims at the mark while it is on screen and in the cone, and shoots straight up otherwise.
 ## "On screen" = position.y >= 0.
 ##
 ## Movement policies:
@@ -41,6 +46,7 @@ var tree: SceneTree
 var move_policy: StringName
 var element_policy: StringName
 var space_presses := 0
+var marks := 0                         # left clicks that marked a new move target (run 8d, Revision 19.14)
 var _stay: Scarecrow = null            # e2_wrong's chosen shield
 
 
@@ -53,7 +59,38 @@ func _init(g: Game, t: SceneTree, move: StringName, element: StringName) -> void
 
 func step() -> void:
 	_move()
+	_mark()
 	_switch_element()
+
+
+## A10 run 8d (CHANGE-BRIEF.md Revision 19.14): every policy marks its current move target with the game's own
+## mouse mark, through a real left-click InputEventMouseButton at the target's position (converted to window
+## coordinates with the root window's final transform), as a player does; it clicks again only when its move
+## target changes (or the mark was cleared, e.g. by the marked enemy's death), and right-clicks to clear the mark
+## when it has no move target. e2_wrong's move target is the shield it stays under.
+func _mark() -> void:
+	var target := _move_target()
+	var archer := game.archer
+	if target == null:
+		if archer.marked_target != null:
+			_click(Vector2(10, 10), MOUSE_BUTTON_RIGHT)
+		return
+	if archer.has_live_mark() and archer.marked_target == target:
+		return
+	_click(target.global_position, MOUSE_BUTTON_LEFT)
+	marks += 1
+
+
+func _click(p: Vector2, button: MouseButton) -> void:
+	var at := tree.root.get_final_transform() * (tree.root.get_canvas_transform() * p)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
 
 
 func release() -> void:
@@ -187,12 +224,23 @@ func _wanted(n: Scarecrow) -> StringName:
 	return &"fire"
 
 
+## A10 run 8d (CHANGE-BRIEF.md Revision 19.1, plan Q17): the enemy the next arrow is for. The mark the archer
+## aims at (aim_target()) if there is one; otherwise the enemy a straight shot from the archer's x meets first
+## (archer.column_target()); otherwise the enemy the bot is walking under (its move target). Null with no enemy.
+func shot_for() -> Scarecrow:
+	var n := game.archer.aim_target()
+	if n == null:
+		n = game.archer.column_target()
+	if n == null:
+		n = _move_target()
+	return n
+
+
 func _switch_element() -> void:
 	if element_policy == &"fire":
 		return
-	# Revision 18 (Claude): the element is chosen for the enemy the archer will shoot. With no mouse mark
-	# (every test) aim_target() is exactly nearest_target(), so the encounter bots are unchanged.
-	var n := game.archer.aim_target()
+	# Revision 18 (Claude): the element is chosen for the enemy the archer will shoot. Run 8d: see shot_for().
+	var n := shot_for()
 	if n == null:
 		return
 	var want := _wanted(n)

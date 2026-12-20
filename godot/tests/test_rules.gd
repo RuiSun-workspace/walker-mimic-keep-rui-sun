@@ -112,9 +112,26 @@ func _test_holds_fire_without_target() -> void:
 	game.archer.fired.connect(count)
 	await _seconds(1.0)
 	_check("archer holds fire with no scarecrow in the cone", rec.shots == 0, "shots=%d" % rec.shots)
-	game.spawn_scarecrow(Vector2(40, 560))                 # beside the archer, far outside the cone
+	# A10 run 8d (CHANGE-BRIEF.md Revision 19.1, changed spec): was "archer ignores a scarecrow outside the 120 degree
+	# cone" (one at (40, 560), 0 shots). The archer now draws while any live enemy is on screen: a scarecrow above
+	# the screen (y -100, still above y 0 after 1 s) gets no shot; one on screen outside the cone gets straight shots.
+	var above := game.spawn_scarecrow(Vector2(40, -100))
 	await _seconds(1.0)
-	_check("archer ignores a scarecrow outside the 120 degree cone", rec.shots == 0, "shots=%d" % rec.shots)
+	_check("archer holds fire while the only scarecrow is above the screen (y %.1f < 0)" % above.position.y,
+			rec.shots == 0 and above.position.y < 0.0, "shots=%d" % rec.shots)
+	above.remove_from_group("enemies")
+	above.queue_free()
+	var arrows: Array[Vector2] = []                        # each arrow's velocity at release
+	var keep := func(a: Arrow) -> void: arrows.append(a.velocity)
+	game.archer.fired.connect(keep)
+	game.spawn_scarecrow(Vector2(40, 560))                 # beside the archer, far outside the cone, on screen
+	await _seconds(1.0)
+	var straight := not arrows.is_empty()
+	for v in arrows:
+		straight = straight and v == Vector2(0.0, -Tuning.ARROW_SPEED)
+	_check("archer fires straight up (0, -900) while a scarecrow outside the cone is on screen (Revision 19.1)",
+			straight, "arrows=%d" % arrows.size())
+	game.archer.fired.disconnect(keep)
 	game.archer.fired.disconnect(count)
 
 

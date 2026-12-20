@@ -194,6 +194,51 @@ func _predict() -> Array[StringName]:
 	return Game.draw_cards(game.available_cards(), pred, Tuning.CARD_OFFER_SIZE)
 
 
+## A10 run 8d: the substrings level `lv` (0-based) of card `id` must show, from its value(s) in Tuning.CARDS.
+static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
+	var card: Dictionary = Tuning.CARDS[id]
+	var v: float = float(card["values"][lv])
+	var out: Array[String] = []
+	match id:
+		&"pierce":
+			out.append("through %d " % int(v))
+		&"multishot":
+			out.append("%d arrows" % int(v))
+		&"quick_shot":
+			out.append("%.2f s" % v)
+		&"sharp_arrows":
+			out.append("deal %d" % int(v))
+		&"blaze":
+			out.append("%d per second" % int(v))
+		&"wildfire", &"frost_nova":
+			out.append("%d px" % int(v))
+		&"frost":
+			out.append("%d s" % int(v))
+			if lv == 2:
+				out.append("%s s" % String.num(Tuning.FROST_FREEZE_DURATION))
+		&"brittle":
+			out.append("%d %%" % roundi(v * 100.0))
+		&"high_voltage":
+			out.append("%d" % roundi(Tuning.HV_SHOCK * v))
+			if lv >= 1:
+				# whole factors are written without a decimal ("x2"); String.num(2.0) gives "2.0" in Godot 4.7.2
+				out.append("x%d" % int(v) if v == floorf(v) else "x%s" % String.num(v))
+		&"chain_lightning":
+			out.append("%d px" % int(float(card["range"][lv])))
+			out.append("%d %%" % roundi(Tuning.CHAIN_DECAY * 100.0))
+		&"storm":
+			out.append("%d s" % int(v))
+		&"melt":
+			out.append("+%d" % int(v))
+		&"overload":
+			out.append("%d within %d px" % [int(v), int(float(card["range"][lv]))])
+		&"repairer":
+			out.append("%d HP/s" % int(v))
+		&"thick_gate":
+			out.append("%d %%" % roundi((1.0 - v) * 100.0))
+	return out
+
+
 func _distinct_and_available(offer: Array[StringName], avail: Array[StringName]) -> bool:
 	var seen := {}
 	for id in offer:
@@ -230,6 +275,17 @@ func _static_rules() -> void:
 		all_drawn = all_drawn and drawn.has(id)
 	_check("C9 card_icon.gd draws an icon for every card in the pool", all_drawn and drawn.size() == Tuning.CARDS.size(),
 			str(drawn))
+	# A10 run 8d (new check, plan C10): every card's line names its level's value, so a value cannot change without its
+	# text (the Revision 18 slip that Revision 19.8 corrects: Brittle and Frost Nova kept their Revision 17 texts).
+	var text_bad: Array = []
+	for id: StringName in Tuning.CARDS:
+		var card: Dictionary = Tuning.CARDS[id]
+		for lv in int(card["max"]):
+			for want: String in _card_value_texts(id, lv):
+				if not String(card["text"][lv]).contains(want):
+					text_bad.append("%s Lv %d: \"%s\" lacks \"%s\"" % [id, lv + 1, card["text"][lv], want])
+	_check("C10 every card's line names its level's value (Pierce count, Quick Shot interval, Blaze per second, Frost s, Brittle %, Frost Nova px, High Voltage shock and factor, Chain jumps and px, ...)",
+			text_bad.is_empty(), str(text_bad))
 	var r1 := RandomNumberGenerator.new()
 	var r2 := RandomNumberGenerator.new()
 	r1.seed = 5

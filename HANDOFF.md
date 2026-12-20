@@ -1,183 +1,216 @@
-# HANDOFF — A10 run 8c (Revision 17 items 1-3 and 6), 2026-12-19
+# HANDOFF — A10 run 8d (CHANGE-BRIEF.md Revision 19), 2026-12-19
 
-Written by Claude (Opus 5.5), build session for run 8c, plan approved by Rui (`sessions/a10/session-8c-plan.md`,
-`sessions/a10/session-8c-replan.md`; answers in CHANGE-BRIEF.md Revision 17.8). Previous handoff (Revision 16):
-`git show 361a0b7:HANDOFF.md`. Nothing was committed.
+Written by Claude (Opus 5.5), build session for run 8d. Plan `sessions/a10/session-8d-plan.md`, approved in Revision
+19.13 (Q1-Q17); the encounter-bot decision is Revision 19.14. Previous handoff (run 8c): `git show c9da582:HANDOFF.md`.
+Nothing was committed.
 
 ## Before any edit
 
-`./scripts/run-all.sh evidence/a10-run8c/baseline.txt` → 81 rows, `not as expected: 0`, identical to
-`evidence/a10-rev16/summary.txt` (`git diff --no-index` printed nothing). A first attempt was stopped by the shell's
-10-minute background limit (my error: too short a timeout) and was rerun with a 2-hour limit; the rerun is the baseline.
+`./scripts/run-all.sh evidence/a10-run8d/baseline.txt` → 87 rows, `not as expected: 0`; identical to
+`evidence/a10-rev18/summary.txt` (`git diff --no-index --stat` printed nothing).
 
-## Phase A — items 1-3 (mouse target lock, Brittle and Frost Nova, spawn count)
+## The stop and the restart (Revision 19.14)
+
+With the Phase A game code, `test_encounter_bots` @60 failed Encounter 2 seed 4 (right loss 50.08 > 0.5 x 100). The
+run stopped and reported; log kept in `evidence/a10-run8d/first-failures/godot_test_encounter_bots_60fps.log`. Rui's
+decision (Revision 19.14): every bot policy marks its current move target with the game's own mouse mark. With that,
+both claims hold on every seed: E1 right 0 / wrong 100, E2 right 0 / wrong 100 (seeds 1-5, at 30, 60 and 144).
+
+## Phase A — items 1-8
 
 ### Files changed
 
-- `godot/project.godot`: two input actions, `target_pick` (left mouse button) and `target_clear` (right mouse button).
-- `godot/game/archer.gd`: `marked_target` (written only here), `aim_target()` (the mark while it is alive, on screen
-  and in the 120° cone, otherwise `nearest_target()`, which is unchanged), `has_live_mark()`, `pick_at()` (nearest
-  live enemy within its `pick_radius()` of the click, inclusive, ties to the lower `spawn_index`), `clear_mark()`; the
-  mark clears on a right click, a left click on empty ground, the marked enemy's `died`, `Game.reset()` and `Game._end()`.
-  The draw takes `aim_target()` instead of `nearest_target()` (`archer.gd` line of `var target := ...`).
-- `godot/game/target_mark.gd` (new) + `World/TargetMark` in `godot/game/main.tscn` (before `SteeringDebug`, which stays
-  last, as `test_presentation` P6 requires): the ring, presentation only, `PROCESS_MODE_ALWAYS`.
-- `godot/game/scarecrow.gd`: `damage_taken_factor()` (Brittle: 1 + b chilled, 1 + 2b frozen, exactly 1.0 without the
-  card) applied to every HP write: `hit()` (judged on the state before the hit), `conduct_hit()` (Chain, Storm),
-  `overload_hit()`, the burning tick (through `_lose_hp()`); Frost Nova (`_frost_nova()`, `frost_nova_hit()`, signal
-  `frost_novaed`); `pick_radius()` hook (28 px).
-- `godot/game/run_mods.gd`: `brittle_bonus()`, `frost_nova_radius()`.
-- `godot/game/tuning.gd`: cards `brittle` (0.2 / 0.35 / 0.5) and `frost_nova` (70 / 100 / 130 px) after `frost`;
-  `FROZEN_BRITTLE_SCALE` 2, `FROST_NOVA_FX_TIME` 0.3, `MARK_PICK_RADIUS` 28; `ENDLESS_COUNT_START` 150,
-  `ENDLESS_COUNT_STEP` 90, `endless_spawn_count(t)`; **removed** `ENDLESS_HP_GROWTH_START`, `ENDLESS_HP_GROWTH`,
-  `endless_hp_factor()`.
-- `godot/game/main.gd`: `spawn_scarecrow()` no longer writes `hp` (HP growth removed); `_endless_tick()` spawns
-  `endless_spawn_count(elapsed)` members per event (each draws its type, then its x or pack x; timer x3 if any member
-  was a slime pack; with one member the rng calls are the run-8b ones); `reset()` and `_end()` call `archer.clear_mark()`.
-- `godot/effects/hit_fx.gd`, `godot/effects/hit_fx_spawner.gd`: `Kind.FROST_NOVA`, a pale ring growing to the radius in
-  0.3 s.
-- `godot/front/card_icon.gd`: icons for Brittle (cracked ice shard) and Frost Nova (ring of shards round a flake).
-- `godot/tests/encounter_bot.gd`: element policy `ice_build` (used only by the balance tool).
-- `godot/tools/balance_endless.gd`: an `ice` card policy (plays with `ice_build`); Brittle and Frost Nova appended to the
-  other pick lists. Not run in this session (Revision 17.4's tuning is Claude's later step).
-- `scripts/run-all.sh`: `test_target_lock` at 30, 60 and 144.
-- New suite `godot/tests/test_target_lock.gd` (19 checks: actions, 28/29 px pick, nearest of two, the ring, the next
-  draw on the mark, the cone fallback and return, every way the mark clears, clicks while paused and after the run ended,
-  no clicks = `nearest_target()` on every tick, Encounter 2 with the left shield marked).
-- New `.uid` files (must be committed with the scripts): `godot/game/target_mark.gd.uid`,
-  `godot/tests/test_target_lock.gd.uid`.
+- `godot/game/archer.gd`: straight shots (19.1, Q1-Q3). `aim_kind` (&"mark" / &"up" / &"", written only here);
+  a draw takes the mark if `aim_target()` returns it, else draws straight up if `enemy_on_screen()`; `aim_target()`
+  returns null without a shootable mark (was `nearest_target()`); `_draw_held()`: a mark draw is cancelled when its
+  mark dies or leaves the cone, a straight draw when no live enemy is on screen; `locked_target` only on mark draws;
+  `_fire_at(pos)` → `_fire_dir(dir)` (Multishot centred on the shot direction); new read-only `enemy_on_screen()`,
+  `column_target()`, `RELEASE_OFFSET`. `nearest_target()` unchanged (helper only).
+- `godot/game/arrow.gd`: Pierce — first enemy `hit()`, later ones `pierce_hit()` (19.2); Homing — the mark for a mark
+  shot, otherwise / afterwards the nearest live enemy ahead (smaller y), re-chosen when it dies or falls behind (Q4).
+- `godot/game/scarecrow.gd`: `pierce_hit()`; `conduct_hit(factor := 1.0)`; `_chain()` multiplies by `CHAIN_DECAY`
+  per jump (Q6); `burn_dps()` = `mods.burn_dps()`; freeze state, signals and countdown moved here from
+  `water_slime.gd` (`freeze_time_left`, `freeze_immune_left`, `frozen_started`, `thawed`, `_tick_freeze()`); frozen
+  → speed cap 0 and gate damage 0 for any enemy; `_chill_or_freeze()` (Frost Lv 3, 19.5, Q8); base
+  `freeze_duration()` 1.5 s and `freeze_immunity_time()` 3 s.
+- `godot/game/water_slime.gd` (rewritten without the moved state; own durations and ice rule kept),
+  `godot/game/iron.gd`, `godot/game/shield_scarecrow.gd` (ice via `_chill_or_freeze()`; shield `pierce_hit()` chips,
+  Q5), `godot/game/straw_giant.gd` (`burn_dps()` = `mods.burn_dps()` x 3).
+- `godot/game/run_mods.gd`: `burn_duration()` always 4 s; new `burn_dps()`, `frost_freezes()`.
+- `godot/game/tuning.gd`: Revision 19.2-19.8 card values and texts; `FROST_FREEZE_DURATION` 1.5,
+  `FROST_FREEZE_IMMUNITY` 3.0, `CHAIN_DECAY` 0.7.
+- `godot/tests/encounter_bot.gd`: `shot_for()` (element for `aim_target()`, else `column_target()`, else the move
+  target, Q17); `_mark()` (Revision 19.14: real left click on the move target when it changes, right click when none).
+- `godot/tests/test_encounter_bots.gd`: one FIXTURE line describing the marking.
+- Test rewrites (below), new suite `godot/tests/test_straight_shots.gd` (9 checks), `scripts/run-all.sh` entry
+  (`test_straight_shots` at 30/60/144, 300 s).
 
-### Changed specs (rewritten, not loosened)
+### Changed specs (old → new; first failures in `evidence/a10-run8d/first-failures/phase-a-first-failures.txt`)
 
 | Test | Old | New |
 |---|---|---|
-| `test_cards` C9 | pool 15 cards, 13 at three levels | 17 cards, 15 at three levels, Brittle and Frost Nova at 3 |
-| `test_cards` C1 | "the 14 others are" available | 16 |
-| `test_cards` C6 | `available_cards().size() == 14` after Restart | 16 |
-| `test_modes` | `endless_hp_factor` 1.0 to 210 s, 1.2 at 270, 1.6 at 390 | `endless_spawn_count` 1 at 0 / 149.98, 2 at 150 / 239.98, 3 at 240, 4 at 330 |
+| `test_rules` | enemy at (40, 560), outside the cone: 0 shots | enemy at (40, −100), above the screen: 0 shots; + new: at (40, 560) every arrow is (0, −900) (23 → 24 checks) |
+| `test_wall_targeting` ×6 | `nearest_target() == s` iff within 60 px | `s` marked by a left click; `aim_target() == s` iff within 60 px |
+| `test_wall_targeting` | auto-fired arrow hits the enemy at +60 | same, with that enemy marked |
+| `test_archer_state_machine` | first-draw rule "first tick a target is in the cone" | "first tick an enemy is on screen, or the tick after a cancel" |
+| ″ (cancel) | target unmarked, cancelled when it leaves the cone; "no new draw while it is outside the cone" | target marked at the setup (a mark draw); "no draw on the cancel tick, no mark draw while outside, the next draw is straight" |
+| ″ (walk) | "no arrow is fired" | straight arrows are fired and none hits it (HP 40) |
+| ″ (restart) | loss placed by spawning a target; "no arrow yet / no late arrow" over the whole scenario | N wall scarecrows added at the first draw so the loss falls 8-10 ticks into the next draw (printed: 6 added, LOST f 68 in the draw from f 59); arrows counted since that draw / after the loss. 107 → 114 checks: the per-shot checks run once per shot, and the cancel scenario now has more shots |
+| `test_archer_edges` cone | unmarked; next draw "locks the walker" | wall scarecrow marked in baseline and scenario; the next draw is straight (`aim_kind` "up", no lock) |
+| ″ gameend ×12 | first new-run draw `lock == walker2` | `aim_kind == up` on the same tick |
+| ″ death scan | 12 of 12 boundaries reachable | 9 of 12; ACTIVE−1, ACTIVE+0, RECOVERY−1 use the nearest reachable run (the test's own fallback, listed under NOT AT THE EXACT TICK). A 2.5 px scan from 430 to −20 found the same 9; scan left at 5 px / −220. 325 → 321 checks (the fallback runs land in branches with fewer checks) |
+| `test_pins_a7` (b) | B_near (600, 350), B_far (690, 250), "nearest first" | both at x 640; the first shot takes the lower one; pins unchanged (19, gaps 36 ×7) |
+| ″ (c) | C1 at (640, 450) leaves/re-enters the cone; pins 19 / 26 / 55 / 62 / 18 | C1 enters from (640, −30): no shot while above the screen; entry 40, first shot 58, delay 18, second 94; the first arrow (from x 794) misses |
+| ″ (e) | "never enters the cone, no shot" | straight shots, none aimed at it, HP 40 |
+| ″ (f) | LOST at f 103 | f 107 (the new (c) target never reaches the wall, so (f) starts with gate 97.5, not 93.67) |
+| ″ globals | "no shot without a target in the cone", "every shot takes the nearest" | "no shot while no enemy is on screen", "every shot is (0, −900)" |
+| `test_impact_burst_state` | N at (680, 530); "exactly one arrow fired", "outside the fire cone"; R at dx −40/−50/−60 | N at (640, 530), placed 4 ticks after the first release; "exactly one hit", "outside the archer's column"; three R at dx 0 |
+| `test_burning_embers_state` sc2/sc7/sc8/sc9/sc10, labels | arrow counts; `nearest_target()` labels; T at +40 | the archer stops under S2 for its hit; counts are hits; labels are the test's own column rule; T at dx 0 |
+| `test_burning_tint` (6 failing + 3 count checks) | steer through the cone; count arrows | target marked, D held until the target is within 45° of straight up (dx ≤ dy), wait for one aimed arrow, right-click, A back; count hits |
+| `test_target_lock` L3 | name: "shoots the nearest" | "shoots straight up: A, straight above, is hit" |
+| ″ L4, L8 | `aim_target() == nearest_target()` | `aim_target()` null; every arrow (0, −1) |
+| `test_pins_a9` (f) | 18 events from 30 s, tick 5401, WON, gate 100, 36 kills | first 17 events (unchanged), tick 5314, LOST, gate 0, 31 kills (chase bot + straight shots) |
+| `test_card_effects` B1 | burns 8/12/16 s | burns 4 s at 6/8/10 per s (12/16/20 in 2 s) |
+| ″ L ×3 | 20 per jump, 2/3/5 jumps within 160/220/280 | 20 × 0.7^k, 2/3/4 jumps within 160/200/240 (layouts 160 / 200 / 240 px apart) |
+| ″ L (three single checks, HV + chain) | 20, 20, 20, 8 | 14, 14, 14, 5.6 |
+| ″ S | "the straw has died of two shocks" (20 each) | 8 left after two shocks of 16, dies of the third |
+| ″ BR | chain 20 × (1 + b) | 20 × 0.7 × (1 + b) |
+| ″ A3 (name) | "homes on the live enemy nearest to it (Revision 14.6)" | "picks the nearest live enemy ahead (Revision 19.1)" |
+| `test_bosses` B7 | Colossus chain 40 / 80 | 28 / 56 |
 
-New checks: `test_modes` +2 (every Endless event brings `endless_spawn_count(t)` members, slimes in whole packs, events
-of 1, 2 and 3 members seen; every enemy enters with its full `max_hp()`); `test_card_effects` +21 (Brittle Lv 0-3,
-the immune slime, Chain, Overload, Storm; Frost Nova Lv 0-3, fire/lightning make none, a lethal ice hit still makes one).
+New checks: `test_card_effects` +16 (A2 centre on up ×3 and on a mark ×1; A3 an enemy behind is dropped; P1-P4
+Pierce element on the first enemy only; B1 Giant 3 × Blaze; F3 ×6 Frost Lv 3: freeze 1.5 s / boss only chilled /
+display, no refresh, no gate damage, 3 s immunity, velocity 0 at once, Brittle frozen bonus) → 117; `test_cards` C10
+(every card line names its level's value) → 47; `test_straight_shots` S1-S8 (9 checks). The first C10 run failed on
+the test's own formatting (`String.num(2.0)` is "2.0" in Godot 4.7.2); the helper was fixed, the card text was right.
 
 ### Commands and real results
 
 ```
-./scripts/import.sh evidence/a10-run8c/import-a.log          # no ERROR/WARNING lines
-./scripts/run-one.sh test_target_lock.gd 60 300               # first try 17/2 (see below), then 19 passed, 0 failed
-./scripts/run-one.sh test_card_effects.gd 60 600              # 101 passed, 0 failed
-./scripts/run-one.sh test_cards.gd 60 600                     # 46 passed, 0 failed
-./scripts/run-one.sh test_modes.gd 60 600                     # 29 passed, 0 failed
-./scripts/run-all.sh evidence/a10-run8c/summary-a.txt         # 84 rows, not as expected: 0, every errlines=0
+./scripts/run-one.sh test_encounter_bots.gd 60 600     # before 19.14: 21/1 (stop); after: 22 passed, 0 failed
+./scripts/run-one.sh <each suite>.gd 60 ...            # first failures, then the rewrites, until each passed
+./scripts/run-all.sh evidence/a10-run8d/summary-a.txt  # 90 rows, not as expected: 0, every errlines=0
 ```
-The first `test_target_lock` run failed two checks of the new test itself:
-- L7 compared the ring with a walking enemy. The ring is placed in `_process`, so it trailed by one tick (0.7 px). The
-  check now uses an enemy at the wall and compares exactly.
-- L9 asserted the iron untouched since 0 s. The archer had shot it before the click, and the draw in progress at the
-  click keeps its target (Revision 17.8). The check now skips that one arrow and reads the iron's HP 60 ticks after the
-  click.
+`summary-a.txt` against the baseline: `test_rules` 23→24, `test_archer_state_machine` 107→114, `test_archer_edges`
+325→321, `test_card_effects` 101→117, `test_cards` 46→47, three new `test_straight_shots` rows (9 each).
 
-`summary-a.txt` against `baseline.txt`: only `test_modes` 27→29, `test_card_effects` 80→101, and the 3 new rows.
+### Log lines that changed (logs/, against the committed run-8c/Rev 18 logs)
 
-### Log lines that changed (logs/, against the committed run-8b logs)
+- Every rewritten suite's log: the rewritten checks, new checks and their FIXTURE/INFO/MEASURED lines; per-tick lines
+  of the A7 suites (`lock=` empty for straight draws, more shots).
+- `test_encounter_bots_*`: every RUN line, the totals, the new FIXTURE line, wall clock.
+- `test_steering_game_60fps`: runs A/B/D now LOST at tick 5314 (31 kills), C at 5007; R9 17 events; R10 run C 5 packs
+  measured, 1 skipped; R11 state LOST. Every check still passes (they compare runs with each other).
+- `test_modes_*`: only the information-only chase-bot INFO line (survival times change with straight shots).
+- `test_front_door_*`: T4 "INFO before quitting ... elapsed 2.200 s" (was 1.300: the first arrow comes later); at 144
+  the T6 Endless loss time 1.7000 → 1.6833 s in four INFO/PASS lines (the check is that file and store agree).
+- `test_presentation_*`: the card fixture's longest line is now Frost Lv 3's text (451 px in the 240 px box; the FIT
+  lines are "not judged", as before).
+- `test_bosses_*`: B8 INFO boss HP, B6 INFO offer (card_rng unseeded there), B7 chain and Storm lines (High Voltage
+  Lv 3 is now x2).
+- `test_cards_*`: C10, the Frost Nova A11Y line (its text now says 90 px), RESULT.
 
-- `test_cards_*`: the pool and max-level INFO lines list the two new cards; with 17 cards the seeded draws differ
-  (offer 1 is now Frost Nova, Sharp Arrows, Frost; C4's last card is Thick Gate; 45 further offers, 47 takes, Storm first
-  offered at 702 kills; C8's cards taken). Every draw is still the predicted one. The C1/C6/C9 lines changed as listed above.
-- `test_modes_*`: the replaced check, the new FIXTURE/INFO lines and the two new checks.
-- `test_card_effects_*`: the BR and FN sections.
-- `test_encounter_bots_*`: only `INFO wall clock` (62.4 → 66.1 s at 60).
-- `test_scarecrow_walk_readback_60fps`: only the printed Sprite2D instance id (as in A9 step D, after new input actions
-  and a new node).
+### Other ERROR lines
 
-### What run 8c Phase A does not do
+None in `summary-a.txt` (errlines=0 on every row). The first-failure run of `test_burning_embers_state` had two SCRIPT
+ERROR lines from the old test touching a dead S1; the rewritten test has none.
 
-No balance tuning (Revision 17.4, later, with `tools/balance_endless.gd`). Brittle with Burning is never tested because
-Burning and Chilled never coexist (Revision 1.2); the factor is still applied on the burning tick.
-
-## Phase B — item 6 (three bosses)
+## Phase B — item 9 and items 10/12
 
 ### Files changed
 
-- `godot/game/scarecrow.gd`: boss hooks, each returning exactly the run-8b value for every existing enemy:
-  `is_boss()`, `boss_name()`, `hit_radius()` (26), `burn_dps()` (4), `summon_every()` (0), `summon_blocked()`,
-  `summon_type()`, `summon_count()`, `freeze_immunity_time()` (2); vars `hp_scale` (its setter sets `hp = max_hp()`
-  in this script, so a boss has its scaled HP when it enters the tree), `summoned`, `summon_left`, `summons_done`;
-  signal `summon_requested(type, count, n)`; `_tick_summon()` (bosses only; the timer pauses while blocked and
-  runs at the wall). The burning tick uses `burn_dps()`.
-- `godot/game/straw_giant.gd` (extends Scarecrow), `iron_colossus.gd` (extends Iron), `slime_mother.gd` (extends
-  WaterSlime), and their scenes `straw_giant.tscn`, `iron_colossus.tscn`, `slime_mother.tscn` (each inherits its
-  minion's scene; the visual node and StatusView are scaled 2.2 and raised 48 / 40.8 / 28.8 px so the bottom
-  matches a normal enemy; a `Crown` node).
-- `godot/game/enemy_body.gd`: `look = &"crown"` draws a gold crown.
-- `godot/game/water_slime.gd`: the freeze uses `freeze_duration()` and the immunity `freeze_immunity_time()`
-  (the same values for the slime; the Mother overrides them).
-- `godot/game/status_view.gd`: the immunity display divides by `freeze_immunity_time()`; `body_rect()` maps the
-  Colossus and the Mother to the iron and slime rectangles.
-- `godot/game/arrow.gd`: hits within `s.hit_radius()` (26 for every enemy but a boss).
-- `godot/game/tuning.gd`: the boss numbers (Revision 17.6/17.8 first numbers) and `boss_hp_scale(n)`.
-- `godot/game/main.gd`: one `_spawn()` for every enemy (sets `hp_scale`, `summoned`; connects a boss's summons and
-  death); `spawn_boss(kind, at)`; `draw_boss()`; `_boss_tick()` in Endless (a boss on the first tick at or after
-  120, 240 ... s; kind and x from the new `boss_rng`, randomized once in `_ready()`, never reseeded by `reset()`);
-  summon placement (`summon_position()`); `pending_boss_offers`, `offer_is_bonus` and `_offer_cards(bonus)` (a boss
-  kill's offer never touches `offers_made` or `next_card_kills`; a threshold offer due on the same tick comes first);
-  `reset()` zeroes the boss state.
-- `godot/game/card_bar.gd`: during a boss offer the bar shows its real progress.
-- `godot/game/boss_bar.gd` (new) + `HUD/BossBar` in `main.tscn`: one Label and drawn bar per live boss, oldest first,
-  accessibility name "Boss: Straw Giant, 420 of 600 HP"; hidden with no boss.
-- `godot/tests/encounter_bot.gd`: e2_right boss branches (Giant fire; Colossus ice, then lightning while chilled;
-  Mother as a slime); `ice_build` treats the Colossus and the Mother like iron and slime.
-- `godot/tests/test_modes.gd`: the Endless count check leaves bosses and summoned enemies out (they are not
-  spawn-event members) and prints how many it left out.
-- New suite `godot/tests/test_bosses.gd` (41 checks, B1-B8), in `run-all.sh` at 30, 60 and 144.
-- New `.uid` files (commit them): `godot/game/boss_bar.gd.uid`, `straw_giant.gd.uid`, `iron_colossus.gd.uid`,
-  `slime_mother.gd.uid`, `godot/tests/test_bosses.gd.uid` (plus Phase A's `target_mark.gd.uid`,
-  `test_target_lock.gd.uid`).
+- `godot/game/tuning.gd`: `MOTHER_FREEZE` 0.8 (replaces `MOTHER_FREEZE_SCALE`), `MOTHER_IMMUNITY` 5.0; the skill
+  numbers of Revision 19.9 (`GIANT_STOMP_*`, `HASTE_FACTOR` 1.5, `HASTE_TIME` 3, `GIANT_ENRAGE_*`,
+  `COLOSSUS_BULWARK_*`, `COLOSSUS_CHARGE_*`, `MOTHER_LEAP_*`, `MOTHER_SPLIT_*`); `ENDLESS_HP_GROWTH_START` 120,
+  `ENDLESS_HP_GROWTH_PER_MIN` 1.25, `endless_hp_factor(t)` = 1.25^(max(0, t − 120) / 60) (item 12); `ENDLESS_COUNT_START`
+  270.
+- `godot/game/scarecrow.gd`: Hasted (`haste_time_left`, public `haste(t)`, `is_hasted()`, countdown), `top_speed()`
+  (base × 1.5 while hasted), `speed_cap()` from `top_speed()`; `max_hp()` × `hp_scale` (also `iron.gd`,
+  `water_slime.gd`; the shield uses the straw value; shield durability is not scaled, Q14).
+- `godot/game/crowd_steering.gd`: truncation and brake zone use `max(top_speed(), |velocity|)` (exactly `base_speed()`
+  for every enemy not slowing from a haste), so a haste's end slows through the force limit (Revision 1.3). The first
+  version used `top_speed()` alone: B9 measured a 22.5 px/s drop in one tick when the haste ended, and was fixed.
+- `godot/game/straw_giant.gd`: Stomp (`stomp_left`, `stomp_windup_left`, `skill_state()`, signal `stomped`), Enrage
+  (`enraged`, `is_enraged()`, latched in `_check_death()` strictly below 50 %, speed × 2); both paused while burning.
+- `godot/game/iron_colossus.gd`: Bulwark (`is_bulwark_up()`, `damage_taken_factor()` × 0.25) and Charge (wind-up,
+  then 80 px over 0.4 s in its own script, wall-capped); cooldowns and the wind-up pause while chilled.
+- `godot/game/slime_mother.gd`: freeze 0.8 s at every Frost level, immunity 5 s; Leap (150 px over 0.25 s, away from
+  `archer` x, clamped to [140, 1140]; paused while frozen; signal `leaped`); Split once at ≤ 50 % while alive
+  (`split_done`, signal `split_requested`).
+- `godot/game/main.gd`: `_spawn()` multiplies `hp_scale` by `endless_hp_factor(elapsed)` in Endless; hands the
+  Mother `archer` and connects `split_requested` → `_on_split_requested()` (two slimes at x ∓ 70 via
+  `summon_position()`, `summoned` true).
+- `godot/game/boss_skill_cue.gd` (new) + a `SkillCue` node in `straw_giant.tscn`, `iron_colossus.tscn`,
+  `slime_mother.tscn`: presentation only (stomp ring, red enrage tint, charge glow and streaks, bulwark arc, leap
+  streaks and splash); `cue_state()` for tests.
+- `godot/game/status_view.gd`: `display_state()` gains `"hasted"`; three streaks drawn.
+- Tests: `test_bosses` (rewrites + B9-B14), `test_modes` (rewrites + factor check).
+
+### Changed specs (old → new; first failures in `evidence/a10-run8d/first-failures/phase-b-first-failures.txt`)
+
+| Test | Old | New |
+|---|---|---|
+| `test_bosses` B1 | bosses at 150 / 300 s enter with base / base × 1.6 | base × `endless_hp_factor(150)` (× 1.1180) / base × 1.6 × `endless_hp_factor(300)` (× 1.9531) |
+| ″ B2 | Mother frozen 1.5 s | 0.8 s |
+| ″ B3 | freeze 1.5 s, no gate damage read 9.0-10.4 s; immunity 4 s; summon at 13.5 s | freeze 0.8 s, window 9.0-9.75 s; immunity 5 s; summon at 12.8 s (its 8 s Leap moved it to x 790 first, printed) |
+| ″ B7 | Frost Nova freezes the Mother 1.5 s; Frost Lv 1 → 2 s, immunity 4 s | 0.8 s; Frost Lv 1 → still 0.8 s, immunity 5 s |
+| `test_modes` | `endless_spawn_count` 1 at 329.98, 2 at 330 / 449.98, 3 at 450, 4 at 570 | 1 at 269.98, 2 at 270 / 389.98, 3 at 390, 4 at 510 |
+| ″ | "every enemy entered with its full max_hp(), also after 210 s (no HP growth)" | every enemy, bosses and summons included, enters with hp == max_hp() == base × factor (× 1.6^(n−1) for the n-th boss); factors above 1 seen (579 enemies, largest 3.5624) |
+
+New checks: `test_modes` +1 (`endless_hp_factor` at 0, 120, 150, 180, 360 s) → 30; `test_bosses` +11 → 52: B9 Stomp
+timing and targets, haste 67.5 through the force limit for 3 s and back, paused while burning (14 s); B10 Enrage (not
+at exactly 50 %, below it, speed 30, cue); B11 Bulwark (12 s, 3 s, 10.25 / 41) and paused while chilled (15 s); B12
+Charge (wind-up 15 s, 1 s, 80.000 px beyond the walk in 24 ticks, the one at the wall stays at 530); B13 Leap (8 s,
+400 → 250, 1000 → 1140, cues) and paused while frozen (8.8 s); B14 Split (once at 50 %, x ∓ 70, never again; none on a
+lethal hit; also while frozen).
 
 ### Commands and real results
 
 ```
-./scripts/import.sh evidence/a10-run8c/import.log             # no ERROR/WARNING lines
-./scripts/run-one.sh test_bosses.gd 60 600                     # 1st: parse errors (untyped := in the test); 2nd: 39/2;
-                                                               # 3rd: 41 passed, 0 failed
-./scripts/run-all.sh evidence/a10-run8c/summary.txt            # 87 rows, not as expected: 0, every errlines=0
+./scripts/run-one.sh test_bosses.gd 60 600     # first: 34/7 (changed specs); then parse error (a duplicate variable
+                                               # name in the new B14); then 51/1 (B9 haste-end snap, fixed in
+                                               # crowd_steering.gd); then 52 passed, 0 failed
+./scripts/run-one.sh test_modes.gd 60 600      # first: 28/1; after the rewrite 30 passed, 0 failed
+./scripts/import.sh evidence/a10-run8d/import.log   # no ERROR / WARNING lines
+./scripts/run-all.sh evidence/a10-run8d/summary.txt # 90 rows, not as expected: 0, every errlines=0
 ```
-What the second `test_bosses` run found, and the fixes (none loosens a check):
-- `boss_bar.gd` read `game.enemies` in its `_ready()`, before Main's `@onready` vars exist: a SCRIPT ERROR that every
-  suite loading `main.tscn` would have hit. It now finds `World/Enemies` by path.
-- B1 read a boss's HP in `child_entered_tree`, before the boss's own `_ready()` had set its scaled HP (600 / 960).
-  The source changed: the `hp_scale` setter sets HP at once, so a boss enters with its full scaled HP (now 960 / 960).
-- B2 compared "full HP" after the hits (test bug), and B8 called `Array.map` over a freed boss (test bug; an
-  `ERROR: Cannot convert argument` line in that run's log). Both were rewritten.
-- The summon-time checks are measured from the boss's own spawn time (e0, printed: 0.0333 s at 60). The setup
-  frames advance time by 2 ticks at 60 and 4 at 30.
-After those fixes the import was not rerun. The fixes changed script bodies only, with no new class or file.
+`summary.txt` against `summary-a.txt`: only `test_modes` 29→30 and `test_bosses` 41→52 (each at 30/60/144).
 
-`summary.txt` against `summary-a.txt`: only the 3 `test_bosses` rows (41 each).
+### Log lines that changed in Phase B (against the Phase A run)
 
-### Log lines that changed in Phase B
+- `test_bosses_*`: the rewritten B1/B2/B3/B7 lines, the new B9-B14 PASS and INFO lines, B3's new INFO line (the
+  Mother at x 790 after her 8 s Leap), B1's expected-HP INFO line, RESULT.
+- `test_modes_*`: the spawn-count and HP checks, the new factor check, the Endless count INFO line (more 3-member
+  events now that count 2 starts at 270 s) and the HP-growth INFO line. That fixture leaves `boss_rng` unseeded, so
+  its boss kinds (and whether a Slime Mother survives a 1000 hit long enough to split: "summoned" 0 or 2, 577 or 579
+  enemies checked) differ between runs; the checks hold either way. The information-only chase-bot line is as in
+  Phase A.
+- No other log changed in Phase B: in particular the A9 steering suites (`test_pins_a9`, `test_steering_rules`,
+  `test_steering_scenarios`, `test_enemy_steering`, `test_chill_steering`) are byte-identical to Phase A, so the
+  steering change (`max(top_speed(), |velocity|)`) changed nothing for an enemy that is not hasted.
 
-- `test_modes_*`: the count INFO line adds `not counted: { "bosses": 2, "summoned": 0 }`. At 30 fps the information-only
-  chase-bot INFO line changed for seed 1 (LOST at 129.10 → 128.87 s): that run passes 120 s, so a boss now enters.
-  That bot leaves `boss_rng` unseeded, so this INFO line can differ between runs after 120 s. It is not a check.
-- `test_save_game_*`: only a backtrace line number of the expected save warning (`main.gd:115` → `main.gd:128`;
-  main.gd grew).
+### New .uid files (commit them with their scripts)
 
-### Not verified / open
-
-- Nothing in this run was looked at on screen: the crown, the 2.2x bodies, the boss bar, the target ring and the
-  Frost Nova ring are drawn but unseen (headless draws nothing). Rui's play decides.
-- `tools/balance_endless.gd` was not run: this session may start Godot only through run-all/run-one/import. The bot
-  it uses ran among the three bosses in B8 without error.
-- The real save folder (`%APPDATA%\Godot\app_userdata\Mimic Keep`) is outside this session's allowed folders, so no
-  outside snapshot was taken; `test_save_game`'s own before/after check of that folder passed at 30, 60 and 144.
-- Known limitation (planned): a boss near the screen edge can show about 40 px of body off-screen (the A9 edge margin
-  is measured at the centre). Bosses spawn at y −60; a summoned enemy can enter above the top edge.
-- No balance numbers were tuned (Revision 17.4 is next).
+- `godot/game/boss_skill_cue.gd.uid`, `godot/tests/test_straight_shots.gd.uid` (new scripts of this run).
+- `godot/tools/capture_run8c.gd.uid`: created by this run's import for a Revision 18 tool script that had none.
 
 ## What the next run may rely on
 
-- `./scripts/run-all.sh` → 87 rows, `not as expected: 0` (`evidence/a10-run8c/summary.txt`).
-- Without cards, without a mouse click and before 120 s of Endless, every earlier number is unchanged: the
-  encounters, the A5–A9 suites and the save format.
-- Before 150 s, the Endless spawn sequence is the run-8b one, rng call for rng call.
+- `./scripts/run-all.sh` → 90 rows, `not as expected: 0` (`evidence/a10-run8d/summary.txt`).
+- Both encounter claims hold on every seed at 30/60/144 with the marking bots (Revision 19.14).
+- Without cards, without a mark and outside Endless, every enemy rule is the run-8c one except the aim (Revision 19.1)
+  and the Mother's freeze; in Endless every number up to 120 s is unchanged, the spawn count changes from 270 s.
+- Item 12's strong bot policy and the tuning of item 10/12 are not done (Claude's next step, `tools/balance_endless.gd`).
+
+## Not verified / open
+
+- How straight shots, Pierce, Frost Lv 3 and the boss skills feel to a person; nothing here was looked at on screen
+  (headless draws nothing): the SkillCue shapes, the red enrage tint and the haste streaks are drawn but unseen.
+- The boss skills were checked one boss at a time at the wall or walking alone; skills with many enemies around
+  (a Stomp over a big wave, a Leap into a crowd, a Charge through other enemies) were not measured.
+- The Slime Mother's Leap writes her x directly; while it runs, CrowdSteering keeps steering her velocity as usual.
+- The real save folder is outside this session's allowed folders; `test_save_game`'s own before/after check of it
+  passed at 30, 60 and 144.
+- `audit/audit_enemies_in_play.gd` (Rui's audit, not in run-all) reads `locked_target` at each release; with straight
+  shots it is null, so its "shots on frozen slimes" figure will read 0. Not changed (outside agent runs).
+- `tools/balance_endless.gd` was not run (Claude's tuning step after this run); it still prints `locked_target`.

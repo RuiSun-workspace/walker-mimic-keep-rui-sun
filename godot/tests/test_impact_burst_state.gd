@@ -172,7 +172,11 @@ func _phase_overlap_and_lethal() -> void:
 	var t0 := _frame()
 	_spawn(Vector2(640, 0), "F")
 	await game.archer.fired
-	_spawn(Vector2(680, Tuning.SCARECROW_STOP_Y), "N")
+	# A10 run 8d (Revision 19.1, changed setup): N was at x 680, hit by arrows aimed at it. Arrows now fly straight
+	# up, so N stands in the archer's column (x 640); it is placed 4 ticks after the first release, once that arrow
+	# (15 px per tick from y 548) is more than 26 px above N, so the first arrow still flies on to F.
+	await _ticks(4)
+	_spawn(Vector2(640, Tuning.SCARECROW_STOP_Y), "N")
 	var cap := 900
 	while cap > 0 and (not get_nodes_in_group("enemies").is_empty()
 			or game.arrows.get_child_count() > 0 or effects.get_child_count() > 0):
@@ -326,16 +330,20 @@ func _phase_burn_out() -> void:
 			_key(KEY_D, false)
 	_key(KEY_D, false)
 	var ended := burn_end_frame >= 0
-	var out_of_cone := ended and is_instance_valid(b) and game.archer.nearest_target() != b
+	# A10 run 8d (Revision 19.1, changed specs): was "exactly one arrow fired" and "outside the fire cone"
+	# (nearest_target() != b). The archer keeps firing straight up while B is on screen; those arrows cannot reach B
+	# once the archer is out of B's column (more than B's 26 px hit radius away), so: exactly one hit, and B outside
+	# the archer's column.
+	var out_of_cone := ended and is_instance_valid(b) and absf(game.archer.global_position.x - b.global_position.x) > b.hit_radius()
 	var alive := ended and is_instance_valid(b) and not b.is_dead() and not b.is_burning()
 	await _ticks(10)
-	print("INFO burn-out: hit at frame %d, burning_ended at frame %d (%d frames), archer x=%.0f" % [
-		hit_frame, burn_end_frame, burn_end_frame - hit_frame, game.archer.position.x])
-	_check("burn-out setup: exactly one arrow fired and one hit on the scarecrow",
-			fired_count - f0 == 1 and _hits_on("B", h0) == 1,
+	print("INFO burn-out: hit at frame %d, burning_ended at frame %d (%d frames), archer x=%.0f, %d arrows fired" % [
+		hit_frame, burn_end_frame, burn_end_frame - hit_frame, game.archer.position.x, fired_count - f0])
+	_check("burn-out setup: exactly one hit on the scarecrow (the other arrows flew straight up past it)",
+			fired_count - f0 >= 1 and _hits_on("B", h0) == 1,
 			"fired=%d hits=%d" % [fired_count - f0, _hits_on("B", h0)])
-	_check("burn-out setup: burning_ended fired with the scarecrow alive and outside the fire cone",
-			ended and alive and out_of_cone, "ended=%s alive=%s out_of_cone=%s" % [ended, alive, out_of_cone])
+	_check("burn-out setup: burning_ended fired with the scarecrow alive and outside the archer's column",
+			ended and alive and out_of_cone, "ended=%s alive=%s out_of_column=%s" % [ended, alive, out_of_cone])
 	_check("A1: no burst created in the burning_ended frame", ended and bursts_at_burn_end == bursts_after_hit,
 			"at_end=%d after_hit=%d" % [bursts_at_burn_end, bursts_after_hit])
 	_check("A1: no burst created while it burned on its own (burn ticks, movement) or 10 frames after",
@@ -348,7 +356,10 @@ func _phase_reset() -> void:
 	var h0 := hits.size()
 	var b0 := bursts.size()
 	var ax := game.archer.position.x
-	for dx in [-40.0, -50.0, -60.0]:
+	# A10 run 8d (Revision 19.1, changed setup): the R scarecrows were at dx -40/-50/-60 inside the cone, shot by
+	# aimed arrows. Arrows now fly straight up, so the three R stand in the archer's column (dx 0, one behind the other
+	# for the arrows: each arrow hits one of them), which keeps them under fire until the loss.
+	for dx in [0.0, 0.0, 0.0]:
 		_spawn(Vector2(ax + dx, Tuning.SCARECROW_STOP_Y), "R")
 	for x in [100.0, 200.0, 300.0, 400.0, 500.0]:
 		_spawn(Vector2(x, Tuning.SCARECROW_STOP_Y), "W")

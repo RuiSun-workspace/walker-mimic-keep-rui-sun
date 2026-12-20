@@ -23,6 +23,19 @@ func _check(name: String, ok: bool, detail: String = "") -> void:
 		print("FAIL  ", name, "  ", detail)
 
 
+## A real press and release of `button` at world point p (converted to window coordinates), as test_target_lock.
+func _click(p: Vector2, button: MouseButton) -> void:
+	var at := root.get_final_transform() * (root.get_canvas_transform() * p)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
 func _run() -> void:
 	var game := (load("res://game/main.tscn") as PackedScene).instantiate() as Game
 	game.spawning_enabled = false
@@ -37,18 +50,25 @@ func _run() -> void:
 		"reach=%.1f px" % reach)
 
 	# Targeting at the wall, both sides; the cone still applies beyond the reach.
+	# A10 run 8d (CHANGE-BRIEF.md Revision 19.1, changed spec): was archer.nearest_target() == s. The archer now aims
+	# only at a mouse mark (inside the screen and the cone) and fires straight up otherwise, so each scarecrow is
+	# marked with a real left click and the check reads archer.aim_target(), the enemy the next draw takes.
 	for dx in [0.0, -30.0, 30.0, -MIN_REACH, MIN_REACH, reach + 20.0]:
 		var s := game.spawn_scarecrow(Vector2(archer.global_position.x + dx, Tuning.SCARECROW_STOP_Y))
+		_click(s.global_position, MOUSE_BUTTON_LEFT)
 		await physics_frame
 		var expect := absf(dx) <= MIN_REACH
-		_check("a scarecrow at the wall %+.0f px from the archer is %s" % [dx, "targeted" if expect else "ignored"],
-			(archer.nearest_target() == s) == expect, "at_wall=%s" % str(s.at_wall))
+		_check("a marked scarecrow at the wall %+.0f px from the archer is %s" % [dx, "targeted" if expect else "ignored"],
+			archer.marked_target == s and (archer.aim_target() == s) == expect, "at_wall=%s" % str(s.at_wall))
+		_click(Vector2(10, 10), MOUSE_BUTTON_RIGHT)
 		s.remove_from_group("enemies")
 		s.free()
 
-	# A real auto-fired arrow hits a scarecrow that is already attacking the wall.
+	# A real auto-fired arrow hits a scarecrow that is already attacking the wall (marked, 60 px to the side).
 	var gate_before := game.gate_hp
 	var target := game.spawn_scarecrow(Vector2(archer.global_position.x + MIN_REACH, Tuning.SCARECROW_STOP_Y))
+	_click(target.global_position, MOUSE_BUTTON_LEFT)
+	print("FIXTURE the scarecrows are marked with a real left click at their position (run 8d)")
 	archer.fire_cooldown = 0.0
 	for i in 60:                                           # one second at 60 ticks
 		await physics_frame

@@ -47,9 +47,10 @@ func _process(delta: float) -> void:
 ## "immune": fraction or -1, "shield": fraction used or -1, "shield_burning": bool}.
 func display_state() -> Dictionary:
 	var e := _enemy
-	var out := {"chilled": -1.0, "frozen": -1.0, "immune": -1.0, "shield": -1.0, "shield_burning": false}
+	var out := {"chilled": -1.0, "frozen": -1.0, "immune": -1.0, "shield": -1.0, "shield_burning": false, "hasted": false}
 	if e == null:
 		return out
+	out.hasted = e.is_hasted()                  # A10 run 8d (Revision 19.9 Stomp): three speed streaks
 	if e.is_chilled():
 		out.chilled = clampf(e.chill_time_left / e.chill_duration(), 0.0, 1.0)     # A10 run 8: run's duration
 	if e.is_frozen():
@@ -70,6 +71,11 @@ func _draw() -> void:
 		_draw_frozen(st.frozen)
 	if st.immune >= 0.0:
 		_draw_immune(st.immune)
+	if st.hasted:
+		var b := body_rect()
+		for k in 3:                             # three short streaks above the body (it is rushing down)
+			var x := b.position.x + b.size.x * (0.25 + 0.25 * k)
+			draw_line(Vector2(x, b.position.y - 4.0), Vector2(x, b.position.y - 14.0), Color(1.0, 0.95, 0.7, 0.85), 2.0, true)
 	if st.shield >= 0.0:
 		var back := Rect2(-22, -50, 44, 7)
 		draw_rect(back, BAR_BACK, true)

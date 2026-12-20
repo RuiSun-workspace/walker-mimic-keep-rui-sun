@@ -1,0 +1,143 @@
+A10 run 8d, Phase A: the first run of each suite on the Phase A game code, BEFORE its checks were rewritten.
+Each run: ./scripts/run-one.sh <test>.gd 60 [timeout]. The session may run only scripts/run-*.sh, import.sh,
+git status/diff/log, ls and mkdir (no cp), so the full logs could not be copied; this file keeps every FAIL line
+and the RESULT line of each such run, copied by hand from the console output (the full log was in logs/ until the
+rewritten suite's run replaced it).
+
+==== test_rules @60 (exit 1) ====
+FAIL archer ignores a scarecrow outside the 120 degree cone  shots=2
+test_rules: 22 passed, 1 failed
+
+==== test_wall_targeting @60 (exit 1) ====
+FAIL  an auto-fired arrow hits a scarecrow at the wall  hp=40.0
+9 passed, 1 failed
+
+==== test_archer_state_machine @60 (exit 1) ====
+FAIL (cancel) §5.5 the shot is cancelled during startup (f 19, before the release at f 19)
+FAIL (cancel) it is cancelled on the tick the target leaves the cone  in cone before false at false
+FAIL (cancel) §6 back in idle on the cancel tick, target cleared (node shoot, target false)
+FAIL (cancel) §5.5 the cooldown continues as normal across the cancel
+FAIL (cancel) no arrow from the cancelled shot  [19]
+FAIL (walk) setup: the scarecrow stays outside the cone and no arrow is fired
+FAIL (restart) setup: the run is lost mid-startup (armed, shoot, pos < 8/30 s, no arrow yet)
+FAIL (restart) §5.5 no late arrow and no draw in the 41 ticks after R  [5, 41, 77]
+RESULT test_archer_state_machine: 106 passed, 8 failed
+
+==== test_archer_edges @60 600 (exit 1) ====
+FAIL [START] cone t=36 (B-1) §5.2 the draw still starts on T=37 (cooldown <= 0.3, idle) and locks the walker, the target left in the cone  armed false/true lock
+FAIL [START] cone t=37 (B+0) §5.2 the draw still starts on T=37 (cooldown <= 0.3, idle) and locks the walker, the target left in the cone  armed false/true lock
+FAIL [START] cone t=38 (B+1) §5.5 startup: drawing on tick 37 (armed, shoot), cancelled on tick 38 (shot_armed false)  armed true/true node shoot
+FAIL [START] cone t=38 (B+1) §5.5 startup: back in idle at once on tick 38, locked target cleared (node shoot, lock "")
+FAIL [START] cone t=38 (B+1) §5.5 startup: no arrow from the cancelled shot (none on ticks 38..56)  [55]
+FAIL [START] cone t=38 (B+1) §5.5 no new target on the cancel tick, although walker is in the cone on it
+FAIL [START] cone t=38 (B+1) §5.2 the next tick (39) draws on walker by the normal rule: idle, in the cone, cooldown 0.2667 <= 0.3  armed true node shoot lock
+FAIL [START] gameend t=36/37/38 (B-1/+0/+1) §5.2 new run: the first shot draws on the first tick its target is in the cone (50/51/52), cooldown 0, by the normal rule  armed false/true node shoot lock  cd 0.000000   (3 lines)
+FAIL [ACTIVE] cone t=54 (B-1) §5.5 startup: drawing on tick 53 (armed, shoot), cancelled on tick 54 (shot_armed false)  armed true/true node shoot
+FAIL [ACTIVE] cone t=54 (B-1) §5.5 startup: back in idle at once on tick 54, locked target cleared (node shoot, lock "")
+FAIL [ACTIVE] cone t=54 (B-1) §5.5 startup: no arrow from the cancelled shot (none on ticks 54..72)  [55]
+FAIL [ACTIVE] cone t=54 (B-1) §5.5 no new target on the cancel tick, although walker is in the cone on it
+FAIL [ACTIVE] cone t=54 (B-1) §5.2 the next tick (55) draws on walker by the normal rule: idle, in the cone, cooldown 0.6000 <= 0.3  armed false node shoot lock
+FAIL [ACTIVE] gameend t=54/55/56 ... new run: the first shot draws on the first tick its target is in the cone (68/69/70) ... lock   (3 lines)
+FAIL [RECOVERY] gameend t=55/56/57 ... (69/70/71) ... lock   (3 lines)
+FAIL [END] gameend t=67/68/69 ... (81/82/83) ... lock   (3 lines)
+RESULT test_archer_edges: 297 passed, 24 failed
+
+==== test_pins_a7 @60 (exit 1) ====
+MEASURED b: shots at f [19, 55, ... 883] (25 shots), targets all "none", B_near died f -1, B_far died f -1
+FAIL (b) frames between consecutive shots = [36, 36, 36, 36, 36, 36, 36]  measured [36 x 24]
+FAIL (c) first fired frame after the spawn = 19  measured -1
+FAIL (c) frame the target leaves the cone = 26  measured -1
+FAIL (c) frame the cooldown reaches 0 while it is outside = 55  measured -1
+FAIL (c) frame the target is back in the cone = 62  measured -1
+FAIL (c) fired frame - re-entry frame = 18  measured 0
+FAIL (d) first fired frame = 19  measured -1
+FAIL (d) second fired frame (after the pause) = 85  measured -1
+FAIL (d) shift of the second shot by the 30-frame pause = 30  measured -36
+FAIL (e) frame the scarecrow reaches the wall (spawn at y 400 = f 0) = 174  measured -1
+FAIL (f) frame the run is LOST = 103  measured 0
+FAIL (b) the first shot takes the nearer scarecrow (B_near)  targets all "none"
+FAIL (b) every shot takes B_near while it lives, then B_far  targets all "none"
+FAIL (c) no shot while the target is outside the cone, though the cooldown is 0  exit -1 cd0 -1 reentry -1 shots between 0
+FAIL (c) the archer moves 7 px per tick while the cooldown runs (long line omitted)
+FAIL (d) P pauses mid-cooldown and P again resumes  paused false resumed true cd 0.2000
+FAIL (e) the scarecrow at the wall stays at y 530 for 30 frames and hits the gate
+FAIL (f) setup: the run is lost with the archer still firing (a shot within 37 frames before)  lost true last shot f -1 loss f 0
+FAIL (f) run states go PLAYING -> LOST -> PLAYING, the last only on the R press  ["PLAYING@f30 key=82 age=0"]
+FAIL no shot without a target in the cone (30 shots)  ["b f19", ... "b f883"]
+FAIL every shot takes the nearest scarecrow in the cone (long line omitted)
+RESULT test_pins_a7: 17 passed, 21 failed
+(The (c)-(f) failures follow from (b): B_near and B_far, 40 and 50 px off the archer's column, were never hit,
+reached the wall and the gate fell during (b)'s settle, so (c)-(f) ran in a lost run.)
+
+==== test_impact_burst_state @60 (exit 1) ====
+FAIL phase 1 finished: all scarecrows, arrows and bursts gone within 15 s
+FAIL A1: every fired arrow is accounted for  ended=24 fired=25
+FAIL A3: three distinct bursts are alive at the third impact  live=2
+FAIL A1 setup: the arrow left the screen without hitting  ends=[two ends]
+FAIL burn-out setup: exactly one arrow fired and one hit on the scarecrow  fired=5 hits=2
+FAIL burn-out setup: burning_ended fired with the scarecrow alive and outside the fire cone  ended=false alive=false out_of_cone=false
+FAIL A1: no burst created in the burning_ended frame  at_end=-1 after_hit=5
+FAIL A1: no burst created while it burned on its own (burn ticks, movement) or 10 frames after  new bursts=1
+FAIL A5 setup: the run is lost with a live burst  state=2 live=0
+test_impact_burst_state: 20 passed, 9 failed
+
+==== test_burning_embers_state @60 (exit 1) ====
+FAIL sc2 setup: exactly one arrow fired at S1 and one at S2, both hit  fires=[S1@21(x=640), S2@57(x=892), none@93(x=1144), none@129(x=1240), ...] hits S1=1 S2=0
+FAIL B1: S2 burning_started: both emitters emitting=true, amount_ratio=1.0 in the signal  started=0 snap={  }
+FAIL B2: burn_time_left 4.0/3.0/2.0/1.0 -> amount unchanged (18 / 8), emitting still true  (4 lines; emitting false: S1 had burnt out during sc2's 240-tick wait)
+FAIL B5: after resume the timer runs again and both ratios follow it
+FAIL B6: hidden Embers: not visible in tree, still emitting, ratio follows the timer; Smoke unaffected  frame 29 smoke changed
+FAIL B6: shown again: same instance, visible, emitting, no new burning_started  started 1 -> 1
+FAIL B3: one frame after the re-igniting hit both ratios are 1.0
+FAIL sc7 setup: exactly one arrow fired (at S2) and one hit on S2; S2 alive and burning  hits=0
+FAIL B3: emitting stayed true on both emitters in every frame (no stop/restart)
+FAIL sc8 setup: S1 alive and burning before its burn-out
+SCRIPT ERROR: Trying to return a previously freed instance.
+SCRIPT ERROR: Invalid assignment of property or key 'burn_time_left' with value of type 'float' on a base object of type 'Nil'.
+FAIL sc9 setup: S2 alive and burning
+FAIL B4: S2 died while burning, without burning_ended
+FAIL sc10 setup: the run is lost with T alive and burning, hit by exactly one arrow (the only one fired)  fires=[T@791(x=960)]
+FAIL B5: 30 frames after the loss: T's burn_time_left, ratios and emitting unchanged
+test_burning_embers_state: 34 passed, 17 failed
+(The two SCRIPT ERROR lines are the test touching S1 after it had died in this failing run.)
+
+==== test_burning_tint @60 (exit 1) ====
+FAIL [3 scarecrows] exactly one auto-fired arrow ignites the middle one  hit at -1, end at -1, arrows 15
+FAIL [time_scale 1.0] one auto-fired arrow ignites it  hit at -1, end at -1, started 0, arrows 37
+FAIL [time_scale 0.5] one auto-fired arrow ignites it  hit at -1, end at -1, started 0, arrows 38
+FAIL [time_scale 2.0] one auto-fired arrow ignites it  hit at -1, end at -1, started 0, arrows 34
+FAIL [pause] one auto-fired arrow ignites it  arrows 37
+FAIL [retrigger] first auto-fired arrow ignites it  arrows 40
+test_burning_tint: 11 passed, 6 failed
+
+==== test_target_lock @60 300 (exit 1) ====
+FAIL L4 a mark outside the 120 degree cone stays set but the archer aims at the nearest (A)
+FAIL L8 with no click, aim_target() is nearest_target() on every tick (keyboard-only play unchanged)
+RESULT test_target_lock: 17 passed, 2 failed
+
+==== test_card_effects @60 600 (exit 1) ====
+FAIL B1 Blaze Lv 1/2/3: a fire hit burns for 6/8/10 s, and the tint fades over those ... s   (3 lines)
+FAIL L Chain Lightning Lv 1: ... [22.0, 14.0, 0.0]
+FAIL L Chain Lightning Lv 2: ... [22.0, 0.0, 0.0, 0.0, 0.0]
+FAIL L Chain Lightning Lv 3: ... [22.0, 14.0, 9.8, 6.86, 4.80199999999999, 0.0, 0.0]
+FAIL L Lv 3 with only two irons: the second takes 20 once and the chain never returns to the first (22 only)
+FAIL L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (durability still 40) and the straw (no High Voltage), and jumps to the on-screen iron 110 px away
+FAIL L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes 20  slime -10.0 iron 92.0 -> 78.0
+FAIL L with High Voltage Lv 1 a shocked straw scarecrow starts a chain ... (the Lv 1 shock, 8) ...
+FAIL S the next discharge comes 4 s later (240 ticks); the off-screen iron is untouched and the straw has died of two shocks
+FAIL BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 2.00; an Overload burst on a chilled straw deals 30 x 2.00
+RESULT test_card_effects: 89 passed, 12 failed
+
+==== test_bosses @60 600 (exit 1) ====
+FAIL B7 Chain Lightning jumps into the Iron Colossus for its conduction, 40, and 80 while it is chilled
+RESULT test_bosses: 40 passed, 1 failed
+
+==== test_pins_a9 @60 (exit 1) ====
+FAIL (f) every spawn event from 30 s on (tick, x, count) equals the measured 18  measured 17 events, pinned 18; #17 got - pinned [5346, 1129.9153, 1];
+FAIL (f) the run ends at tick 5401, WON, gate 100.0, 36 kills  measured tick 5314 LOST gate 0.000000000 kills 31
+RESULT test_pins_a9: 15 passed, 2 failed
+
+==== test_encounter_bots @60 600, after the Revision 19.14 marking bots (exit 0) ====
+RESULT test_encounter_bots: 22 passed, 0 failed  (E1 right 0 / wrong 100 and E2 right 0 / wrong 100 on every seed)
+
+==== test_steering_game @60 (exit 0): passes unchanged ====

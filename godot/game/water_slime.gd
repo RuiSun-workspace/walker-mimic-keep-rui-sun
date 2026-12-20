@@ -8,37 +8,20 @@ extends Scarecrow
 ##   - during the FREEZE_IMMUNITY s after a thaw: Chilled instead (O4).
 ## A chilled slime (only possible during immunity) takes the fire-on-chilled reaction (Revision 2.5).
 ## World/CrowdSteering sets a frozen slime's velocity to 0 on the next decision (Revision 2.1).
-## freeze_time_left and freeze_immune_left are written only by this script.
-
-signal frozen_started
-signal thawed
-
-var freeze_time_left: float = 0.0
-var freeze_immune_left: float = 0.0
-
+## A10 run 8d: freeze_time_left, freeze_immune_left, frozen_started, thawed, is_frozen(), is_freeze_immune(),
+## the frozen speed cap of 0, the frozen gate damage of 0 and the freeze countdown moved to scarecrow.gd (Frost
+## Lv 3 freezes ordinary enemies too, Revision 19.5); the slime keeps its own durations and its own ice rule.
 
 func enemy_type() -> StringName:
 	return &"slime"
 
 
 func max_hp() -> float:
-	return Tuning.SLIME_HP
+	return Tuning.SLIME_HP * hp_scale       # A10 run 8d: Endless HP growth (1.0 elsewhere)
 
 
 func base_speed() -> float:
 	return Tuning.SLIME_SPEED
-
-
-func speed_cap() -> float:
-	return 0.0 if is_frozen() else super()
-
-
-func is_frozen() -> bool:
-	return freeze_time_left > 0.0
-
-
-func is_freeze_immune() -> bool:
-	return freeze_immune_left > 0.0
 
 
 ## A10 run 8: High Voltage Lv 2/3 multiply it by 1.5/2.0 (mods.conduction_factor() is exactly 1.0 below).
@@ -62,6 +45,16 @@ func raises_straw_chips() -> bool:
 	return false
 
 
+## Tuning.FREEZE_DURATION, or Frost's 4 / 5 / 5 s (the Slime Mother overrides it).
+func freeze_duration() -> float:
+	return mods.freeze_duration()
+
+
+## Tuning.FREEZE_IMMUNITY, 2 s (the Slime Mother overrides it).
+func freeze_immunity_time() -> float:
+	return Tuning.FREEZE_IMMUNITY
+
+
 func _apply_element(element: StringName) -> void:
 	if element != &"ice" or is_frozen():
 		return
@@ -71,16 +64,3 @@ func _apply_element(element: StringName) -> void:
 		chill_time_left = 0.0
 		freeze_time_left = freeze_duration()          # Tuning.FREEZE_DURATION without Frost (the Slime Mother scales it)
 		frozen_started.emit()
-
-
-func _tick_statuses(delta: float) -> void:
-	if is_frozen():
-		freeze_time_left -= delta
-		if freeze_time_left <= BURN_END_EPSILON:
-			freeze_time_left = 0.0
-			freeze_immune_left = freeze_immunity_time()   # Tuning.FREEZE_IMMUNITY (the Slime Mother: 4 s)
-			thawed.emit()
-	elif is_freeze_immune():
-		freeze_immune_left -= delta
-		if freeze_immune_left <= BURN_END_EPSILON:
-			freeze_immune_left = 0.0

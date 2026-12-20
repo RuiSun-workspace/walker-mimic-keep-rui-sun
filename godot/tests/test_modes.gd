@@ -218,10 +218,16 @@ func _endless() -> void:
 	# Revision 17.3 (changed spec): was "endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s" (Revision
 	# 16.4); the HP growth is removed and replaced by more enemies per spawn event.
 	# Revision 18 (changed spec; was 2 from 150 s, +1 every 90 s, Revision 17.3).
-	_check("endless_spawn_count: 1 at 0 and 329.98 s, 2 at 330 and 449.98 s, 3 at 450 s, 4 at 570 s (Revision 18)",
-			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(329.98) == 1
-			and Tuning.endless_spawn_count(330.0) == 2 and Tuning.endless_spawn_count(449.98) == 2
-			and Tuning.endless_spawn_count(450.0) == 3 and Tuning.endless_spawn_count(570.0) == 4)
+	# A10 run 8d (Revision 19.10, changed spec; was 1 at 0 and 329.98 s, 2 at 330 and 449.98 s, 3 at 450 s, 4 at 570 s).
+	_check("endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s (Revision 19.10)",
+			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(269.98) == 1
+			and Tuning.endless_spawn_count(270.0) == 2 and Tuning.endless_spawn_count(389.98) == 2
+			and Tuning.endless_spawn_count(390.0) == 3 and Tuning.endless_spawn_count(510.0) == 4)
+	# A10 run 8d (Revision 19.10, 19.12; new check).
+	_check("endless_hp_factor: exactly 1.0 at 0 and 120 s, 1.25 at 180 s, 1.25^4 at 360 s, 1.25^0.5 at 150 s (Revision 19.12)",
+			Tuning.endless_hp_factor(0.0) == 1.0 and Tuning.endless_hp_factor(120.0) == 1.0
+			and is_equal_approx(Tuning.endless_hp_factor(180.0), 1.25) and is_equal_approx(Tuning.endless_hp_factor(360.0), pow(1.25, 4.0))
+			and is_equal_approx(Tuning.endless_hp_factor(150.0), sqrt(1.25)))
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
@@ -281,11 +287,27 @@ func _endless_count() -> void:
 	print("FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 462 s")
 	var entered: Array = []       # [elapsed, type, full hp]
 	var others := {"bosses": 0, "summoned": 0}
+	# A10 run 8d (Revision 19.10, 19.12): every enemy, bosses and summons included, must enter with
+	# hp == max_hp() == its base HP x (the n-th boss's 1.6^(n-1)) x endless_hp_factor(elapsed at its spawn).
+	var base_hp := {&"scarecrow": Tuning.SCARECROW_HP, &"shield": Tuning.SCARECROW_HP, &"iron": Tuning.IRON_HP,
+		&"slime": Tuning.SLIME_HP, &"straw_giant": Tuning.GIANT_HP, &"iron_colossus": Tuning.COLOSSUS_HP,
+		&"slime_mother": Tuning.MOTHER_HP}
+	var growth := {"ok": true, "n": 0, "bad": [], "max_factor": 1.0, "bosses": 0}
 	var rec := func(n: Node) -> void:
 		var s := n as Scarecrow
 		if s == null:
 			return
-		# A10 run 8c Phase B: bosses (from 120 s) and what they summon are not spawn-event members; counted apart.
+		var f := Tuning.endless_hp_factor(game.elapsed)
+		var want: float = base_hp[s.enemy_type()] * f
+		if s.is_boss():
+			growth["bosses"] += 1
+			want *= Tuning.boss_hp_scale(growth["bosses"])
+		growth["n"] += 1
+		growth["max_factor"] = maxf(growth["max_factor"], f)
+		if s.hp != s.max_hp() or absf(s.max_hp() - want) > 1e-9 * want:
+			growth["ok"] = false
+			(growth["bad"] as Array).append("%s at %.3f: hp %.6f max %.6f want %.6f" % [s.enemy_type(), game.elapsed, s.hp, s.max_hp(), want])
+		# A10 run 8c Phase B: bosses (from 150 s) and what they summon are not spawn-event members; counted apart.
 		if s.is_boss() or s.summoned:
 			others["bosses" if s.is_boss() else "summoned"] += 1
 			return
@@ -322,7 +344,11 @@ func _endless_count() -> void:
 	print("INFO Endless count, seed 3: %d events, %d enemies in 462 s; events by count %s; not counted: %s" % [events.size(), entered.size(), str(by_count), str(others)])
 	_check("Endless (Revision 17.3): every spawn event brings endless_spawn_count(t) members (slimes in whole packs); events with 1, 2 and 3 members all happened",
 			ok and by_count.has(1) and by_count.has(2) and by_count.has(3), str(bad))
-	_check("Endless (Revision 17.3): every enemy entered with its full max_hp(), also after 210 s (no HP growth)", full_hp)
+	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "every enemy entered with its full max_hp(), also after 210 s
+	# (no HP growth)". HP growth is back, compounding, for bosses and summons too.
+	print("INFO Endless HP growth: %d enemies checked (%d bosses), largest factor %.4f" % [growth["n"], growth["bosses"], growth["max_factor"]])
+	_check("Endless (Revision 19.12): every enemy, bosses and summons included, entered with hp == max_hp() == base x endless_hp_factor(t at its spawn) (x 1.6^(n-1) for the n-th boss); factors above 1 seen",
+			full_hp and growth["ok"] and growth["max_factor"] > 1.0, str(growth["bad"]).left(500))
 
 
 static func _clock(seconds: float) -> String:

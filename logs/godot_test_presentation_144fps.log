@@ -42,7 +42,7 @@ PASS P6 after R the frozen effect runs out and World/HitFx is empty within 1.2 s
 INFO particles allocated per effect: fizzle_hit.tscn 0 (cap 20), steam_hit.tscn 8 (cap 20), ice_hit.tscn 24 (cap 26), lightning_hit.tscn 36 (cap 36)
 PASS P6 no new hit effect allocates more particles than its cap
 ---- P7/P8 fonts and text fit: the title (front/app.tscn), the enemy card (Endless), Settings, a title-started Endless run (HUD, pause menu, card row) ----
-INFO card fixture: widest name "Chain Lightning  Lv 2", longest line "Lightning on a burning enemy bursts: 45 within 110 px"
+INFO card fixture: widest name "Chain Lightning  Lv 2", longest line "Chill and freeze last 5 s; ice freezes chilled enemies 1.5 s"
 FIT ok   /root/App/Title/Root/GameTitle size 64: needs 321.0 px, has 800.0 px
 FIT ok   /root/App/Title/Root/Subtitle size 20: needs 296.0 px, has 800.0 px
 FIT ok   /root/App/Title/Root/Menu/Level1Row/Level1 size 22: needs 220.0 px, has 380.0 px
@@ -81,11 +81,11 @@ FIT ok   /root/App/Main/RunMenus/End/Retry size 22: needs 62.0 px, has 240.0 px
 FIT ok   /root/App/Main/RunMenus/End/Title size 22: needs 54.0 px, has 240.0 px
 FIT ok   /root/App/Main/RunMenus/Cards/CardTitle size 34: needs 216.0 px, has 800.0 px
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card0/Name size 22: needs 204.0 px, has 240.0 px
-FIT ok   /root/App/Main/RunMenus/Cards/Row/Card0/Text size 18: needs 428.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card0/Text size 18: needs 451.0 px, has 240.0 px (not judged)
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Name size 22: needs 204.0 px, has 240.0 px
-FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Text size 18: needs 428.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card1/Text size 18: needs 451.0 px, has 240.0 px (not judged)
 FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Name size 22: needs 204.0 px, has 240.0 px
-FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Text size 18: needs 428.0 px, has 240.0 px (not judged)
+FIT ok   /root/App/Main/RunMenus/Cards/Row/Card2/Text size 18: needs 451.0 px, has 240.0 px (not judged)
 FIT ok   /root/App/Main/HUD/Status size 22: needs 667.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/Status size 22: needs 613.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/Status size 22: needs 524.0 px, has 884.0 px

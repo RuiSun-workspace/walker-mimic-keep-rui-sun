@@ -39,7 +39,9 @@ test_cards:30:600 test_cards:60:600 test_cards:144:600
 test_presentation:30:300 test_presentation:60:300 test_presentation:144:300
 test_card_effects:30:600 test_card_effects:60:600 test_card_effects:144:600
 test_target_lock:30:300 test_target_lock:60:300 test_target_lock:144:300
-test_bosses:30:600 test_bosses:60:600 test_bosses:144:600"
+test_bosses:30:600 test_bosses:60:600 test_bosses:144:600
+test_straight_shots:30:300 test_straight_shots:60:300 test_straight_shots:144:300"
+# A10 run 8d: the straight-shot aim (Revision 19.1) counts draw and release ticks, so it runs at 30, 60 and 144.
 # A10 run 8c: the mouse target lock (Revision 17.1) drives real mouse clicks through frames, and the bosses
 # (Revision 17.6) count summon and status ticks: both run at 30, 60 and 144.
 # A10 run 8: every card's effect at every level (Revision 14) counts ticks, so it runs at 30, 60 and 144.

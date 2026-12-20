@@ -7,6 +7,7 @@ PASS C9 offers at 5, 12, 20, 30, 42 kills, then each gap 2 more: 56, 72, 90, 110
 INFO max levels { &"pierce": 3, &"multishot": 3, &"homing": 1, &"quick_shot": 3, &"sharp_arrows": 3, &"blaze": 3, &"wildfire": 3, &"frost": 3, &"brittle": 3, &"frost_nova": 3, &"high_voltage": 3, &"chain_lightning": 3, &"storm": 1, &"melt": 3, &"overload": 3, &"repairer": 3, &"thick_gate": 3 }
 PASS C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 3, Chain Lightning 3)
 PASS C9 card_icon.gd draws an icon for every card in the pool
+PASS C10 every card's line names its level's value (Pierce count, Quick Shot interval, Blaze per second, Frost s, Brittle %, Frost Nova px, High Voltage shock and factor, Chain jumps and px, ...)
 PASS C9 draw_cards: the same seed gives the same three distinct cards; with two available it returns those two; with none, none
 PASS C0 with menus_enabled, Main adds RunMenus; nothing is open
 FIXTURE archer at x 640, never moves; spawning off; kill fodder at x 20 (outside the cone); a kill = 4 lightning hits
@@ -22,7 +23,7 @@ PASS C1 the 10th kill offers three distinct available cards, the draw of card_rn
 PASS C1 Storm (needs High Voltage 3 and Chain Lightning 3) is not available at the start; the 16 others are
 PASS C1 the draw did not touch the spawn rng (rng.state unchanged)
 PASS C1 the card screen opens with Card0 focused; the pause banner is not shown over it
-A11Y cards Card0 "Frost Nova, level 1: Ice hits chill enemies within 70 px" | name "Frost Nova  Lv 1" | text "Ice hits chill enemies within 70 px" | icon "Frost Nova icon" card_id frost_nova
+A11Y cards Card0 "Frost Nova, level 1: Ice hits chill enemies within 90 px" | name "Frost Nova  Lv 1" | text "Ice hits chill enemies within 90 px" | icon "Frost Nova icon" card_id frost_nova
 A11Y cards Card1 "Sharp Arrows, level 1: Arrows deal 14" | name "Sharp Arrows  Lv 1" | text "Arrows deal 14" | icon "Sharp Arrows icon" card_id sharp_arrows
 A11Y cards Card2 "Frost, level 1: Chill and freeze last 4 s" | name "Frost  Lv 1" | text "Chill and freeze last 4 s" | icon "Frost icon" card_id frost
 A11Y cards CardTitle "Choose a card"
@@ -78,4 +79,4 @@ INFO spawn run menus=true card seed 2: 16 spawns, 16 kills, cards taken [&"high_
 INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8662 5.0000", "2 scarecrow 936.5927 8.9667", "3 scarecrow 287.9043 12.8833"]
 PASS C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards
 PASS C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)
-RESULT test_cards: 46 passed, 0 failed
+RESULT test_cards: 47 passed, 0 failed

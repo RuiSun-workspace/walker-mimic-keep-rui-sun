@@ -1,7 +1,8 @@
 class_name Archer
 extends Node2D
 ## The hero on the wall walk: slides along X only and fires on its own (GDD 5.1, 6.2).
-## Aims at the nearest scarecrow inside the upward cone; holds fire when there is none.
+## A10 run 8d (CHANGE-BRIEF.md Revision 19.1, 19.13): with no mark that can be shot it draws while any live
+## enemy is on screen and fires straight up; a mark inside the screen and the 120 degree cone is aimed at.
 ## Owns the shot state machine (CHANGE-BRIEF §5, §6): it decides when to draw (travel("shoot")) and
 ## when to cancel (playback.start("idle")); the AnimationTree only plays the clips and keys
 ## release_window, which this script reads and never writes.
@@ -13,12 +14,17 @@ const ARROW_SCENE := preload("res://game/arrow.tscn")
 ## to the first true read of release_window, so back-to-back shots keep the 36-tick cadence).
 ## Here, not in tuning.gd, because tuning.gd is out of scope for this change.
 const DRAW_LEAD := 0.3
+## A10 run 8d: arrows leave the bow this far above the archer's position (as before).
+const RELEASE_OFFSET := Vector2(0, -24)
 
 var arrows_parent: Node
 var fire_cooldown := 0.0
 var release_window := false          # written only by Archer/AnimationTree (idle and shoot clips)
 var shot_armed := false              # true from travel("shoot") until the arrow, a cancel or a restart
-var locked_target: Scarecrow = null  # taken when the draw starts (brief §5.3)
+var locked_target: Scarecrow = null  # a mark draw's enemy, taken when the draw starts (brief §5.3); null for a straight draw
+## A10 run 8d (Revision 19.1): the kind of the draw in progress: &"mark" (aimed at locked_target), &"up" (a
+## straight shot) or &"" (no draw). Written only by this script; tests read it.
+var aim_kind: StringName = &""
 ## A10 (CHANGE-BRIEF.md §2.1): the arrow element. Written only by this script: Space (element_next)
 ## cycles Tuning.ELEMENTS, reset_element() starts each run on fire. The HUD and tests only read it.
 ## Input reaches this node only while it processes, so Space does nothing while the tree is paused or
@@ -45,14 +51,18 @@ func _physics_process(delta: float) -> void:
 	if shot_armed:
 		if release_window:
 			# Active frame: the arrow goes even if the target was lost on this same tick (§5.5).
-			var aim := locked_target.global_position if is_instance_valid(locked_target) else _locked_pos
-			_fire_at(aim)
+			if aim_kind == &"mark":
+				var aim := locked_target.global_position if is_instance_valid(locked_target) else _locked_pos
+				_fire_dir(aim - (global_position + RELEASE_OFFSET))
+			else:
+				_fire_dir(Vector2.UP)                  # Revision 19.1: a straight shot
 			fire_cooldown = mods.fire_interval()       # Tuning.FIRE_INTERVAL without Quick Shot
 			shot_armed = false
 			locked_target = null
-		elif not _target_held():
-			cancel_shot()   # startup: target died or left the cone; no new draw on this tick
-		else:
+			aim_kind = &""
+		elif not _draw_held():
+			cancel_shot()   # startup: the mark died or left the cone, or no enemy is left on screen; no new draw on this tick
+		elif aim_kind == &"mark":
 			_locked_pos = locked_target.global_position
 		return
 	if fire_cooldown > DRAW_LEAD or _playback.get_current_node() != &"idle":
@@ -63,10 +73,15 @@ func _physics_process(delta: float) -> void:
 		if not shot_armed and fire_cooldown <= DRAW_LEAD + delta and _playback.get_current_node() == &"shoot":
 			_playback.start(&"idle")
 		return
-	var target := aim_target()           # A10 run 8c: the mark if it can be shot, else nearest_target()
+	var target := aim_target()           # A10 run 8d: the mark if it can be shot, else null
 	if target:
 		locked_target = target
 		_locked_pos = target.global_position
+		aim_kind = &"mark"
+		shot_armed = true
+		_playback.travel(&"shoot")
+	elif enemy_on_screen():              # Revision 19.1: straight up while any live enemy is on screen
+		aim_kind = &"up"
 		shot_armed = true
 		_playback.travel(&"shoot")
 
@@ -124,9 +139,8 @@ func _on_mark_died() -> void:
 	clear_mark()
 
 
-## A10 run 8c (Revision 17.1): whom the next draw takes. The mark while it is alive, on screen and inside the
-## 120 degree cone (the same cone test as nearest_target()); otherwise nearest_target(). With no mark it is
-## exactly nearest_target(), so keyboard-only play is unchanged.
+## A10 run 8c, 8d (Revision 17.1, 19.1): the mark while it is alive, on screen and inside the 120 degree
+## cone (the same cone test as nearest_target()); otherwise null (plan Q1): the archer then shoots straight up.
 func aim_target() -> Scarecrow:
 	if has_live_mark():
 		var p := marked_target.global_position
@@ -134,12 +148,39 @@ func aim_target() -> Scarecrow:
 		if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y \
 				and absf(Vector2.UP.angle_to(to)) <= deg_to_rad(Tuning.FIRE_CONE_DEG / 2.0):
 			return marked_target
-	return nearest_target()
+	return null
 
 
 ## A10 run 8c: there is a mark and its enemy is still alive (read-only; World/TargetMark and tests use it).
 func has_live_mark() -> bool:
 	return is_instance_valid(marked_target) and not marked_target.is_queued_for_deletion() and not marked_target.is_dead()
+
+
+## A10 run 8d (Revision 19.1): any live enemy inside the screen (0..VIEW, inclusive). Read-only.
+func enemy_on_screen() -> bool:
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var s := enemy as Scarecrow
+		if s == null or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		var p := s.global_position
+		if p.x >= 0.0 and p.x <= Tuning.VIEW.x and p.y >= 0.0 and p.y <= Tuning.VIEW.y:
+			return true
+	return false
+
+
+## A10 run 8d: the enemy a straight shot from here would meet first: the live enemy with the largest y whose
+## centre is within its hit_radius() of the archer's x. Read-only helper (the bots); no rule uses it.
+func column_target() -> Scarecrow:
+	var best: Scarecrow = null
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		var s := enemy as Scarecrow
+		if s == null or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		if absf(s.global_position.x - global_position.x) > s.hit_radius():
+			continue
+		if best == null or s.global_position.y > best.global_position.y:
+			best = s
+	return best
 
 
 ## Every run starts on fire (CHANGE-BRIEF.md §2.1); called by Game.reset().
@@ -152,9 +193,12 @@ func reset_element() -> void:
 func cancel_shot() -> void:
 	shot_armed = false
 	locked_target = null
+	aim_kind = &""
 	_playback.start(&"idle")
 
 
+## The nearest live enemy inside the 120 degree upward cone. A10 run 8d: a read-only helper only (the bots and
+## the A9 tests read it); it no longer decides any shot.
 func nearest_target() -> Scarecrow:
 	var best: Scarecrow = null
 	var best_dist := INF
@@ -172,6 +216,14 @@ func nearest_target() -> Scarecrow:
 	return best
 
 
+## Whether the draw in progress may go on: a mark draw while its enemy is alive and inside the cone (A7
+## §5.5); a straight draw while any live enemy is on screen (plan Q2).
+func _draw_held() -> bool:
+	if aim_kind == &"mark":
+		return _target_held()
+	return enemy_on_screen()
+
+
 ## The locked target is alive and still inside the cone (same test as nearest_target()).
 func _target_held() -> bool:
 	if not is_instance_valid(locked_target) or locked_target.is_queued_for_deletion() or locked_target.is_dead():
@@ -180,12 +232,12 @@ func _target_held() -> bool:
 	return absf(Vector2.UP.angle_to(to)) <= deg_to_rad(Tuning.FIRE_CONE_DEG / 2.0)
 
 
-## A10 run 8 Multishot (Revision 14.6): 1 arrow without the card (exactly the run-7 shot); Lv 1 two
-## parallel arrows MULTISHOT_GAP px apart; Lv 2 a fan at 0 and +-8 deg; Lv 3 at 0, +-8 and +-16 deg. Every
-## arrow has the full damage, the release-time element, Pierce and Homing; fired is emitted per arrow.
-func _fire_at(target_pos: Vector2) -> void:
-	var from := global_position + Vector2(0, -24)
-	var dir := target_pos - from
+## A10 run 8 Multishot (Revision 14.6), centred on the shot direction `dir` (Revision 19.1): 1 arrow without
+## the card; Lv 1 two parallel arrows MULTISHOT_GAP px apart; Lv 2 a fan at 0 and +-8 deg; Lv 3 at 0, +-8 and
+## +-16 deg. Every arrow has the full damage, the release-time element, Pierce and Homing; fired is emitted per
+## arrow.
+func _fire_dir(dir: Vector2) -> void:
+	var from := global_position + RELEASE_OFFSET
 	var n := mods.multishot()
 	if n == 1:
 		_release(from, dir)
@@ -207,7 +259,8 @@ func _release(from: Vector2, dir: Vector2) -> void:
 	arrow.damage = mods.arrow_damage()   # Tuning.ARROW_DAMAGE without Sharp Arrows
 	arrow.pierce = mods.pierce()
 	if mods.homing():
-		arrow.set_homing(locked_target if is_instance_valid(locked_target) else null)
+		# Revision 19.1, plan Q4: a mark shot homes on the mark first; a straight shot on the nearest enemy ahead.
+		arrow.set_homing(locked_target if aim_kind == &"mark" and is_instance_valid(locked_target) else null)
 	arrow.launch(from, dir)
 	(arrows_parent if arrows_parent else get_parent()).add_child(arrow)
 	fired.emit(arrow)

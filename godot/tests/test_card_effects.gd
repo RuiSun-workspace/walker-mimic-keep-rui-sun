@@ -114,6 +114,20 @@ static func _dur(s: Scarecrow) -> float:
 	return float(s.get("shield_durability"))
 
 
+## A real left click at world point p (converted to window coordinates), as test_target_lock. The archer must be
+## processing to hear it.
+func _click(p: Vector2) -> void:
+	var at := root.get_final_transform() * (root.get_canvas_transform() * p)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
 ## A fresh Endless run: no card, spawning off, archer disabled, gate damage off, nothing on the field.
 func _fresh() -> void:
 	paused = false
@@ -307,7 +321,31 @@ func _arrows() -> void:
 			angles_ok = angles_ok and absf(angles[i] - want[i]) < 0.02
 		_check("A2 Multishot Lv %d: %d arrows per release at %s deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element" % [lv, want.size(), str(want)],
 				volley.size() == want.size() and angles_ok and same and (lv != 1 or _near(gap, Tuning.MULTISHOT_GAP, 0.01)))
+		# A10 run 8d (Revision 19.1, new check): with no mark the volley is centred on straight up.
+		_check("A2 Multishot Lv %d: with no mark the volley is centred on straight up (centre %.4f deg from up)" % [lv, rad_to_deg(angle_difference(centre, -PI / 2.0))],
+				absf(angle_difference(centre, -PI / 2.0)) < 1e-4)
 		await _clear_field()
+	print("---- A2 Multishot Lv 3 with a mark: one iron at the wall (700, 530), marked with a left click ----")
+	await _fresh()
+	await _take_to(&"multishot", 3)
+	var mk := _at(700, &"iron")
+	game.archer.process_mode = Node.PROCESS_MODE_INHERIT
+	_click(mk.global_position)
+	await _shoot(1)
+	await _ticks(1)
+	var mvol: Array[Arrow] = []
+	for i in fired.size():
+		if fired_tick[i] == fired_tick[0]:
+			mvol.append(fired[i])
+	var mcentre := 0.0
+	for a in mvol:
+		mcentre += a.velocity.angle()
+	mcentre /= maxf(mvol.size(), 1)
+	var to_mark := (Vector2(700, WALL_Y) - (Game.ARCHER_START + Archer.RELEASE_OFFSET)).angle()
+	print("INFO Multishot Lv 3 marked: %d arrows, centre %.4f deg, to the mark at release %.4f deg" % [mvol.size(), rad_to_deg(mcentre), rad_to_deg(to_mark)])
+	_check("A2 Multishot Lv 3 with a mark in the cone: the 5-arrow fan is centred on the mark (Revision 19.1)",
+			mvol.size() == 5 and absf(angle_difference(mcentre, to_mark)) < 0.01)
+	await _clear_field()
 
 	# A10 run 8b (Revision 15.1): every Pierce and Multishot arrow that hits a standing shield chips it.
 	print("---- A6 shield chips: Pierce Lv 1, two standing shields in a column above the archer (x 640, y 340 and 280); Multishot Lv 1, one standing shield at (640, 250); lightning arrows ----")
@@ -337,6 +375,54 @@ func _arrows() -> void:
 			vol == 2 and _dur(ms) == 30.0 and ms.hp == 40.0)
 	await _clear_field()
 
+	# A10 run 8d (Revision 19.2, new checks): only the first enemy a Pierce arrow hits takes its element.
+	print("---- P Pierce Lv 1: a first enemy at (640, 340) and a pass-through enemy above it, one arrow each ----")
+	await _fresh()
+	await _take(&"pierce")
+	await _space()
+	await _space()                            # ice
+	var p1a := _at(640, &"scarecrow", 340.0)
+	var p1b := _at(640, &"scarecrow", 280.0)
+	await _shoot(1)
+	await _ticks(60)
+	_check("P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes its 10 physical and is not chilled",
+			p1a.hp == 30.0 and p1a.is_chilled() and p1b.hp == 30.0 and not p1b.is_chilled(), "%.1f %s / %.1f %s" % [p1a.hp, p1a.is_chilled(), p1b.hp, p1b.is_chilled()])
+	await _clear_field()
+	await _fresh()
+	await _take(&"pierce")
+	await _space()                            # lightning
+	var p2a := _at(640, &"iron", 340.0)
+	var p2b := _at(640, &"iron", 280.0)
+	await _shoot(1)
+	await _ticks(60)
+	_check("P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 10 = 2 and no conduction",
+			_near(120.0 - p2a.hp, 22.0) and _near(120.0 - p2b.hp, 2.0), "%.2f / %.2f" % [120.0 - p2a.hp, 120.0 - p2b.hp])
+	await _clear_field()
+	await _fresh()
+	await _take(&"pierce")
+	var p3a := _at(640, &"scarecrow", 340.0)
+	var p3b := _at(640, &"scarecrow", 280.0)
+	p3b.hit(0.0, &"ice")
+	await _shoot(1)
+	await _ticks(60)
+	_check("P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 (no Melt), stays chilled and does not burn",
+			p3a.is_burning() and p3b.hp == 30.0 and p3b.is_chilled() and not p3b.is_burning(), "%.1f chilled %s burning %s" % [p3b.hp, p3b.is_chilled(), p3b.is_burning()])
+	await _clear_field()
+	await _fresh()
+	await _take(&"pierce")
+	await _take(&"frost_nova")
+	await _space()
+	await _space()                            # ice
+	var nr: float = Tuning.CARDS[&"frost_nova"]["values"][0]
+	var p4a := _at(640, &"scarecrow", 340.0)
+	var p4b := _at(640, &"scarecrow", 200.0)
+	var p4c := _at(640 + nr - 30.0, &"scarecrow", 200.0)
+	await _shoot(1)
+	await _ticks(60)
+	_check("P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour %.0f px away is not chilled either" % (nr - 30.0),
+			p4a.is_chilled() and p4b.hp == 30.0 and not p4b.is_chilled() and not p4c.is_chilled())
+	await _clear_field()
+
 	print("---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----")
 	var res := {}
 	for lv in [0, 1]:
@@ -358,8 +444,21 @@ func _arrows() -> void:
 	t1.hit(1000.0, &"none")
 	await _ticks(90)
 	print("INFO Homing, target killed at release: the other slime's HP %.1f" % t2.hp)
-	_check("A3 with Homing, if the target dies first the arrow homes on the live enemy nearest to it and hits it (Revision 14.6)",
+	# A10 run 8d (Revision 19.1, changed spec): was "homes on the live enemy nearest to it (Revision 14.6)". A straight
+	# shot homes on the nearest live enemy ahead and picks again when that one dies.
+	_check("A3 with Homing, if the enemy the arrow homes on dies first, it picks the nearest live enemy ahead and hits it (Revision 19.1)",
 			t2.hp == 40.0)
+	await _clear_field()
+	print("---- A3 Homing: B straw at (1000, 545), just ahead of the release point and behind the arrow after one tick; T straw at (400, 150) ----")
+	await _fresh()
+	await _take(&"homing")
+	var hb := _at(1000, &"scarecrow", 545.0)
+	var ht := _at(400, &"scarecrow", 150.0)
+	await _shoot(1)
+	await _ticks(90)
+	print("INFO Homing, enemy behind: B HP %.1f, T HP %.1f" % [hb.hp, ht.hp])
+	_check("A3 with Homing, an enemy that falls behind the arrow (larger y) is dropped and never chosen again; the arrow turns to the nearest one ahead and hits it (Revision 19.1)",
+			hb.hp == 40.0 and ht.hp < 40.0)
 	await _clear_field()
 
 	print("---- A4 Quick Shot: ticks between releases at one iron (640, 250) ----")
@@ -403,20 +502,35 @@ func _arrows() -> void:
 # ---- B: Blaze, Frost ------------------------------------------------------------------------------------
 
 func _blaze_frost() -> void:
-	print("---- B1 Blaze: burn time per level, the burning tint follows it, shield burning is not changed by Blaze ----")
+	# A10 run 8d (Revision 19.4, changed spec): was "a fire hit burns for 8 / 12 / 16 s, and the tint fades over
+	# those s" (Blaze lengthened Burning). Blaze now raises the burn damage per second (6 / 8 / 10) and Burning
+	# lasts 4 s at every level, so the tint still fades over 4 s.
+	print("---- B1 Blaze: burn damage per second per level; Burning lasts 4 s; the burning tint fades over 4 s; shield burning is not changed by Blaze ----")
 	for lv in [1, 2, 3]:
 		await _fresh()
 		await _take_to(&"blaze", lv)
 		var want: float = Tuning.CARDS[&"blaze"]["values"][lv - 1]
 		var s := _at(200)
-		s.hit(0.0, &"fire")       # Revision 16 fixture: 0 physical, so Blaze 16 s cannot kill it before the read (32 burn by half time)
+		s.hit(0.0, &"fire")       # 0 physical, so only the burn takes HP (10 / s for 4 s is exactly 40 HP at Lv 3)
 		var b0 := s.burn_time_left
-		await _ticks(roundi(want * 30.0))
+		await physics_frame                       # read on a physics_frame boundary: exactly 120 ticks follow
+		var h0 := s.hp
+		await _ticks(120)
+		var lost := h0 - s.hp
 		await _frames(1)
 		var mix := float((s.get_node("Sprite").material as ShaderMaterial).get_shader_parameter("burn_mix"))
-		print("INFO Blaze Lv %d: burn_time_left %.4f at the hit; after half of it the tint's burn_mix is %.4f (left %.4f)" % [lv, b0, mix, s.burn_time_left])
-		_check("B1 Blaze Lv %d: a fire hit burns for %.0f s, and the tint fades over those %.0f s (half way: burn_mix 0.65 x left / %.0f)" % [lv, want, want, want],
-				b0 == want and _near(mix, 0.65 * s.burn_time_left / want, 0.02) and mix < 0.6)
+		print("INFO Blaze Lv %d: burn_time_left %.4f at the hit; burning took %.6f in 120 ticks; half way the tint's burn_mix is %.4f (left %.4f)" % [lv, b0, lost, mix, s.burn_time_left])
+		_check("B1 Blaze Lv %d: a fire hit burns for 4 s at %.0f per second (%.0f in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)" % [lv, want, 2.0 * want],
+				b0 == Tuning.BURN_DURATION and _near(lost, 2.0 * want, 1e-6) and _near(mix, 0.65 * s.burn_time_left / Tuning.BURN_DURATION, 0.02) and mix < 0.6)
+		if lv == 3:
+			var g := _at(700, &"straw_giant")
+			g.hit(0.0, &"fire")
+			await physics_frame
+			var gh := g.hp
+			await _ticks(60)
+			print("INFO Blaze Lv 3: the burning Straw Giant lost %.6f in 60 ticks" % (gh - g.hp))
+			_check("B1 Blaze Lv 3: the Straw Giant's burning deals 3 x %.0f = %.0f per second (Revision 19.4)" % [want, 3.0 * want],
+					_near(gh - g.hp, 3.0 * want, 1e-6))
 	# A10 run 8b (changed spec, Revision 15.1): was "falls after 5 s of burning" (standing at 299 ticks, down at
 	# 301). Now one fire arrow chips 5 and burning removes 8/s: 35 / 8 = 4.375 s = 262.5 ticks, with Blaze
 	# Lv 3 exactly as without it (standing at 262, down by 264).
@@ -464,6 +578,82 @@ func _blaze_frost() -> void:
 			print("INFO Frost Lv 3: immunity at the thaw %.4f s, lasted %d ticks" % [thaw_imm, m])
 			_check("B2 Frost Lv 3: freeze immunity after the thaw is still 2 s", thaw_imm == Tuning.FREEZE_IMMUNITY and absi(m - 120) <= 1)
 		await _clear_field()
+	await _frost_freeze()
+
+
+## A10 run 8d (Revision 19.5, Q8; new checks): Frost Lv 3 freezes an ordinary enemy that is already chilled.
+func _frost_freeze() -> void:
+	print("---- F3 Frost Lv 3: a second ice hit on chilled straw (200), standing shield (400), iron (600) at the wall, Straw Giant (900) ----")
+	await _fresh()
+	await _take_to(&"frost", 3)
+	var fz: float = Tuning.FROST_FREEZE_DURATION
+	var st := _at(200)
+	var sh := _at(400, &"shield")
+	var ir := _at(600, &"iron")
+	var g := _at(900, &"straw_giant")
+	for e in [st, sh, ir, g]:
+		e.hit(10.0, &"ice")
+	var first_chilled := st.is_chilled() and sh.is_chilled() and ir.is_chilled() and g.is_chilled() and not st.is_frozen()
+	for e in [st, sh, ir, g]:
+		e.hit(10.0, &"ice")
+	var view: Dictionary = st.get_node("StatusView").display_state()
+	print("INFO F3: freeze %.4f / %.4f / %.4f, giant frozen %s chilled %s, display frozen %.3f" % [
+		float(st.get("freeze_time_left")), float(sh.get("freeze_time_left")), float(ir.get("freeze_time_left")), g.is_frozen(), g.is_chilled(), view.frozen])
+	_check("F3 Frost Lv 3: an ice hit on a chilled straw, standing shield and iron freezes each for %.1f s and ends the chill; a boss (the Straw Giant) only stays chilled; the frozen display starts full" % fz,
+			first_chilled and st.is_frozen() and sh.is_frozen() and ir.is_frozen() and not st.is_chilled() and not sh.is_chilled() and not ir.is_chilled()
+			and float(st.get("freeze_time_left")) == fz and float(sh.get("freeze_time_left")) == fz and float(ir.get("freeze_time_left")) == fz
+			and g.is_chilled() and not g.is_frozen() and view.frozen == 1.0)
+	await physics_frame
+	var left0: float = st.get("freeze_time_left")
+	st.hit(10.0, &"ice")
+	_check("F3 Frost Lv 3: ice on a frozen enemy does nothing more (the freeze keeps its remaining time, no chill)",
+			float(st.get("freeze_time_left")) == left0 and not st.is_chilled())
+	game.gate_damage_enabled = true
+	var g0 := game.gate_hp
+	await _ticks(30)
+	var gate_lost := g0 - game.gate_hp
+	game.gate_damage_enabled = false
+	print("INFO F3: gate loss in 30 ticks with the straw, shield and iron frozen and the giant chilled at the wall: %.6f" % gate_lost)
+	_check("F3 Frost Lv 3: frozen ordinary enemies at the wall deal no gate damage (only the chilled Straw Giant does: 20 x 0.5 s = 10)",
+			_near(gate_lost, Tuning.GIANT_GATE_DPS * 0.5, 1e-6))
+	var n := 0
+	while st.is_frozen() and n < 600:
+		await physics_frame
+		n += 1
+	var imm: float = st.get("freeze_immune_left")
+	st.hit(0.0, &"ice")
+	var imm_chill := st.is_chilled() and not st.is_frozen()
+	st.hit(0.0, &"ice")
+	var still_chill := st.is_chilled() and not st.is_frozen()
+	print("INFO F3: thawed after %d more ticks; immunity %.4f; ice during immunity chills %s / %s" % [n, imm, imm_chill, still_chill])
+	_check("F3 Frost Lv 3: after the freeze it thaws, then is immune to the freeze for %.0f s: ice on it then only chills, even when it is chilled" % Tuning.FROST_FREEZE_IMMUNITY,
+			imm == Tuning.FROST_FREEZE_IMMUNITY and imm_chill and still_chill)
+	await _clear_field()
+	print("---- F3 a walking straw scarecrow at (1000, 200), frozen by two ice hits after 30 ticks ----")
+	var w := _at(1000, &"scarecrow", 200.0)
+	await _ticks(30)
+	var v0 := w.velocity.length()
+	w.hit(0.0, &"ice")
+	w.hit(0.0, &"ice")
+	await physics_frame
+	await physics_frame
+	var p0 := w.position
+	var v1 := w.velocity
+	await _ticks(30)
+	print("INFO F3 walking straw: speed %.4f before, velocity %s on the tick after the freeze, moved %.4f px in 30 frozen ticks" % [v0, v1, w.position.distance_to(p0)])
+	_check("F3 Frost Lv 3: a frozen walking enemy's velocity is 0 on the next decision (the Revision 2.1 exception) and it does not move while frozen",
+			v0 > 40.0 and v1 == Vector2.ZERO and w.position == p0 and w.is_frozen())
+	await _clear_field()
+	await _take(&"brittle")
+	var b1: float = Tuning.CARDS[&"brittle"]["values"][0]
+	var bs := _at(300)
+	bs.hit(0.0, &"ice")
+	bs.hit(0.0, &"ice")
+	var bh := bs.hp
+	bs.hit(10.0, &"lightning")
+	_check("F3 Frost Lv 3 + Brittle Lv 1: a frozen straw scarecrow takes Brittle's frozen bonus, 10 x (1 + 2 x %.1f) = %.0f" % [b1, 10.0 * (1.0 + 2.0 * b1)],
+			bs.is_frozen() and _near(bh - bs.hp, 10.0 * (1.0 + 2.0 * b1)))
+	await _clear_field()
 
 
 # ---- W: Wildfire ------------------------------------------------------------------------------------
@@ -541,10 +731,14 @@ func _high_voltage() -> void:
 func _chain() -> void:
 	print("---- L Chain Lightning: irons on one line (y 300), spawned and hit in the same frame; P is struck (10 lightning) ----")
 	# Revision 16.3 (changed spec): Lv 1/2/3 now jump 2/3/5 times within 160/220/280 px (was 1/2/3 within 120/160/200).
+	# A10 run 8d (Revision 19.7, Q6; changed spec): Lv 1/2/3 jump 2/3/4 times within 160/200/240 px, and jump k deals
+	# the target's conduction x 0.7^k (20 -> 14, 9.8, 6.86, 4.802), where every jump dealt the full 20 before.
 	# Lv 1: the first jump at exactly 160 px, the next candidate 161 px away (out of range). Lv 2: three jumps at
-	# exactly 220 px, a fourth iron past the jump count. Lv 3: five jumps 200 px apart, a sixth past the count.
-	var lay := {1: [300.0, 460.0, 621.0], 2: [100.0, 320.0, 540.0, 760.0, 980.0], 3: [40.0, 240.0, 440.0, 640.0, 840.0, 1040.0, 1240.0]}
-	var want := {1: [22.0, 20.0, 0.0], 2: [22.0, 20.0, 20.0, 20.0, 0.0], 3: [22.0, 20.0, 20.0, 20.0, 20.0, 20.0, 0.0]}
+	# exactly 200 px, a fourth iron past the jump count. Lv 3: four jumps at exactly 240 px, a fifth past the count.
+	var d := Tuning.CHAIN_DECAY
+	var lay := {1: [300.0, 460.0, 621.0], 2: [100.0, 300.0, 500.0, 700.0, 900.0], 3: [40.0, 280.0, 520.0, 760.0, 1000.0, 1240.0]}
+	var want := {1: [22.0, 20.0 * d, 0.0], 2: [22.0, 20.0 * d, 20.0 * d * d, 20.0 * d * d * d, 0.0],
+		3: [22.0, 20.0 * d, 20.0 * d * d, 20.0 * d * d * d, 20.0 * d * d * d * d, 0.0]}
 	for lv in [1, 2, 3]:
 		await _fresh()
 		await _take_to(&"chain_lightning", lv)
@@ -558,17 +752,21 @@ func _chain() -> void:
 		var fx := _count("World/Effects", "res://effects/lightning_hit.tscn", true) - fx0
 		print("INFO Chain Lv %d at x %s: lost %s, conducting lightning effects +%d" % [lv, str(xs), str(lost), fx])
 		var hits := (want[lv] as Array).filter(func(v): return v > 0.0).size()
-		_check("L Chain Lightning Lv %d: up to %d jump(s), each to the nearest within %.0f px of the last struck (inclusive), the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump" % [
-				lv, Tuning.CARDS[&"chain_lightning"]["values"][lv - 1], Tuning.CARDS[&"chain_lightning"]["range"][lv - 1]],
-				lost == want[lv] and fx == hits, str(lost))
+		var same := lost.size() == (want[lv] as Array).size()
+		for i in mini(lost.size(), (want[lv] as Array).size()):
+			same = same and _near(lost[i], want[lv][i])
+		_check("L Chain Lightning Lv %d: up to %d jump(s), each to the nearest within %.0f px of the last struck (inclusive), jump k dealing 20 x 0.7^k (%s); the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump" % [
+				lv, Tuning.CARDS[&"chain_lightning"]["values"][lv - 1], Tuning.CARDS[&"chain_lightning"]["range"][lv - 1], str(want[lv])],
+				same and fx == hits, str(lost))
 		await _clear_field()
 	await _fresh()
 	await _take_to(&"chain_lightning", 3)
 	var p := _at(400, &"iron", 300.0)
 	var q := _at(550, &"iron", 300.0)
 	p.hit(10.0, &"lightning")
-	_check("L Lv 3 with only two irons: the second takes 20 once and the chain never returns to the first (22 only)",
-			120.0 - q.hp == 20.0 and 120.0 - p.hp == 22.0)
+	# A10 run 8d (Revision 19.7, changed spec): the one jump deals 20 x 0.7 = 14 (was 20).
+	_check("L Lv 3 with only two irons: the second takes 20 x 0.7 = 14 once and the chain never returns to the first (22 only)",
+			_near(120.0 - q.hp, 14.0) and 120.0 - p.hp == 22.0)
 	await _clear_field()
 	await _fresh()
 	await _take_to(&"chain_lightning", 1)
@@ -578,8 +776,8 @@ func _chain() -> void:
 	var sh := _at(440, &"shield", 60.0)
 	var st := _at(380, &"scarecrow", 60.0)
 	p2.hit(10.0, &"lightning")
-	_check("L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (durability still 40) and the straw (no High Voltage), and jumps to the on-screen iron 110 px away",
-			off.hp == 120.0 and sh.hp == 40.0 and _dur(sh) == 40.0 and st.hp == 40.0 and 120.0 - q2.hp == 20.0)
+	_check("L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (durability still 40) and the straw (no High Voltage), and jumps to the on-screen iron 110 px away (20 x 0.7 = 14, Revision 19.7)",
+			off.hp == 120.0 and sh.hp == 40.0 and _dur(sh) == 40.0 and st.hp == 40.0 and _near(120.0 - q2.hp, 14.0))
 	await _clear_field()
 	await _fresh()
 	await _take_to(&"chain_lightning", 1)
@@ -589,8 +787,8 @@ func _chain() -> void:
 	sl.hit(10.0, &"lightning")
 	var before := q3.hp
 	sl.hit(10.0, &"lightning")
-	_check("L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes 20",
-			sl.is_dead() and before - q3.hp == 20.0, "slime %.1f iron %.1f -> %.1f" % [sl.hp, before, q3.hp])
+	_check("L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes its jump, 20 x 0.7 = 14 (Revision 19.7)",
+			sl.is_dead() and _near(before - q3.hp, 14.0), "slime %.1f iron %.1f -> %.1f" % [sl.hp, before, q3.hp])
 	await _clear_field()
 	await _fresh()
 	await _take(&"high_voltage")
@@ -600,8 +798,8 @@ func _chain() -> void:
 	var s1 := _at(500, &"scarecrow", 300.0)
 	s0.hit(10.0, &"lightning")
 	print("INFO HV 1 + Chain 1: struck straw lost %.1f, standing shield %.1f, straw 100 px away %.1f" % [40.0 - s0.hp, 40.0 - shn.hp, 40.0 - s1.hp])
-	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock, 8), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)",
-			40.0 - s0.hp == 10.0 + Tuning.HV_SHOCK and shn.hp == 40.0 and _dur(shn) == 40.0 and 40.0 - s1.hp == Tuning.HV_SHOCK)
+	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock x 0.7 = 5.6, Revision 19.7), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)",
+			40.0 - s0.hp == 10.0 + Tuning.HV_SHOCK and shn.hp == 40.0 and _dur(shn) == 40.0 and _near(40.0 - s1.hp, Tuning.HV_SHOCK * Tuning.CHAIN_DECAY))
 	await _clear_field()
 
 
@@ -646,9 +844,18 @@ func _storm() -> void:
 		await physics_frame
 		m += 1
 	print("INFO Storm: second discharge %d ticks later" % m)
-	# The straw (40 HP) has now taken two shocks of 20 and is dead (it may already be freed).
-	_check("S the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched and the straw has died of two shocks" % [period, roundi(period * 60.0)],
-			absi(m - roundi(period * 60.0)) <= 1 and e.hp == 120.0 and (not is_instance_valid(c) or c.is_dead()))
+	# A10 run 8d (Revision 19.6, changed spec): was "the straw has died of two shocks" (two shocks of 20). The Lv 3
+	# shock is now 16: after two the straw has 40 - 32 = 8 left, and the third discharge kills it.
+	var straw_after_two: float = c.hp if is_instance_valid(c) else -1.0
+	var a2 := a.hp
+	var m3 := 0
+	while is_instance_valid(a) and a.hp == a2 and m3 < 1000:
+		await physics_frame
+		m3 += 1
+	print("INFO Storm: straw HP after two discharges %.2f; third discharge %d ticks later" % [straw_after_two, m3])
+	_check("S the next discharge comes %.0f s later (%d ticks); the off-screen iron is untouched; the straw has 40 - 2 x %.0f left after two shocks and dies of the third" % [period, roundi(period * 60.0), w_straw],
+			absi(m - roundi(period * 60.0)) <= 1 and e.hp == 120.0 and _near(straw_after_two, 40.0 - 2.0 * w_straw)
+			and absi(m3 - roundi(period * 60.0)) <= 1 and (not is_instance_valid(c) or c.is_dead()))
 	await _clear_field()
 
 
@@ -773,8 +980,9 @@ func _brittle() -> void:
 	o.hit(10.0, &"lightning")
 	var burst: float = Tuning.CARDS[&"overload"]["values"][0]
 	print("INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron %.4f; burst on a chilled straw %.4f" % [chain_lost, nb0 - nb.hp])
-	_check("BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x %.2f; an Overload burst on a chilled straw deals %.0f x %.2f" % [1.0 + b3, burst, 1.0 + b3],
-			_near(chain_lost, 20.0 * (1.0 + b3)) and _near(nb0 - nb.hp, burst * (1.0 + b3)))
+	# A10 run 8d (Revision 19.7, changed spec): the jump deals 20 x 0.7 (was 20) before Brittle.
+	_check("BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 0.7 x %.2f; an Overload burst on a chilled straw deals %.0f x %.2f" % [1.0 + b3, burst, 1.0 + b3],
+			_near(chain_lost, 20.0 * Tuning.CHAIN_DECAY * (1.0 + b3)) and _near(nb0 - nb.hp, burst * (1.0 + b3)))
 	await _clear_field()
 	await _take_to(&"high_voltage", 3)
 	await _take_to(&"chain_lightning", 3)

@@ -54,6 +54,7 @@ func _run() -> void:
 	print("FIXTURE seeds %s; each run: start_mode(m), rng.seed = seed, then the bot steps once before every physics tick until the run ends" % [SEEDS])
 	print("FIXTURE archer starts at x %.0f; gate damage on; spawning on; no other write to the game" % Game.ARCHER_START.x)
 	print("FIXTURE cell = movement policy + element policy (see tests/encounter_bot.gd header)")
+	print("FIXTURE run 8d (CHANGE-BRIEF.md Revision 19.14): every policy marks its current move target with a real left click at the target's position (the game's own mouse mark), clicks again only when its move target changes or the mark was cleared, and right-clicks when it has none; e2_wrong marks the shield it stays under; the archer aims at the mark while it is on screen and in the 120 degree cone and fires straight up otherwise (Revision 19.1)")
 	for m: Game.Mode in ENCOUNTERS:
 		await _encounter(m)
 	await _determinism()

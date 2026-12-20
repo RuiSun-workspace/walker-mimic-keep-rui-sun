@@ -1,0 +1,19 @@
+A10 run 8d, Phase B: the first run of each suite on the Phase B game code (boss skills, the Mother's 0.8 s / 5 s,
+Endless HP growth, spawn count from 270 s), BEFORE its checks were rewritten. FAIL and RESULT lines copied from
+logs/ (no cp is allowed in this session; the full log was replaced by the rewritten suite's run).
+
+==== ./scripts/run-one.sh test_bosses.gd 60 600 (exit 1) ====
+FAIL B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 305 s (the first does not delay the second)
+FAIL B2 Slime Mother: fire 10 and never burning; ice 10 and frozen for 1.5 s (not chilled); lightning 10 + 20
+FAIL B3 Slime Mother: an ice arrow freezes it for 1.5 s; frozen it takes double: lightning (10 + 20) x 2 = 60; it deals no gate damage while frozen
+FAIL B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 20 per second (Revision 18)
+FAIL B3 Slime Mother: no summon while frozen (9-10.5 s); its summon due 12 s after it entered comes at 13.5 s (+-2 ticks) (Revision 18)
+FAIL B7 Frost Nova puts the Straw Giant's fire out and chills it, and freezes the Slime Mother for 1.5 s
+FAIL B7 Frost Lv 1 (4 s) scales the Slime Mother's freeze to 4 x 0.5 = 2 s; its immunity stays 4 s
+RESULT test_bosses: 34 passed, 7 failed
+
+==== ./scripts/run-one.sh test_modes.gd 60 600 (exit 1) ====
+FAIL endless_spawn_count: 1 at 0 and 329.98 s, 2 at 330 and 449.98 s, 3 at 450 s, 4 at 570 s (Revision 18)
+RESULT test_modes: 28 passed, 1 failed
+(The check "every enemy entered with its full max_hp(), also after 210 s (no HP growth)" still passed: it compares
+hp with max_hp(), which now includes the growth; it is rewritten to pin the growth itself.)

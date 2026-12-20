@@ -171,7 +171,9 @@ const F_SPAWNS_AFTER := [
 	[3010, 1024.5717, 1], [3140, 644.8488, 1], [3267, 1132.8312, 3], [3644, 776.1727, 1],
 	[3763, 689.0020, 1], [3881, 508.1140, 3], [4227, 503.9114, 1], [4336, 844.6903, 1],
 	[4444, 423.3449, 3], [4762, 1158.2363, 1], [4862, 1002.2548, 1], [4961, 87.9870, 3],
-	[5253, 773.8058, 1], [5346, 1129.9153, 1]]
+	[5253, 773.8058, 1]]
+# Re-pinned A10 run 8d (CHANGE-BRIEF.md Revision 19.1, straight shots): the chase bot now loses the run at tick
+# 5314, so the 18th event of the 1eb7e2a pin, [5346, 1129.9153, 1], no longer happens; the first 17 are unchanged.
 # Old pin (baseline 2026-12-12, before packs): 30 single spawns from PACK_START on, [tick, x, count]:
 #	[1873, 487.2622, 1], [2022, 567.9755, 1], [2168, 731.8849, 1], [2312, 671.3198, 1],
 #	[2454, 1024.5717, 1], [2593, 644.8488, 1], [2730, 1171.1466, 1], [2864, 776.1727, 1],
@@ -181,10 +183,13 @@ const F_SPAWNS_AFTER := [
 #	[4422, 742.8502, 1], [4528, 160.3681, 1], [4632, 78.5288, 1], [4735, 613.5623, 1],
 #	[4836, 462.4601, 1], [4936, 998.5999, 1], [5034, 111.8747, 1], [5130, 416.4284, 1],
 #	[5224, 429.0088, 1], [5317, 309.1609, 1]
-const F_END_TICK := 5401           # measured on baseline 2026-12-12 (elapsed 90.016667 s)
-const F_END_STATE := "WON"         # measured on baseline 2026-12-12
-const F_END_GATE_HP := 100.0       # measured on baseline 2026-12-12
-const F_END_KILLS := 36            # measured on baseline 2026-12-12
+# Re-pinned A10 run 8d (Revision 19.1): the archer fires straight up unless a mark can be shot, so the chase bot
+# (which stands under the scarecrow nearest the wall) hits only that column. Old pins (baseline 2026-12-12):
+# tick 5401, WON, gate 100.0, 36 kills.
+const F_END_TICK := 5314           # measured A10 run 8d
+const F_END_STATE := "LOST"        # measured A10 run 8d
+const F_END_GATE_HP := 0.0         # measured A10 run 8d
+const F_END_KILLS := 31            # measured A10 run 8d
 
 
 ## Reads the delta the engine hands to _physics_process; it writes nothing in the game.

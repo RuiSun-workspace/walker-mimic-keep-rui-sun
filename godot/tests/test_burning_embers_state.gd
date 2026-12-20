@@ -123,10 +123,28 @@ func _label_of(s: Scarecrow) -> String:
 	return "?"
 
 
-func _on_fired(_arrow: Arrow) -> void:
-	# Same tick and state as Archer._fire_at, so nearest_target() is the scarecrow just aimed at.
-	fires.append({"frame": _frame(), "target": _label_of(game.archer.nearest_target()),
-		"x": game.archer.position.x})
+## A10 run 8d (Revision 19.1): no shot in this test is marked, so every arrow flies straight up from the archer's
+## x; "target" is the enemy it will meet first (the test's own column rule: the live enemy with the largest y whose
+## centre is within its hit radius of the arrow's x), or "none". It was nearest_target() before run 8d.
+func _on_fired(arrow: Arrow) -> void:
+	var best: Scarecrow = null
+	for label in rec:
+		if not _alive(label):
+			continue
+		var s := _s(label)
+		if absf(s.global_position.x - arrow.position.x) <= s.hit_radius() and (best == null or s.global_position.y > best.global_position.y):
+			best = s
+	fires.append({"frame": _frame(), "target": _label_of(best), "x": game.archer.position.x, "arrow": arrow})
+
+
+## Live arrows released within `r`'s hit radius of x (they can still hit something at that x).
+func _arrows_near(x: float) -> int:
+	var n := 0
+	for fr in fires:
+		var a: Variant = fr["arrow"]
+		if is_instance_valid(a) and not (a as Arrow).is_queued_for_deletion() and absf(float(fr["x"]) - x) <= Tuning.ARROW_HIT_RADIUS:
+			n += 1
+	return n
 
 
 func _fires_on(label: String, from: int) -> int:
@@ -215,30 +233,40 @@ func _sc1_spawn() -> void:
 			and (rec["S2"]["fx"] as Node).get_parent() == _s("S2"))
 
 
-## 2. B1 start: real arrows ignite S1, then S2 as the archer (D held) passes through S2's cone.
+## 2. B1 start: real arrows ignite S1, then S2.
+## A10 run 8d (Revision 19.1, changed setup): the archer shoots straight up, so after the first arrow (at S1, above
+## the archer at x 640) D takes it until it stands under S2 (x >= 960 - 2), it waits there for one hit on S2, then D
+## takes it to x 1240, out of both columns; the loop ends once no arrow released near S1 or S2 is still flying (an
+## arrow lives longer than the 36-tick cadence, so World/Arrows is never empty while the archer fires).
 func _sc2_ignite() -> void:
 	var f0 := fires.size()
 	var h0 := hits.size()
 	await game.archer.fired
 	await process_frame
 	_key(KEY_D, true)
-	var cap := 240
+	var cap := 400
+	var under_s2 := false
 	while cap > 0 and not (game.archer.position.x >= RIGHT_X and rec["S1"]["started"] > 0
-			and rec["S2"]["started"] > 0 and game.arrows.get_child_count() == 0):
+			and rec["S2"]["started"] > 0 and _arrows_near(S1_X) == 0 and _arrows_near(S2_X) == 0):
 		await physics_frame
 		cap -= 1
+		if not under_s2 and game.archer.position.x >= S2_X - 2.0:
+			under_s2 = true
+			_key(KEY_D, false)
+		if under_s2 and _hits_on("S2", h0) > 0 and game.archer.position.x < RIGHT_X:
+			_key(KEY_D, true)
 		if game.archer.position.x >= RIGHT_X:
 			_key(KEY_D, false)
 	_key(KEY_D, false)
 	await _ticks(2)
 	_info("sc2 after ignition, fires " + _fire_log(f0))
-	_check("sc2 setup: exactly one arrow fired at S1 and one at S2, both hit",
-			fires.size() - f0 == 2 and _fires_on("S1", f0) == 1 and _fires_on("S2", f0) == 1
-			and _hits_on("S1", h0) == 1 and _hits_on("S2", h0) == 1,
+	_check("sc2 setup: exactly one hit on S1 and one on S2 (the other arrows flew straight up past both)",
+			_hits_on("S1", h0) == 1 and _hits_on("S2", h0) == 1 and _fires_on("S1", f0) >= 1 and _fires_on("S2", f0) >= 1,
 			"fires=%s hits S1=%d S2=%d" % [_fire_log(f0), _hits_on("S1", h0), _hits_on("S2", h0)])
-	_check("sc2 setup: archer at x=%.0f is outside both fire cones" % RIGHT_X,
-			game.archer.position.x >= RIGHT_X and game.archer.nearest_target() == null,
-			"x=%.1f target=%s" % [game.archer.position.x, _label_of(game.archer.nearest_target())])
+	# A10 run 8d (changed spec): was "outside both fire cones" (nearest_target() == null); now outside both columns.
+	_check("sc2 setup: archer at x=%.0f is outside both columns (its straight arrows cannot reach S1 or S2)" % RIGHT_X,
+			game.archer.position.x >= RIGHT_X and absf(game.archer.position.x - S2_X) > Tuning.ARROW_HIT_RADIUS
+			and absf(game.archer.position.x - S1_X) > Tuning.ARROW_HIT_RADIUS, "x=%.1f" % game.archer.position.x)
 	for label in ["S1", "S2"]:
 		var r: Dictionary = rec[label]
 		var snaps: Array = r["start_snaps"]
@@ -369,12 +397,16 @@ func _sc7_refresh() -> void:
 	print("INFO sc7 S2 lowered: burn %.4f, ratios %.4f/%.4f" % [_s("S2").burn_time_left, low["e_ratio"], low["s_ratio"]])
 	_check("B3 setup: S2's ratios lowered to 0.50 within one frame", _both_ratio(low, 0.5, TOL), str(low))
 	var emit_ok := true
+	# A10 run 8d (Revision 19.1, changed setup): A is held only until the archer stands under S2 (x <= 960), then the
+	# archer waits there for its next straight arrow, which hits S2.
 	_key(KEY_A, true)
 	var cap := 120
 	while cap > 0 and _hits_on("S2", h0) == 0:
 		await physics_frame
 		cap -= 1
 		emit_ok = emit_ok and e.emitting and sm.emitting
+		if game.archer.position.x <= S2_X:
+			_key(KEY_A, false)
 	_key(KEY_A, false)
 	var hit_frame: int = hits.back()["frame"] if _hits_on("S2", h0) > 0 else -1
 	var after := _snap(r)     # read at the start of the tick after the hit (the driver's _process ran once)
@@ -391,8 +423,9 @@ func _sc7_refresh() -> void:
 	_key(KEY_D, false)
 	await _ticks(2)
 	_info("sc7 end, fires " + _fire_log(f0))
-	_check("sc7 setup: exactly one arrow fired (at S2) and one hit on S2; S2 alive and burning",
-			fires.size() - f0 == 1 and _fires_on("S2", f0) == 1 and _hits_on("S2", h0) == 1 and _alive("S2")
+	# A10 run 8d (changed spec): was "exactly one arrow fired (at S2)"; the archer fires straight up all the time now.
+	_check("sc7 setup: exactly one hit on S2 and none on S1 (the other arrows flew straight up past both); S2 alive and burning",
+			_hits_on("S2", h0) == 1 and _hits_on("S1", h0) == 0 and _alive("S2")
 			and _s("S2").is_burning(), "fires=%s hits=%d" % [_fire_log(f0), _hits_on("S2", h0)])
 	_check("B3: no second burning_started on re-ignition", r["started"] == started0,
 			"started %d -> %d" % [started0, r["started"]])
@@ -405,6 +438,7 @@ func _sc7_refresh() -> void:
 func _sc8_burn_out() -> void:
 	var r: Dictionary = rec["S1"]
 	var f0 := fires.size()
+	var h0 := hits.size()
 	var ended0: int = r["ended"]
 	_check("sc8 setup: S1 alive and burning before its burn-out", _alive("S1") and _s("S1").is_burning())
 	_s("S1").burn_time_left = 1.0
@@ -424,7 +458,8 @@ func _sc8_burn_out() -> void:
 		var now := _snap(r)
 		ok = ok and _alive("S1") and not _s("S1").is_burning() and _both_emitting(now, false) and _both_ratio(now, 0.0)
 	_check("B1/B2: 30 frames after burn-out: S1 alive, not burning, emitting=false, ratio 0.00 on both", ok)
-	_check("sc8 setup: no arrow fired during S1's burn-out", fires.size() == f0, "fires=%s" % _fire_log(f0))
+	# A10 run 8d (changed spec): was "no arrow fired"; the archer at x 1240 fires straight up, out of S1's column.
+	_check("sc8 setup: no arrow hit S1 during its burn-out", _hits_on("S1", h0) == 0, "fires=%s" % _fire_log(f0))
 	_info("sc8 end")
 
 
@@ -461,7 +496,8 @@ func _sc9_death() -> void:
 	var life: int = int(r["fx_freed"]) - int(r["died_frame"])
 	print("INFO sc9 S2 died at frame %d (%s), fires %s; died snap %s; BurningEmbers freed at frame %d (%d frames)" % [
 		r["died_frame"], "by arrow" if lethal_hit else "by burn tick", _fire_log(f0), d, r["fx_freed"], life])
-	_check("sc9 setup: S2 died; no arrow fired at S1", r["died"] == 1 and _fires_on("S1", f0) == 0,
+	# A10 run 8d (changed spec): was "no arrow fired at S1"; now no arrow hit S1.
+	_check("sc9 setup: S2 died; no arrow hit S1", r["died"] == 1 and _hits_on("S1", h0) == 0,
 			"died=%d fires=%s" % [r["died"], _fire_log(f0)])
 	_check("B4: S2 died while burning, without burning_ended", not d.is_empty() and d["burning"] and d["ended"] == 0
 			and r["ended"] == 0, str(d))
@@ -487,7 +523,9 @@ func _sc10_game_over() -> void:
 		return
 	var f0 := fires.size()
 	var h0 := hits.size()
-	var t := _spawn(Vector2(game.archer.position.x + 40.0, Tuning.SCARECROW_STOP_Y), "T")
+	# A10 run 8d (Revision 19.1, changed setup): T was 40 px right of the archer and taken by an aimed arrow; it now
+	# stands in the archer's column, so the next straight arrow hits it, and D then takes the archer away.
+	var t := _spawn(Vector2(game.archer.position.x, Tuning.SCARECROW_STOP_Y), "T")
 	await game.archer.fired
 	await process_frame
 	_key(KEY_D, true)
@@ -504,9 +542,10 @@ func _sc10_game_over() -> void:
 	print("INFO sc10 run lost at frame %d, fires %s, T hits %d, T burn %.4f hp %.2f, World/Effects children %d" % [
 		_frame(), _fire_log(f0), _hits_on("T", h0), t.burn_time_left if is_instance_valid(t) else -1.0,
 		t.hp if is_instance_valid(t) else -1.0, effects.get_child_count()])
-	_check("sc10 setup: the run is lost with T alive and burning, hit by exactly one arrow (the only one fired)",
+	# A10 run 8d (changed spec): was "(the only one fired)"; the later arrows fly straight up from the archer's new x.
+	_check("sc10 setup: the run is lost with T alive and burning, hit by exactly one arrow (the later ones flew straight up past it)",
 			game.state == Game.State.LOST and is_instance_valid(t) and t.is_burning() and _hits_on("T", h0) == 1
-			and fires.size() - f0 == 1 and _fires_on("T", f0) == 1, "fires=%s" % _fire_log(f0))
+			and _fires_on("T", f0) >= 1, "fires=%s" % _fire_log(f0))
 	_check("B5: game over sets World to PROCESS_MODE_DISABLED", game.world.process_mode == Node.PROCESS_MODE_DISABLED)
 	var before := _snap(r)
 	var b0 := t.burn_time_left

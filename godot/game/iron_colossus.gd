@@ -5,6 +5,67 @@ extends Iron
 ## damage per second; physical and reaction damage x 0.1. Summons 1 iron every 12 s, alternately left and right.
 ## Weakness: a lightning hit conducts 40 (x High Voltage's factor), doubled while chilled (also for Chain
 ## Lightning and Storm), and while chilled the summon timer pauses.
+## A10 run 8d skills (CHANGE-BRIEF.md Revision 19.9, Q9, Q10):
+##   Bulwark: every COLOSSUS_BULWARK_EVERY s it raises its shield for COLOSSUS_BULWARK_TIME s (is_bulwark_up()):
+##            damage_taken_factor() x COLOSSUS_BULWARK_FACTOR (every source; chill still applies).
+##   Charge: every COLOSSUS_CHARGE_EVERY s a COLOSSUS_CHARGE_WINDUP s wind-up (skill_state() &"charge_windup"), then
+##           COLOSSUS_CHARGE_DIST px straight down over COLOSSUS_CHARGE_TIME s (&"charging"), added to the walk and
+##           never past SCARECROW_STOP_Y; at the wall it moves nothing. This script writes its own position.
+## Every cooldown and wind-up pauses while it is chilled (its weakness); a raised Bulwark and a charge in motion run
+## to their end. Timers are written only by this script; tests read them.
+
+var bulwark_every_left: float = Tuning.COLOSSUS_BULWARK_EVERY
+var bulwark_left := 0.0
+var charge_every_left: float = Tuning.COLOSSUS_CHARGE_EVERY
+var charge_windup_left := 0.0
+var charge_left := 0.0
+
+
+func skill_state() -> StringName:
+	if charge_left > 0.0:
+		return &"charging"
+	if charge_windup_left > 0.0:
+		return &"charge_windup"
+	return &"idle"
+
+
+func is_bulwark_up() -> bool:
+	return bulwark_left > 0.0
+
+
+func damage_taken_factor() -> float:
+	return super() * Tuning.COLOSSUS_BULWARK_FACTOR if is_bulwark_up() else super()
+
+
+func _tick_statuses(delta: float) -> void:
+	if bulwark_left > 0.0:
+		bulwark_left -= delta
+		if bulwark_left <= BURN_END_EPSILON:
+			bulwark_left = 0.0
+	if charge_left > 0.0:
+		var step := minf(delta, charge_left)
+		if not at_wall:
+			position.y = minf(position.y + Tuning.COLOSSUS_CHARGE_DIST / Tuning.COLOSSUS_CHARGE_TIME * step,
+					Tuning.SCARECROW_STOP_Y)
+			at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+		charge_left -= step
+		if charge_left <= BURN_END_EPSILON:
+			charge_left = 0.0
+	if is_chilled():                     # weakness: cooldowns and the wind-up pause
+		return
+	if charge_windup_left > 0.0:
+		charge_windup_left -= delta
+		if charge_windup_left <= BURN_END_EPSILON:
+			charge_windup_left = 0.0
+			charge_left = Tuning.COLOSSUS_CHARGE_TIME
+	bulwark_every_left -= delta
+	if bulwark_every_left <= BURN_END_EPSILON:
+		bulwark_every_left += Tuning.COLOSSUS_BULWARK_EVERY
+		bulwark_left = Tuning.COLOSSUS_BULWARK_TIME
+	charge_every_left -= delta
+	if charge_every_left <= BURN_END_EPSILON:
+		charge_every_left += Tuning.COLOSSUS_CHARGE_EVERY
+		charge_windup_left = Tuning.COLOSSUS_CHARGE_WINDUP
 
 
 func enemy_type() -> StringName:

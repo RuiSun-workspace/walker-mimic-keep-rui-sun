@@ -39,8 +39,14 @@ func arrow_damage() -> float:
 	return float(_v(&"sharp_arrows")) if level(&"sharp_arrows") > 0 else Tuning.ARROW_DAMAGE
 
 
+## Revision 19.4: Blaze no longer lengthens Burning (always BURN_DURATION, 4 s)...
 func burn_duration() -> float:
-	return float(_v(&"blaze")) if level(&"blaze") > 0 else Tuning.BURN_DURATION
+	return Tuning.BURN_DURATION
+
+
+## ... it raises the burn damage per second: BURN_DPS (4) without the card, then 6, 8, 10.
+func burn_dps() -> float:
+	return float(_v(&"blaze")) if level(&"blaze") > 0 else Tuning.BURN_DPS
 
 
 ## 0 = no Wildfire.
@@ -56,12 +62,17 @@ func freeze_duration() -> float:
 	return float(_v(&"frost")) if level(&"frost") > 0 else Tuning.FREEZE_DURATION
 
 
-## Conduction multiplier for iron and the slime: 1.0 below High Voltage Lv 2, then 1.5, 2.0.
+## Revision 19.5: Frost Lv 3 lets an ice hit freeze an ordinary enemy that is already chilled.
+func frost_freezes() -> bool:
+	return level(&"frost") >= 3
+
+
+## Conduction multiplier for iron and the slime: 1.0 below High Voltage Lv 2, then 1.5, 2.0 (Revision 19.6).
 func conduction_factor() -> float:
 	return float(_v(&"high_voltage")) if level(&"high_voltage") >= 2 else 1.0
 
 
-## High Voltage's shock on scarecrows: 0 without the card, then 5, 7.5, 10 (Revision 14.6).
+## High Voltage's shock on scarecrows: 0 without the card, then 8, 12, 16 (Revision 19.6).
 func shock() -> float:
 	return Tuning.HV_SHOCK * float(_v(&"high_voltage")) if level(&"high_voltage") > 0 else 0.0
 

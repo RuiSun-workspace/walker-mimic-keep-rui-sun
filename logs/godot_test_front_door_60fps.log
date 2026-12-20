@@ -108,7 +108,7 @@ PASS T4 P on Settings closes it and does not resume the run
 PASS T4 Back with no change closes Settings and writes nothing
 PASS T4 Restart from the pause menu: a fresh Encounter 1, unpaused, nothing saved (§7)
 ---- T5 quit to title mid-fight: wait for a scarecrow and an arrow, ice it, P, Down x3, Enter ----
-INFO before quitting: 1 enemies, 1 arrows, elapsed 1.300 s, chilled true
+INFO before quitting: 1 enemies, 1 arrows, elapsed 2.200 s, chilled true
 PASS (setup) Quit to title is focused
 PASS T5 Quit to title shows the title (Encounter 1 focused), unpaused, no game
 PASS T5 the run is gone: Main, every enemy, arrow and effect freed, the enemies group empty, statuses gone with them

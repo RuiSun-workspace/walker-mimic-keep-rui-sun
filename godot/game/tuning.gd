@@ -124,7 +124,7 @@ const ENDLESS_INTERVAL_DROP := 120.0    # s for the interval to drop by 1 s; Cla
 const ENDLESS_INTERVAL_MIN := 0.45      # Claude's proposal
 # Revision 17.3 (replaces Revision 16.4's HP growth): each Endless spawn event brings endless_spawn_count(t)
 # enemies: 1 before COUNT_START s, then one more every COUNT_STEP s (first numbers, Claude).
-const ENDLESS_COUNT_START := 330.0
+const ENDLESS_COUNT_START := 270.0     # Revision 19.10 (was 330, Revision 18)
 const ENDLESS_COUNT_STEP := 120.0
 const ENDLESS_TYPES: Array[StringName] = [&"scarecrow", &"shield", &"iron", &"slime"]   # draw order
 const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 30.0, &"iron": 90.0, &"slime": 110.0}  # s; Claude's proposal
@@ -148,38 +148,48 @@ const MULTISHOT_FAN_DEG := 8.0         # deg between neighbouring arrows of a fa
 const OVERLOAD_IRON_FACTOR := 0.5      # iron takes 50 % of the Overload burst (Revision 14.7)
 const FROZEN_BRITTLE_SCALE := 2.0      # a frozen enemy takes this many times Brittle's bonus (Revision 17.2)
 const FROST_NOVA_FX_TIME := 0.3        # s; presentation: Frost Nova's pale ring expands for this long (Revision 17.8)
+## Revision 19.5: Frost Lv 3 freezes an ordinary enemy (not a slime, not a boss) that is already chilled for this
+## long, then it is immune to that freeze for FROST_FREEZE_IMMUNITY s (ice only chills it then).
+const FROST_FREEZE_DURATION := 1.5
+const FROST_FREEZE_IMMUNITY := 3.0
+## Revision 19.7: each Chain Lightning jump deals this share of the jump before it (jump k: conduction x 0.7^k).
+const CHAIN_DECAY := 0.7
 ## Revision 17.1: a left click marks the nearest enemy whose centre is within this many px of the click.
 const MARK_PICK_RADIUS := 28.0
 ## One table: id -> name, maximum level, requirement {card: level}, the value per level ("values", and
 ## "range" where a level has two numbers) and the card's one line per level. Pool order = this order.
+## Revision 19 (2026-12-19): Pierce 1/2/3, Quick Shot 0.50/0.43/0.37, Blaze = burn damage per second 6/8/10
+## (duration stays 4 s), Frost 4/5/5 s and Lv 3 freezes chilled ordinary enemies, High Voltage factors 1/1.5/2
+## (shock 8/12/16), Chain Lightning 2/3/4 jumps within 160/200/240 px at CHAIN_DECAY per jump; Brittle and
+## Frost Nova texts corrected to their Revision 18 values (19.8).
 const CARDS := {
-	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 4],
-		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 4 enemies"]},
+	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 3],
+		"text": ["Arrows pass through 1 enemy", "Arrows pass through 2 enemies", "Arrows pass through 3 enemies"]},
 	&"multishot": {"name": "Multishot", "max": 3, "requires": {}, "values": [2, 3, 5],
 		"text": ["2 arrows side by side", "3 arrows in a fan", "5 arrows in a fan"]},
 	&"homing": {"name": "Homing", "max": 1, "requires": {}, "values": [1],
 		"text": ["Arrows turn towards their target"]},
-	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.45, 0.36, 0.33],
-		"text": ["An arrow every 0.45 s", "An arrow every 0.36 s", "An arrow every 0.33 s"]},
+	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.50, 0.43, 0.37],
+		"text": ["An arrow every 0.50 s", "An arrow every 0.43 s", "An arrow every 0.37 s"]},
 	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [14.0, 18.0, 24.0],
 		"text": ["Arrows deal 14", "Arrows deal 18", "Arrows deal 24"]},
-	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [8.0, 12.0, 16.0],
-		"text": ["Burning lasts 8 s", "Burning lasts 12 s", "Burning lasts 16 s"]},
+	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0],
+		"text": ["Burning deals 6 per second", "Burning deals 8 per second", "Burning deals 10 per second"]},
 	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [100.0, 140.0, 180.0],
 		"text": ["Burning scarecrows light others within 100 px", "Burning scarecrows light others within 140 px", "Burning scarecrows light others within 180 px"]},
-	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 6.0],
-		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 6 s"]},
+	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 5.0],
+		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 5 s; ice freezes chilled enemies 1.5 s"]},
 	# Revision 17.2 (first numbers): Brittle = extra damage share a chilled enemy takes (x2 when frozen);
 	# Frost Nova = the radius (px) an ice hit chills (and freezes slimes) around the struck enemy.
 	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.7, 1.0],
-		"text": ["Chilled enemies take 20 % more damage", "Chilled enemies take 35 % more damage", "Chilled enemies take 50 % more damage"]},
+		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 70 % more damage", "Chilled enemies take 100 % more damage"]},
 	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [90.0, 130.0, 170.0],
-		"text": ["Ice hits chill enemies within 70 px", "Ice hits chill enemies within 100 px", "Ice hits chill enemies within 130 px"]},
-	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.75, 2.5],
-		"text": ["Lightning shocks scarecrows for 8", "Conduction +75 %, shock 14", "Conduction +150 %, shock 20"]},
-	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 5],
-		"range": [160.0, 220.0, 280.0],
-		"text": ["Conduction jumps twice, 160 px", "Conduction jumps 3 times, 220 px", "Conduction jumps 5 times, 280 px"]},
+		"text": ["Ice hits chill enemies within 90 px", "Ice hits chill enemies within 130 px", "Ice hits chill enemies within 170 px"]},
+	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
+		"text": ["Lightning shocks scarecrows for 8", "Shock 12, conduction x1.5", "Shock 16, conduction x2"]},
+	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 4],
+		"range": [160.0, 200.0, 240.0],
+		"text": ["Conduction jumps twice, 160 px, 70 % each", "Conduction jumps 3 times, 200 px, 70 % each", "Conduction jumps 4 times, 240 px, 70 % each"]},
 	&"storm": {"name": "Storm", "max": 1, "requires": {&"high_voltage": 3, &"chain_lightning": 3}, "values": [4.0],
 		"text": ["Every 4 s lightning strikes every enemy on screen"]},
 	&"melt": {"name": "Melt", "max": 3, "requires": {}, "values": [30.0, 45.0, 60.0],
@@ -240,11 +250,43 @@ const COLOSSUS_SUMMON_EVERY := 12.0
 const MOTHER_HP := 300.0
 const MOTHER_SPEED := 40.0
 const MOTHER_GATE_DPS := 20.0
-const MOTHER_FREEZE_SCALE := 0.5        # her freeze is 0.5 x the slime's: 1.5 s, or 2 / 2.5 / 3 s with Frost
-const MOTHER_IMMUNITY := 4.0
+# Revision 19.9 (ice resistance, Rui): frozen 0.8 s at every Frost level (was 0.5 x the slime's freeze: 1.5 s, or
+# 2 / 2.5 / 3 s with Frost), then 5 s immune (was 4 s).
+const MOTHER_FREEZE := 0.8
+const MOTHER_IMMUNITY := 5.0
 const MOTHER_FROZEN_DAMAGE := 2.0       # x2 from every source while frozen (multiplies Brittle's factor)
 const MOTHER_CONDUCTION := 20.0
 const MOTHER_SUMMON_EVERY := 12.0
+
+# A10 run 8d boss skills (CHANGE-BRIEF.md Revision 19.9, Claude's design approved by Rui; plan Q9-Q13). Every skill
+# timer (cooldown and wind-up) pauses while the boss's weakness status is on (Giant burning, Colossus chilled,
+# Mother frozen); an effect already started runs to its end.
+const GIANT_STOMP_EVERY := 10.0         # s between Stomp wind-ups (from when it entered)
+const GIANT_STOMP_WINDUP := 0.8         # s; then every live non-boss enemy on screen is hasted
+const HASTE_FACTOR := 1.5               # a hasted enemy's top speed and speed cap x this (through the force limit)
+const HASTE_TIME := 3.0                 # s; a second Stomp refreshes it, never stacks
+const GIANT_ENRAGE_HP := 0.5            # enraged once HP is strictly below this share of max HP (latched)
+const GIANT_ENRAGE_SPEED := 2.0         # its speed x this while enraged
+const COLOSSUS_BULWARK_EVERY := 12.0    # s between Bulwarks
+const COLOSSUS_BULWARK_TIME := 3.0      # s up
+const COLOSSUS_BULWARK_FACTOR := 0.25   # it takes this share of every source of damage while up
+const COLOSSUS_CHARGE_EVERY := 15.0     # s between Charge wind-ups
+const COLOSSUS_CHARGE_WINDUP := 1.0     # s of glow, then the charge
+const COLOSSUS_CHARGE_DIST := 80.0      # px down, added to the walk, never past SCARECROW_STOP_Y
+const COLOSSUS_CHARGE_TIME := 0.4       # s the charge takes
+const MOTHER_LEAP_EVERY := 8.0          # s between Leaps
+const MOTHER_LEAP_DIST := 150.0         # px sideways, away from the archer's x
+const MOTHER_LEAP_TIME := 0.25          # s the leap takes
+const MOTHER_LEAP_X_MIN := 140.0        # the leap keeps its x inside [140, 1140] (BOSS_X_MIN / MAX)
+const MOTHER_LEAP_X_MAX := 1140.0
+const MOTHER_SPLIT_HP := 0.5            # once, the first time HP falls to this share or below (not on a lethal hit)
+const MOTHER_SPLIT_COUNT := 2           # slimes summoned beside her
+const MOTHER_SPLIT_SIDE := 70.0         # px either side of her x, at her y
+
+# A10 run 8d (Revision 19.10 as changed by 19.12, first numbers; tuned by Claude afterwards): in Endless every enemy
+# spawned at elapsed t (bosses and summons included) has max HP x endless_hp_factor(t) = 1.25 ^ (max(0, t - 120) / 60).
+const ENDLESS_HP_GROWTH_START := 120.0
+const ENDLESS_HP_GROWTH_PER_MIN := 1.25
 
 
 ## Revision 17.6: the n-th boss's HP multiplier (n from 1).
@@ -252,8 +294,15 @@ static func boss_hp_scale(n: int) -> float:
 	return pow(BOSS_HP_GROWTH, float(n - 1))
 
 
-## Revision 17.3: how many enemies one Endless spawn event brings at elapsed time t (1 before 150 s, 2 from
-## 150 s, 3 from 240 s, ...). Each member draws its own type (a slime member is a pack of PACK_SIZE).
+## Revision 19.10, 19.12: the Endless HP factor of an enemy spawned at elapsed t; exactly 1.0 up to 120 s.
+static func endless_hp_factor(t: float) -> float:
+	if t <= ENDLESS_HP_GROWTH_START:
+		return 1.0
+	return pow(ENDLESS_HP_GROWTH_PER_MIN, (t - ENDLESS_HP_GROWTH_START) / 60.0)
+
+
+## Revision 17.3, 19.10: how many enemies one Endless spawn event brings at elapsed time t (1 before 270 s, 2 from
+## 270 s, 3 from 390 s, ...). Each member draws its own type (a slime member is a pack of PACK_SIZE).
 static func endless_spawn_count(t: float) -> int:
 	if t < ENDLESS_COUNT_START:
 		return 1

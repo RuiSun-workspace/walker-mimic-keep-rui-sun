@@ -1,0 +1,77 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE seeds [1, 2, 3, 4, 5]; each run: start_mode(m), rng.seed = seed, then the bot steps once before every physics tick until the run ends
+FIXTURE archer starts at x 640; gate damage on; spawning on; no other write to the game
+FIXTURE cell = movement policy + element policy (see tests/encounter_bot.gd header)
+INFO E1 naive baseline (chase, fire only) is the wrong policy itself; not run twice
+RUN E1 seed 1 right          move=e1_right el=e1_right loss   0.00 kills  30 survived         space   60 | slimes reached wall 0/12 | hits on frozen slime 11 (10 dmg 0, 20 dmg 11)
+RUN E1 seed 1 wrong          move=chase    el=fire     loss 100.00 kills  11 gate fell 37.90 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 1 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills   9 gate fell 38.18 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 1 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  30 survived         space   60 | slimes reached wall 0/12 | hits on frozen slime 11 (10 dmg 0, 20 dmg 11)
+PASS E1 seed 1: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E1 seed 1: wrong loss 100.00 >= 30
+RUN E1 seed 2 right          move=e1_right el=e1_right loss   0.00 kills  30 survived         space   63 | slimes reached wall 0/12 | hits on frozen slime 9 (10 dmg 0, 20 dmg 9)
+RUN E1 seed 2 wrong          move=chase    el=fire     loss 100.00 kills   8 gate fell 36.20 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 2 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  10 gate fell 37.77 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 2 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  30 survived         space   63 | slimes reached wall 0/12 | hits on frozen slime 10 (10 dmg 0, 20 dmg 10)
+PASS E1 seed 2: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E1 seed 2: wrong loss 100.00 >= 30
+RUN E1 seed 3 right          move=e1_right el=e1_right loss   0.00 kills  29 survived         space   57 | slimes reached wall 0/12 | hits on frozen slime 8 (10 dmg 0, 20 dmg 8)
+RUN E1 seed 3 wrong          move=chase    el=fire     loss 100.00 kills   9 gate fell 36.23 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 3 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills   8 gate fell 36.23 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 3 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  29 survived         space   57 | slimes reached wall 0/12 | hits on frozen slime 9 (10 dmg 0, 20 dmg 9)
+PASS E1 seed 3: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E1 seed 3: wrong loss 100.00 >= 30
+RUN E1 seed 4 right          move=e1_right el=e1_right loss   0.00 kills  30 survived         space   57 | slimes reached wall 0/12 | hits on frozen slime 9 (10 dmg 0, 20 dmg 9)
+RUN E1 seed 4 wrong          move=chase    el=fire     loss 100.00 kills   9 gate fell 36.23 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 4 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills  10 gate fell 37.87 s space    0 | slimes reached wall 4/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 4 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  30 survived         space   57 | slimes reached wall 0/12 | hits on frozen slime 9 (10 dmg 0, 20 dmg 9)
+PASS E1 seed 4: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E1 seed 4: wrong loss 100.00 >= 30
+RUN E1 seed 5 right          move=e1_right el=e1_right loss   0.00 kills  30 survived         space   60 | slimes reached wall 0/12 | hits on frozen slime 7 (10 dmg 0, 20 dmg 7)
+RUN E1 seed 5 wrong          move=chase    el=fire     loss 100.00 kills   9 gate fell 35.93 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 5 rmove+wrongel  move=e1_right el=fire     loss 100.00 kills   8 gate fell 35.93 s space    0 | slimes reached wall 5/6 | hits on frozen slime 0 (10 dmg 0, 20 dmg 0)
+RUN E1 seed 5 wrongmove+rel  move=chase    el=e1_right loss   0.00 kills  30 survived         space   60 | slimes reached wall 0/12 | hits on frozen slime 9 (10 dmg 0, 20 dmg 9)
+PASS E1 seed 5: right loss 0.00 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E1 seed 5: wrong loss 100.00 >= 30
+TOTAL E1 over seeds [1, 2, 3, 4, 5]: right 0.00, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 0.00
+RUN E2 seed 1 right          move=e2_right el=e2_right loss  44.42 kills  14 survived         space   42 | shields fell ["7.2(1)", "9.5(1)", "32.8(26)", "35.1(26)", "57.2(51)", "59.5(51)", "83.4(76)", "85.7(76)"] | irons died ["9.9(1)", "35.5(26)", "59.9(51)", "86.1(76)"]
+RUN E2 seed 1 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   4 gate fell 41.52 s space   83 | shields fell ["6.9(1)", "15.0(1)", "31.5(26)", "39.6(26)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 1 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 27.32 s space   56 | shields fell ["11.5(1)", "16.2(1)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 1 wrongmove+rel  move=e2_wrong el=e2_right loss   0.00 kills  14 survived         space   34 | shields fell ["5.1(1)", "12.1(1)", "30.1(26)", "37.0(26)", "55.1(51)", "62.0(51)", "80.1(76)", "87.0(76)"] | irons died ["18.7(1)", "43.7(26)", "68.7(51)", "alive(76)"]
+RUN E2 seed 1 naive          move=chase    el=fire     loss 100.00 kills   2 gate fell 39.50 s space    0 | shields fell ["5.1(1)", "12.1(1)"] | irons died ["alive(1)", "alive(26)"]
+PASS E2 seed 1: right loss 44.42 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E2 seed 1: wrong loss 100.00 >= 30
+RUN E2 seed 2 right          move=e2_right el=e2_right loss  49.75 kills  14 survived         space   45 | shields fell ["7.2(1)", "9.5(1)", "33.4(26)", "35.7(26)", "56.6(51)", "60.1(51)", "83.4(76)", "85.7(76)"] | irons died ["9.9(1)", "36.1(26)", "60.5(51)", "86.1(76)"]
+RUN E2 seed 2 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   4 gate fell 41.52 s space   83 | shields fell ["6.9(1)", "15.0(1)", "31.5(26)", "39.6(26)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 2 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 27.32 s space   56 | shields fell ["11.5(1)", "16.2(1)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 2 wrongmove+rel  move=e2_wrong el=e2_right loss   0.00 kills  14 survived         space   28 | shields fell ["5.1(1)", "12.1(1)", "30.1(26)", "37.0(26)", "55.1(51)", "62.0(51)", "80.1(76)", "87.0(76)"] | irons died ["18.7(1)", "43.7(26)", "68.7(51)", "alive(76)"]
+RUN E2 seed 2 naive          move=chase    el=fire     loss 100.00 kills   2 gate fell 39.50 s space    0 | shields fell ["5.1(1)", "12.1(1)"] | irons died ["alive(1)", "alive(26)"]
+PASS E2 seed 2: right loss 49.75 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E2 seed 2: wrong loss 100.00 >= 30
+RUN E2 seed 3 right          move=e2_right el=e2_right loss  47.33 kills  14 survived         space   48 | shields fell ["6.6(1)", "9.6(1)", "32.8(26)", "35.1(26)", "57.8(51)", "60.1(51)", "82.8(76)", "85.1(76)"] | irons died ["9.9(1)", "35.5(26)", "60.5(51)", "85.5(76)"]
+RUN E2 seed 3 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   4 gate fell 41.52 s space   83 | shields fell ["6.9(1)", "15.0(1)", "31.5(26)", "39.6(26)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 3 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 26.77 s space   47 | shields fell ["13.8(1)", "18.5(1)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 3 wrongmove+rel  move=e2_wrong el=e2_right loss   0.00 kills  14 survived         space   37 | shields fell ["5.1(1)", "12.1(1)", "30.1(26)", "37.0(26)", "55.1(51)", "62.0(51)", "80.1(76)", "87.0(76)"] | irons died ["18.7(1)", "43.7(26)", "68.7(51)", "alive(76)"]
+RUN E2 seed 3 naive          move=chase    el=fire     loss 100.00 kills   2 gate fell 39.50 s space    0 | shields fell ["5.1(1)", "12.1(1)"] | irons died ["alive(1)", "alive(26)"]
+PASS E2 seed 3: right loss 47.33 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E2 seed 3: wrong loss 100.00 >= 30
+RUN E2 seed 4 right          move=e2_right el=e2_right loss  50.08 kills  14 survived         space   48 | shields fell ["6.6(1)", "9.5(1)", "33.4(26)", "35.7(26)", "57.8(51)", "60.1(51)", "82.8(76)", "85.1(76)"] | irons died ["9.9(1)", "36.1(26)", "60.5(51)", "85.5(76)"]
+RUN E2 seed 4 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   4 gate fell 41.52 s space   83 | shields fell ["6.9(1)", "15.0(1)", "31.5(26)", "39.6(26)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 4 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 27.33 s space   53 | shields fell ["11.5(1)", "16.2(1)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 4 wrongmove+rel  move=e2_wrong el=e2_right loss   0.00 kills  14 survived         space   28 | shields fell ["5.1(1)", "12.1(1)", "30.1(26)", "37.0(26)", "55.1(51)", "62.0(51)", "80.1(76)", "87.0(76)"] | irons died ["18.7(1)", "43.7(26)", "68.7(51)", "alive(76)"]
+RUN E2 seed 4 naive          move=chase    el=fire     loss 100.00 kills   2 gate fell 39.50 s space    0 | shields fell ["5.1(1)", "12.1(1)"] | irons died ["alive(1)", "alive(26)"]
+FAIL E2 seed 4: right loss 50.08 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E2 seed 4: wrong loss 100.00 >= 30
+RUN E2 seed 5 right          move=e2_right el=e2_right loss  47.08 kills  14 survived         space   48 | shields fell ["7.2(1)", "9.5(1)", "32.8(26)", "35.1(26)", "56.6(51)", "60.1(51)", "83.4(76)", "85.7(76)"] | irons died ["9.9(1)", "35.5(26)", "60.5(51)", "86.1(76)"]
+RUN E2 seed 5 wrong          move=e2_wrong el=e2_wrong loss 100.00 kills   4 gate fell 41.52 s space   83 | shields fell ["6.9(1)", "15.0(1)", "31.5(26)", "39.6(26)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 5 rmove+wrongel  move=e2_right el=e2_wrong loss 100.00 kills   0 gate fell 27.32 s space   56 | shields fell ["11.5(1)", "16.2(1)"] | irons died ["alive(1)", "alive(26)"]
+RUN E2 seed 5 wrongmove+rel  move=e2_wrong el=e2_right loss   0.00 kills  14 survived         space   37 | shields fell ["5.1(1)", "12.1(1)", "30.1(26)", "37.0(26)", "55.1(51)", "62.0(51)", "80.1(76)", "87.0(76)"] | irons died ["18.7(1)", "43.7(26)", "68.7(51)", "alive(76)"]
+RUN E2 seed 5 naive          move=chase    el=fire     loss 100.00 kills   2 gate fell 39.50 s space    0 | shields fell ["5.1(1)", "12.1(1)"] | irons died ["alive(1)", "alive(26)"]
+PASS E2 seed 5: right loss 47.08 <= 0.5 x wrong loss 100.00 (= 50.00)
+PASS E2 seed 5: wrong loss 100.00 >= 30
+TOTAL E2 over seeds [1, 2, 3, 4, 5]: right 238.67, wrong 500.00, rmove+wrongel 500.00, wrongmove+rel 0.00, naive 500.00
+PASS E1 seed 1 right policy twice gives the same run (loss 0.0000/0.0000, kills 30/30, end 90.0167/90.0167 s)
+PASS E2 seed 1 right policy twice gives the same run (loss 44.4167/44.4167, kills 14/14, end 90.0167/90.0167 s)
+INFO wall clock 60.7 s
+RESULT test_encounter_bots: 21 passed, 1 failed

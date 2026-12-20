@@ -66,7 +66,11 @@ func _physics_process(delta: float) -> void:
 		frozen[i] = 1 if crows[i].is_frozen() else 0
 		sideways[i] = 1 if walls[i] != 0 or frozen[i] != 0 else 0
 		caps[i] = crows[i].speed_cap()
-		tops[i] = crows[i].base_speed()
+		# A10 run 8d (Revision 19.9 haste, Revision 1.3): the type's top speed now (x HASTE_FACTOR while hasted), but
+		# never below the speed it already has, so when a haste ends the force limit brings it down (2 px/s per tick)
+		# instead of the truncation snapping it. steer() keeps |v| <= this value, so for every enemy that is not
+		# slowing down from a haste this is exactly top_speed() (base_speed(), as before run 8d).
+		tops[i] = maxf(crows[i].top_speed(), crows[i].velocity.length())
 		radii[i] = crows[i].steer_radius()
 
 	# 2. Decide every new velocity from the snapshot only.

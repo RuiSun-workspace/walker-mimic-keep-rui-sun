@@ -33,6 +33,10 @@ signal frost_novaed(position: Vector2, radius: float)
 ## A10 run 8c bosses (Revision 17.6): this boss asks Main to summon `count` enemies of `type`; `n` is the
 ## summon's number (1, 2, ...). Main does the spawning; only a boss (summon_every() > 0) ever emits it.
 signal summon_requested(type: StringName, count: int, n: int)
+## A10 run 8d (moved here from water_slime.gd): the enemy froze / thawed. Only the slime types froze before
+## run 8d; Frost Lv 3 (Revision 19.5) lets an ordinary enemy freeze too.
+signal frozen_started
+signal thawed
 
 const BURN_END_EPSILON := 1e-9      # s; float residue below this counts as burnt out (also used for the chill)
 
@@ -47,6 +51,13 @@ var hp: float = Tuning.SCARECROW_HP
 var burn_time_left: float = 0.0
 ## A10: seconds of Chilled left; written only by this script (hit(), chill(), the countdown).
 var chill_time_left: float = 0.0
+## A10 run 8d (moved here from water_slime.gd): seconds of Frozen left, and of freeze immunity after a thaw.
+## Written only by this script (and the slime's _apply_element). Always 0 for an ordinary enemy without Frost
+## Lv 3, so every earlier rule is unchanged.
+var freeze_time_left: float = 0.0
+var freeze_immune_left: float = 0.0
+## A10 run 8d (Revision 19.9): seconds of Hasted left (the Straw Giant's Stomp); written only by this script.
+var haste_time_left: float = 0.0
 var at_wall := false
 ## A9: written only by World/CrowdSteering, and only while walking; this script only reads it. A
 ## scarecrow with no neighbour keeps (0, SCARECROW_SPEED), today's straight-down walk (CHANGE-BRIEF.md §1).
@@ -85,19 +96,41 @@ func enemy_type() -> StringName:
 	return &"scarecrow"
 
 
+## A10 run 8d (Revision 19.10): x hp_scale (Main sets it before the enemy enters the tree: the Endless HP factor,
+## and a boss's 1.6^(n-1)); 1.0 everywhere else, so SCARECROW_HP * 1.0 is exactly SCARECROW_HP.
 func max_hp() -> float:
-	return Tuning.SCARECROW_HP
+	return Tuning.SCARECROW_HP * hp_scale
 
 
-## The type's own top speed; CrowdSteering's force-limit truncation and brake zone use it.
+## The type's own top speed (no status); the slime's freeze immunity and the like do not change it.
 func base_speed() -> float:
 	return Tuning.SCARECROW_SPEED
 
 
-## The max speed after statuses (Chilled x CHILL_SPEED_FACTOR); CrowdSteering's seek and combine use it.
-## Unchilled it is exactly base_speed(), so the A9 walk is unchanged.
+## A10 run 8d (Revision 19.9 Stomp): the top speed now, base_speed() x HASTE_FACTOR while hasted; CrowdSteering's
+## force-limit truncation and brake zone use it. Not hasted it is exactly base_speed().
+func top_speed() -> float:
+	return base_speed() * Tuning.HASTE_FACTOR if is_hasted() else base_speed()
+
+
+## The max speed after statuses (Chilled x CHILL_SPEED_FACTOR, Frozen 0, Hasted x HASTE_FACTOR through top_speed());
+## CrowdSteering's seek and combine use it. With no status it is exactly base_speed(), so the A9 walk is unchanged.
 func speed_cap() -> float:
-	return base_speed() * (Tuning.CHILL_SPEED_FACTOR if is_chilled() else 1.0)
+	if is_frozen():
+		return 0.0
+	return top_speed() * Tuning.CHILL_SPEED_FACTOR if is_chilled() else top_speed()
+
+
+## A10 run 8d (Revision 19.9, Q13): the Straw Giant's Stomp hastes this enemy for `time` s (a refresh, never a
+## stack). Public, so the status stays written only by this script.
+func haste(time: float) -> void:
+	if is_dead():
+		return
+	haste_time_left = time
+
+
+func is_hasted() -> bool:
+	return haste_time_left > 0.0
 
 
 ## Multiplier on physical and reaction damage (O2). 1 for straw; a standing shield and iron override it.
@@ -132,8 +165,9 @@ func chill_duration() -> float:
 	return mods.chill_duration()
 
 
+## A10 run 8d: the Frost Lv 3 freeze of an ordinary enemy (Revision 19.5); the slime types override it.
 func freeze_duration() -> float:
-	return mods.freeze_duration()
+	return Tuning.FROST_FREEZE_DURATION
 
 
 ## Gate damage per second while at the wall.
@@ -167,9 +201,9 @@ func hit_radius() -> float:
 	return Tuning.ARROW_HIT_RADIUS
 
 
-## Burning damage per second.
+## Burning damage per second: Tuning.BURN_DPS, or Blaze's 6 / 8 / 10 (Revision 19.4).
 func burn_dps() -> float:
-	return Tuning.BURN_DPS
+	return mods.burn_dps()
 
 
 ## Seconds between summons; 0 = never summons (every enemy but a boss).
@@ -190,9 +224,10 @@ func summon_count() -> int:
 	return 0
 
 
-## Seconds of freeze immunity after a thaw (only the slime types freeze).
+## Seconds of freeze immunity after a thaw: FROST_FREEZE_IMMUNITY for an ordinary enemy frozen by Frost Lv 3
+## (Revision 19.5); the slime types override it.
 func freeze_immunity_time() -> float:
-	return Tuning.FREEZE_IMMUNITY
+	return Tuning.FROST_FREEZE_IMMUNITY
 
 
 ## Presentation: whether a hit raises the Assignment 6 straw chips (Revision 2.4: not on iron or slime).
@@ -209,11 +244,11 @@ func is_chilled() -> bool:
 
 
 func is_frozen() -> bool:
-	return false
+	return freeze_time_left > 0.0
 
 
 func is_freeze_immune() -> bool:
-	return false
+	return freeze_immune_left > 0.0
 
 
 func is_shield_standing() -> bool:
@@ -282,16 +317,29 @@ func hit(damage: float, element: StringName) -> void:
 	_check_death()
 
 
+## A10 run 8d (Revision 19.2): a Pierce arrow passing through after its first hit: the physical damage only
+## (damage x physical_factor(), x damage_taken_factor() for Brittle), no element effect, no conduction, no
+## reaction, no Frost Nova, Overload or Chain. It raises the straw chips (hit_taken) but no element hit effect
+## (no struck). Public, so HP is still written only by this script; ShieldScarecrow adds the chip.
+func pierce_hit(damage: float) -> void:
+	if is_dead():
+		return
+	hp -= damage * physical_factor() * damage_taken_factor()
+	hit_taken.emit(global_position)
+	_check_death()
+
+
 ## A10 run 8: a conducted hit that is not an arrow (a Chain Lightning jump, or Storm): this enemy's own
 ## lightning conduction (or shock) only; no physical damage, no element effect, no further chain.
 ## Public, so HP is still written only by this script. Does nothing if the bonus is 0 (a standing shield).
-func conduct_hit() -> void:
+## A10 run 8d (Revision 19.7): `factor` is the jump's share, CHAIN_DECAY^k for jump k; Storm passes 1.0.
+func conduct_hit(factor: float = 1.0) -> void:
 	if is_dead():
 		return
 	var bonus := conduction_bonus(&"lightning")
 	if bonus <= 0.0:
 		return
-	_lose_hp(bonus)
+	_lose_hp(bonus * factor)
 	chained.emit(global_position)
 	_check_death()
 
@@ -325,12 +373,15 @@ func _overload() -> void:
 
 ## Chain Lightning: up to chain_jumps() jumps, each to the nearest on-screen live enemy within
 ## chain_range() of the enemy struck last, that conducts (or can be shocked) and is not yet in this chain.
-## Ties go to the lower spawn_index.
+## Ties go to the lower spawn_index. A10 run 8d (Revision 19.7, plan Q6): jump k deals the target's own
+## conduction x CHAIN_DECAY^k (the first jump 70 %).
 func _chain() -> void:
 	var visited: Array[Scarecrow] = [self]
 	var from := global_position
 	var rng_px := mods.chain_range()
+	var factor := 1.0
 	for jump in mods.chain_jumps():
+		factor *= Tuning.CHAIN_DECAY
 		var best: Scarecrow = null
 		var best_d := INF
 		for e in get_tree().get_nodes_in_group("enemies"):
@@ -352,7 +403,7 @@ func _chain() -> void:
 			return
 		visited.append(best)
 		from = best.global_position
-		best.conduct_hit()
+		best.conduct_hit(factor)
 
 
 ## Frost Nova: every other live, on-screen enemy within the radius (centre to centre, inclusive) gets
@@ -389,7 +440,23 @@ func _apply_element(element: StringName) -> void:
 			ignite()
 		&"ice":
 			extinguish()
-			chill()
+			_chill_or_freeze()
+
+
+## A10 run 8d (Revision 19.5, plan Q8): the ice effect of an ordinary enemy (straw, a standing or fallen
+## shield, iron; bosses only chill). While frozen, ice does nothing more. With Frost Lv 3, an ice hit on an
+## enemy that is already chilled (before this hit), not freeze-immune and not a boss freezes it for
+## freeze_duration() (1.5 s) and ends the chill (a frozen enemy is never chilled). Otherwise it chills, exactly
+## as before run 8d.
+func _chill_or_freeze() -> void:
+	if is_frozen():
+		return
+	if mods.frost_freezes() and is_chilled() and not is_freeze_immune() and not is_boss():
+		chill_time_left = 0.0
+		freeze_time_left = freeze_duration()
+		frozen_started.emit()
+	else:
+		chill()
 
 
 func ignite() -> void:
@@ -437,17 +504,37 @@ func _physics_process(delta: float) -> void:
 		chill_time_left -= delta
 		if chill_time_left <= BURN_END_EPSILON:
 			chill_time_left = 0.0
+	_tick_freeze(delta)
+	if is_hasted():
+		haste_time_left -= delta
+		if haste_time_left <= BURN_END_EPSILON:
+			haste_time_left = 0.0
 	_tick_statuses(delta)
 	if summon_every() > 0.0:           # A10 run 8c: bosses only
 		_tick_summon(delta)
 	if at_wall:
-		var dps := gate_dps()
-		if dps > 0.0:                  # a frozen slime deals none (Revision 2.3)
+		var dps := 0.0 if is_frozen() else gate_dps()
+		if dps > 0.0:                  # a frozen enemy deals none (Revision 2.3, 19.5)
 			attacking_gate.emit(dps * delta)
 	elif not is_frozen():              # a frozen enemy never moves
 		position.x += velocity.x * delta
 		position.y = minf(position.y + velocity.y * delta, Tuning.SCARECROW_STOP_Y)
 		at_wall = position.y >= Tuning.SCARECROW_STOP_Y
+
+
+## A10 run 8d (moved here from water_slime.gd, unchanged): the freeze runs out, then freeze_immunity_time() s of
+## immunity follow, then that runs out. Nothing happens while neither is set.
+func _tick_freeze(delta: float) -> void:
+	if is_frozen():
+		freeze_time_left -= delta
+		if freeze_time_left <= BURN_END_EPSILON:
+			freeze_time_left = 0.0
+			freeze_immune_left = freeze_immunity_time()
+			thawed.emit()
+	elif is_freeze_immune():
+		freeze_immune_left -= delta
+		if freeze_immune_left <= BURN_END_EPSILON:
+			freeze_immune_left = 0.0
 
 
 ## A10 run 8c (Revision 17.6, 17.8): a boss summons every summon_every() s from when it entered, also at the

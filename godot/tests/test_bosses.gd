@@ -45,6 +45,7 @@ func _run() -> void:
 	await _b3()
 	await _b4()
 	await _b5()
+	await _b9_skills()
 	await _b8()
 	game.queue_free()
 	await _frames(2)
@@ -208,9 +209,16 @@ func _b1_live() -> void:
 	_check("B1 exactly two bosses in 305 s, one at 150 s and one at 300 s (+-1 tick), none before 150 s (Revision 18)", ok)
 	var kinds_ok: bool = bs.size() == 2 and bs[0][1] == k1 and bs[1][1] == k2 and absf(bs[0][2] - x1) < 1e-3 and absf(bs[1][2] - x2) < 1e-3
 	_check("B1 their kinds and x are boss_rng's seeded draw (%s then %s), never the same twice" % [k1, k2], kinds_ok and k1 != k2)
-	var hp_ok: bool = bs.size() == 2 and bs[0][3] == BASE_HP[bs[0][1]] and bs[0][4] == BASE_HP[bs[0][1]] \
-			and _near(bs[1][3], BASE_HP[bs[1][1]] * 1.6, 1e-6) and _near(bs[1][4], BASE_HP[bs[1][1]] * 1.6, 1e-6)
-	_check("B1 the first enters with its base HP, the second with base x 1.6; both are alive together at 305 s (the first does not delay the second)",
+	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "the first enters with its base HP, the second with base
+	# x 1.6". In Endless every enemy now also carries endless_hp_factor(t) of its spawn time (x1.25^0.5 at 150 s,
+	# x1.25^3 at 300 s).
+	var hp_ok: bool = false
+	if bs.size() == 2:
+		var w0: float = BASE_HP[bs[0][1]] * Tuning.endless_hp_factor(bs[0][0])
+		var w1: float = BASE_HP[bs[1][1]] * 1.6 * Tuning.endless_hp_factor(bs[1][0])
+		print("INFO B1 expected HP: %.4f (x %.6f) and %.4f (x 1.6 x %.6f)" % [w0, Tuning.endless_hp_factor(bs[0][0]), w1, Tuning.endless_hp_factor(bs[1][0])])
+		hp_ok = _near(bs[0][3], w0, 1e-6) and _near(bs[0][4], w0, 1e-6) and _near(bs[1][3], w1, 1e-6) and _near(bs[1][4], w1, 1e-6)
+	_check("B1 the first enters with base HP x endless_hp_factor(150 s), the second with base x 1.6 x endless_hp_factor(300 s); both are alive together at 305 s (the first does not delay the second)",
 			hp_ok and a[2] == 2)
 	var b := await _boss_run(6)
 	print("INFO seed 6 bosses: %s" % str((b[0] as Array).map(func(e: Array) -> String: return "%s@%.2f" % [e[1], e[0]])))
@@ -247,8 +255,9 @@ func _b2() -> void:
 			g[0] == 10.0 and g[1] and g[2] == 10.0 and g[3] and g[6] == 10.0)
 	_check("B2 Iron Colossus: 10 % of physical (fire 1, never burning; ice 1 and chilled), lightning 1 + 40",
 			_near(c[0], 1.0) and not c[1] and _near(c[2], 1.0) and c[3] and _near(c[6], 41.0))
-	_check("B2 Slime Mother: fire 10 and never burning; ice 10 and frozen for 1.5 s (not chilled); lightning 10 + 20",
-			m[0] == 10.0 and not m[1] and m[2] == 10.0 and m[4] and not m[3] and m[5] == 1.5 and m[6] == 30.0)
+	# A10 run 8d (Revision 19.9, changed spec): frozen for 0.8 s (was 1.5 s).
+	_check("B2 Slime Mother: fire 10 and never burning; ice 10 and frozen for 0.8 s (not chilled); lightning 10 + 20",
+			m[0] == 10.0 and not m[1] and m[2] == 10.0 and m[4] and not m[3] and m[5] == Tuning.MOTHER_FREEZE and m[6] == 30.0)
 	var radii_ok := true
 	for kind: StringName in Tuning.BOSS_KINDS:
 		var r: Array = rows[kind]
@@ -337,7 +346,7 @@ func _b3() -> void:
 	m.hit(10.0, &"lightning")
 	var frozen_l := hm - m.hp
 	var g0 := game.gate_hp
-	await _until(10.4)
+	await _until(9.75)                        # A10 run 8d: she thaws 0.8 s after 9 s (was read until 10.4 s)
 	var gate_frozen := g0 - game.gate_hp
 	during = sums.size()
 	var n := 0
@@ -355,13 +364,15 @@ func _b3() -> void:
 	t_s = sums[0][0] if not sums.is_empty() else -1.0
 	print("INFO Mother entered at %.4f s: freeze %.4f s, frozen lightning %.4f, gate loss while frozen %.6f, immunity at thaw %.4f, gate loss per s after the thaw %.6f, chilled during immunity %s, first summon %.4f s" % [
 		e0, fz, frozen_l, gate_frozen, immune, gate_after, immune_chill, t_s])
-	_check("B3 Slime Mother: an ice arrow freezes it for 1.5 s; frozen it takes double: lightning (10 + 20) x 2 = 60; it deals no gate damage while frozen",
-			fz == 1.5 and _near(frozen_l, 60.0) and gate_frozen == 0.0)
-	# Revision 18 (changed spec; was 30 per second and a summon every 10 s, so 11.5 s, Revision 17.6).
-	_check("B3 Slime Mother: after the thaw it is immune for 4 s, and ice then chills it instead; thawed at the wall it deals 20 per second (Revision 18)",
-			_near(immune, 4.0, 1e-9) and immune_chill and _near(gate_after, 20.0, 1e-3))
-	_check("B3 Slime Mother: no summon while frozen (9-10.5 s); its summon due 12 s after it entered comes at 13.5 s (+-2 ticks) (Revision 18)",
-			during == 0 and absf(t_s - (e0 + 13.5)) <= 2.0 * TICK)
+	# A10 run 8d (Revision 19.9, changed specs): freeze 0.8 s (was 1.5), immunity 5 s (was 4), so the summon due at
+	# 12 s comes at 12.8 s (was 13.5); the frozen window read for gate damage is 9.0-9.75 s (was 9.0-10.4).
+	print("INFO B3 Mother position at 9 s %s (its 8 s Leap moved it away from the archer's x)" % m.position)
+	_check("B3 Slime Mother: an ice arrow freezes it for 0.8 s; frozen it takes double: lightning (10 + 20) x 2 = 60; it deals no gate damage while frozen",
+			fz == Tuning.MOTHER_FREEZE and _near(frozen_l, 60.0) and gate_frozen == 0.0)
+	_check("B3 Slime Mother: after the thaw it is immune for 5 s, and ice then chills it instead; thawed at the wall it deals 20 per second (Revision 19.9)",
+			_near(immune, Tuning.MOTHER_IMMUNITY, 1e-9) and immune_chill and _near(gate_after, 20.0, 1e-3))
+	_check("B3 Slime Mother: no summon while frozen (9-9.8 s); its summon due 12 s after it entered comes at 12.8 s (+-2 ticks) (Revision 19.9)",
+			during == 0 and absf(t_s - (e0 + 12.0 + Tuning.MOTHER_FREEZE)) <= 2.0 * TICK)
 
 
 # ---- B4 summons: who, where, how often ------------------------------------------------------------------------
@@ -443,6 +454,193 @@ func _b5() -> void:
 	game.start_mode(Game.Mode.ENDLESS)
 	await _frames(3)
 	_check("B5 after a restart the bar is hidden (no boss)", not bar.visible and (bar.rows() as Array).is_empty())
+
+
+# ---- B9-B14 boss skills (A10 run 8d, CHANGE-BRIEF.md Revision 19.9, plan Q9-Q13) ------------------------------
+
+func _cue(b: Scarecrow) -> Array:
+	return b.get_node("SkillCue").cue_state()
+
+
+## Waits (physics ticks) until cond() is true or `limit` s of elapsed pass; returns the elapsed time it became true, or -1.
+func _wait_for(cond: Callable, limit: float) -> float:
+	while game.state == Game.State.PLAYING and game.elapsed < limit - HALF_TICK:
+		if cond.call():
+			return game.elapsed
+		await physics_frame
+	return game.elapsed if cond.call() else -1.0
+
+
+func _b9_skills() -> void:
+	print("---- B9 Straw Giant's Stomp: Giant at the wall (300); straw A spawned at (700, 100) at 9 s; straw B at (900, -500) (above the screen) ----")
+	await _fresh()
+	var g := _at(300, &"straw_giant") as StrawGiant
+	var e0 := game.elapsed
+	var b := _at(900, &"scarecrow", -500.0)
+	await _until(9.0)
+	var a := _at(700, &"scarecrow", 100.0)
+	var tw := await _wait_for(func() -> bool: return g.skill_state() == &"stomp_windup", 12.0)
+	var windup_cue := _cue(g).has(&"stomp_windup")
+	var th := await _wait_for(func() -> bool: return a.is_hasted(), 13.0)
+	var b_hasted := b.is_hasted()
+	var g_hasted := g.is_hasted()
+	var top := 0.0
+	var worst_step := 0.0
+	var prev := a.velocity
+	var th_end := -1.0
+	while game.elapsed < th + 4.5 - HALF_TICK:
+		await physics_frame
+		top = maxf(top, a.velocity.length())
+		worst_step = maxf(worst_step, (a.velocity - prev).length())
+		prev = a.velocity
+		if th_end < 0.0 and not a.is_hasted():
+			th_end = game.elapsed
+	var after := a.velocity.length()
+	print("INFO B9 Giant entered %.4f s: wind-up %.4f s, A hasted %.4f s, haste ended %.4f s; A top %.4f, worst per-tick change %.4f, speed 1.5 s after %.4f; B (y %.1f) hasted %s, Giant hasted %s" % [
+		e0, tw, th, th_end, top, worst_step, after, b.position.y, b_hasted, g_hasted])
+	_check("B9 Stomp: the wind-up starts 10 s after the Giant entered (+-2 ticks; skill_state and the cue show it) and lands 0.8 s later: the straw on screen is hasted, the one above the screen and the Giant itself are not",
+			absf(tw - (e0 + Tuning.GIANT_STOMP_EVERY)) <= 2.0 * TICK and windup_cue and absf(th - (tw + Tuning.GIANT_STOMP_WINDUP)) <= 2.0 * TICK
+			and not b_hasted and not g_hasted)
+	_check("B9 Stomp: a hasted straw speeds up to 45 x 1.5 = 67.5 through the force limit (never more than 2 px/s per tick), for 3 s, then slows back to 45",
+			_near(top, Tuning.SCARECROW_SPEED * Tuning.HASTE_FACTOR, 1e-3) and worst_step <= Tuning.STEER_MAX_FORCE * TICK + 1e-6
+			and absf(th_end - th - Tuning.HASTE_TIME) <= 2.0 * TICK and _near(after, Tuning.SCARECROW_SPEED, 1e-3))
+	await _fresh()
+	var g2 := _at(300, &"straw_giant") as StrawGiant
+	var e2 := game.elapsed
+	await _until(9.0)
+	g2.hit(0.0, &"fire")
+	var early := await _wait_for(func() -> bool: return g2.skill_state() == &"stomp_windup", 13.0)
+	var tw2 := await _wait_for(func() -> bool: return g2.skill_state() == &"stomp_windup", 15.0)
+	print("INFO B9 burning Giant: wind-up before 13 s %.4f, then at %.4f s (entered %.4f)" % [early, tw2, e2])
+	_check("B9 Stomp: while the Giant burns (lit at 9 s for 4 s) the cooldown pauses: no wind-up before 13 s, and it comes at 14 s after entering (+-2 ticks)",
+			early < 0.0 and absf(tw2 - (e2 + Tuning.GIANT_STOMP_EVERY + Tuning.BURN_DURATION)) <= 2.0 * TICK)
+
+	print("---- B10 Straw Giant's Enrage: one walking from (640, 100) ----")
+	await _fresh()
+	var r := _at(640, &"straw_giant", 100.0) as StrawGiant
+	await _ticks(60)
+	var mh := r.max_hp()
+	r.hit(mh * Tuning.GIANT_ENRAGE_HP, &"none")
+	var at_half := r.is_enraged()
+	r.hit(1.0, &"none")
+	var below := r.is_enraged()
+	var rtop := 0.0
+	for t in 120:
+		await physics_frame
+		rtop = maxf(rtop, r.velocity.length())
+	await _frames(1)
+	print("INFO B10 Giant: enraged at exactly 50 %% %s, below %s; top speed %.4f; cue %s" % [at_half, below, rtop, str(_cue(r))])
+	_check("B10 Enrage: not enraged at exactly 50 % HP, enraged once below it (latched); its speed rises to 15 x 2 = 30 through the force limit; the cue tints it",
+			not at_half and below and r.is_enraged() and _near(rtop, Tuning.GIANT_SPEED * Tuning.GIANT_ENRAGE_SPEED, 1e-3) and _cue(r).has(&"enraged"))
+
+	print("---- B11 Iron Colossus's Bulwark: one at the wall (640) ----")
+	await _fresh()
+	var c := _at(640, &"iron_colossus") as IronColossus
+	var ce := game.elapsed
+	var tb := await _wait_for(func() -> bool: return c.is_bulwark_up(), 14.0)
+	var bcue := _cue(c).has(&"bulwark")
+	var hc := c.hp
+	c.hit(10.0, &"lightning")
+	var bl := hc - c.hp
+	var tdown := await _wait_for(func() -> bool: return not c.is_bulwark_up(), 18.0)
+	var hc2 := c.hp
+	c.hit(10.0, &"lightning")
+	var plain := hc2 - c.hp
+	print("INFO B11 Colossus entered %.4f s: Bulwark %.4f-%.4f s; lightning during it %.4f, after %.4f" % [ce, tb, tdown, bl, plain])
+	_check("B11 Bulwark: up 12 s after the Colossus entered (+-2 ticks) for 3 s (the cue shows it); meanwhile a lightning arrow deals (1 + 40) x 0.25 = 10.25, after it 41",
+			absf(tb - (ce + Tuning.COLOSSUS_BULWARK_EVERY)) <= 2.0 * TICK and absf(tdown - tb - Tuning.COLOSSUS_BULWARK_TIME) <= 2.0 * TICK
+			and bcue and _near(bl, 41.0 * Tuning.COLOSSUS_BULWARK_FACTOR) and _near(plain, 41.0))
+	await _fresh()
+	var c2 := _at(640, &"iron_colossus") as IronColossus
+	var ce2 := game.elapsed
+	await _until(11.0)
+	c2.hit(0.0, &"ice")
+	var tb2 := await _wait_for(func() -> bool: return c2.is_bulwark_up(), 16.0)
+	print("INFO B11 chilled at 11 s: Bulwark at %.4f s (entered %.4f)" % [tb2, ce2])
+	_check("B11 Bulwark: while the Colossus is chilled (from 11 s for 3 s) its cooldown pauses: the Bulwark comes at 15 s after entering (+-2 ticks)",
+			absf(tb2 - (ce2 + Tuning.COLOSSUS_BULWARK_EVERY + Tuning.CHILL_DURATION)) <= 2.0 * TICK)
+
+	print("---- B12 Iron Colossus's Charge: one walking from (640, 100); one at the wall (900) ----")
+	await _fresh()
+	var w := _at(640, &"iron_colossus", 100.0) as IronColossus
+	var wall := _at(900, &"iron_colossus")
+	var we := game.elapsed
+	var tcw := await _wait_for(func() -> bool: return w.skill_state() == &"charge_windup", 17.0)
+	var ccue := _cue(w).has(&"charge_windup")
+	var tc := await _wait_for(func() -> bool: return w.skill_state() == &"charging", 18.0)
+	var charging_cue := _cue(w).has(&"charging")
+	var extra := 0.0
+	var ticks := 0
+	var py := w.position.y
+	var wall_moved := false
+	while w.skill_state() == &"charging" and ticks < 100:
+		await physics_frame
+		ticks += 1
+		extra += (w.position.y - py) - w.velocity.y * TICK
+		py = w.position.y
+		wall_moved = wall_moved or wall.position.y != Tuning.SCARECROW_STOP_Y
+	print("INFO B12 Colossus entered %.4f s: wind-up %.4f s, charging %.4f s for %d ticks, %.6f px beyond its walk; the one at the wall stayed at y 530: %s" % [
+		we, tcw, tc, ticks, extra, not wall_moved])
+	_check("B12 Charge: a 1 s wind-up 15 s after the Colossus entered (+-2 ticks), then it moves 80 px down beyond its walk over 0.4 s (cues shown); one at the wall moves nothing",
+			absf(tcw - (we + Tuning.COLOSSUS_CHARGE_EVERY)) <= 2.0 * TICK and absf(tc - tcw - Tuning.COLOSSUS_CHARGE_WINDUP) <= 2.0 * TICK
+			and ccue and charging_cue and _near(extra, Tuning.COLOSSUS_CHARGE_DIST, 1e-3) and not wall_moved and wall.position.y == Tuning.SCARECROW_STOP_Y)
+
+	print("---- B13 Slime Mother's Leap: at the wall at x 400 (archer at 640), x 1000, and x 400 frozen at 7.5 s ----")
+	await _fresh()
+	var ml := _at(400, &"slime_mother") as SlimeMother
+	var mr := _at(1000, &"slime_mother") as SlimeMother
+	var me := game.elapsed
+	var tl := await _wait_for(func() -> bool: return ml.skill_state() == &"leaping", 10.0)
+	var lcue := _cue(ml).has(&"leaping")
+	await _wait_for(func() -> bool: return ml.skill_state() == &"idle", 11.0)
+	await _frames(2)
+	var scue := _cue(ml).has(&"splash")
+	print("INFO B13 Mothers entered %.4f s: leap at %.4f s; left one at x %.4f, right one at x %.4f; cues leaping %s splash %s" % [me, tl, ml.position.x, mr.position.x, lcue, scue])
+	_check("B13 Leap: 8 s after it entered (+-2 ticks) it jumps 150 px away from the archer's x over 0.25 s (400 -> 250); one at 1000 jumping right is kept at 1140; cues leaping, then splash",
+			absf(tl - (me + Tuning.MOTHER_LEAP_EVERY)) <= 2.0 * TICK and _near(ml.position.x, 250.0, 1e-3) and _near(mr.position.x, Tuning.MOTHER_LEAP_X_MAX, 1e-9)
+			and lcue and scue)
+	await _fresh()
+	var mf := _at(400, &"slime_mother") as SlimeMother
+	var mfe := game.elapsed
+	await _until(7.5)
+	mf.hit(0.0, &"ice")
+	var tl2 := await _wait_for(func() -> bool: return mf.skill_state() == &"leaping", 11.0)
+	print("INFO B13 frozen at 7.5 s: leap at %.4f s (entered %.4f)" % [tl2, mfe])
+	_check("B13 Leap: while the Mother is frozen (0.8 s from 7.5 s) the cooldown pauses: the leap comes at 8.8 s after entering (+-2 ticks)",
+			absf(tl2 - (mfe + Tuning.MOTHER_LEAP_EVERY + Tuning.MOTHER_FREEZE)) <= 2.0 * TICK)
+
+	print("---- B14 Slime Mother's Split: at the wall (640) ----")
+	await _fresh()
+	var sums: Array = []
+	var sp := _at(640, &"slime_mother")
+	var rec := _record_summons(sums, [sp])
+	var smh := sp.max_hp()
+	sp.hit(smh * 0.5 - 1.0, &"none")
+	var before_half := sums.size()
+	sp.hit(1.0, &"none")
+	var at_split := sums.size()
+	sp.hit(10.0, &"none")
+	var again := sums.size()
+	var pos_ok := at_split == 2
+	if pos_ok:
+		pos_ok = sums[0][2] == Game.summon_position(sp.position + Vector2(-Tuning.MOTHER_SPLIT_SIDE, 0)) \
+				and sums[1][2] == Game.summon_position(sp.position + Vector2(Tuning.MOTHER_SPLIT_SIDE, 0)) \
+				and sums[0][1] == &"slime" and sums[1][1] == &"slime"
+	var lethal := _at(300, &"slime_mother")
+	var n0 := sums.size()
+	lethal.hit(100000.0, &"none")
+	var lethal_n := sums.size() - n0
+	var fr := _at(1000, &"slime_mother")
+	fr.hit(0.0, &"ice")
+	var n1 := sums.size()
+	fr.hit(fr.max_hp() * 0.3, &"none")        # frozen: x2, so 60 % of its HP: past half
+	var frozen_n := sums.size() - n1
+	game.enemies.child_entered_tree.disconnect(rec)
+	print("INFO B14 split summons: above half %d, at half %d, after another hit %d; lethal hit %d; frozen %d (frozen %s)" % [before_half, at_split, again, lethal_n, frozen_n, fr.is_frozen()])
+	_check("B14 Split: once, when its HP first falls to 50 % (not before), two slimes are summoned at its x -/+ 70 (summoned); never a second time",
+			before_half == 0 and at_split == 2 and again == 2 and pos_ok)
+	_check("B14 Split: none on a lethal hit; it happens while frozen too",
+			lethal_n == 0 and frozen_n == 2)
 
 
 # ---- B8 the mouse mark on a boss; the bot with bosses on the field -----------------------------------------
@@ -616,7 +814,9 @@ func _b7() -> void:
 	cc.hit(0.0, &"ice")
 	var h1 := cc.hp
 	ir.hit(10.0, &"lightning")
-	_check("B7 Chain Lightning jumps into the Iron Colossus for its conduction, 40, and 80 while it is chilled", _near(plain, 40.0) and _near(h1 - cc.hp, 80.0))
+	# A10 run 8d (Revision 19.7, changed spec): the jump deals 70 % of the conduction (was 40 and 80).
+	_check("B7 Chain Lightning jumps into the Iron Colossus for its conduction x 0.7: 40 x 0.7 = 28, and 80 x 0.7 = 56 while it is chilled",
+			_near(plain, 40.0 * Tuning.CHAIN_DECAY) and _near(h1 - cc.hp, 80.0 * Tuning.CHAIN_DECAY))
 
 	print("---- B7 Wildfire Lv 1: a burning straw at 400 at the wall, the Straw Giant 80 px away ----")
 	await _fresh()
@@ -636,14 +836,16 @@ func _b7() -> void:
 	ng.hit(0.0, &"fire")
 	a.hit(10.0, &"ice")
 	var nm_fz: float = nm.get("freeze_time_left")
-	_check("B7 Frost Nova puts the Straw Giant's fire out and chills it, and freezes the Slime Mother for 1.5 s",
-			not ng.is_burning() and ng.is_chilled() and nm.is_frozen() and nm_fz == 1.5)
+	# A10 run 8d (Revision 19.9, changed specs): 0.8 s (was 1.5 s); Frost no longer lengthens it (was 4 x 0.5 = 2 s)
+	# and the immunity is 5 s (was 4 s).
+	_check("B7 Frost Nova puts the Straw Giant's fire out and chills it, and freezes the Slime Mother for 0.8 s",
+			not ng.is_burning() and ng.is_chilled() and nm.is_frozen() and nm_fz == Tuning.MOTHER_FREEZE)
 	await _take(&"frost")
 	var m2 := _at(1000, &"slime_mother")
 	m2.hit(0.0, &"ice")
 	var frost_fz: float = m2.get("freeze_time_left")
-	_check("B7 Frost Lv 1 (4 s) scales the Slime Mother's freeze to 4 x 0.5 = 2 s; its immunity stays 4 s",
-			frost_fz == 2.0 and m2.freeze_immunity_time() == 4.0)
+	_check("B7 with Frost Lv 1 the Slime Mother still freezes for only 0.8 s (Frost does not lengthen it); its immunity is 5 s (Revision 19.9)",
+			frost_fz == Tuning.MOTHER_FREEZE and m2.freeze_immunity_time() == Tuning.MOTHER_IMMUNITY)
 
 	print("---- B7 Brittle Lv 1: a frozen Slime Mother struck by lightning ----")
 	await _fresh()

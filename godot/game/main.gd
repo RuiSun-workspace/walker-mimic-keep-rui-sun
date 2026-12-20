@@ -313,8 +313,13 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 	s.position = at
 	s.spawn_index = next_spawn_index
 	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
-	s.hp_scale = hp_scale              # A10 run 8c: 1.0 for everyone but a boss
+	# A10 run 8c: a boss's 1.6^(n-1); A10 run 8d (Revision 19.10, 19.12): x the Endless HP factor at this tick, for
+	# every enemy (bosses and summons too). Outside Endless, and in Endless up to 120 s, the factor is exactly 1.0.
+	s.hp_scale = hp_scale * (Tuning.endless_hp_factor(elapsed) if mode == Mode.ENDLESS else 1.0)
 	s.summoned = summoned
+	if s is SlimeMother:               # A10 run 8d: read-only reference for its Leap; its Split asks Main for slimes
+		(s as SlimeMother).archer = archer
+		(s as SlimeMother).split_requested.connect(_on_split_requested.bind(s))
 	next_spawn_index += 1
 	s.died.connect(func() -> void: kills += 1)
 	s.attacking_gate.connect(_on_attacking_gate)
@@ -380,6 +385,16 @@ func _on_summon_requested(type: StringName, count: int, n: int, boss: Scarecrow)
 				at.append(b + Vector2(-half + k * Tuning.PACK_GAP, -Tuning.BOSS_SUMMON_UP))
 	for p: Vector2 in at.slice(0, count):
 		_spawn(summon_position(p), type, 1.0, true)
+
+
+## A10 run 8d (Revision 19.9, Q11): the Slime Mother's Split: `count` slimes at her x -/+ MOTHER_SPLIT_SIDE (then
+## +/- again for more), at her y, through summon_position(); each has summoned = true. No rng call.
+func _on_split_requested(count: int, boss: Scarecrow) -> void:
+	if state != State.PLAYING or not is_instance_valid(boss):
+		return
+	for k in count:
+		var side := (-1.0 if k % 2 == 0 else 1.0) * Tuning.MOTHER_SPLIT_SIDE * float(k / 2 + 1)
+		_spawn(summon_position(boss.position + Vector2(side, 0.0)), &"slime", 1.0, true)
 
 
 ## Where a summon offset from the boss lands: x kept in [60, 1220], y at most SCARECROW_STOP_Y - 20.

@@ -1,0 +1,13 @@
+Decision (CHANGE-BRIEF.md Revision 19 item 14; read it): option 3.
+Every encounter bot policy marks its current move target with the
+game's own mouse mark, through a real left-click InputEventMouseButton
+at the target's position (as test_target_lock's L9 does), re-marks when
+its move target changes, and keeps its movement and element policies
+otherwise. e2_wrong marks the shield it stays under. Print this in the
+bot fixture text. Then continue run 8d from this tree exactly as
+approved: finish Phase A (test rewrites, test_straight_shots, run-all
+entry, ./scripts/run-all.sh evidence/a10-run8d/summary-a.txt, HANDOFF
+section), then Phase B, import and the final run-all. If an encounter
+claim still fails, stop and report again. Same command rules as
+before: one command at a time, no cd or &&, never loosen a check,
+changed specs listed old -> new, first failures kept, do not commit.

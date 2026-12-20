@@ -75,6 +75,19 @@ func hit(damage: float, element: StringName) -> void:
 			_shield_falls()
 
 
+## A10 run 8d (Revision 19.2, plan Q5): a Pierce pass-through still chips a standing shield (0.5 x its
+## damage), like any arrow; the body takes its physical damage only (0 while the shield stands).
+func pierce_hit(damage: float) -> void:
+	if is_dead():
+		return
+	var standing := is_shield_standing()
+	super(damage)
+	if standing and is_shield_standing() and not is_dead():
+		shield_durability -= Tuning.SHIELD_CHIP_FACTOR * damage
+		if shield_durability <= BURN_END_EPSILON:
+			_shield_falls()
+
+
 ## A10 run 8 Overload (Revision 14.7): a standing shield caught in the burst is blown off at once and the
 ## burst's damage goes into the shield, so the body takes 0. A fallen-shield scarecrow takes the burst in
 ## full, like straw.
@@ -106,7 +119,7 @@ func _apply_element(element: StringName) -> void:
 			if shield_burning:
 				shield_burning = false
 				shield_extinguished.emit()
-			chill()
+			_chill_or_freeze()                # Revision 19.5: a standing shield is an ordinary enemy for Frost Lv 3
 
 
 func _tick_statuses(delta: float) -> void:

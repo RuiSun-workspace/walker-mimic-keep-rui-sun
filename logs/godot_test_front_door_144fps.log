@@ -108,7 +108,7 @@ PASS T4 P on Settings closes it and does not resume the run
 PASS T4 Back with no change closes Settings and writes nothing
 PASS T4 Restart from the pause menu: a fresh Encounter 1, unpaused, nothing saved (§7)
 ---- T5 quit to title mid-fight: wait for a scarecrow and an arrow, ice it, P, Down x3, Enter ----
-INFO before quitting: 1 enemies, 1 arrows, elapsed 1.300 s, chilled true
+INFO before quitting: 1 enemies, 1 arrows, elapsed 2.200 s, chilled true
 PASS (setup) Quit to title is focused
 PASS T5 Quit to title shows the title (Encounter 1 focused), unpaused, no game
 PASS T5 the run is gone: Main, every enemy, arrow and effect freed, the enemies group empty, statuses gone with them
@@ -157,14 +157,14 @@ PASS T6 every control on the end menu has an accessibility_name
 FOCUS end: Retry, Down x2 -> ["Title", "Retry"]
 PASS T6 end focus order Retry, Title (wraps)
 PASS T6 Esc on the end screen does nothing (Revision 7.3)
-INFO first loss: game.elapsed 1.69999999999999880, written as "best_time": 1.6999999999999988; store 1.69999999999999880, reloaded file 1.69999999999999880
-PASS T6 the Endless loss saved its time (1.7000 s): the file holds its full-precision decimal, the store equals the reloaded file
+INFO first loss: game.elapsed 1.68333333333333220, written as "best_time": 1.6833333333333322; store 1.68333333333333220, reloaded file 1.68333333333333220
+PASS T6 the Endless loss saved its time (1.6833 s): the file holds its full-precision decimal, the store equals the reloaded file
 PASS T6 Space on Retry restarts Endless on fire, menu closed, nothing focused
 INFO second loss: state 2, screen end, focus Retry
 INFO after Down: focus Title
-INFO Endless runs: 1.7000 s, 1.7000 s; title says "Best 0:01"
+INFO Endless runs: 1.6833 s, 1.6833 s; title says "Best 0:01"
 PASS T6 Enter on Title from the end menu shows the title with the session's Endless best (0:01)
-INFO Endless best: runs 1.69999999999999880 / 1.69999999999999880; written as "best_time": 1.6999999999999988; store 1.69999999999999880; reloads as 1.69999999999999880
+INFO Endless best: runs 1.68333333333333220 / 1.68333333333333220; written as "best_time": 1.6833333333333322; store 1.68333333333333220; reloads as 1.68333333333333220
 PASS T6 the store's Endless best equals the reloaded save file exactly, and the file holds a run's full-precision decimal (Revision 8)
 ---- T7 settings from the title: Down x3, Enter, Right, Esc ----
 PASS T7 Settings from the title opens the panel, slider focused, showing the saved 0.9

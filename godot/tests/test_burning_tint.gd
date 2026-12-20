@@ -26,7 +26,10 @@ var passed := 0
 var failed := 0
 var game: Game
 var sampler: Sampler
-var rec := {"fired": 0}
+## A10 run 8d: "aimed" counts arrows that were not straight up (mark shots); "hits" counts hit_taken on the
+## watched scarecrows. The archer fires straight up at its cadence while any scarecrow is on screen (Revision
+## 19.1), so the checks count hits, not arrows.
+var rec := {"fired": 0, "aimed": 0, "hits": 0}
 
 
 ## Runs last in every frame (process_priority 1000), also while paused. Holds instance ids and
@@ -111,7 +114,11 @@ func _run() -> void:
 	root.add_child(game)
 	sampler = Sampler.new()
 	root.add_child(sampler)
-	game.archer.fired.connect(func(_a: Arrow) -> void: rec.fired += 1)
+	game.archer.fired.connect(func(a: Arrow) -> void:
+		rec.fired += 1
+		if a.velocity.x != 0.0:
+			rec.aimed += 1)
+	print("FIXTURE run 8d: each arrow for a target is a mark shot: the target is marked with a real left click, D is held until an aimed arrow is fired, the mark is cleared with a right click, then A takes the archer back; the archer's straight arrows never reach the targets")
 	await process_frame
 
 	_test_shader_uniforms()
@@ -167,27 +174,54 @@ func _fresh(scale: float) -> void:
 func _spawn_watched(points: Array[Vector2]) -> Array[int]:
 	var ids: Array[int] = []
 	for p in points:
-		ids.append(game.spawn_scarecrow(p).get_instance_id())
+		var s := game.spawn_scarecrow(p)
+		s.hit_taken.connect(func(_at: Vector2) -> void: rec.hits += 1)
+		ids.append(s.get_instance_id())
 	await process_frame
 	sampler.watch(ids)
 	await process_frame
 	return ids
 
 
+## A real press and release of `button` at world point p (converted to window coordinates), as test_target_lock.
+func _click(p: Vector2, button: MouseButton) -> void:
+	var at := root.get_final_transform() * (root.get_canvas_transform() * p)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = button
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
 ## One real arrow: hold D until the archer's own auto-fire looses one, then hold A until the
 ## archer is back at the x where this helper started (CHANGE-BRIEF.md Revision 3: the archer keeps
 ## moving through the 18-tick draw, so STEER_BACK px from the firing point stayed in the cone).
 ## Keys go in at the start of a physics tick. Returns false if no arrow was fired.
-func _steer_one_arrow() -> bool:
-	var start: int = rec.fired
+## A10 run 8d (Revision 19.1, changed fixture): the archer aims only at a mark and fires straight up otherwise, so
+## the target `id` is marked with a left click first, D is held until the target is within 45 degrees of straight
+## up (dx <= dy; the archer then stops, because a mark draw is cancelled if its mark leaves the cone before the
+## release, and a walking target's angle grows as it nears the wall), the archer waits for an AIMED arrow (straight
+## arrows miss the target, which is never in the archer's column: dx stays above its 26 px hit radius), and the mark
+## is cleared with a right click before A takes the archer back.
+func _steer_one_arrow(id: int) -> bool:
+	var start: int = rec.aimed
 	var x_start := game.archer.position.x
+	var target := instance_from_id(id) as Node2D
+	_click(target.global_position, MOUSE_BUTTON_LEFT)
 	_key(KEY_D, true)
 	var n := 0
-	while rec.fired == start and n < MAX_FRAMES:
+	while rec.aimed == start and n < MAX_FRAMES:
 		await physics_frame
 		n += 1
+		if is_instance_valid(target) and target.global_position.x - game.archer.global_position.x \
+				<= game.archer.global_position.y - target.global_position.y:
+			_key(KEY_D, false)
 	_key(KEY_D, false)
-	if rec.fired == start:
+	_click(Vector2(10, 10), MOUSE_BUTTON_RIGHT)
+	if rec.aimed == start:
 		return false
 	_key(KEY_A, true)
 	while game.archer.position.x > x_start and n < MAX_FRAMES:
@@ -200,7 +234,7 @@ func _steer_one_arrow() -> bool:
 ## Steers one arrow in and returns the sample index of its hit on scarecrow i, or -1.
 func _arrow_hit(i: int) -> int:
 	var k0 := sampler.size()
-	if not await _steer_one_arrow():
+	if not await _steer_one_arrow(sampler.ids[i]):
 		return -1
 	return await _await_rise(i, k0)
 
@@ -316,13 +350,15 @@ func _test_instances_independent() -> void:
 	_check("all three share the one Shader; burn_color is unset (shader default) on each",
 			shaders[0] == shaders[1] and shaders[1] == shaders[2] and color_unset)
 
-	var fired0: int = rec.fired
+	var hits0: int = rec.hits
 	var k0 := sampler.size()
 	var k_hit := await _arrow_hit(1)
 	var k_end := await _await_zero(1, k_hit + 1) if k_hit > 0 else -1
-	_check("[3 scarecrows] exactly one auto-fired arrow ignites the middle one",
-			k_hit > 0 and k_end > 0 and rec.fired - fired0 == 1,
-			"hit at %d, end at %d, arrows %d" % [k_hit, k_end, rec.fired - fired0])
+	# A10 run 8d (changed specs in this file): every "N auto-fired arrows" count is now "N hits" on the watched
+	# scarecrows (an aimed mark shot each), because the archer also fires straight up at its cadence (Revision 19.1).
+	_check("[3 scarecrows] exactly one hit (an aimed auto-fired arrow) ignites the middle one",
+			k_hit > 0 and k_end > 0 and rec.hits - hits0 == 1,
+			"hit at %d, end at %d, arrows %d" % [k_hit, k_end, rec.hits - hits0])
 	if k_hit < 0 or k_end < 0:
 		return
 	_check("[3 scarecrows] at the hit: (%.4f, %.4f, %.4f), expected (0, 0.65, 0)" % [
@@ -349,12 +385,12 @@ func _test_single_burn(scale: float) -> void:
 	s.burning_started.connect(func() -> void: r.started += 1)
 	s = null
 	var label := "time_scale %.1f" % scale
-	var fired0: int = rec.fired
+	var hits0: int = rec.hits
 	var k_hit := await _arrow_hit(0)
 	var k_end := await _await_zero(0, k_hit + 1) if k_hit > 0 else -1
-	_check("[%s] one auto-fired arrow ignites it" % label,
-			k_hit > 0 and k_end > 0 and r.started == 1 and rec.fired - fired0 == 1,
-			"hit at %d, end at %d, started %d, arrows %d" % [k_hit, k_end, r.started, rec.fired - fired0])
+	_check("[%s] one hit (an aimed auto-fired arrow) ignites it" % label,
+			k_hit > 0 and k_end > 0 and r.started == 1 and rec.hits - hits0 == 1,
+			"hit at %d, end at %d, started %d, arrows %d" % [k_hit, k_end, r.started, rec.hits - hits0])
 	if k_hit < 0 or k_end < 0:
 		return
 	var fps := _fps(k_hit)
@@ -378,7 +414,7 @@ func _test_single_burn(scale: float) -> void:
 			label, fps, k_end - k_hit, real_time, scale, DURATION / scale],
 			absf(real_time - DURATION / scale) <= 1.0 / fps + EPS)
 	await process_frame
-	_check("[%s] no further arrow after the burn" % label, rec.fired - fired0 == 1, "arrows %d" % (rec.fired - fired0))
+	_check("[%s] no further hit after the burn" % label, rec.hits - hits0 == 1, "hits %d" % (rec.hits - hits0))
 
 
 ## Rule 4: a real P mid-burn freezes burn_time_left and burn_mix; P again continues from there.
@@ -389,10 +425,10 @@ func _test_pause_freezes() -> void:
 	var r := {"ended_k": -1}
 	s.burning_ended.connect(func() -> void: r.ended_k = sampler.size())
 	s = null
-	var fired0: int = rec.fired
+	var hits0: int = rec.hits
 	var k_hit := await _arrow_hit(0)
-	_check("[pause] one auto-fired arrow ignites it", k_hit > 0 and rec.fired - fired0 == 1,
-			"arrows %d" % (rec.fired - fired0))
+	_check("[pause] one hit (an aimed auto-fired arrow) ignites it", k_hit > 0 and rec.hits - hits0 == 1,
+			"arrows %d" % (rec.hits - hits0))
 	if k_hit < 0:
 		return
 	while sampler.t[sampler.size() - 1] - sampler.t[k_hit] < 1.5:
@@ -444,17 +480,17 @@ func _test_retrigger_then_death() -> void:
 		r.died_k = sampler.size()
 		r.died_left = (instance_from_id(id) as Scarecrow).burn_time_left)
 	s = null
-	var fired0: int = rec.fired
+	var hits0: int = rec.hits
 	var k1 := await _arrow_hit(0)
-	_check("[retrigger] first auto-fired arrow ignites it", k1 > 0 and rec.fired - fired0 == 1,
-			"arrows %d" % (rec.fired - fired0))
+	_check("[retrigger] the first hit (an aimed auto-fired arrow) ignites it", k1 > 0 and rec.hits - hits0 == 1,
+			"arrows %d" % (rec.hits - hits0))
 	if k1 < 0:
 		return
 	while sampler.mix[0][sampler.size() - 1] >= 0.3:
 		await process_frame
 	var k2 := await _arrow_hit(0)
-	_check("[retrigger] a second auto-fired arrow hits it", k2 > 0 and rec.fired - fired0 == 2,
-			"arrows %d" % (rec.fired - fired0))
+	_check("[retrigger] a second aimed auto-fired arrow hits it (two hits)", k2 > 0 and rec.hits - hits0 == 2,
+			"hits %d, k2 %d, aimed arrows %d, archer x %.1f" % [rec.hits - hits0, k2, rec.aimed, game.archer.position.x])
 	if k2 < 0:
 		return
 	_check("[retrigger] burn_mix %.6f (< 0.3) returns to %.6f in the hit frame (%d ticks), Rule 3" % [
@@ -476,5 +512,5 @@ func _test_retrigger_then_death() -> void:
 	await process_frame
 	_check("[death] the sampler finds nothing to read after the death frame",
 			sampler.mix[0][r.died_k + 1] == GONE)
-	_check("[retrigger] exactly two arrows in this case", rec.fired - fired0 == 2,
-			"arrows %d" % (rec.fired - fired0))
+	_check("[retrigger] exactly two hits in this case", rec.hits - hits0 == 2,
+			"arrows %d" % (rec.hits - hits0))

@@ -158,7 +158,7 @@ func _sample() -> Dictionary:
 	var d := {"f": f, "armed": archer.shot_armed, "node": String(pb.get_current_node()),
 		"pos": pb.get_current_play_position(), "rw": archer.release_window, "cd": archer.fire_cooldown,
 		"x": archer.position.x, "lock": lock, "fired": 0, "state": game.state, "paused": paused,
-		"arrows": _live_arrows(), "world": _world_sig()}
+		"arrows": _live_arrows(), "world": _world_sig(), "kind": String(archer.aim_kind)}
 	for k in named:
 		var live := _live(named[k])
 		d[k + "_live"] = live
@@ -228,6 +228,20 @@ func _trace(r: Array[Dictionary], t: int, label: String) -> void:
 
 func _spawn(at: Vector2) -> Scarecrow:
 	return game.spawn_scarecrow(at)
+
+
+## A10 run 8d (Revision 19.1): marks `s` with a real left click at its position (as test_target_lock), so the
+## archer's draws aim at it while it is in the cone; without a mark the archer shoots straight up.
+func _mark(s: Scarecrow) -> void:
+	var at := root.get_final_transform() * (root.get_canvas_transform() * s.global_position)
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = at
+		ev.global_position = at
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
 
 
 ## WALL_N scarecrows at the wall, far from the archer (out of the cone); each hits the gate every tick.
@@ -365,11 +379,13 @@ func _check_cancel(tag: String, r: Array[Dictionary], t: int, other_target: Stri
 	if other_target != "":
 		_check("%s §5.5 no new target on the cancel tick, although %s is in the cone on it" % [tag, other_target],
 			bool(c[other_target + "_cone"]) and not bool(c["armed"]))
+		# A10 run 8d (Revision 19.1, changed spec): was "draws on <other_target>" (lock == it). The next draw is a
+		# straight one while <other_target> is on screen.
 		var n: Dictionary = r[t + 1]
-		_check("%s §5.2 the next tick (%d) draws on %s by the normal rule: idle, in the cone, cooldown %.4f <= 0.3" % [
+		_check("%s §5.2 the next tick (%d) draws by the normal rule, straight up while %s is on screen: idle, cooldown %.4f <= 0.3" % [
 			tag, t + 1, other_target, n["cd"]],
-			bool(n["armed"]) and n["node"] == "shoot" and n["lock"] == other_target and float(n["cd"]) <= 0.3,
-			"armed %s node %s lock %s" % [n["armed"], n["node"], n["lock"]])
+			bool(n["armed"]) and n["node"] == "shoot" and n["kind"] == "up" and n["lock"] == "" and float(n["cd"]) <= 0.3,
+			"armed %s node %s kind %s lock %s" % [n["armed"], n["node"], n["kind"], n["lock"]])
 	else:
 		var armed := _armed_ticks(r, t, r.size() - 1)
 		_check("%s no draw after the cancel: no target is left (ticks %d..%d)" % [tag, t, r.size() - 1],
@@ -409,10 +425,14 @@ func _measure() -> void:
 			named["walker"] = _spawn(WALKER_AT)
 	base_w = await _run_scen("baseline-walker", BE + 45, act_w, true)
 	await _clean_slate()
+	# A10 run 8d (Revision 19.1, changed setup): the cone target is marked with a left click, so the baseline's
+	# draws aim at it while it is in the cone, as the nearest-target rule did before.
 	var act_c := func(fr: int) -> void:
 		if fr == 0:
 			named["wall"] = _spawn(CONE_AT)
 			named["walker"] = _spawn(WALKER_AT)
+			_mark(named["wall"])
+	print("FIXTURE (cone baseline and cone scenarios) the wall scarecrow at %s is marked with a left click at the setup (run 8d)" % CONE_AT)
 	base_c = await _run_scen("baseline-cone", BE + 45, act_c, true)
 	await _clean_slate()
 
@@ -452,6 +472,7 @@ func _scen_cone(bname: String, B: int, t: int) -> void:
 		if fr == 0:
 			named["wall"] = _spawn(CONE_AT)
 			named["walker"] = _spawn(WALKER_AT)
+			_mark(named["wall"])
 		if fr == t - 1:
 			_key(KEY_D, true)
 		if fr == t - 1 + CONE_HOLD_TICKS:
@@ -469,9 +490,12 @@ func _scen_cone(bname: String, B: int, t: int) -> void:
 			if r[k]["lock"] == "wall":
 				locked += "%d " % k
 		_check("%s §5.2/§5.3 no draw locks the departed target on tick %d or later" % [tag, t], locked == "", locked)
-		_check("%s §5.2 the draw still starts on T=%d (cooldown <= 0.3, idle) and locks the walker, the target left in the cone" % [tag, BT],
-			not bool(r[BT - 1]["armed"]) and bool(r[BT]["armed"]) and r[BT]["node"] == "shoot" and r[BT]["lock"] == "walker",
-			"armed %s/%s lock %s" % [r[BT - 1]["armed"], r[BT]["armed"], r[BT]["lock"]])
+		# A10 run 8d (Revision 19.1, changed spec): was "... and locks the walker, the target left in the cone". With
+		# its mark out of the cone the archer draws straight up (aim_kind &"up", no locked target) while the walker
+		# is on screen.
+		_check("%s §5.2 the draw still starts on T=%d (cooldown <= 0.3, idle), a straight draw (the mark left the cone; the walker is on screen)" % [tag, BT],
+			not bool(r[BT - 1]["armed"]) and bool(r[BT]["armed"]) and r[BT]["node"] == "shoot" and r[BT]["kind"] == "up" and r[BT]["lock"] == "",
+			"armed %s/%s kind %s lock %s" % [r[BT - 1]["armed"], r[BT]["armed"], r[BT]["kind"], r[BT]["lock"]])
 		_check("%s that draw releases on A=%d as usual" % [tag, BA], _fires(r, BT, BA) == [BA], str(_fires(r, BT, BA)))
 	elif t < BA:
 		_check_cancel(tag, r, t, "walker")
@@ -612,10 +636,12 @@ func _scen_gameend(bname: String, B: int, t: int) -> void:
 		tag, r_at + 1, n["node"], n["rw"], n["armed"]], n["node"] == "idle" and not bool(n["rw"]) and not bool(n["armed"]))
 	var late := _fires(r, L, sp + ACTIVE_OFF)
 	_check("%s §5.5 R: no late arrow (none on ticks %d..%d)" % [tag, L, sp + ACTIVE_OFF], late.is_empty(), str(late))
-	_check("%s §5.2 new run: the first shot draws on the first tick its target is in the cone (%d), cooldown 0, by the normal rule" % [tag, sp + 1],
+	# A10 run 8d (Revision 19.1, changed spec): was "the first tick its target is in the cone ... lock walker2". The
+	# first draw is a straight one on the first tick an enemy (walker2) is on screen.
+	_check("%s §5.2 new run: the first shot draws on the first tick an enemy is on screen (%d), cooldown 0, by the normal rule (straight up)" % [tag, sp + 1],
 		not bool(r[sp]["armed"]) and bool(r[sp + 1]["armed"]) and r[sp + 1]["node"] == "shoot"
-		and r[sp + 1]["lock"] == "walker2" and float(r[sp + 1]["cd"]) == 0.0,
-		"armed %s/%s node %s lock %s cd %f" % [r[sp]["armed"], r[sp + 1]["armed"], r[sp + 1]["node"], r[sp + 1]["lock"], r[sp + 1]["cd"]])
+		and r[sp + 1]["kind"] == "up" and float(r[sp + 1]["cd"]) == 0.0,
+		"armed %s/%s node %s kind %s cd %f" % [r[sp]["armed"], r[sp + 1]["armed"], r[sp + 1]["node"], r[sp + 1]["kind"], r[sp + 1]["cd"]])
 	var fs := _fires(r, sp, r.size() - 1)
 	_check("%s §5.2 new run: that shot releases %d ticks after its draw (on %d; got %s)" % [tag, ACTIVE_OFF, sp + 1 + ACTIVE_OFF, str(fs)],
 		fs == [sp + 1 + ACTIVE_OFF])
@@ -629,6 +655,9 @@ func _scen_gameend(bname: String, B: int, t: int) -> void:
 func _death_scan() -> void:
 	print("")
 	print("==== placing a target so its death lands on each boundary (scan of its start height) ====")
+	# A10 run 8d (Revision 19.1): a straight draw starts only once the target is on screen, so ACTIVE-1, ACTIVE+0
+	# and RECOVERY-1 are no longer reachable by any start height (a 2.5 px scan from 430 to -20 found the same 9 of
+	# 12 as this one); those three use the nearest reachable run, listed under NOT AT THE EXACT TICK.
 	var y := 430.0
 	var runs := 0
 	while y >= -220.0 and death_runs.size() < 12:

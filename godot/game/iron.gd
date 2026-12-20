@@ -10,7 +10,7 @@ func enemy_type() -> StringName:
 
 
 func max_hp() -> float:
-	return Tuning.IRON_HP
+	return Tuning.IRON_HP * hp_scale        # A10 run 8d: Endless HP growth (1.0 elsewhere)
 
 
 func base_speed() -> float:
@@ -47,6 +47,8 @@ func raises_straw_chips() -> bool:
 	return false
 
 
+## Ice chills it; with Frost Lv 3 an ice hit on a chilled iron freezes it (Revision 19.5; the Colossus, a boss,
+## only chills).
 func _apply_element(element: StringName) -> void:
 	if element == &"ice":
-		chill()
+		_chill_or_freeze()
