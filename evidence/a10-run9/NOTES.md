@@ -15,3 +15,17 @@ A rehearsal while Rui played Revision 24; the release export is redone on the fi
   `MimicKeep.exe` 109,268,480 bytes, `MimicKeep.pck` 4,972,336 bytes; SHA-256 in `sha256.txt`.
 - Smoke launch of the exported build (scratch APPDATA, `--headless --quit-after 300`) → exit 0, no ERROR lines
   (`exported-smoke.log`). Not yet played by a human in a window.
+
+## Clean-clone rehearsal (Claude, 2026-12-20, clone of `d9e683f` into `../a10-check-rehearsal`)
+
+- `git clone` → `./scripts/import.sh` (then the game project only) → 7 ERROR lines in `clone-import.log`, all about the
+  Fredoka font: on the first import of a fresh clone, the project settings load the custom font
+  (`fredoka_body.tres`) before `Fredoka-Variable.ttf` has been imported. A second import printed 0 ERROR/WARNING
+  lines. The tests are unaffected. `git status --short` after the import: empty (no generated file left untracked).
+- First run-all in the clone: 78 game rows passed, but the 12 teach/ rows failed with "Could not find base class
+  "Scenario"" (`clone-summary.txt`): the teaching projects had not been imported, and their class cache lives in the
+  git-ignored `.godot/` folders. README.md documented importing `teach/starter` only, not `teach/solution`.
+- Fix: `scripts/import.sh` now imports `godot/`, `teach/solution` and `teach/starter`. Rerun in the clone after
+  importing both: run-all 90 rows, `not as expected: 0` (`clone-summary-after-teach-import.txt`).
+- To redo on the final tag: clone, `./scripts/import.sh` twice (the second import is clean), `git status --short`,
+  `./scripts/run-all.sh`.
