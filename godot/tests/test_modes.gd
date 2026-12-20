@@ -212,71 +212,47 @@ func _encounter_2() -> void:
 
 
 func _endless() -> void:
-	# Revision 16.4 (changed spec): was 3.0 at 0 s, 2.0 at 90 s, 1.0 at 180 s, 0.6 from 216 s.
-	# Revision 18 (changed spec; was 4.0 / 3.0 / 2.0 / 1.0 at 0 / 100 / 200 / 300 s, 0.45 from 355 s, Revision 16.4).
-	# Revision 26 (changed spec, Codex for Rui): unchanged before 330 s; from 330 s linear through (330, 1.25), (360, 1.1),
-	# (390, 1.0), (720, 0.45), then 0.45 (was 1.0 at 360 s and 0.45 from 426 s: 426 s is now 0.94, 480 s 0.85).
-	_check("endless_interval: 4.0 at 0 s, 3.0 at 120 s, 2.0 at 240 s, 1.25 at 329.99 and 330 s; 1.175 at 345, 1.1 at 360, 1.0 at 390, 0.94 at 426, 0.85 at 480, 0.725 at 555, 0.45 at 720 and 800 s (Revision 26)",
-			is_equal_approx(Tuning.endless_interval(0.0), 4.0) and is_equal_approx(Tuning.endless_interval(120.0), 3.0)
-			and is_equal_approx(Tuning.endless_interval(240.0), 2.0) and absf(Tuning.endless_interval(329.99) - 1.25) < 1e-3
-			and is_equal_approx(Tuning.endless_interval(330.0), 1.25) and is_equal_approx(Tuning.endless_interval(345.0), 1.175)
-			and is_equal_approx(Tuning.endless_interval(360.0), 1.1) and is_equal_approx(Tuning.endless_interval(390.0), 1.0)
-			and is_equal_approx(Tuning.endless_interval(426.0), 0.94) and is_equal_approx(Tuning.endless_interval(480.0), 0.85)
-			and is_equal_approx(Tuning.endless_interval(555.0), 0.725) and is_equal_approx(Tuning.endless_interval(720.0), 0.45)
-			and is_equal_approx(Tuning.endless_interval(800.0), 0.45))
-	# Revision 17.3 (changed spec): was "endless_hp_factor: 1.0 up to 210 s, 1.2 at 270 s, 1.6 at 390 s" (Revision
-	# 16.4); the HP growth is removed and replaced by more enemies per spawn event.
-	# Revision 18 (changed spec; was 2 from 150 s, +1 every 90 s, Revision 17.3).
-	# A10 run 8d (Revision 19.10, changed spec; was 1 at 0 and 329.98 s, 2 at 330 and 449.98 s, 3 at 450 s, 4 at 570 s).
-	# Revision 21 (new check).
-	_check("endless_event_count: 1 for odd and 2 for even events in 270-300 s; endless_spawn_count(t) at 269.98 and 300 s (Revision 21)",
-			Tuning.endless_event_count(270.0, 7) == 1 and Tuning.endless_event_count(270.0, 8) == 2
-			and Tuning.endless_event_count(299.9, 9) == 1 and Tuning.endless_event_count(269.98, 8) == 1
-			and Tuning.endless_event_count(300.0, 9) == 2 and Tuning.endless_event_count(300.0, 10) == 2)
-	# Revision 26 (new check, Codex for Rui): the alternating windows 420-480 s (2 + n % 2) and 570-630 s (3 + n % 2).
-	_check("endless_event_count: 2 for odd and even events at 300 and 419.98 s; 3 / 2 for odd / even in 420-480 s; 3 at 480 and 569.98 s; 4 / 3 for odd / even in 570-630 s; 4 at 630 s (Revision 26)",
-			Tuning.endless_event_count(300.0, 11) == 2 and Tuning.endless_event_count(419.98, 11) == 2 and Tuning.endless_event_count(419.98, 12) == 2
-			and Tuning.endless_event_count(420.0, 11) == 3 and Tuning.endless_event_count(420.0, 12) == 2
-			and Tuning.endless_event_count(479.98, 13) == 3 and Tuning.endless_event_count(479.98, 14) == 2
-			and Tuning.endless_event_count(480.0, 13) == 3 and Tuning.endless_event_count(480.0, 14) == 3
-			and Tuning.endless_event_count(569.98, 15) == 3 and Tuning.endless_event_count(570.0, 15) == 4
-			and Tuning.endless_event_count(570.0, 16) == 3 and Tuning.endless_event_count(629.98, 17) == 4
-			and Tuning.endless_event_count(629.98, 18) == 3 and Tuning.endless_event_count(630.0, 17) == 4
-			and Tuning.endless_event_count(630.0, 18) == 4)
-	# Revision 26 (changed spec; was 2 at 270 and 389.98 s, 3 at 390 s, 4 at 510 s, Revision 19.10).
-	_check("endless_spawn_count: 1 at 0 and 269.98 s, 2 at 270 and 479.98 s, 3 at 480 and 629.98 s, 4 at 630 and 749.98 s, 5 at 750 s (Revision 26)",
-			Tuning.endless_spawn_count(0.0) == 1 and Tuning.endless_spawn_count(269.98) == 1
-			and Tuning.endless_spawn_count(270.0) == 2 and Tuning.endless_spawn_count(479.98) == 2
-			and Tuning.endless_spawn_count(480.0) == 3 and Tuning.endless_spawn_count(629.98) == 3
-			and Tuning.endless_spawn_count(630.0) == 4 and Tuning.endless_spawn_count(749.98) == 4
-			and Tuning.endless_spawn_count(750.0) == 5)
-	# A10 run 8d (Revision 19.10, 19.12; new check). Revision 26: endless_hp_factor() is now the bosses' time factor only;
-	# its values are unchanged.
-	_check("endless_hp_factor (bosses): exactly 1.0 at 0 and 120 s, 1.25 at 180 s, 1.25^4 at 360 s, 1.25^0.5 at 150 s (Revision 19.12)",
-			Tuning.endless_hp_factor(0.0) == 1.0 and Tuning.endless_hp_factor(120.0) == 1.0
-			and is_equal_approx(Tuning.endless_hp_factor(180.0), 1.25) and is_equal_approx(Tuning.endless_hp_factor(360.0), pow(1.25, 4.0))
-			and is_equal_approx(Tuning.endless_hp_factor(150.0), sqrt(1.25)))
-	# Revision 26 (new check, Codex for Rui): ordinary enemies and summons: x1 to 120 s, x1.25/min to 180 s, x1.18/min to
-	# 600 s, then x1.25/min, continuous at 180 and 600 s.
-	var m600 := 1.25 * pow(1.18, 7.0)
-	_check("endless_mob_hp_factor: exactly 1.0 at 0 and 120 s; 1.25^0.5 at 150, 1.25 at 180, 1.25 x 1.18^3 at 360, 1.25 x 1.18^7 at 600, that x 1.25 at 660 s; continuous at 180 and 600 s (Revision 26)",
-			Tuning.endless_mob_hp_factor(0.0) == 1.0 and Tuning.endless_mob_hp_factor(120.0) == 1.0
-			and is_equal_approx(Tuning.endless_mob_hp_factor(150.0), sqrt(1.25)) and is_equal_approx(Tuning.endless_mob_hp_factor(180.0), 1.25)
-			and is_equal_approx(Tuning.endless_mob_hp_factor(360.0), 1.25 * pow(1.18, 3.0))
-			and is_equal_approx(Tuning.endless_mob_hp_factor(600.0), m600) and is_equal_approx(Tuning.endless_mob_hp_factor(660.0), m600 * 1.25)
-			and absf(Tuning.endless_mob_hp_factor(180.0 - 1e-6) - Tuning.endless_mob_hp_factor(180.0 + 1e-6)) < 1e-6
-			and absf(Tuning.endless_mob_hp_factor(600.0 - 1e-6) - Tuning.endless_mob_hp_factor(600.0 + 1e-6)) < 1e-6)
-	# Revision 26 (new check): the slow-down factors: the Revision 23/24 windows, the 1.3 -> 1.0 ramp over [315, 345) and
-	# x1.1 in [590, 650); the largest applies (first boss x1.5 included).
-	# Revision 27 (changed spec, Codex for Rui): [590, 650) is x1.40 (was 1.1) and [420, 590) x1.12 is new.
-	_check("endless_interval_scale: 1.3 at 300 s, 1.3 at 315, 1.15 at 330, 1.0 at 345, 400 and 419.9; 1.12 at 420 and 589.9; 1.4 at 590 and 649.9, 1.0 at 650; 1.5 at 330 s while the first boss lives (Revision 26, 27)",
-			is_equal_approx(Tuning.endless_interval_scale(300.0, false), 1.3) and is_equal_approx(Tuning.endless_interval_scale(315.0, false), 1.3)
-			and is_equal_approx(Tuning.endless_interval_scale(330.0, false), 1.15) and Tuning.endless_interval_scale(345.0, false) == 1.0
-			and Tuning.endless_interval_scale(400.0, false) == 1.0 and Tuning.endless_interval_scale(419.9, false) == 1.0
-			and is_equal_approx(Tuning.endless_interval_scale(420.0, false), 1.12) and is_equal_approx(Tuning.endless_interval_scale(589.9, false), 1.12)
-			and is_equal_approx(Tuning.endless_interval_scale(590.0, false), 1.4)
-			and is_equal_approx(Tuning.endless_interval_scale(649.9, false), 1.4) and Tuning.endless_interval_scale(650.0, false) == 1.0
-			and Tuning.endless_interval_scale(330.0, true) == 1.5)
+	# Revision 31 (changed spec; Codex-written instruction, Rui's order): every earlier Endless pacing rule is gone:
+	# endless_interval() (Revisions 4.4, 16.4, 18, 26), endless_event_count() / endless_spawn_count() (17.3, 18, 19.10, 21,
+	# 26), endless_interval_scale() and its windows (22-27), endless_hp_factor() and the segmented mob factor (19.12, 26).
+	# Their checks are replaced by the R31 rules below; the old checks are in this file at b06feab.
+	var rate_ok := Tuning.endless_spawn_rate(0.0) == 15.0 and is_equal_approx(Tuning.endless_spawn_rate(60.0), 17.5)
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(120.0) == 20.0 and is_equal_approx(Tuning.endless_spawn_rate(135.0), 17.0)
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(150.0) == 14.0 and is_equal_approx(Tuning.endless_spawn_rate(165.0), 19.0)
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(180.0) == 24.0 and Tuning.endless_spawn_rate(240.0) == 30.0
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(300.0) == 46.0 and Tuning.endless_spawn_rate(360.0) == 80.0
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(420.0) == 110.0 and Tuning.endless_spawn_rate(480.0) == 134.0
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(540.0) == 155.0 and Tuning.endless_spawn_rate(600.0) == 175.0
+	rate_ok = rate_ok and Tuning.endless_spawn_rate(660.0) == 222.0 and Tuning.endless_spawn_rate(720.0) == 285.0
+	rate_ok = rate_ok and is_equal_approx(Tuning.endless_spawn_rate(780.0), 348.0) and is_equal_approx(Tuning.endless_spawn_rate(840.0), 411.0)
+	_check("R31 endless_spawn_rate (enemies/min): 15 at 0 s, 17.5 at 60, 20 at 120, 17 at 135, 14 at 150, 19 at 165, 24 at 180, 30 / 46 / 80 / 110 / 134 / 155 / 175 / 222 / 285 at 4:00 ... 12:00, then +63 per minute (348 at 13:00, 411 at 14:00)",
+			rate_ok)
+	# The brief's table (display-rounded to 3 places): ordinary / slime factors at 2:30, 4:00, 5:00, 6:00, 7:30, 9:00,
+	# 10:00, 12:00, 12:30.
+	var at := [150.0, 240.0, 300.0, 360.0, 450.0, 540.0, 600.0, 720.0, 750.0]
+	var want_o := [1.022, 1.160, 1.278, 1.412, 1.645, 1.915, 2.114, 2.562, 2.684]
+	var want_s := [1.021, 1.144, 1.242, 1.348, 1.524, 1.719, 1.858, 2.162, 2.243]
+	var hp_ok := Tuning.endless_mob_hp_factor(0.0) == 1.0 and Tuning.endless_mob_hp_factor(120.0) == 1.0
+	hp_ok = hp_ok and Tuning.endless_mob_hp_factor(120.0, &"slime") == 1.0
+	var got_o := []
+	var got_s := []
+	for i in at.size():
+		var o := Tuning.endless_mob_hp_factor(at[i], &"iron")
+		var sl := Tuning.endless_mob_hp_factor(at[i], &"slime")
+		got_o.append(snappedf(o, 0.001))
+		got_s.append(snappedf(sl, 0.001))
+		hp_ok = hp_ok and absf(o - want_o[i]) <= 0.0005 + 1e-9 and absf(sl - want_s[i]) <= 0.0005 + 1e-9
+		hp_ok = hp_ok and Tuning.endless_mob_hp_factor(at[i], &"scarecrow") == o and Tuning.endless_mob_hp_factor(at[i], &"shield") == o
+	# zero slope at 120 s: (f(120 + h) - 1) / h -> 0
+	var slope := (Tuning.endless_mob_hp_factor(120.0 + 1e-3) - 1.0) / 1e-3
+	print("INFO R31 mob HP factors at %s: ordinary %s, slime %s; slope just after 120 s %.6f" % [str(at), str(got_o), str(got_s), slope])
+	_check("R31 endless_mob_hp_factor: exactly 1.0 at 0 and 120 s; the brief's table within its rounding (ordinary 1.022 ... 2.684, slime 1.021 ... 2.243; straw, shield and iron the same); zero slope at 120 s",
+			hp_ok and absf(slope) < 1e-4)
+	var boss_ok := true
+	var want_b := [1.15, 2.43, 4.07, 6.07, 8.43, 11.15]
+	for n in range(1, 7):
+		boss_ok = boss_ok and is_equal_approx(Tuning.boss_hp_multiplier(n), want_b[n - 1])
+	_check("R31 boss_hp_multiplier(n) is 1.15 + 1.10 k + 0.18 k^2 (k = n - 1): 1.15, 2.43, 4.07, 6.07, 8.43, 11.15", boss_ok)
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless: rng.seed 3 after start_mode, archer disabled, gate damage off until 100 s, then on")
@@ -303,15 +279,11 @@ func _endless() -> void:
 		unlock_ok = unlock_ok and first_seen.has(k) and first_seen[k] >= float(Tuning.ENDLESS_UNLOCK[k]) - HALF_TICK
 	_check("Endless: straw, shield and iron appear by 100 s, none before its unlock (shield 30, iron 90 s), and no slime before its 110 s unlock (Revision 16.4)",
 			unlock_ok, str(first_seen))
-	var gaps_ok := absf(events[0][0] - 1.0) <= HALF_TICK
-	var worst := 0.0
-	for i in range(1, events.size()):
-		var prev: Array = events[i - 1]
-		var want: float = Tuning.endless_interval(prev[0]) * (Tuning.PACK_TIMER_SCALE if prev[1] == &"slime" else 1.0)
-		var err := absf((events[i][0] - prev[0]) - want)
-		worst = maxf(worst, err)
-	gaps_ok = gaps_ok and worst < TICK + 1e-6
-	_check("Endless: first event at 1 s; every gap is endless_interval(t) (x3 after a slime pack) within one tick (worst %.5f s)" % worst, gaps_ok)
+	# Revision 31 (changed spec; was "every gap is endless_interval(t), x3 after a slime pack"): the first group at 1 s, then
+	# the per-enemy rate replayed tick by tick with the brief's rule (_replay()).
+	var rp := _replay(events, 100.0)
+	_check("R31 Endless: first group at 1 s; every later group comes on the first tick its enemies are owed (rate x delta / 60 per tick, a straw / shield / iron group costing 1 and a slime pack 3), none early or missed (%s)" % rp[1],
+			absf(events[0][0] - 1.0) <= HALF_TICK and rp[0])
 	game.gate_damage_enabled = true
 	await _until(1000.0)
 	var at_end := game.elapsed
@@ -326,18 +298,17 @@ func _endless() -> void:
 	_check("R restarts Endless", game.state == Game.State.PLAYING and game.mode == Game.Mode.ENDLESS and game.elapsed == 0.0)
 
 
-## A10 run 8c (Revision 17.3): Endless to 462 s (Revision 18; was 252 s), seed 3, archer disabled, gate damage off; every enemy is hit
-## for 1000 (no element) each tick so the field stays small (a standing shield falls on the first hit and dies
-## on the next). Each spawn event (the enemies that enter on one tick) must bring endless_spawn_count(t)
-## members: non-slimes plus slime packs of PACK_SIZE. Every enemy enters with its full max_hp() (no HP growth).
+## A10 run 8c (Revision 17.3): Endless to 462 s, seed 3, archer disabled, gate damage off; every enemy is hit for 1000
+## (no element) each tick so the field stays small (a standing shield falls on the first hit and dies on the next).
+## Revision 31 (changed spec; was "each event brings endless_event_count(t, n) members"): every natural group is one type
+## (one non-slime, or a pack of PACK_SIZE slimes), the groups follow the per-enemy rate (_replay()), bosses and summons
+## are not paid for, and every enemy enters with hp == max_hp() == base x its R31 factor.
 func _endless_count() -> void:
 	_start(Game.Mode.ENDLESS)
 	game.rng.seed = 3
 	print("FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 462 s")
 	var entered: Array = []       # [elapsed, type, full hp]
 	var others := {"bosses": 0, "summoned": 0}
-	# A10 run 8d (Revision 19.10, 19.12): every enemy, bosses and summons included, must enter with
-	# hp == max_hp() == its base HP x (the n-th boss's 1.6^(n-1)) x endless_hp_factor(elapsed at its spawn).
 	var base_hp := {&"scarecrow": Tuning.SCARECROW_HP, &"shield": Tuning.SCARECROW_HP, &"iron": Tuning.IRON_HP,
 		&"slime": Tuning.SLIME_HP, &"straw_giant": Tuning.GIANT_HP, &"iron_colossus": Tuning.COLOSSUS_HP,
 		&"slime_mother": Tuning.MOTHER_HP}
@@ -346,9 +317,9 @@ func _endless_count() -> void:
 		var s := n as Scarecrow
 		if s == null:
 			return
-		# Revision 26 (changed spec): bosses keep endless_hp_factor() and get boss_hp_multiplier(n) (1.6^(n-1) x the ordinal
-		# multiplier); every other enemy, summons included, gets endless_mob_hp_factor() (was endless_hp_factor() for all).
-		var f := Tuning.endless_hp_factor(game.elapsed) if s.is_boss() else Tuning.endless_mob_hp_factor(game.elapsed)
+		# Revision 31 (changed spec): a boss is base x boss_hp_multiplier(n) only; every other enemy, summons included, is
+		# base x endless_mob_hp_factor(elapsed, its type) (was the Revision 26 factors).
+		var f := 1.0 if s.is_boss() else Tuning.endless_mob_hp_factor(game.elapsed, s.enemy_type())
 		var want: float = base_hp[s.enemy_type()] * f
 		if s.is_boss():
 			growth["bosses"] += 1
@@ -358,7 +329,6 @@ func _endless_count() -> void:
 		if s.hp != s.max_hp() or absf(s.max_hp() - want) > 1e-9 * want:
 			growth["ok"] = false
 			(growth["bad"] as Array).append("%s at %.3f: hp %.6f max %.6f want %.6f" % [s.enemy_type(), game.elapsed, s.hp, s.max_hp(), want])
-		# A10 run 8c Phase B: bosses (from 150 s) and what they summon are not spawn-event members; counted apart.
 		if s.is_boss() or s.summoned:
 			others["bosses" if s.is_boss() else "summoned"] += 1
 			return
@@ -371,38 +341,67 @@ func _endless_count() -> void:
 			if s and not s.is_dead() and not s.is_queued_for_deletion():
 				s.hit(1000.0, &"none")
 	game.enemies.child_entered_tree.disconnect(rec)
-	# Group by tick: entries whose elapsed is the same (one spawn event happens on one tick).
-	var events: Array = []        # [t, non-slime count, slime count]
+	# Groups: one non-slime, or PACK_SIZE slimes on one tick (consecutive in spawn order).
+	var events: Array = []        # [t, type]
 	var full_hp := true
-	for e: Array in entered:
+	var one_type := true
+	var i := 0
+	while i < entered.size():
+		var e: Array = entered[i]
 		full_hp = full_hp and e[2]
-		if events.is_empty() or absf(events[-1][0] - e[0]) > HALF_TICK:
-			events.append([e[0], 0, 0])
 		if e[1] == &"slime":
-			events[-1][2] += 1
+			for k in range(1, Tuning.PACK_SIZE):
+				var m: Array = entered[i + k] if i + k < entered.size() else [INF, &""]
+				one_type = one_type and m[1] == &"slime" and absf(float(m[0]) - float(e[0])) <= HALF_TICK
+				full_hp = full_hp and (m.size() > 2 and m[2])
+			i += Tuning.PACK_SIZE
 		else:
-			events[-1][1] += 1
-	var ok := not events.is_empty()
-	var by_count := {}
-	var bad: Array = []
-	# Revision 21 (changed spec): event n brings endless_event_count(t, n) members (1 and 2 alternate in 270-300 s;
-	# elsewhere endless_spawn_count(t), as before).
-	for i in events.size():
-		var ev: Array = events[i]
-		var want := Tuning.endless_event_count(ev[0], i + 1)
-		var members: int = ev[1] + ev[2] / Tuning.PACK_SIZE
-		by_count[want] = int(by_count.get(want, 0)) + 1
-		if ev[2] % Tuning.PACK_SIZE != 0 or members != want:
-			ok = false
-			bad.append("%.3f: %d + %d slimes, want %d" % [ev[0], ev[1], ev[2], want])
-	print("INFO Endless count, seed 3: %d events, %d enemies in 462 s; events by count %s; not counted: %s" % [events.size(), entered.size(), str(by_count), str(others)])
-	_check("Endless (Revision 17.3, 21): every spawn event brings endless_event_count(t, n) members (slimes in whole packs); events with 1, 2 and 3 members all happened",
-			ok and by_count.has(1) and by_count.has(2) and by_count.has(3), str(bad))
-	# A10 run 8d (Revision 19.10, 19.12; changed spec): was "every enemy entered with its full max_hp(), also after 210 s
-	# (no HP growth)". HP growth is back, compounding, for bosses and summons too.
+			i += 1
+		events.append([e[0], e[1]])
+	var rp := _replay(events, 462.0)
+	var natural := 0
+	for ev: Array in events:
+		natural += Tuning.PACK_SIZE if ev[1] == &"slime" else 1
+	print("INFO Endless count, seed 3: %d groups, %d natural enemies in 462 s; not counted: %s; replay %s" % [events.size(), natural, str(others), rp[1]])
+	# The bosses here die on their first tick (every enemy is hit for 1000), so they summon nothing; summons are kept out of
+	# the replay the same way (Main._spawn() with summoned = true never touches spawn_owed; test_bosses spawns them).
+	_check("R31 Endless: every natural group is one type (a non-slime alone, or a whole pack of 3 slimes on one tick); the 3 bosses came and were not paid for; the groups follow the per-enemy rate to 462 s",
+			one_type and rp[0] and int(others["bosses"]) >= 3, str(rp[1]))
 	print("INFO Endless HP growth: %d enemies checked (%d bosses), largest factor %.4f" % [growth["n"], growth["bosses"], growth["max_factor"]])
-	_check("Endless (Revision 19.12, 26): every enemy entered with hp == max_hp() == base x its factor at spawn (ordinary and summons endless_mob_hp_factor; the n-th boss endless_hp_factor x boss_hp_multiplier(n)); factors above 1 seen",
+	_check("R31 Endless: every enemy entered with hp == max_hp() == base x its factor at spawn (ordinary enemies and summons endless_mob_hp_factor of their own type; the n-th boss boss_hp_multiplier(n) only); factors above 1 seen",
 			full_hp and growth["ok"] and growth["max_factor"] > 1.0, str(growth["bad"]).left(500))
+
+
+## Revision 31: replays the brief's per-enemy rule over `events` ([t, type] per natural group, in order) to `until` s:
+## the first group at events[0]; from the next tick, owed -= endless_spawn_rate(t) x TICK / 60 per tick (t the tick's
+## elapsed); a group is due on a tick when owed <= 0 after that tick's subtraction; each group adds its size (PACK_SIZE
+## for a slime pack, else 1). Fails on a group that came when not due (or not on a tick) and on a due tick with no group.
+## Tolerance 1e-9 on owed. Returns [ok, detail].
+func _replay(events: Array, until: float) -> Array:
+	if events.is_empty():
+		return [false, "no groups"]
+	var t0: float = events[0][0]
+	var owed := float(Tuning.PACK_SIZE if events[0][1] == &"slime" else 1)
+	var next := 1
+	var k := 0
+	var groups := 1
+	while true:
+		k += 1
+		var t := t0 + k * TICK
+		if t > until - HALF_TICK:
+			break
+		owed -= Tuning.endless_spawn_rate(t) * TICK / 60.0
+		while next < events.size() and absf(float(events[next][0]) - t) <= HALF_TICK:
+			if owed > 1e-9:
+				return [false, "group %d at %.4f s came with %.6f still owed" % [next, t, owed]]
+			owed += float(Tuning.PACK_SIZE if events[next][1] == &"slime" else 1)
+			next += 1
+			groups += 1
+		if next < events.size() and float(events[next][0]) < t - HALF_TICK:
+			return [false, "group %d at %.4f s is off the tick grid" % [next, float(events[next][0])]]
+		if owed <= -1e-9:
+			return [false, "due at %.4f s (owed %.6f) but no group" % [t, owed]]
+	return [next == events.size(), "%d groups replayed, %d recorded" % [groups, events.size()]]
 
 
 static func _clock(seconds: float) -> String:

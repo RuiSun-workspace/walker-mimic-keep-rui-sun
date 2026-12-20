@@ -123,7 +123,9 @@ func _update() -> void:
 		_notes[i].position = Vector2(0, i * ROW_H)
 		_notes[i].size = Vector2(size.x, 20)
 		_notes[i].text = _note_text[i]
-		l.set("accessibility_name", "Boss: %s, %d of %d HP" % [r[0], ceili(r[1]), roundi(r[2])])
+		# Revision 31: the max is shown with ceili too (was roundi): R31's boss HP is fractional (350 x 1.15 = 402.4999...),
+		# and roundi gave "403 of 402".
+		l.set("accessibility_name", "Boss: %s, %d of %d HP" % [r[0], ceili(r[1]), ceili(r[2])])
 	queue_redraw()
 
 

@@ -273,16 +273,14 @@ func _target_held() -> bool:
 
 ## A10 run 8 Multishot (Revision 14.6), centred on the shot direction `dir` (Revision 19.1): 1 arrow without
 ## the card; Lv 1 two parallel arrows MULTISHOT_GAP px apart; Lv 2 a fan at 0 and +-8 deg; Lv 3 at 0, +-8 and
-## +-16 deg. Every arrow has the full damage, the release-time element, Pierce and Homing; fired is emitted per
-## arrow.
-## Revision 26: after Mimi's Blessing every release shares one Volley (state taken here, at release); without it the
-## volley is null and every arrow is exactly the pre-Revision 26 arrow.
+## +-16 deg. Every arrow has the release-time element, Pierce and Homing; fired is emitted per arrow.
+## Revision 31: arrow 0 (the lone arrow, Lv 1's first, the fan's centre) is the main arrow; the others are extra arrows
+## (Tuning's "Revision 31" block). Decided here, at release, and never changed afterwards.
 ## Revision 27: the arrows are listed first (centre, then -8, +8, -16, +16 deg; Lv 1's pair left then right), so the
 ## Homing plan can be made for the whole release before any arrow leaves.
 func _fire_dir(dir: Vector2) -> void:
 	var from := global_position + RELEASE_OFFSET
 	var n := mods.multishot()
-	var v := Volley.from_mods(mods, current_element)
 	var shots: Array = []                     # [from, direction] in release order
 	if n == 1:
 		shots.append([from, dir])
@@ -298,7 +296,7 @@ func _fire_dir(dir: Vector2) -> void:
 			shots.append([from, dir.rotated(a)])
 	var plan: Array = homing_plan(shots) if mods.homing() else []
 	for i in shots.size():
-		_release(shots[i][0], shots[i][1], v, plan[i] if not plan.is_empty() else [])
+		_release(shots[i][0], shots[i][1], i == 0, plan[i] if not plan.is_empty() else [])
 
 
 ## Revision 27 (Codex-directed under Rui's delegation): the Homing of each arrow of a release, as
@@ -364,12 +362,21 @@ func homing_plan(shots: Array) -> Array:
 	return out
 
 
-func _release(from: Vector2, dir: Vector2, volley: Volley = null, homing_entry: Array = []) -> void:
+func _release(from: Vector2, dir: Vector2, main: bool = true, homing_entry: Array = []) -> void:
 	var arrow := ARROW_SCENE.instantiate() as Arrow
 	arrow.element = current_element      # the element selected at release, including a switch mid-draw (§2.1)
-	arrow.damage = mods.arrow_damage()   # Tuning.ARROW_DAMAGE without Sharp Arrows
 	arrow.pierce = mods.pierce()
-	arrow.volley = volley                # Revision 26: shared by this release's arrows only
+	# Revision 31: the main arrow takes Sharp Arrows (ARROW_DAMAGE without it), the full shock / conduction / chain and
+	# the area damage of its element's card; an extra arrow deals SIDE_ARROW_DAMAGE and SIDE_ELEC_SCALE of the rest.
+	arrow.is_main = main
+	arrow.damage = mods.arrow_damage() if main else Tuning.SIDE_ARROW_DAMAGE
+	arrow.elec_scale = 1.0 if main else Tuning.SIDE_ELEC_SCALE
+	if main and current_element == &"fire":
+		arrow.area_damage = mods.wildfire_area()
+		arrow.area_radius = mods.wildfire_radius()
+	elif main and current_element == &"ice":
+		arrow.area_damage = mods.frost_nova_area()
+		arrow.area_radius = Tuning.FROST_NOVA_AREA_RADIUS
 	if not homing_entry.is_empty():
 		# Revision 24: a shot homes on its target first (the mark or the auto target), then on the nearest enemy ahead.
 		# Revision 27: the release's plan (homing_plan()) gives each arrow its target, turn rate and fallback.

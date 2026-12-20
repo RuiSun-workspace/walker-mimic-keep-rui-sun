@@ -34,7 +34,3 @@ PASS (e) gate HP falls by 3 x SCARECROW_GATE_DPS x tick (0.250000) on every tick
 PASS (f) every spawn event before 30 s (tick, x, 1 scarecrow) equals the measured 11
 PASS a scarecrow at the wall never moves (1345 scarecrow-ticks in (a)-(f))
 RESULT test_pins_a9: 17 passed, 0 failed
-WARNING: 25 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 4 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

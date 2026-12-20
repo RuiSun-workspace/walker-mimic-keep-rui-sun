@@ -289,14 +289,10 @@ func _lose_hp(amount: float) -> void:
 # ---- hits and statuses --------------------------------------------------------------------------
 
 ## An arrow's hit. Without cards (mods at level 0) every line computes exactly the run-7 numbers.
-## Revision 26 (Mimi's Blessing; arrow.gd passes these only for a volley): `elec_scale` multiplies this hit's
-## conduction or shock (0.5 for a volley's other arrows; their halved physical damage comes in `damage`), and
-## `magic` is the claimant's flat damage, taken after defences and Brittle (ShieldScarecrow passes 0 while its shield
-## stands). With the defaults (1.0, 0.0) every number is bit-identical to before: x 1.0 is exact and the magic line
-## does not run.
-## Revision 28: `chain_ok` false (a volley's arrows that did not claim it) means this hit never starts Chain Lightning;
-## everything else about the hit is unchanged. Default true: every other hit chains exactly as before.
-func hit(damage: float, element: StringName, elec_scale: float = 1.0, magic: float = 0.0, chain_ok: bool = true) -> void:
+## Revision 31 (Mimi's Blessing's magic and chain gating removed): `elec_scale` multiplies this hit's conduction or shock
+## and every jump of the chain it starts (Tuning.SIDE_ELEC_SCALE for an extra arrow; its 4 physical comes in `damage`).
+## With the default 1.0 every number is bit-identical to before (x 1.0 is exact).
+func hit(damage: float, element: StringName, elec_scale: float = 1.0) -> void:
 	if is_dead():
 		return
 	var taken := damage_taken_factor()       # A10 run 8c Brittle: the state before this hit (Revision 17.8)
@@ -309,8 +305,6 @@ func hit(damage: float, element: StringName, elec_scale: float = 1.0, magic: flo
 	var overload := element == &"lightning" and mods.overload_damage() > 0.0 \
 			and (is_burning() or is_shield_burning())
 	hp -= (dealt * physical_factor() + bonus) * taken
-	if magic > 0.0:
-		hp -= magic                           # Revision 26: flat, after defences and Brittle
 	if reaction:
 		chill_time_left = 0.0     # O1: the reaction uses the ice up; and no element effect from this arrow
 		reacted.emit(global_position)     # A10 run 7: presentation only (steam)
@@ -331,9 +325,10 @@ func hit(damage: float, element: StringName, elec_scale: float = 1.0, magic: flo
 	hit_taken.emit(global_position)
 	struck.emit(global_position, element, bonus > 0.0)
 	# A10 run 8 Chain Lightning: a conducting (or shocking) lightning arrow hit starts a chain, even when
-	# this hit is lethal (Revision 14.4); jumps never start further chains.
-	if chain_ok and element == &"lightning" and bonus > 0.0 and mods.chain_jumps() > 0:
-		_chain()
+	# this hit is lethal (Revision 14.4); jumps never start further chains. Revision 31: every arrow, main or extra,
+	# starts its own chain with its own visited list; an extra arrow's jumps take its elec_scale once.
+	if element == &"lightning" and bonus > 0.0 and mods.chain_jumps() > 0:
+		_chain(elec_scale)
 	_check_death()
 
 
@@ -398,11 +393,9 @@ func overload_hit(amount: float, check: bool = true) -> void:
 		_check_death()
 
 
-## Revision 26: caught in Mimi's Blessing pulse (Arrow._pulse(); never a boss or a standing shield): amount x
-## overload_factor() (iron half). No status, no reaction, no signal of a hit, no further pulse; the normal death (and
-## its shatter rule) follows. Public, so HP is still written only by this script.
-## Revision 28 (Codex for Rui): flat: Brittle does not raise this pulse (it was x damage_taken_factor() through
-## _lose_hp()); every other source keeps its Brittle.
+## Revision 31: caught in a main arrow's Wildfire / Frost Nova area damage (Arrow._area(); never a boss or a standing
+## shield): amount x overload_factor() (iron half), flat (no Brittle). No status, no reaction, no signal of a hit, no
+## further area; the normal death (and its shatter rule) follows. Public, so HP is still written only by this script.
 func pulse_hit(amount: float) -> void:
 	if is_dead() or is_boss() or is_shield_standing():
 		return
@@ -429,12 +422,12 @@ func _overload() -> void:
 ## Chain Lightning: up to chain_jumps() jumps, each to the nearest on-screen live enemy within
 ## chain_range() of the enemy struck last, that conducts (or can be shocked) and is not yet in this chain.
 ## Ties go to the lower spawn_index. A10 run 8d (Revision 19.7, plan Q6): jump k deals the target's own
-## conduction x CHAIN_DECAY^k (the first jump 70 %).
-func _chain() -> void:
+## conduction x CHAIN_DECAY^k (the first jump 70 %). Revision 31: x `scale` (the arrow's elec_scale), taken once.
+func _chain(scale: float = 1.0) -> void:
 	var visited: Array[Scarecrow] = [self]
 	var from := global_position
 	var rng_px := mods.chain_range()
-	var factor := 1.0
+	var factor := scale
 	for jump in mods.chain_jumps():
 		factor *= Tuning.CHAIN_DECAY
 		var best: Scarecrow = null

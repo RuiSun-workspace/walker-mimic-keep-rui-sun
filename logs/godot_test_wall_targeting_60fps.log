@@ -12,7 +12,3 @@ FIXTURE the scarecrows are marked with a real left click at their position (run 
 PASS  an auto-fired arrow hits a scarecrow at the wall
 PASS  that scarecrow was attacking the gate
 10 passed, 0 failed
-WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 3 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

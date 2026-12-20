@@ -208,6 +208,6 @@ func add_xp_pop(_at: Vector2, _xp: int) -> void:
 	pass
 
 
-## Revision 26: Mimi's Blessing pulse (no sound of its own this round; the group call must find the method).
+## Revision 31: a main arrow's area damage (no sound of its own; the group call must find the method).
 func add_pulse(_at: Vector2, _radius: float) -> void:
 	pass

@@ -124,8 +124,8 @@ func _refresh_panels() -> void:
 		KeepUI.place(pause_box,paused_panel.position.x+46,295,274,266)
 	if owned_scroll.visible:
 		owned_scroll.scroll_vertical = 0
-		var shot := Volley.from_mods(game.mods,game.archer.current_element)
-		blessing_note.text = "Defeat a boss to earn Mimi's Blessing.\nWooden shields and iron each grant 2 XP." if shot == null else "Mimi's Blessing  %d     •     First hit per volley\n+%d magic   /   %d area damage with this element" % [game.mods.blessing,int(shot.magic()),int(shot.pulse_amount())]
+		# Revision 31: Mimi's Blessing is removed; the note states the boss card and the 2-XP enemies.
+		blessing_note.text = "Each boss kill grants an extra card.\nWooden shields and iron each grant 2 XP."
 		blessing_note.accessibility_name = blessing_note.text
 	if end_box.visible:
 		result_title.text = hud.banner.text.get_slice("\n",0)

@@ -120,17 +120,15 @@ const ENC2_SHIELD_OFFSET := 400.0
 # time lets the iron reach the wall.
 const ENC2_IRON_Y := 290.0
 const ENC2_IRON_WARN := 1.5
-# Endless (Revision 4.4): every number below is CLAUDE'S PROPOSAL, kept by Rui "for now" and tuned with
-# §13 T3 after Rui plays it. Interval max(0.6, 3.0 - t/90) s (3.0 at 0 s, 2.0 at 90 s, 0.6 from 216 s);
-# each event draws one unlocked type by weight; a slime event is a pack (next event after PACK_TIMER_SCALE
-# intervals). Ends only when the gate falls.
-const ENDLESS_INTERVAL_START := 4.0    # Claude's proposal
-const ENDLESS_INTERVAL_DROP := 120.0    # s for the interval to drop by 1 s; Claude's proposal
-const ENDLESS_INTERVAL_MIN := 0.45      # Claude's proposal
-# Revision 17.3 (replaces Revision 16.4's HP growth): each Endless spawn event brings endless_spawn_count(t)
-# enemies: 1 before COUNT_START s, then one more every COUNT_STEP s (first numbers, Claude).
-const ENDLESS_COUNT_START := 270.0     # Revision 19.10 (was 330, Revision 18)
-const ENDLESS_COUNT_STEP := 120.0
+# Endless spawns. Revision 31 (Codex-written instruction, Rui's order; replaces Revision 4.4's interval, 17.3/19.10's
+# members per event and every slow-down window of Revisions 21-27): natural spawns are paid for per enemy. The first
+# group comes at 1 s; from the next tick Main subtracts endless_spawn_rate(t) x delta / 60 from the enemies still owed
+# and draws one group whenever that is <= 0, adding the group's size back (1, or PACK_SIZE for a slime pack) and keeping
+# the remainder. Bosses and summons are not paid for. Types, unlock times, weights and positions are unchanged.
+## [elapsed s, enemies per minute]; linear between points; after the last, +ENDLESS_RATE_SLOPE_AFTER per minute.
+const ENDLESS_RATE_POINTS := [[0.0, 15.0], [120.0, 20.0], [150.0, 14.0], [180.0, 24.0], [240.0, 30.0], [300.0, 46.0],
+	[360.0, 80.0], [420.0, 110.0], [480.0, 134.0], [540.0, 155.0], [600.0, 175.0], [660.0, 222.0], [720.0, 285.0]]
+const ENDLESS_RATE_SLOPE_AFTER := 63.0      # enemies/min gained per minute after 12:00
 const ENDLESS_TYPES: Array[StringName] = [&"scarecrow", &"shield", &"iron", &"slime"]   # draw order
 const ENDLESS_UNLOCK := {&"scarecrow": 0.0, &"shield": 30.0, &"iron": 90.0, &"slime": 110.0}  # s; Claude's proposal
 const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slime": 1.0}     # Claude's proposal
@@ -139,17 +137,14 @@ const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slim
 # A10 run 8 level-up cards (CHANGE-BRIEF.md §2.6, Revision 13.1 thresholds, Revision 14 pool and levels;
 # they replace the run-6 stand-ins of Revision 7.3). Endless only, and only in a run the title started.
 # Numbers are the first build's (Revision 14.3, 14.5); Rui tunes them after playing.
-const CARD_THRESHOLDS: Array[int] = [5, 12, 20, 30, 42]   # Revision 13.1; then each gap CARD_GAP_STEP more
+## Revision 31: the first six thresholds in one table (Revision 23's and 26's overrides are folded in), then each gap
+## CARD_GAP_STEP more than the last: 62, 76, 92, 110, 130, 152 ... (i >= 6: 50 + (i - 5) x (i + 6); was 72, 90, 110 ...).
+const CARD_THRESHOLDS: Array[int] = [5, 12, 20, 30, 40, 50]
 const CARD_GAP_STEP := 2
-## Revision 23: the 6th threshold (index 5) is 50 (was 56); the rule above is unchanged, so 72, 90, ... follow.
-## Revision 26 (Codex for Rui): the 5th threshold (index 4) is 40 (was 42). It is an override, so the gap rule still
-## runs from CARD_THRESHOLDS' 42 and every later value (72, 90, 110, 132 ...) is unchanged.
-const CARD_THRESHOLD_OVERRIDES := {4: 40, 5: 50}
 const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
 const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
 const CARD_FLY_TIME := 0.6             # s; the cards fly out of Mimi's mouth to their row; the guard starts after (Revision 15.2)
 const CARD_FLY_START_SCALE := 0.15     # presentation: the cards' size as they leave the mouth (Revision 15.2, "growing from small")
-const HV_SHOCK := 8.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
 const WILDFIRE_CHECK := 0.5            # s between Wildfire's spread checks (Revision 23; was 1.0, Revision 14.3)
 const HOMING_TURN_DEG := 270.0         # deg/s, Homing's largest turn (Revision 14.6)
 ## Revision 27 (Codex for Rui): an unmarked fan with Homing spreads: each side arrow seeks its own enemy within this many
@@ -179,49 +174,53 @@ const CARDS := {
 	# Revision 26: each enemy passed through takes PIERCE_FALLOFF of the arrow's physical damage (90 / 80 / 70 %); the +6 is gone.
 	&"pierce": {"name": "Pierce", "max": 3, "requires": {}, "values": [1, 2, 3],
 		"text": ["Arrows pass through 1 enemy at 90 %", "Arrows pass through 2 enemies at 90 / 80 %", "Arrows pass through 3 enemies at 90 / 80 / 70 %"]},
-	# Revision 26: after Mimi's Blessing (a boss kill), only one arrow of each release gets the Blessing; the others deal
-	# half their physical damage and half their conduction or shock.
+	# Revision 31 (replaces Revision 26's Blessing halves): arrow 0 of a release is the main arrow; each extra arrow deals
+	# SIDE_ARROW_DAMAGE physical and SIDE_ELEC_SCALE of its shock, conduction and chain, and keeps every element effect.
 	&"multishot": {"name": "Multishot", "max": 3, "requires": {}, "values": [2, 3, 5],
-		"text": ["2 arrows side by side; after a boss kill the extra arrows deal half", "3 arrows in a fan; after a boss kill the extra arrows deal half", "5 arrows in a fan; after a boss kill the extra arrows deal half"]},
+		"text": ["2 arrows side by side; the extra arrow deals 4 and 25 % lightning", "3 arrows in a fan; each extra arrow deals 4 and 25 % lightning", "5 arrows in a fan; each extra arrow deals 4 and 25 % lightning"]},
 	# Revision 24 (Rui): offered only once Multishot is at level 2 (three arrows).
 	&"homing": {"name": "Homing", "max": 1, "requires": {&"multishot": 2}, "values": [1],
 		# Revision 27: without a mark, a fan's side arrows each seek a different enemy.
 		"text": ["Arrows home in; without a mark, side arrows each seek a different enemy"]},
 	&"quick_shot": {"name": "Quick Shot", "max": 3, "requires": {}, "values": [0.50, 0.43, 0.37],
 		"text": ["An arrow every 0.50 s", "An arrow every 0.43 s", "An arrow every 0.37 s"]},
-	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [14.0, 18.0, 24.0],
-		"text": ["Arrows deal 14", "Arrows deal 18", "Arrows deal 24"]},
+	# Revision 31: +10 per level on the main arrow only (was 14 / 18 / 24 on every arrow); extra arrows stay 4.
+	&"sharp_arrows": {"name": "Sharp Arrows", "max": 3, "requires": {}, "values": [20.0, 30.0, 40.0],
+		"text": ["The main arrow deals 20; extra arrows stay 4", "The main arrow deals 30; extra arrows stay 4", "The main arrow deals 40; extra arrows stay 4"]},
 	# Revision 22 (Rui): Blaze also raises the first-ignition damage (IGNITE_DAMAGE 6 without the card).
 	# Revision 24 (Rui, 07): on a plain straw scarecrow the ignition is 14 / 24 / 26 ("ignite_straw"); every other
 	# enemy, bosses included, keeps 14 / 16 / 18 ("ignite").
-	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0], "ignite": [14.0, 16.0, 18.0],
-		"ignite_straw": [14.0, 24.0, 26.0],
-		# Revision 29 (Codex for Rui): at Blessing 3 a release's Blessing pulse adds BLAZE_PULSE (15 / 30 / 45), any element.
-		"text": ["Burning deals 6 per second for 4 s; igniting deals 14; after 3 boss kills, a release's first hit deals +15 within 3.25 m",
-			"Burning deals 8 per second for 4 s; igniting deals 16 (24 on straw); after 3 boss kills, a release's first hit deals +30 within 3.25 m",
-			"Burning deals 10 per second for 4 s; igniting deals 18 (26 on straw); after 3 boss kills, a release's first hit deals +45 within 3.25 m"]},
+	# Revision 31: burn 8 / 12 / 16 per s (was 6 / 8 / 10), straw ignition 14 / 22 / 30 (was 14 / 24 / 26); other bodies
+	# keep 14 / 16 / 18; a standing shield's own burn is unchanged (SHIELD_BURN_DPS).
+	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [8.0, 12.0, 16.0], "ignite": [14.0, 16.0, 18.0],
+		"ignite_straw": [14.0, 22.0, 30.0],
+		"text": ["Burning deals 8 per second for 4 s; igniting deals 14",
+			"Burning deals 12 per second for 4 s; igniting deals 16 (22 on straw)",
+			"Burning deals 16 per second for 4 s; igniting deals 18 (30 on straw)"]},
 	# Revision 23: 130 / 170 / 210 px (was 100 / 140 / 180), spread checks every 0.5 s (was 1 s).
-	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [130.0, 170.0, 210.0],
-		# Revision 26: after a boss kill, the first fire hit of each release also scorches others within 3.25 m (every level)
-		# for WILDFIRE_PULSE (13 / 26 / 39).
-		# Revision 28: 19 / 38 / 57 after 2 boss kills.
-		"text": ["Burning scarecrows light others within 3.25 m; after a boss kill, a release's first fire hit scorches others within 3.25 m for 13 (19 after 2 boss kills)",
-			"Burning scarecrows light others within 4.25 m; after a boss kill, a release's first fire hit scorches others within 3.25 m for 26 (38 after 2 boss kills)",
-			"Burning scarecrows light others within 5.25 m; after a boss kill, a release's first fire hit scorches others within 3.25 m for 39 (57 after 2 boss kills)"]},
+	# Revision 31: the main fire arrow's first hit also deals "area" (18 / 36 / 54) to the others within the same radius
+	# (Arrow._area(); replaces Revision 26-28's Blessing pulse).
+	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [130.0, 170.0, 210.0], "area": [18.0, 36.0, 54.0],
+		"text": ["Burning scarecrows light others within 3.25 m; the main fire arrow's first hit deals 18 within 3.25 m",
+			"Burning scarecrows light others within 4.25 m; the main fire arrow's first hit deals 36 within 4.25 m",
+			"Burning scarecrows light others within 5.25 m; the main fire arrow's first hit deals 54 within 5.25 m"]},
 	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 5.0],
 		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 5 s; ice freezes chilled enemies 1.5 s"]},
 	# Revision 17.2 (first numbers): Brittle = extra damage share a chilled enemy takes (x2 when frozen);
 	# Frost Nova = the radius (px) an ice hit chills (and freezes slimes) around the struck enemy.
-	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.7, 1.0],
-		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 70 % more damage; frozen ones shatter (10 within 2.5 m)", "Chilled enemies take 100 % more damage; frozen ones shatter (10 within 2.5 m)"]},
+	# Revision 31: 40 / 55 / 70 % (was 40 / 70 / 100 %); still doubled while frozen.
+	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.55, 0.7],
+		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 55 % more damage; frozen ones shatter (10 within 2.5 m)", "Chilled enemies take 70 % more damage; frozen ones shatter (10 within 2.5 m)"]},
 	# Revision 23: 110 / 150 / 190 px (was 90 / 130 / 170).
-	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [110.0, 150.0, 190.0],
-		# Revision 28: the Blessing pulse of an ice release adds FROST_NOVA_PULSE (6 / 12 / 18) within 3.25 m.
-		"text": ["Ice hits chill enemies within 2.75 m; after a boss kill, a release's first ice hit deals 6 within 3.25 m",
-			"Ice hits chill enemies within 3.75 m; after a boss kill, a release's first ice hit deals 12 within 3.25 m",
-			"Ice hits chill enemies within 4.75 m; after a boss kill, a release's first ice hit deals 18 within 3.25 m"]},
-	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
-		"text": ["Lightning shocks scarecrows for 8", "Shock 12, conduction x1.5", "Shock 16, conduction x2"]},
+	# Revision 31: the main ice arrow's first hit also deals "area" (20 / 32 / 44) within FROST_NOVA_AREA_RADIUS (3.25 m);
+	# the chill radius is unchanged.
+	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [110.0, 150.0, 190.0], "area": [20.0, 32.0, 44.0],
+		"text": ["Ice hits chill enemies within 2.75 m; the main ice arrow's first hit deals 20 within 3.25 m",
+			"Ice hits chill enemies within 3.75 m; the main ice arrow's first hit deals 32 within 3.25 m",
+			"Ice hits chill enemies within 4.75 m; the main ice arrow's first hit deals 44 within 3.25 m"]},
+	# Revision 31: "values" is the conduction factor 1 / 1.25 / 1.5 (was 1 / 1.5 / 2), "shock" 6 / 9 / 12 (was 8 / 12 / 16).
+	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.25, 1.5], "shock": [6.0, 9.0, 12.0],
+		"text": ["Lightning shocks scarecrows for 6", "Shock 9, conduction x1.25", "Shock 12, conduction x1.5"]},
 	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 4],
 		"range": [160.0, 200.0, 240.0],
 		"text": ["Conduction jumps twice, 4 m, 70 % each", "Conduction jumps 3 times, 5 m, 70 % each", "Conduction jumps 4 times, 6 m, 70 % each"]},
@@ -242,11 +241,9 @@ const CARDS := {
 }
 
 
-## Revision 13.1: the kill count of the i-th offer (0-based): 10, 25, 45, 70, 100, then each gap
-## CARD_GAP_STEP more than the last (135, 175, 220, 270 ...).
+## The card XP of the i-th threshold offer (0-based): CARD_THRESHOLDS for i < 6, then each gap CARD_GAP_STEP more
+## than the last (Revision 31: 62, 76, 92 ...; the 47th, i = 46, is 2182).
 static func card_threshold(i: int) -> int:
-	if CARD_THRESHOLD_OVERRIDES.has(i):
-		return CARD_THRESHOLD_OVERRIDES[i]
 	var n := CARD_THRESHOLDS.size()
 	if i < n:
 		return CARD_THRESHOLDS[i]
@@ -260,10 +257,9 @@ static func card_threshold(i: int) -> int:
 
 # A10 run 8c bosses (CHANGE-BRIEF.md Revision 17.6, 17.8). Every number is a first number, tuned later with
 # tools/balance_endless.gd. Endless only: one boss every BOSS_EVERY s, drawn by Main's own boss_rng, never the
-# same kind twice in a row; the n-th boss has its base HP x BOSS_HP_GROWTH^(n-1).
+# same kind twice in a row. Revision 31: the n-th boss has its base HP x boss_hp_multiplier(n) and nothing else.
 const BOSS_EVERY := 150.0
 const BOSS_KINDS: Array[StringName] = [&"straw_giant", &"iron_colossus", &"slime_mother"]
-const BOSS_HP_GROWTH := 1.6
 const BOSS_SCALE := 2.2                           # the body is drawn at 2.2x its minion's
 const BOSS_X_MIN := 140.0
 const BOSS_X_MAX := 1140.0
@@ -323,82 +319,45 @@ const MOTHER_SPLIT_HP := 0.5            # once, the first time HP falls to this 
 const MOTHER_SPLIT_COUNT := 2           # slimes summoned beside her
 const MOTHER_SPLIT_SIDE := 70.0         # px either side of her x, at her y
 
-# A10 run 8d (Revision 19.10 as changed by 19.12, first numbers; tuned by Claude afterwards): in Endless every enemy
-# spawned at elapsed t (bosses and summons included) has max HP x endless_hp_factor(t) = 1.25 ^ (max(0, t - 120) / 60).
-const ENDLESS_HP_GROWTH_START := 120.0
-const ENDLESS_HP_GROWTH_PER_MIN := 1.25
+## Revision 31 (replaces Revision 19.12's time factor, 17.6's 1.6^(n-1) and Revision 26-27's ordinal multipliers): the
+## n-th boss's whole HP multiplier, 1.15 + 1.10 k + 0.18 k^2 with k = n - 1 (1.15, 2.43, 4.07, 6.07, 8.43, 11.15 ...).
+const BOSS_HP_POLY: Array[float] = [1.15, 1.10, 0.18]
 
 
-## Revision 17.6: the n-th boss's growth factor 1.6^(n-1) (n from 1). Unchanged by Revision 26.
-static func boss_hp_scale(n: int) -> float:
-	return pow(BOSS_HP_GROWTH, float(n - 1))
-
-
-## Revision 26 (Codex for Rui): the n-th boss's ordinal multiplier, on top of its 1.6^(n-1); the 4th value holds for
-## every later boss. Same-kind bosses still rise over time (test_bosses checks the schedule 150 n s).
-## Revision 27 (Codex for Rui): the 4th (and every later) value is 0.60 (was 0.75).
-const BOSS_ORDINAL_MULT: Array[float] = [1.0, 1.04, 0.70, 0.60]
-
-
-## Revision 26: the n-th boss's whole HP multiplier before the time factor: 1.6^(n-1) x BOSS_ORDINAL_MULT[min(n, 4) - 1].
 static func boss_hp_multiplier(n: int) -> float:
-	return boss_hp_scale(n) * BOSS_ORDINAL_MULT[clampi(n, 1, BOSS_ORDINAL_MULT.size()) - 1]
+	var k := float(n - 1)
+	return BOSS_HP_POLY[0] + BOSS_HP_POLY[1] * k + BOSS_HP_POLY[2] * k * k
 
 
-## Revision 19.10, 19.12: the Endless HP factor of an enemy spawned at elapsed t; exactly 1.0 up to 120 s.
-## Revision 26: bosses only (their time factor is unchanged); ordinary enemies and summons use endless_mob_hp_factor().
-static func endless_hp_factor(t: float) -> float:
-	if t <= ENDLESS_HP_GROWTH_START:
+## Revision 31: the Endless HP factor of an ordinary enemy (summons included) of `type` spawned at elapsed t, set once at
+## spawn: 1 + 0.08 x^2 / (x + 0.5) + q x^2 with x = max(0, (t - 120) / 60), q = 0.008 (0.004 for a slime). Exactly 1.0
+## up to 120 s, with zero slope there. Bosses never take it.
+const ENDLESS_HP_START := 120.0
+const ENDLESS_HP_A := 0.08
+const ENDLESS_HP_Q := 0.008
+const ENDLESS_HP_Q_SLIME := 0.004
+
+
+static func endless_mob_hp_factor(t: float, type: StringName = &"scarecrow") -> float:
+	var x := maxf(0.0, (t - ENDLESS_HP_START) / 60.0)
+	if x <= 0.0:
 		return 1.0
-	return pow(ENDLESS_HP_GROWTH_PER_MIN, (t - ENDLESS_HP_GROWTH_START) / 60.0)
+	var q := ENDLESS_HP_Q_SLIME if type == &"slime" else ENDLESS_HP_Q
+	return 1.0 + ENDLESS_HP_A * x * x / (x + 0.5) + q * x * x
 
 
-## Revision 26 (Codex for Rui): the Endless HP factor of an ordinary enemy (summons included) spawned at elapsed t,
-## compounding per minute: x1 to 120 s, x1.25/min to 180 s, x1.18/min to 600 s, then x1.25/min. Each segment starts
-## from the value the last one reached, so the curve is continuous. Exactly 1.0 up to 120 s.
-const ENDLESS_MOB_HP_SEGMENTS := [[120.0, 180.0, 1.25], [180.0, 600.0, 1.18], [600.0, INF, 1.25]]
-
-
-static func endless_mob_hp_factor(t: float) -> float:
-	var f := 1.0
-	for seg: Array in ENDLESS_MOB_HP_SEGMENTS:
-		var a: float = seg[0]
-		if t <= a:
-			break
-		f *= pow(float(seg[2]), (minf(t, float(seg[1])) - a) / 60.0)
-	return f
-
-
-## Revision 17.3, 19.10: how many enemies one Endless spawn event brings at elapsed time t (1 before 270 s, 2 from
-## 270 s, 3 from 390 s, ...). Each member draws its own type (a slime member is a pack of PACK_SIZE).
-## Revision 21 (Rui, after the Endless review): from ENDLESS_ALT_FROM to ENDLESS_ALT_TO s (the 30 s before the second
-## boss) events alternate 1 and 2 members, by the event's number n (Main.spawn_events after it is counted: odd 1, even
-## 2); elsewhere exactly endless_spawn_count(t).
-const ENDLESS_ALT_FROM := 270.0
-const ENDLESS_ALT_TO := 300.0
 const STORM_FAST_PERIOD := 5.5         # Revision 28 (was 4.0)
 # Revision 22 (Rui, after playing Revision 21):
 # - a fire arrow that sets an enemy's own body burning (it was not burning before the hit) deals IGNITE_DAMAGE at once
 #   (Blaze: its "ignite" values); a refresh, a Wildfire spread and a standing shield catching fire deal none;
 # - the first FIRST_OFFERS_WITH_OUTPUT threshold offers always hold at least one OUTPUT_CARDS card;
-# - while the first boss is alive the Endless spawn interval is x FIRST_BOSS_INTERVAL_SCALE (slower);
+# - (Revision 31 removed the slower spawns while the first boss lives);
 # - iron and shield-scarecrow kills give ENEMY_XP card progress (2); every other enemy gives 1.
 const IGNITE_DAMAGE := 6.0
 const FIRST_OFFERS_WITH_OUTPUT := 3
 const OUTPUT_CARDS: Array[StringName] = [&"pierce", &"multishot", &"quick_shot", &"sharp_arrows", &"blaze",
 	&"wildfire", &"high_voltage", &"chain_lightning", &"melt", &"overload", &"brittle", &"frost_nova", &"storm"]
-const FIRST_BOSS_INTERVAL_SCALE := 1.5
 const ENEMY_XP := {&"iron": 2, &"shield": 2}
-# Revision 23 (Rui's tuning plan): the Endless spawn interval of ordinary spawn events is multiplied by the largest
-# factor that applies now (factors never stack): 2.0 in [135, 150) s, 1.5 while the first boss lives, 1.3 in
-# [285, 315) s; otherwise 1. Bosses, their summons and the slime pack's own x PACK_TIMER_SCALE are untouched, and
-# nothing is made up afterwards.
-# Revision 24: the second from 270 s (was 285). Revision 26 added [590, 650) x1.1. Revision 27 (Codex for Rui): adds
-# [420, 590) x1.12 and raises [590, 650) to x1.40 (was 1.1).
-const ENDLESS_SLOW_WINDOWS := [[135.0, 150.0, 2.0], [270.0, 315.0, 1.3], [420.0, 590.0, 1.12], [590.0, 650.0, 1.40]]
-## Revision 26 (Codex for Rui): after the [270, 315) window, a linear ramp from 1.3 at 315 s down to 1.0 at 345 s
-## ([start, end, factor at start, factor at end]); it joins the max like the windows.
-const ENDLESS_SLOW_RAMP := [315.0, 345.0, 1.3, 1.0]
 ## Revision 23: a boss warning is shown this many seconds before each boss.
 const BOSS_WARNING := 15.0
 # Revision 24 (Rui's P1 list):
@@ -416,38 +375,18 @@ const SHATTER_FROM_BRITTLE := 2
 const PX_PER_M := 40.0
 ## Revision 24: Rui's two fire items, each kept by its own switch so they can be measured apart (both on).
 const IGNITE_AFTER_WILDFIRE := true   # 06: the first arrow on a body Wildfire lit still pays the ignition once
-const IGNITE_STRAW_TABLE := true      # 07: plain straw takes 14 / 24 / 26
+const IGNITE_STRAW_TABLE := true      # 07: plain straw takes the "ignite_straw" values (Revision 31: 14 / 22 / 30)
 
-# Revision 26 (design: Codex under Rui's delegation; implementation: Claude). Mimi's Blessing, Endless only: each of the
-# run's first BLESSING_MAX boss kills raises it one level (Main writes RunMods.blessing; reset() sets 0). It is not a
-# card (no cards_taken, no offer). With blessing 0 nothing below applies and every arrow is the pre-Revision 26 arrow.
-# From blessing 1, every release is a Volley (game/volley.gd) whose state is taken at release:
-# - the first arrow of the release that touches a live enemy (the claimant) deals its normal hit plus
-#   BLESSING_MAGIC[blessing - 1] + BLESSING_MS_EXTRA[Multishot level at release], flat (after defences and Brittle);
-#   a standing shield blocks it (the claim is spent anyway);
-# - every other arrow of that release deals VOLLEY_OTHER_SCALE of its physical damage on every hit, Pierce included
-#   (10 -> 5, then 4.5 / 4 / 3.5), and that share of its conduction or shock; reactions, ignition, statuses and chains are
-#   not scaled; a standing shield's chip follows the physical damage;
-# - at the claimant's impact, a pulse of WILDFIRE_PULSE[Wildfire level - 1] (fire releases with Wildfire) plus
-#   BLESSING_PULSE_ALL (blessing >= BLESSING_PULSE_ALL_FROM, any element) hits every other live non-boss enemy that is
-#   not a standing shield within BLESSING_PULSE_RADIUS (inclusive, anywhere in the arena): x overload_factor() (iron
-#   half), flat otherwise (Revision 28: no Brittle; was x Brittle); no status, no reaction, no further pulse.
-const BLESSING_MAX := 3
-const BLESSING_MAGIC: Array[float] = [22.0, 54.0, 96.0]       # Revision 27: the third 96 (was 92)
-const BLESSING_MS_EXTRA: Array[float] = [9.0, 4.0, 0.0, 0.0]   # by Multishot level 0 / 1 / 2 / 3 (Revision 28: 9 was 8)
-const VOLLEY_OTHER_SCALE := 0.5
-const BLESSING_PULSE_RADIUS := 130.0                          # 3.25 m
-const WILDFIRE_PULSE: Array[float] = [13.0, 26.0, 39.0]       # totals by Wildfire level (not multiplied again), Blessing 1
-# Revision 28 (Codex for Rui): from Blessing 2 the Wildfire part is WILDFIRE_PULSE_B2; an ice release with Frost Nova adds
-# FROST_NOVA_PULSE by its level at release; the pulse is flat (no Brittle), iron still takes half; only the claimant
-# starts Chain Lightning (the other arrows of a volley keep every other effect).
-const WILDFIRE_PULSE_B2: Array[float] = [19.0, 38.0, 57.0]
-const FROST_NOVA_PULSE: Array[float] = [6.0, 12.0, 18.0]
-# Revision 29 (Codex for Rui): at Blessing 3 only, the pulse also adds BLAZE_PULSE by the Blaze level at release, for
-# every element (flat, iron half, like the rest of the pulse).
-const BLAZE_PULSE: Array[float] = [15.0, 30.0, 45.0]
-const BLESSING_PULSE_ALL := 25.0
-const BLESSING_PULSE_ALL_FROM := 3
+# Revision 31 (Codex-written instruction, Rui's order; Mimi's Blessing of Revisions 26-29 is removed): arrow 0 of each
+# release is the main arrow (a lone arrow; Multishot Lv 1's first; a fan's centre); every other arrow is an extra arrow
+# from Multishot. The main arrow deals RunMods.arrow_damage() (10, or Sharp Arrows' 20 / 30 / 40) and the full shock,
+# conduction and chain; each extra arrow deals SIDE_ARROW_DAMAGE physical and SIDE_ELEC_SCALE of its shock, conduction
+# and of each jump of the chain it starts (taken once, not per jump); every other element effect is its own. Storm is
+# not scaled. The main arrow's first hit also deals the Wildfire (fire) or Frost Nova (ice) "area" damage to the others
+# around the hit (Arrow._area(): no boss, no standing shield, iron half, flat, no status, no reaction, no recursion).
+const SIDE_ARROW_DAMAGE := 4.0
+const SIDE_ELEC_SCALE := 0.25
+const FROST_NOVA_AREA_RADIUS := 130.0                          # 3.25 m
 
 
 ## A length in px written for the player, in metres ("3.25 m").
@@ -458,61 +397,16 @@ static func metres(px: float) -> String:
 	return "%s m" % t
 
 
-static func endless_interval_scale(t: float, first_boss_alive: bool) -> float:
-	var f := FIRST_BOSS_INTERVAL_SCALE if first_boss_alive else 1.0
-	for w: Array in ENDLESS_SLOW_WINDOWS:
-		if t >= float(w[0]) and t < float(w[1]):
-			f = maxf(f, float(w[2]))
-	var r: Array = ENDLESS_SLOW_RAMP
-	if t >= float(r[0]) and t < float(r[1]):
-		f = maxf(f, lerpf(float(r[2]), float(r[3]), (t - float(r[0])) / (float(r[1]) - float(r[0]))))
-	return f
-
-
-## Revision 26 (Codex for Rui): from 300 s the members per event are 2 (300-420 s), 2 + n % 2 (420-480 s), 3 (480-570 s),
-## 3 + n % 2 (570-630 s), then 4 + floor((t - 630) / 120); n is Main.spawn_events after it is counted (odd n gets the
-## extra member). Before 300 s it is exactly the Revision 21 rule (1 before 270 s, 1 / 2 alternating in 270-300 s).
-const ENDLESS_ALT2_FROM := 420.0       # 2 + n % 2 in [420, 480)
-const ENDLESS_COUNT3_FROM := 480.0     # 3 from here
-const ENDLESS_ALT3_FROM := 570.0       # 3 + n % 2 in [570, 630)
-const ENDLESS_COUNT4_FROM := 630.0     # 4 + floor((t - 630) / ENDLESS_COUNT_STEP) from here
-
-
-static func endless_event_count(t: float, n: int) -> int:
-	if t >= ENDLESS_ALT_FROM and t < ENDLESS_ALT_TO:
-		return 1 if n % 2 == 1 else 2
-	if t >= ENDLESS_ALT2_FROM and t < ENDLESS_COUNT3_FROM:
-		return 2 + n % 2
-	if t >= ENDLESS_ALT3_FROM and t < ENDLESS_COUNT4_FROM:
-		return 3 + n % 2
-	return endless_spawn_count(t)
-
-
-## The members per event without the alternating windows (event_count adds n % 2 inside them): 1 before 270 s,
-## 2 to 480 s, 3 to 630 s, then 4 + floor((t - 630) / 120) (Revision 26; was 2 + floor((t - 270) / 120) from 270 s).
-static func endless_spawn_count(t: float) -> int:
-	if t < ENDLESS_COUNT_START:
-		return 1
-	if t < ENDLESS_COUNT3_FROM:
-		return 2
-	if t < ENDLESS_COUNT4_FROM:
-		return 3
-	return 4 + int(floor((t - ENDLESS_COUNT4_FROM) / ENDLESS_COUNT_STEP))
-
-
-## Revision 26 (Codex for Rui): from 330 s the interval follows these points linearly, then stays at the last
-## (0.45 s, ENDLESS_INTERVAL_MIN). At 330 s the original line is also 1.25 s, so the curve is continuous.
-const ENDLESS_INTERVAL_POINTS := [[330.0, 1.25], [360.0, 1.1], [390.0, 1.0], [720.0, 0.45]]
-
-
-## A10 run 4: the Endless spawn interval at elapsed time t (Revision 4.4, Claude's proposal; unchanged before 330 s).
-static func endless_interval(t: float) -> float:
-	var p: Array = ENDLESS_INTERVAL_POINTS
-	if t < float(p[0][0]):
-		return maxf(ENDLESS_INTERVAL_MIN, ENDLESS_INTERVAL_START - t / ENDLESS_INTERVAL_DROP)
+## Revision 31: the natural spawn rate (enemies per minute) at elapsed t: ENDLESS_RATE_POINTS linearly, then the last
+## value + ENDLESS_RATE_SLOPE_AFTER per minute.
+static func endless_spawn_rate(t: float) -> float:
+	var p: Array = ENDLESS_RATE_POINTS
+	if t <= float(p[0][0]):
+		return float(p[0][1])
 	for i in range(1, p.size()):
 		if t < float(p[i][0]):
 			var a: Array = p[i - 1]
 			var b: Array = p[i]
-			return maxf(ENDLESS_INTERVAL_MIN, lerpf(float(a[1]), float(b[1]), (t - float(a[0])) / (float(b[0]) - float(a[0]))))
-	return maxf(ENDLESS_INTERVAL_MIN, float(p[p.size() - 1][1]))
+			return lerpf(float(a[1]), float(b[1]), (t - float(a[0])) / (float(b[0]) - float(a[0])))
+	var last: Array = p[p.size() - 1]
+	return float(last[1]) + ENDLESS_RATE_SLOPE_AFTER * (t - float(last[0])) / 60.0

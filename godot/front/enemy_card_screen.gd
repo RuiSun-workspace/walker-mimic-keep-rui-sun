@@ -87,7 +87,7 @@ func open(m: Game.Mode, from: Control = null) -> void:
 	mode = m
 	_from = from
 	heading.text = HEADINGS[m]
-	$Root/Sub.text = "Hold the gate. A boss arrives every 2:30. Your first three boss kills grant Blessings." if m == Game.Mode.ENDLESS else "Hold the gate for 90 seconds. Learn which enemies to target first."
+	$Root/Sub.text = "Hold the gate. A boss arrives every 2:30. Each boss kill grants an extra card." if m == Game.Mode.ENDLESS else "Hold the gate for 90 seconds. Learn which enemies to target first."
 	$Root/Sub.accessibility_name = $Root/Sub.text
 	MenuUtil.name_it(heading, HEADINGS[m])
 	for c in rows.get_children():

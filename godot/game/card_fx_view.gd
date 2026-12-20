@@ -59,8 +59,8 @@ func add_shatter(at: Vector2) -> void:
 	_shatters.append([to_local(at), 0.0])
 
 
-## Revision 26: Mimi's Blessing pulse at a volley claimant's impact (Arrow._pulse(), through the "chain_fx" group): a
-## warm ring growing to the pulse radius. pulses_started counts calls (tests read it; no rule reads it).
+## Revision 31: a main fire / ice arrow's area damage (Arrow._area(), through the "chain_fx" group; it was Revision 26's
+## Blessing pulse): a warm ring growing to the area radius. pulses_started counts calls (tests read it; no rule does).
 var _pulses: Array = []               # [position, radius, age]
 const PULSE_LIFE := 0.3
 var pulses_started := 0

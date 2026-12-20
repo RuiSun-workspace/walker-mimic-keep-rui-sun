@@ -8,9 +8,6 @@ extends RefCounted
 
 ## card id -> level (absent = 0). Written only by Game.
 var levels := {}
-## Revision 26: Mimi's Blessing level, min(bosses killed this run, Tuning.BLESSING_MAX). Not a card. Written only by
-## Game (_on_boss_died(), reset()); the archer reads it at each release (Volley.from_mods()).
-var blessing := 0
 
 
 func level(id: StringName) -> int:
@@ -38,6 +35,8 @@ func fire_interval() -> float:
 	return float(_v(&"quick_shot")) if level(&"quick_shot") > 0 else Tuning.FIRE_INTERVAL
 
 
+## The main arrow's physical damage: ARROW_DAMAGE (10), or Sharp Arrows' 20 / 30 / 40 (Revision 31). Extra arrows
+## always deal Tuning.SIDE_ARROW_DAMAGE.
 func arrow_damage() -> float:
 	return float(_v(&"sharp_arrows")) if level(&"sharp_arrows") > 0 else Tuning.ARROW_DAMAGE
 
@@ -47,17 +46,18 @@ func burn_duration() -> float:
 	return Tuning.BURN_DURATION
 
 
-## ... it raises the burn damage per second: BURN_DPS (4) without the card, then 6, 8, 10.
+## ... it raises the burn damage per second: BURN_DPS (4) without the card, then 8, 12, 16 (Revision 31).
 func burn_dps() -> float:
 	return float(_v(&"blaze")) if level(&"blaze") > 0 else Tuning.BURN_DPS
 
 
-## Revision 22: the damage a fire arrow deals when it sets an enemy's own body burning: 6, then 14, 16, 18.
+## Revision 22: the damage a fire arrow deals when it sets an enemy's own body burning: 6, then 14, 16, 18 (Revision 31:
+## plain straw 14, 22, 30).
 func ignite_damage(straw := false) -> float:
 	var lv := level(&"blaze")
 	if lv == 0:
 		return Tuning.IGNITE_DAMAGE
-	return float(Tuning.CARDS[&"blaze"]["ignite_straw" if straw else "ignite"][lv - 1])   # Revision 24: straw 14/24/26
+	return float(Tuning.CARDS[&"blaze"]["ignite_straw" if straw else "ignite"][lv - 1])
 
 
 ## Revision 24: frozen ordinary enemies shatter when they die (Brittle Lv 2+).
@@ -68,6 +68,12 @@ func shatters() -> bool:
 ## 0 = no Wildfire.
 func wildfire_radius() -> float:
 	return float(_v(&"wildfire")) if level(&"wildfire") > 0 else 0.0
+
+
+## Revision 31: the main fire arrow's area damage around its first hit (0 = no Wildfire): 18 / 36 / 54, within
+## wildfire_radius().
+func wildfire_area() -> float:
+	return float(_v(&"wildfire", "area")) if level(&"wildfire") > 0 else 0.0
 
 
 func chill_duration() -> float:
@@ -83,14 +89,15 @@ func frost_freezes() -> bool:
 	return level(&"frost") >= 3
 
 
-## Conduction multiplier for iron and the slime: 1.0 below High Voltage Lv 2, then 1.5, 2.0 (Revision 19.6).
+## Conduction multiplier for iron, the slime and the bosses: 1.0 without High Voltage, then 1.0, 1.25, 1.5 (Revision 31;
+## was 1.5 / 2.0 at Lv 2 / 3).
 func conduction_factor() -> float:
-	return float(_v(&"high_voltage")) if level(&"high_voltage") >= 2 else 1.0
+	return float(_v(&"high_voltage")) if level(&"high_voltage") > 0 else 1.0
 
 
-## High Voltage's shock on scarecrows: 0 without the card, then 8, 12, 16 (Revision 19.6).
+## High Voltage's shock on scarecrows: 0 without the card, then 6, 9, 12 (Revision 31; was 8, 12, 16).
 func shock() -> float:
-	return Tuning.HV_SHOCK * float(_v(&"high_voltage")) if level(&"high_voltage") > 0 else 0.0
+	return float(_v(&"high_voltage", "shock")) if level(&"high_voltage") > 0 else 0.0
 
 
 func chain_jumps() -> int:
@@ -133,6 +140,12 @@ func brittle_bonus() -> float:
 ## A10 run 8c Frost Nova (Revision 17.2): 0 = no Frost Nova.
 func frost_nova_radius() -> float:
 	return float(_v(&"frost_nova")) if level(&"frost_nova") > 0 else 0.0
+
+
+## Revision 31: the main ice arrow's area damage around its first hit (0 = no Frost Nova): 20 / 32 / 44, within
+## Tuning.FROST_NOVA_AREA_RADIUS (3.25 m).
+func frost_nova_area() -> float:
+	return float(_v(&"frost_nova", "area")) if level(&"frost_nova") > 0 else 0.0
 
 
 ## 0 = no Overload.

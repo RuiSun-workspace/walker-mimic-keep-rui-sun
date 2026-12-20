@@ -48,7 +48,3 @@ INFO reset: World/Effects empty 59 frames after R
 PASS A5: after R with a live burst, World/Effects is empty within 72 frames (1.20 s)
 PASS A1: the reset itself creates no burst
 test_impact_burst_state: 29 passed, 0 failed
-WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 5 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

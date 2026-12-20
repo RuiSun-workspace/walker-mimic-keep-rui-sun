@@ -7,20 +7,16 @@ PASS AA1 lead_point: a still target is aimed at where it is; a moving one at the
 INFO AA2 above: armed or fired false; side (outside the cone): fired 0, auto_target <null>
 PASS AA2 the archer holds fire for an enemy above the screen and for one on screen outside the cone (aim_target() null)
 ---- AA3 two scarecrows in the cone, no mark: the nearer is the auto target ----
-INFO AA3 first arrow after 19 ticks; auto_target Scarecrow:<Node2D#61320726265> near Scarecrow:<Node2D#61320726265> far @Node2D@13:<Node2D#61538830074>; off the lead point 0.0000 deg
+INFO AA3 first arrow after 19 ticks; auto_target Scarecrow:<Node2D#62377690902> near Scarecrow:<Node2D#62377690902> far @Node2D@22:<Node2D#62595794711>; off the lead point 0.0000 deg
 PASS AA3 with no mark the archer auto-aims at the nearest enemy on screen in the cone and leads it (within 0.5 deg of lead_point)
 PASS AA3 the draw kind of an unmarked shot is auto, and aim_target() is auto_target()
 ---- AA4 one water slime at (260, 120), 560 px from the archer, no mark, no Homing ----
 INFO AA4 slime speed 130.0 px/s; first arrow after 19 ticks; slime HP 50.0 -> 40.0
 PASS AA4 the first unmarked arrow at a fast slime far away hits it (the lead keeps it from walking out of the arrow's path)
 ---- AA5 a nearer scarecrow and a marked farther one, both in the cone ----
-INFO AA5 marked true; aim_target @Node2D@14:<Node2D#64407734022>; off the marked one's lead point 0.0000 deg
+INFO AA5 marked true; aim_target @Node2D@23:<Node2D#65380812579>; off the marked one's lead point 0.0000 deg
 PASS AA5 a mark on screen in the cone is aimed at (led) before the nearer unmarked enemy
 ---- AA6 a marked scarecrow outside the cone and an unmarked one in it ----
-INFO AA6 marked true; aim_target @Node2D@15:<Node2D#65783465730> (inside @Node2D@15:<Node2D#65783465730>)
+INFO AA6 marked true; aim_target @Node2D@24:<Node2D#66739767068> (inside @Node2D@24:<Node2D#66739767068>)
 PASS AA6 a mark outside the cone stays set, and aim_target() is the auto target in the cone meanwhile
 RESULT test_auto_aim: 7 passed, 0 failed
-WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

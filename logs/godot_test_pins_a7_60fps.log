@@ -1202,7 +1202,3 @@ PASS no shot and no cooldown change on a frame the archer is paused or the game 
 PASS every shot takes the nearest scarecrow in the cone
 PASS a scarecrow at the wall never moves
 RESULT test_pins_a7: 38 passed, 0 failed
-WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 2 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

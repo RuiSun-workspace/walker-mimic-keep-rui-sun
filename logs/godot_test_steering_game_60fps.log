@@ -41,7 +41,3 @@ MEASURED R11 run D: view on at start true, visible on 5401 of 5401 ticks; ended 
 PASS R11 run D: the view is visible from tick 0 on every tick of the run  (on at start true, visible on 5401 of 5401 ticks)
 PASS R11 a seeded S1 run with the view on gives identical scarecrow positions on every tick to run A (view off), by spawn index  (0 ticks differ; first: none; run A 5401 ticks, run D 5401 ticks)
 RESULT test_steering_game: 17 passed, 0 failed
-WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 4 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

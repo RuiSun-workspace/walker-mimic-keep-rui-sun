@@ -1,18 +1,19 @@
 Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 FIXTURE archer disabled except in B8; enemies at y 530 stand at the wall; minions killed with hit(1000, none) where stated
----- B1 draw_boss and boss_hp_scale ----
+---- B1 draw_boss and boss_hp_multiplier ----
 PASS B1 200 seeded draws: never the same boss twice in a row; all three kinds appear
-PASS B1 the n-th boss has base HP x 1.6^(n-1): 1, 1.6, 2.56, 4.096
+INFO Revision 31 boss multipliers n = 1..10: [1.15, 2.43, 4.07, 6.07, 8.43, 11.15, 14.23, 17.67, 21.47, 25.63]
+PASS B1 Revision 31: boss_hp_multiplier(n) is 1.15 for the first and rises strictly over bosses 1..10
 ---- B1 Endless 305 s, spawn seed 3, boss_rng seed 5 (then seed 6), gate damage off, archer disabled ----
-INFO boss at 150.0000 s: slime_mother x 186.99 hp 335.4 / 335.4
-INFO boss at 300.0000 s: straw_giant x 421.09 hp 1093.8 / 1093.8
+INFO boss at 150.0000 s: slime_mother x 186.99 hp 345.0 / 345.0
+INFO boss at 300.0000 s: straw_giant x 421.09 hp 850.5 / 850.5
 PASS B1 exactly two bosses in 305 s, one at 150 s and one at 300 s (+-1 tick), none before 150 s (Revision 18)
 PASS B1 their kinds and x are boss_rng's seeded draw (slime_mother then straw_giant), never the same twice
-INFO B1 expected HP: 335.4102 (x 1.118034) and 1093.7500 (x 1.6 x 1.953125)
-PASS B1 the first enters with base HP x endless_hp_factor(150 s), the second with base x 1.6 x endless_hp_factor(300 s); both are alive together at 305 s (the first does not delay the second)
+INFO B1 expected HP: 345.0000 (x 1.15) and 850.5000 (x 2.43)
+PASS B1 the first enters with base HP x 1.15, the second with base x 2.43 (Revision 31); both are alive together at 305 s (the first does not delay the second)
 INFO seed 6 bosses: ["iron_colossus@150.00", "slime_mother@300.00"]
-PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (99 spawns): bosses never touch the spawn rng
+PASS B1 the Endless spawn sequence (type, x, time of every non-boss, non-summoned enemy) is identical with boss_rng seeds 5 and 6 (122 spawns): bosses never touch the spawn rng
 ---- B2 each boss: the three elements on a fresh boss at the wall; radii; top speed; gate damage ----
 INFO straw_giant: [16.0, true, 10.0, true, false, 0.0, 10.0, true, "Straw Giant", 123.2, 57.2, 61.6, true]
 INFO iron_colossus: [1.0, false, 1.0, true, false, 0.0, 41.0, true, "Iron Colossus", 123.2, 57.2, 61.6, true]
@@ -49,9 +50,10 @@ PASS B4 Iron Colossus: 1 iron every 12 s (12, 24 s), first at x - 90, then x + 9
 PASS B4 Slime Mother: a pack of 3 slimes every 12 s (12, 24 s), centred on it 90 px up, 20 px apart (y kept 20 px above the wall line)
 PASS B4 every summoned enemy has summoned = true and is not a boss; the bosses are not summoned
 ---- B5 HUD/BossBar ----
-INFO bar rows [["Straw Giant", 350.0, 350.0]] / [["Straw Giant", 340.0, 350.0]]; names "Boss: Straw Giant, 350 of 350 HP" then "Boss: Straw Giant, 340 of 350 HP"
-PASS B5 hidden with no boss; with the Straw Giant: one row, "Boss: Straw Giant, 350 of 350 HP", then 340 of 350 after a 10 hit (fill 340/350) (Revision 18)
-PASS B5 a second boss adds a second row below (the second boss has 500 x 1.6 = 800 HP): "Boss: Iron Colossus, 800 of 800 HP" (Revision 18)
+INFO bar rows [["Straw Giant", 402.5, 402.5]] / [["Straw Giant", 392.5, 402.5]]; names "Boss: Straw Giant, 403 of 403 HP" then "Boss: Straw Giant, 393 of 403 HP"
+PASS B5 hidden with no boss; with the Straw Giant: one row, "Boss: Straw Giant, 403 of 403 HP", then 393 of 403 after a 10 hit (fill 392.5/402.5) (Revision 31)
+INFO B5 second boss HP 1215.000000000000, expected name "Boss: Iron Colossus, 1215 of 1215 HP"
+PASS B5 a second boss adds a second row below (the second boss has 500 x 2.43 = 1215 HP, Revision 31): "Boss: Iron Colossus, 1215 of 1215 HP"
 PASS B5 after a restart the bar is hidden (no boss)
 ---- B9 Straw Giant's Stomp: Giant at the wall (300); straw A spawned at (700, 100) at 9 s; straw B at (900, -500) (above the screen) ----
 INFO B9 Giant entered 0.0667 s: wind-up 10.0667 s, A hasted 10.8667 s, haste ended 13.8500 s; A top 67.5000, worst per-tick change 2.0000, speed 1.5 s after 45.0000; B (y 188.5) hasted false, Giant hasted false
@@ -85,9 +87,9 @@ INFO bot e2_right: 5 Space presses; boss HP [340.0, 500.0, 130.0]
 INFO bot ice_build: 8 Space presses; boss HP [340.0, 500.0, 50.0]
 PASS B8 the bot (e2_right, then ice_build elements) plays 300 ticks each among the three bosses: it switches elements, the run goes on, a boss is hurt
 ---- B6 Endless with the menus: a boss kill opens an extra offer; the kill thresholds do not move ----
-INFO after the boss kill: kills 1, offer [&"thick_gate", &"quick_shot", &"overload"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
+INFO after the boss kill: kills 1, offer [&"sharp_arrows", &"wildfire", &"quick_shot"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 XP"
 PASS B6 a boss kill (1 kill) opens an offer at once, marked as a boss offer; offers_made stays 0 and the next card is still at 5 kills
-PASS B6 during the boss offer the experience bar shows its real progress: "Next card: 1 of 5 kills"
+PASS B6 during the boss offer the experience bar shows its real progress: "Next card: 1 of 5 XP"
 PASS B6 Enter takes a card from the boss offer: level 1, play resumes, thresholds unchanged
 INFO kills 5: first offer bonus false (offers_made 1), second bonus true (offers_made 1), cards taken 3
 PASS B6 a boss kill that is also the 5th kill: the threshold offer comes first (offers_made 1, next at 12), then the boss offer (offers_made still 1)
@@ -105,10 +107,6 @@ PASS B7 with Frost Lv 1 the Slime Mother still freezes for only 0.8 s (Frost doe
 ---- B7 Brittle Lv 1: a frozen Slime Mother struck by lightning ----
 PASS B7 Brittle and the frozen x2 multiply: (10 + 20) x (1 + 2 x 0.40) x 2 = 108.0
 ---- B7 Storm: High Voltage 3, Chain Lightning 3, Storm; two Colossi at the wall, one chilled just before a discharge ----
-INFO Storm on Colossi: plain 80.0000, chilled 160.0000
-PASS B7 Storm strikes the Iron Colossus for 40 x 2.0 = 80, doubled while it is chilled (High Voltage first, then the chill)
+INFO Storm on Colossi: plain 60.0000, chilled 120.0000
+PASS B7 Storm strikes the Iron Colossus for 40 x 1.5 = 60, doubled while it is chilled (High Voltage first, then the chill)
 RESULT test_bosses: 52 passed, 0 failed
-WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 6 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)

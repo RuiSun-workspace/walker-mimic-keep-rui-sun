@@ -65,6 +65,9 @@ var bosses_killed := 0
 var spawn_timer := 0.0
 var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
 var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
+## Revision 31 (Endless): the enemies still owed before the next natural group; -1 until the first group at 1 s.
+## Written only by _endless_tick() and reset(); tests read it.
+var spawn_owed := -1.0
 var rng := RandomNumberGenerator.new()
 
 ## A10 run 6 (Revision 7.1): true only in a run the title started; front/app.gd sets it before add_child.
@@ -292,6 +295,7 @@ func reset() -> void:
 	spawn_timer = 1.0
 	next_spawn_index = 0
 	spawn_events = 0
+	spawn_owed = -1.0
 	archer.position = ARCHER_START
 	archer.fire_cooldown = 0.0
 	archer.cancel_shot()
@@ -303,7 +307,6 @@ func reset() -> void:
 	next_card_kills = Tuning.card_threshold(0)
 	gate_damage_factor = 1.0
 	mods.levels.clear()                # A10 run 8: every card level back to 0 (same RunMods object)
-	mods.blessing = 0                  # Revision 26: Mimi's Blessing starts again with every run
 	storm_left = 0.0
 	bosses_spawned = 0                 # A10 run 8c: the boss schedule starts again (boss_rng is not reseeded)
 	_first_boss = null
@@ -354,12 +357,12 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 	s.position = at
 	s.spawn_index = next_spawn_index
 	s.mods = mods                      # A10 run 8: read-only reference to the run's card levels
-	# A10 run 8c: a boss's 1.6^(n-1); A10 run 8d (Revision 19.10, 19.12): x the Endless HP factor at this tick, for
-	# every enemy (bosses and summons too). Outside Endless, and in Endless up to 120 s, the factor is exactly 1.0.
-	# Revision 26: bosses keep endless_hp_factor(); ordinary enemies and summons take endless_mob_hp_factor().
+	# Revision 31: in Endless an ordinary enemy or summon takes endless_mob_hp_factor() of its own type at this tick, once
+	# (enemies already out never grow); a boss takes only its boss_hp_multiplier(n) (hp_scale from spawn_boss()).
+	# Outside Endless, and in Endless up to 120 s, the factor is exactly 1.0.
 	var f := 1.0
-	if mode == Mode.ENDLESS:
-		f = Tuning.endless_hp_factor(elapsed) if s.is_boss() else Tuning.endless_mob_hp_factor(elapsed)
+	if mode == Mode.ENDLESS and not s.is_boss():
+		f = Tuning.endless_mob_hp_factor(elapsed, s.enemy_type())
 	s.hp_scale = hp_scale * f
 	s.summoned = summoned
 	if s is SlimeMother:               # A10 run 8d: read-only reference for its Leap; its Split asks Main for slimes
@@ -381,11 +384,11 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 
 
 ## A10 run 8c (Revision 17.6): one boss of `kind` at `at`; it is the next boss of the run (bosses_spawned + 1)
-## and gets that boss's HP scale, 1.6^(n-1). The Endless timer calls it; tests may too.
+## and gets that boss's HP scale (Revision 31: boss_hp_multiplier(n), nothing else). The Endless timer calls it.
 func spawn_boss(kind: StringName, at: Vector2) -> Scarecrow:
 	bosses_spawned += 1
 	last_boss = kind
-	var b := _spawn(at, kind, Tuning.boss_hp_multiplier(bosses_spawned), false)   # Revision 26: x the ordinal multiplier
+	var b := _spawn(at, kind, Tuning.boss_hp_multiplier(bosses_spawned), false)
 	if bosses_spawned == 1:
 		_first_boss = b
 	return b
@@ -409,8 +412,6 @@ func first_boss_alive() -> bool:
 func _on_boss_died() -> void:
 	if state == State.PLAYING:
 		bosses_killed += 1
-		if mode == Mode.ENDLESS:          # Revision 26: Mimi's Blessing (Endless only), no card, no offer
-			mods.blessing = mini(bosses_killed, Tuning.BLESSING_MAX)
 	if cards_enabled() and state == State.PLAYING:
 		pending_boss_offers += 1
 
@@ -599,22 +600,32 @@ func _spawn_pending_irons() -> void:
 ## Revision 17.3, 17.8: an event brings Tuning.endless_spawn_count(elapsed) members; each draws its own type,
 ## then its x (or the pack's x), in that order; the timer waits PACK_TIMER_SCALE intervals if any member was a
 ## slime pack. With one member (every event before 150 s) the rng calls are exactly the run-8b ones.
+## Revision 31 (replaces the interval, members-per-event and slow-down windows of Revisions 4.4-27): the first group at
+## 1 s (spawn_timer); from the next tick spawn_owed drops by endless_spawn_rate(t) x delta / 60 and a group is drawn
+## each time it is <= 0, adding its size back (1, or PACK_SIZE for a slime pack) and keeping the remainder. One type per
+## group (_endless_type()); bosses and summons are not counted.
 func _endless_tick(delta: float) -> void:
-	spawn_timer -= delta
-	if spawn_timer > 0.0:
+	if spawn_owed < 0.0:
+		spawn_timer -= delta
+		if spawn_timer > 0.0:
+			return
+		spawn_owed = 0.0
+		spawn_owed += _endless_group()
 		return
+	spawn_owed -= Tuning.endless_spawn_rate(elapsed) * delta / 60.0
+	while spawn_owed <= 0.0:
+		spawn_owed += _endless_group()
+
+
+## Revision 31: one natural group of one type; returns how many enemies it brought.
+func _endless_group() -> int:
 	spawn_events += 1
-	# Revision 22, 23: x the largest slow-down factor that applies now (never stacked).
-	var interval := Tuning.endless_interval(elapsed) * Tuning.endless_interval_scale(elapsed, first_boss_alive())
-	var pack := false
-	for k in Tuning.endless_event_count(elapsed, spawn_events):    # Revision 21: alternates 1, 2 in 270-300 s
-		var type := _endless_type()
-		if type == &"slime":
-			pack = true
-			_place_pack(&"slime")
-		else:
-			spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
-	spawn_timer += interval * (Tuning.PACK_TIMER_SCALE if pack else 1.0)
+	var type := _endless_type()
+	if type == &"slime":
+		_place_pack(&"slime")
+		return Tuning.PACK_SIZE
+	spawn_scarecrow(Vector2(rng.randf_range(60.0, Tuning.VIEW.x - 60.0), -40.0), type)
+	return 1
 
 
 func _endless_type() -> StringName:

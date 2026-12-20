@@ -1,0 +1,39 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE Endless, spawning off, gate damage off; archer at x 640, enabled only in M; cards by take_card() with a one-card offer; test-made arrows 20 px below their first enemy, straight up
+---- M the archer's releases: Sharp Arrows 0-3 x Multishot 0-3 at one iron (640, 300) ----
+INFO physical totals by Sharp 0-3 (rows) x Multishot 0-3 (columns): [[10.0, 14.0, 18.0, 26.0], [20.0, 24.0, 28.0, 36.0], [30.0, 34.0, 38.0, 46.0], [40.0, 44.0, 48.0, 56.0]]
+PASS M all 16 Sharp x Multishot physical totals match the brief (10 / 14 / 18 / 26; 20 / 24 / 28 / 36; 30 / 34 / 38 / 46; 40 / 44 / 48 / 56)
+PASS M in every release arrow 0 is the main arrow (Sharp Arrows' damage, lightning x 1) and every other arrow an extra arrow (4, lightning x 0.25)
+PASS M taking Multishot before Sharp Arrows gives the same releases as the other order (9 combinations)
+INFO release before 3 boss kills [[true, 30.0, 1.0, 18.0, 130.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"]]; after [[true, 30.0, 1.0, 18.0, 130.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"], [false, 4.0, 0.25, 0.0, 0.0, &"fire"]] (levels [3, 2, 1])
+PASS M after 3 boss kills (bosses_killed 3) a release (Multishot 3, Sharp 2, Wildfire 1, fire) is exactly the same as before: main 30 with the 18 area within 3.25 m, extras 4 with no area
+---- X extra arrows on their own ----
+INFO extra fire arrow on straw: lost 10.00, burning true, neighbour lost 0.00, pulses 0
+PASS X an extra fire arrow hitting first deals 4 + the unscaled ignition 6 = 10 (plus at most 2 ticks of burning) and sets the straw burning; it makes no area (neighbour untouched)
+PASS X a second extra fire arrow on the burning straw only refreshes it: 4 plus at most 2 ticks of burning (no second ignition of 6)
+PASS X extra ice arrows keep their element: a slime is frozen (50 - 4 = 46) and a straw chilled (36)
+INFO extra fire arrow with Pierce 3 through four straw: lost [12.5333, 3.6, 3.2, 2.8], burning [true, false, false, false]
+PASS X an extra arrow's Pierce falls off from its own 4: 3.6 / 3.2 / 2.8, and only its first enemy takes the element (the others are not burning)
+---- L Chain Lightning Lv 3, no Sharp Arrows, no High Voltage, five irons 150 px apart ----
+INFO main arrow losses [22.0, 14.0, 9.8, 6.86, 4.802]; extra arrow losses [5.8, 3.5, 2.45, 1.715, 1.2005]
+PASS L the main arrow: 22 (2 + 20) on the first iron, then jumps 14 / 9.8 / 6.86 / 4.802
+PASS L an extra arrow: 5.8 (0.8 + 5) on the first iron, then jumps 3.5 / 2.45 / 1.715 / 1.2005 (its 25 % taken once, not per jump)
+INFO one release of 5 lightning arrows at 5 irons (one first enemy each): 20 jump hits
+PASS L one 5-arrow release (main + 4 extra arrows, Chain Lv 3): every arrow chains on its own, 5 x 4 = 20 jump hits
+INFO extra lightning arrow, Pierce 1, standing shield first: shield durability 38.00, iron lost 0.7200, the other iron 0.0000
+PASS L an extra arrow whose first enemy is a standing shield (no conduction) starts no chain, even after piercing into an iron (it takes 4 x 0.9 x 0.2 = 0.72 physical only; the next iron nothing)
+---- A area damage around a main arrow's first hit ----
+INFO Wildfire 1 main fire arrow (Pierce 1): first 17.20, pierced 9.00, straw 120 px 18.00, iron 125 px 9.00, standing shield 0.00 (dur 40.00), straw 156.5 px 0.00, boss 0.00; pulses 1
+PASS A a Wildfire 1 main fire arrow: one area (Pierce adds none) of 18 within 3.25 m around its first hit: straw 120 px 18, iron 125 px 9 (half), the standing shield, the boss and the straw 156.5 px away 0; the first enemy takes 10 + 6 ignition (+ its burning) and no area; the pierced one, 150 px up, 9
+INFO Frost Nova 1 + Brittle 1 main ice arrow: 100 px 20.00 chilled true; 120 px 20.00 chilled false; 135 px 0.00
+PASS A a Frost Nova 1 main ice arrow: 20 within 3.25 m (flat: 20 on a straw its nova just chilled, not 28 under Brittle 1); the 2.75 m chill reaches 100 px but not 120 px; 135 px takes nothing
+PASS A no area from a lightning main arrow or a fire extra arrow (Wildfire 3 taken)
+PASS G no game rng was drawn by the X, L and A hits (rng, card_rng, boss_rng states unchanged)
+PASS B Mimi's Blessing is gone: RunMods has no "blessing", no card text speaks of boss kills or the Blessing, and the HUD's Blessing line is hidden
+---- O threshold and boss offers (a game with menus on, cards taken with take_card()) ----
+INFO offers_made 5 -> 6, next threshold 50 -> 62, offers seen ["threshold", "bonus"]
+PASS O a threshold (50) and a boss card due on the same tick: both open, the threshold first, then the boss card; offers_made +1 only and the next threshold is 62 (none skipped)
+PASS O with every card at its top level (47 levels), a threshold and a boss kill open no card screen
+PASS O the pool has 17 cards and 47 levels; a restart clears the progress (no levels, card XP 0, offers 0, next threshold 5)
+RESULT test_main_extra: 20 passed, 0 failed

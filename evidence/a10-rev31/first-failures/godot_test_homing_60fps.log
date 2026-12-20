@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FIXTURE Endless, spawning off, gate damage off; archer at x 640, release point (640.0, 548.0); cards by take_card(); irons placed by bearing (deg from straight up, minus = left) and distance from the release point
+---- H0 Multishot 3, no Homing, the H3 layout ----
+PASS H0 without Homing no arrow homes (homing false, mode empty) and every velocity is unchanged 5 ticks later
+---- H1 a mark on T (640, 250) with irons at (150, 300) and (1130, 300); fire ----
+INFO H1 modes [&"focus", &"focus", &"focus", &"focus", &"focus"]
+PASS H1 a mark shot: all 5 arrows focus the mark at 270 deg/s
+FAIL H1 all 5 hit the mark (5 x 2 = 10) and nothing else  5.2 0.0 0.0
+---- H2 one iron at (640, 250), no mark; fire ----
+INFO H2 modes [&"focus", &"focus", &"focus", &"focus", &"focus"]
+PASS H2 one eligible enemy: all 5 arrows focus it at 270 deg/s
+FAIL H2 all 5 hit it (10)  5.2
+---- H3 the spread layout, no mark, ice ----
+INFO H3 element ice; modes [&"centre", &"side", &"side", &"side", &"side"]; targets ["c", "l15", "r15", "l25", "r25"]
+PASS H3 the centre keeps the auto target C (270 deg/s); side arrows -8, +8, -16, +16 take L15, R15, L25, R25 (150 deg/s), each a different enemy
+INFO H3 chilled ["c", "l15", "r15", "l25", "r25"]
+PASS H3 one ice release chills five different enemies (C, L15, R15, L25, R25); the decoy is not chilled
+---- H4 Archer.homing_plan() on the straight-up fan, no draw (auto, no shot target) ----
+INFO H4 plan ["centre:null", "side:l15", "side:r15", "side:l25", "side:r25"]; again ["centre:null", "side:l15", "side:r15", "side:l25", "side:r25"]; reverse spawn order ["centre:null", "side:l15", "side:r15", "side:l25", "side:r25"]
+PASS H4 the plan is the same when made twice and when the layout is spawned in reverse order
+PASS H4 with no shot target the centre entry has none; side arrows still pick by the smallest angle (L15, R15, L25, R25, not C)
+---- H4 a tie: N at (640, 348) and F at (640, 188), both straight up (8 deg from both inner side arrows) ----
+INFO H4 tie plan ["centre:null", "side:n", "side:f", "straight:null", "straight:null"]
+PASS H4 an exact tie in angle goes to the nearer enemy (N to -8); the next arrow takes the other (F to +8); nothing is assigned twice, the outer arrows fly straight
+---- H5 only C, L15 and R15; fire ----
+INFO H5 modes [&"centre", &"side", &"side", &"straight", &"straight"] targets ["c", "l15", "r15", "null", "null"]
+PASS H5 two side arrows take L15 and R15; the outer two have no unused target and are straight (no target)
+PASS H5 the straight arrows keep their velocity (3 ticks later)
+PASS H5 they do not collapse onto the centre: C is hit once (2)
+---- H6 the spread layout, fire; L15 (arrow -8's target) dies just after the release ----
+PASS H6 when a side arrow's target dies it drops it and flies straight (velocity unchanged for 8 ticks, no new target)
+PASS H6 it does not converge on the centre: C is hit once (2)
+---- H7 the spread layout, fire; C (the centre arrow's target) dies just after the release ----
+INFO H7 the centre arrow now homes on l15
+PASS H7 the centre arrow falls back to a live enemy ahead of it (the existing nearest-ahead rule)
+---- H8 the spread layout, fire, Pierce 1: per-tick turns until 40 ticks; velocity after the first contact ----
+INFO H8 largest turn per tick: side 2.5000 deg, centre 0.0000 deg; arrows that made contact 5
+PASS H8 side arrows turn at most 150 deg/s and the centre at most 270 deg/s (per 1/60 s tick)
+PASS H8 after its first contact no arrow's velocity changes (Pierce 1; 5 made contact)
+PASS H9 no game rng was drawn (rng, card_rng, boss_rng states unchanged)
+RESULT test_homing: 17 passed, 2 failed

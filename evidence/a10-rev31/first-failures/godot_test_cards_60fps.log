@@ -1,0 +1,38 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot find member "BLAZE_PULSE" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:231)
+SCRIPT ERROR: Parse Error: Cannot find member "BLESSING_PULSE_RADIUS" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:231)
+SCRIPT ERROR: Parse Error: Cannot find member "BLESSING_PULSE_RADIUS" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:236)
+SCRIPT ERROR: Parse Error: Cannot find member "WILDFIRE_PULSE" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:236)
+SCRIPT ERROR: Parse Error: Cannot find member "WILDFIRE_PULSE_B2" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:238)
+SCRIPT ERROR: Parse Error: Cannot find member "FROST_NOVA_PULSE" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:241)
+SCRIPT ERROR: Parse Error: Cannot find member "BLESSING_PULSE_RADIUS" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:241)
+SCRIPT ERROR: Parse Error: Cannot find member "HV_SHOCK" in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:249)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:719)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:719)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:720)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:720)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:721)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:721)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:722)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:722)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_cards.gd:723)
+ERROR: Failed to load script "res://tests/test_cards.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)

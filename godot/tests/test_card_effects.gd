@@ -321,16 +321,22 @@ func _arrows() -> void:
 		centre /= maxf(volley.size(), 1)
 		var angles: Array = volley.map(func(a: Arrow) -> float: return snappedf(rad_to_deg(angle_difference(centre, a.velocity.angle())), 0.01))
 		angles.sort()
+		# Revision 31 (changed spec; was "each with full damage 10"): arrow 0 of the release is the main arrow (damage 10,
+		# full lightning); every other arrow is an extra arrow (damage SIDE_ARROW_DAMAGE 4, lightning x SIDE_ELEC_SCALE).
 		var same := true
-		for a in volley:
-			same = same and a.damage == Tuning.ARROW_DAMAGE and a.element == &"lightning"
+		for k in volley.size():
+			var a := volley[k]
+			var main := k == 0
+			same = same and a.element == &"lightning" and a.is_main == main \
+					and a.damage == (Tuning.ARROW_DAMAGE if main else Tuning.SIDE_ARROW_DAMAGE) \
+					and a.elec_scale == (1.0 if main else Tuning.SIDE_ELEC_SCALE)
 		var gap := volley[0].position.distance_to(volley[1].position) if volley.size() == 2 else -1.0
 		print("INFO Multishot Lv %d: %d arrows in one release, angles %s, gap %.3f" % [lv, volley.size(), str(angles), gap])
 		var angles_ok := true
 		var want: Array = want_angles[lv]
 		for i in mini(angles.size(), want.size()):
 			angles_ok = angles_ok and absf(angles[i] - want[i]) < 0.02
-		_check("A2 Multishot Lv %d: %d arrows per release at %s deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element" % [lv, want.size(), str(want)],
+		_check("A2 Multishot Lv %d: %d arrows per release at %s deg (Lv 1: parallel, 12 px apart), the release-time element on each; the first is the main arrow (10, full lightning), the others extra arrows (4, lightning x 0.25; Revision 31)" % [lv, want.size(), str(want)],
 				volley.size() == want.size() and angles_ok and same and (lv != 1 or _near(gap, Tuning.MULTISHOT_GAP, 0.01)))
 		# A10 run 8d (Revision 19.1, new check): with no mark the volley is centred on straight up.
 		_check("A2 Multishot Lv %d: with no mark the volley is centred on straight up (centre %.4f deg from up)" % [lv, rad_to_deg(angle_difference(centre, -PI / 2.0))],
@@ -384,8 +390,9 @@ func _arrows() -> void:
 		if fired_tick[i] == fired_tick[0]:
 			vol += 1
 	print("INFO Multishot Lv 1 at one shield: %d arrows in the volley, durability %.2f, hp %.1f" % [vol, _dur(ms), ms.hp])
-	_check("A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shield and each chips 5 (40 -> 30), body untouched",
-			vol == 2 and _dur(ms) == 30.0 and ms.hp == 40.0)
+	# Revision 31 (changed spec; was 5 + 5, 40 -> 30): the main arrow chips 0.5 x 10 = 5 and the extra arrow 0.5 x 4 = 2.
+	_check("A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shield, the main arrow chips 5 and the extra arrow 2 (40 -> 33), body untouched",
+			vol == 2 and _dur(ms) == 33.0 and ms.hp == 40.0)
 	await _clear_field()
 
 	# A10 run 8d (Revision 19.2, new checks): only the first enemy a Pierce arrow hits takes its element.
@@ -501,6 +508,7 @@ func _arrows() -> void:
 		await _take_to(&"sharp_arrows", lv)
 		await _space()
 		var s := _at(640, &"scarecrow", 300.0)
+		s.hp_scale = 2.0                   # Revision 31 (changed fixture): Lv 3's 40 would free a 40 HP straw before it is read
 		await _shoot(1)
 		var dmg := fired[0].damage
 		await _ticks(60)
@@ -509,9 +517,9 @@ func _arrows() -> void:
 		var sh := _at(900, &"shield")
 		sh.hit(dmg, &"fire")
 		var want: float = Tuning.CARDS[&"sharp_arrows"]["values"][lv - 1]
-		print("INFO Sharp Arrows Lv %d: arrow damage %.1f, straw lost %.2f, iron lost %.4f, standing shield lost %.2f, its durability %.2f" % [lv, dmg, 40.0 - s.hp, 120.0 - iron.hp, 40.0 - sh.hp, _dur(sh)])
+		print("INFO Sharp Arrows Lv %d: arrow damage %.1f, straw lost %.2f, iron lost %.4f, standing shield lost %.2f, its durability %.2f" % [lv, dmg, s.max_hp() - s.hp, 120.0 - iron.hp, 40.0 - sh.hp, _dur(sh)])
 		_check("A5 Sharp Arrows Lv %d: arrows deal %.0f (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x %.0f (Revision 15.1)" % [lv, want, want],
-				dmg == want and s.hp == 40.0 - want and _near(120.0 - iron.hp, want * Tuning.IRON_PHYSICAL_FACTOR) and sh.hp == 40.0
+				dmg == want and s.hp == s.max_hp() - want and _near(120.0 - iron.hp, want * Tuning.IRON_PHYSICAL_FACTOR) and sh.hp == 40.0
 				and _dur(sh) == Tuning.SHIELD_DURABILITY - Tuning.SHIELD_CHIP_FACTOR * want)
 		await _clear_field()
 
@@ -727,14 +735,21 @@ func _wildfire() -> void:
 
 # ---- V: High Voltage --------------------------------------------------------------------------------
 
+## Revision 31: High Voltage's shock on straw at `lv` (6 / 9 / 12), from the card table.
+static func _hv_shock(lv: int) -> float:
+	return float(Tuning.CARDS[&"high_voltage"]["shock"][lv - 1])
+
+
 func _high_voltage() -> void:
 	print("---- V High Voltage: one lightning hit (10) on each type, spawned and hit in the same frame ----")
 	for lv in [1, 2, 3]:
 		await _fresh()
 		await _take_to(&"high_voltage", lv)
+		# Revision 31 (changed spec): shock 6 / 9 / 12 from the card's "shock" (was HV_SHOCK 8 x 1 / 1.5 / 2) and conduction
+		# x 1 / 1.25 / 1.5 from its "values" (was x 1 / 1.5 / 2, Lv 1 being 1 either way).
 		var f: float = Tuning.CARDS[&"high_voltage"]["values"][lv - 1]
-		var shock := Tuning.HV_SHOCK * f
-		var cond := 1.0 if lv == 1 else f
+		var shock: float = Tuning.CARDS[&"high_voltage"]["shock"][lv - 1]
+		var cond := f
 		var st := _at(100)
 		st.hit(10.0, &"lightning")
 		var ir := _at(300, &"iron")
@@ -752,8 +767,8 @@ func _high_voltage() -> void:
 			await _ticks(302)
 			var hp0 := sh.hp
 			sh.hit(10.0, &"lightning")
-			_check("V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + the Lv 1 shock %.0f, Revision 16.3)" % Tuning.HV_SHOCK,
-					not sh.is_shield_standing() and _near(hp0 - sh.hp, 10.0 + Tuning.HV_SHOCK), "%.2f" % (hp0 - sh.hp))
+			_check("V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + the Lv 1 shock %.0f, Revision 16.3)" % shock,
+					not sh.is_shield_standing() and _near(hp0 - sh.hp, 10.0 + shock), "%.2f" % (hp0 - sh.hp))
 		await _clear_field()
 
 
@@ -830,7 +845,7 @@ func _chain() -> void:
 	s0.hit(10.0, &"lightning")
 	print("INFO HV 1 + Chain 1: struck straw lost %.1f, standing shield %.1f, straw 100 px away %.1f" % [40.0 - s0.hp, 40.0 - shn.hp, 40.0 - s1.hp])
 	_check("L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock x 0.7 = 5.6, Revision 19.7), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)",
-			40.0 - s0.hp == 10.0 + Tuning.HV_SHOCK and shn.hp == 40.0 and _dur(shn) == 40.0 and _near(40.0 - s1.hp, Tuning.HV_SHOCK * Tuning.CHAIN_DECAY))
+			40.0 - s0.hp == 10.0 + _hv_shock(1) and shn.hp == 40.0 and _dur(shn) == 40.0 and _near(40.0 - s1.hp, _hv_shock(1) * Tuning.CHAIN_DECAY))
 	await _clear_field()
 
 
@@ -866,7 +881,7 @@ func _storm() -> void:
 	var slow: float = Tuning.CARDS[&"storm"]["values"][0]
 	var hv2: float = Tuning.CARDS[&"high_voltage"]["values"][1]
 	var w_iron := 20.0 * hv2
-	var w_straw := Tuning.HV_SHOCK * hv2
+	var w_straw := _hv_shock(2)              # Revision 31: the card's Lv 2 shock (9; was HV_SHOCK x 1.5 = 12)
 	# Revision 28 (changed spec, Codex for Rui): the period is 7.0 s and 5.5 s with both at 3 (was 6 s and 4 s); the timing
 	# checks below read the constants, and this one pins them.
 	_check("S Revision 28: Storm's period is exactly 7.0 s, and STORM_FAST_PERIOD exactly 5.5 s",

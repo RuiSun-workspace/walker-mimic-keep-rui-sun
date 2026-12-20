@@ -32,7 +32,7 @@ const OUTSIDE_CONE := Vector2(20, 500)
 const CARD_SEED := 1
 ## Revision 23 (changed spec: the 6th is 50, was 56; Revision 16.2), typed from the brief.
 ## Revision 26 (changed spec, Codex for Rui): the 5th is 40 (was 42); every later value is unchanged.
-const THRESHOLDS_BRIEF := [5, 12, 20, 30, 40, 50, 72, 90, 110]
+const THRESHOLDS_BRIEF := [5, 12, 20, 30, 40, 50, 62, 76, 92, 110, 130, 152]   # Revision 31 (was ... 50, 72, 90, 110)
 const SPAWN_SEED := 7
 const SPAWN_SECONDS := 60.0
 
@@ -218,27 +218,28 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 			out.append("%d %%" % roundi(Tuning.PIERCE_FALLOFF[int(v) - 1] * 100.0))
 		&"multishot":
 			out.append("%d arrows" % int(v))
-			out.append("extra arrows deal half")      # Revision 26: VOLLEY_OTHER_SCALE after a boss kill
+			# Revision 31 (changed spec; was Revision 26's "extra arrows deal half"): each extra arrow's 4 and 25 % lightning.
+			out.append("deals %d and %d %% lightning" % [int(Tuning.SIDE_ARROW_DAMAGE), roundi(Tuning.SIDE_ELEC_SCALE * 100.0)])
 		&"homing":
 			out.append("side arrows each seek a different enemy")   # Revision 27: the unmarked fan spreads
 		&"quick_shot":
 			out.append("%.2f s" % v)
 		&"sharp_arrows":
-			out.append("deal %d" % int(v))
+			# Revision 31 (changed spec): the main arrow only; extra arrows stay SIDE_ARROW_DAMAGE.
+			out.append("main arrow deals %d" % int(v))
+			out.append("extra arrows stay %d" % int(Tuning.SIDE_ARROW_DAMAGE))
 		&"blaze":
 			out.append("%d per second" % int(v))
-			# Revision 29 (new): the Blessing 3 pulse bonus and its radius.
-			out.append("after 3 boss kills, a release's first hit deals +%d within %s" % [int(Tuning.BLAZE_PULSE[lv]), Tuning.metres(Tuning.BLESSING_PULSE_RADIUS)])
+			# Revision 31 (changed spec; Revision 29's Blessing line is gone): the ignition, and straw's own from Lv 2.
+			out.append("igniting deals %d" % int(card["ignite"][lv]))
+			if lv >= 1:
+				out.append("(%d on straw)" % int(card["ignite_straw"][lv]))
 		&"wildfire", &"frost_nova":
 			out.append(Tuning.metres(v))             # Revision 24: lengths are shown in metres (40 px = 1 m)
-			if id == &"wildfire":
-				# Revision 26 (new): the Blessing pulse's radius and this level's total.
-				out.append("within %s for %d" % [Tuning.metres(Tuning.BLESSING_PULSE_RADIUS), int(Tuning.WILDFIRE_PULSE[lv])])
-				# Revision 28 (new): the total from Blessing 2.
-				out.append("(%d after 2 boss kills)" % int(Tuning.WILDFIRE_PULSE_B2[lv]))
-			else:
-				# Revision 28 (new): Frost Nova's Blessing pulse part and its radius.
-				out.append("deals %d within %s" % [int(Tuning.FROST_NOVA_PULSE[lv]), Tuning.metres(Tuning.BLESSING_PULSE_RADIUS)])
+			# Revision 31 (changed spec; the Blessing pulse lines of Revisions 26-28 are gone): the main arrow's area damage and
+			# its radius (Wildfire: its own radius; Frost Nova: FROST_NOVA_AREA_RADIUS).
+			var area_r: float = v if id == &"wildfire" else Tuning.FROST_NOVA_AREA_RADIUS
+			out.append("first hit deals %d within %s" % [int(card["area"][lv]), Tuning.metres(area_r)])
 		&"frost":
 			out.append("%d s" % int(v))
 			if lv == 2:
@@ -246,7 +247,7 @@ static func _card_value_texts(id: StringName, lv: int) -> Array[String]:
 		&"brittle":
 			out.append("%d %%" % roundi(v * 100.0))
 		&"high_voltage":
-			out.append("%d" % roundi(Tuning.HV_SHOCK * v))
+			out.append("%d" % roundi(float(card["shock"][lv])))   # Revision 31: the card's own shock (6 / 9 / 12)
 			if lv >= 1:
 				# whole factors are written without a decimal ("x2"); String.num(2.0) gives "2.0" in Godot 4.7.2
 				out.append("x%d" % int(v) if v == floorf(v) else "x%s" % String.num(v))
@@ -284,12 +285,16 @@ func _static_rules() -> void:
 	for i in THRESHOLDS_BRIEF.size():
 		got.append(Tuning.card_threshold(i))
 	print("INFO card_threshold(0..8) = %s" % str(got))
-	_check("C9 offers at 5, 12, 20, 30, 40 (Revision 26), 50 (Revision 23), then 72, 90, 110 (the Revision 16.2 rule, still from 42)",
+	# Revision 31 (changed spec): the first six are one table, then each gap 2 more: 62, 76, 92, 110, 130, 152 (was 72, 90,
+	# 110 from Revision 16.2's rule still running from 42).
+	_check("C9 offers at 5, 12, 20, 30, 40, 50, then 62, 76, 92, 110, 130, 152 (Revision 31)",
 			got == THRESHOLDS_BRIEF, str(got))
-	# Revision 26 (new check): only the 5th threshold moved; the 10th and 11th still follow the gap rule from 42 (132, 156).
-	_check("C9 Revision 26: card_threshold(4) is 40, card_threshold(9) 132 and card_threshold(10) 156 (unchanged)",
-			Tuning.card_threshold(4) == 40 and Tuning.card_threshold(9) == 132 and Tuning.card_threshold(10) == 156,
-			"%d %d %d" % [Tuning.card_threshold(4), Tuning.card_threshold(9), Tuning.card_threshold(10)])
+	# Revision 31 (changed spec; was 132 and 156 for i = 9, 10): from i = 6, 50 + (i - 5)(i + 6); the 47th (i = 46) is 2182.
+	var formula_ok := true
+	for i in range(6, 60):
+		formula_ok = formula_ok and Tuning.card_threshold(i) == 50 + (i - 5) * (i + 6)
+	_check("C9 Revision 31: card_threshold(i) is 50 + (i - 5)(i + 6) for i = 6..59, and card_threshold(46) is 2182",
+			formula_ok and Tuning.card_threshold(46) == 2182, "%d" % Tuning.card_threshold(46))
 	var maxes := {}
 	for id: StringName in Tuning.CARDS:
 		maxes[id] = Tuning.CARDS[id]["max"]
@@ -668,6 +673,9 @@ func _spawn_list(with_menus: bool, card_seed: int) -> Array:
 	g.queue_free()
 	paused = false
 	await _frames(2)
+	# Revision 31 (changed fixture): with the per-enemy spawn rate a threshold offer can open on the run's last tick, and the
+	# freed game's RunMenus then leaves the tree paused for the next run; unpause again once it is gone.
+	paused = false
 	return [out, taken]
 
 
@@ -713,15 +721,9 @@ func _rev22_23_static() -> void:
 	_check("R22 guarantee_output: an offer with no output card gets one in its last slot (the first two kept); an offer that has one is unchanged and draws no rng",
 			fixed[0] == &"homing" and fixed[1] == &"frost" and Tuning.OUTPUT_CARDS.has(fixed[2]) and st != r.state
 			and same == ok_offer and r.state == st2)
-	# Revision 26 (changed spec, Codex for Rui): the 1.3 window is now followed by a ramp from 1.3 at 315 s to 1.0 at 345 s,
-	# so 315 s reads 1.3 (was 1.0) and 345 s is the first 1.0; the other values are unchanged.
-	_check("R23 endless_interval_scale: 1 before 135 s; 2.0 in 135-150 s; 1.5 while the first boss lives; 1.3 in 270-315 s, 1.3 at 315 s (Revision 26 ramp), 1.0 at 345 s; the largest only, never stacked",
-			Tuning.endless_interval_scale(100.0, false) == 1.0 and Tuning.endless_interval_scale(140.0, false) == 2.0
-			and Tuning.endless_interval_scale(140.0, true) == 2.0 and Tuning.endless_interval_scale(200.0, true) == 1.5
-			and Tuning.endless_interval_scale(290.0, false) == 1.3 and Tuning.endless_interval_scale(290.0, true) == 1.5
-			and is_equal_approx(Tuning.endless_interval_scale(315.0, false), 1.3) and Tuning.endless_interval_scale(345.0, false) == 1.0
-			and Tuning.endless_interval_scale(150.0, false) == 1.0)
-	_check("R23 the 6th card threshold is 50 and the 7th is still 72", Tuning.card_threshold(5) == 50 and Tuning.card_threshold(6) == 72)
+	# Revision 31 removed endless_interval_scale() (every slow-down window and the first-boss slowdown of Revisions 22-27):
+	# the Endless rate checks are in test_modes. Changed spec: the 7th threshold is 62 (was 72).
+	_check("R23 the 6th card threshold is 50 and the 7th is 62 (Revision 31; was 72)", Tuning.card_threshold(5) == 50 and Tuning.card_threshold(6) == 62)
 
 
 ## Revision 22 (new check): an iron and a shield scarecrow kill give 2 card XP each, a straw scarecrow 1; kills count 1 each.

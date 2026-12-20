@@ -41,7 +41,7 @@ test_card_effects:30:600 test_card_effects:60:600 test_card_effects:144:600
 test_target_lock:30:300 test_target_lock:60:300 test_target_lock:144:300
 test_bosses:30:600 test_bosses:60:600 test_bosses:144:600
 test_auto_aim:30:300 test_auto_aim:60:300 test_auto_aim:144:300 test_sfx:30:300 test_sfx:60:300 test_sfx:144:300
-test_blessing:30:300 test_blessing:60:300 test_blessing:144:300
+test_main_extra:30:300 test_main_extra:60:300 test_main_extra:144:300
 test_homing:30:300 test_homing:60:300 test_homing:144:300"
 # Revision 27: fan Homing counts physics ticks (turn rates, first contact), so it runs at 30, 60 and 144.
 # Revision 26: Mimi's Blessing, volleys, Pierce falloff and the pulse count physics ticks, so they run at 30, 60 and 144.

@@ -10,35 +10,35 @@ PASS N no Repairer and no Storm: the gate stays put, storm timer 0
 PASS N World/CardFx draws no worker without Repairer
 ---- A1 Pierce: four straw scarecrows in a column above the archer (x 640, 60 px apart), lightning arrows ----
 INFO Pierce Lv 0: HP [30.0, 40.0, 40.0, 40.0] (want [30.0, 40.0, 40.0, 40.0])
-PASS A1 Pierce Lv 0: one arrow hits 1 distinct enemies, each once (10; the second 10 + 6)
-INFO Pierce Lv 1: HP [30.0, 24.0, 40.0, 40.0] (want [30.0, 24.0, 40.0, 40.0])
-PASS A1 Pierce Lv 1: one arrow hits 2 distinct enemies, each once (10; the second 10 + 6)
-INFO Pierce Lv 2: HP [30.0, 24.0, 30.0, 40.0] (want [30.0, 24.0, 30.0, 40.0])
-PASS A1 Pierce Lv 2: one arrow hits 3 distinct enemies, each once (10; the second 10 + 6)
-INFO Pierce Lv 3: HP [30.0, 24.0, 30.0, 30.0] (want [30.0, 24.0, 30.0, 30.0])
-PASS A1 Pierce Lv 3: one arrow hits 4 distinct enemies, each once (10; the second 10 + 6)
+PASS A1 Pierce Lv 0: one arrow hits 1 distinct enemies, each once (10, then 9 / 8 / 7; Revision 26)
+INFO Pierce Lv 1: HP [30.0, 31.0, 40.0, 40.0] (want [30.0, 31.0, 40.0, 40.0])
+PASS A1 Pierce Lv 1: one arrow hits 2 distinct enemies, each once (10, then 9 / 8 / 7; Revision 26)
+INFO Pierce Lv 2: HP [30.0, 31.0, 32.0, 40.0] (want [30.0, 31.0, 32.0, 40.0])
+PASS A1 Pierce Lv 2: one arrow hits 3 distinct enemies, each once (10, then 9 / 8 / 7; Revision 26)
+INFO Pierce Lv 3: HP [30.0, 31.0, 32.0, 33.0] (want [30.0, 31.0, 32.0, 33.0])
+PASS A1 Pierce Lv 3: one arrow hits 4 distinct enemies, each once (10, then 9 / 8 / 7; Revision 26)
 ---- A2 Multishot: one iron at (640, 250) ----
 INFO Multishot Lv 1: 2 arrows in one release, angles [0.0, 0.0], gap 12.000
-PASS A2 Multishot Lv 1: 2 arrows per release at [0.0, 0.0] deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element
+PASS A2 Multishot Lv 1: 2 arrows per release at [0.0, 0.0] deg (Lv 1: parallel, 12 px apart), the release-time element on each; the first is the main arrow (10, full lightning), the others extra arrows (4, lightning x 0.25; Revision 31)
 PASS A2 Multishot Lv 1: with no mark the volley is centred on straight up (centre 0.0000 deg from up)
 INFO Multishot Lv 2: 3 arrows in one release, angles [-8.0, 0.0, 8.0], gap -1.000
-PASS A2 Multishot Lv 2: 3 arrows per release at [-8.0, 0.0, 8.0] deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element
+PASS A2 Multishot Lv 2: 3 arrows per release at [-8.0, 0.0, 8.0] deg (Lv 1: parallel, 12 px apart), the release-time element on each; the first is the main arrow (10, full lightning), the others extra arrows (4, lightning x 0.25; Revision 31)
 PASS A2 Multishot Lv 2: with no mark the volley is centred on straight up (centre 0.0000 deg from up)
 INFO Multishot Lv 3: 5 arrows in one release, angles [-16.0, -8.0, 0.0, 8.0, 16.0], gap -1.000
-PASS A2 Multishot Lv 3: 5 arrows per release at [-16.0, -8.0, 0.0, 8.0, 16.0] deg (Lv 1: parallel, 12 px apart), each with full damage 10 and the release-time element
+PASS A2 Multishot Lv 3: 5 arrows per release at [-16.0, -8.0, 0.0, 8.0, 16.0] deg (Lv 1: parallel, 12 px apart), the release-time element on each; the first is the main arrow (10, full lightning), the others extra arrows (4, lightning x 0.25; Revision 31)
 PASS A2 Multishot Lv 3: with no mark the volley is centred on straight up (centre -0.0000 deg from up)
 ---- A2 Multishot Lv 3 with a mark: one iron at the wall (700, 530), marked with a left click ----
 INFO Multishot Lv 3 marked: 5 arrows, centre -16.6992 deg, to the mark at release -16.6992 deg
 PASS A2 Multishot Lv 3 with a mark in the cone: the 5-arrow fan is centred on the mark (Revision 19.1)
 ---- A6 shield chips: Pierce Lv 1, two standing shields in a column above the archer (x 640, y 340 and 280); Multishot Lv 1, one standing shield at (640, 250); lightning arrows ----
-INFO Pierce Lv 1 at two shields: durability 35.00 / 32.00, hp 40.0 / 40.0
-PASS A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips them 5 and 8 (35 / 32), bodies untouched
-INFO Multishot Lv 1 at one shield: 2 arrows in the volley, durability 30.00, hp 40.0
-PASS A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shield and each chips 5 (40 -> 30), body untouched
+INFO Pierce Lv 1 at two shields: durability 35.00 / 35.50, hp 40.0 / 40.0
+PASS A6 Pierce Lv 1: one arrow passes through the first standing shield into the second and chips them 5 and 4.5 (35 / 35.5), bodies untouched
+INFO Multishot Lv 1 at one shield: 2 arrows in the volley, durability 33.00, hp 40.0
+PASS A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shield, the main arrow chips 5 and the extra arrow 2 (40 -> 33), body untouched
 ---- P Pierce Lv 1: a first enemy at (640, 340) and a pass-through enemy above it, one arrow each ----
-PASS P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes 10 + 6 physical and is not chilled
-PASS P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 16 = 3.2 and no conduction
-PASS P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 + 6 (no Melt), stays chilled and does not burn
+PASS P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes 10 x 0.9 = 9 physical and is not chilled
+PASS P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 9 = 1.8 and no conduction (Revision 26; was 3.2)
+PASS P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 x 0.9 = 9 (no Melt; Revision 26, was 10 + 6), stays chilled and does not burn
 PASS P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour 80 px away is not chilled either
 ---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----
 INFO Homing: slime HP without 40.0, with 40.0
@@ -58,25 +58,25 @@ PASS A4 Quick Shot Lv 2: releases every 26 ticks, the cooldown 0.43 s rounded up
 INFO Quick Shot Lv 3: interval 0.37 s -> 23 and 23 ticks between releases (rule: (interval - 0.3) x 60 + 18 = 22.20, rounded up)
 PASS A4 Quick Shot Lv 3: releases every 23 ticks, the cooldown 0.37 s rounded up to whole ticks, fewer than the level before
 ---- A5 Sharp Arrows: a lightning arrow at a straw scarecrow (640, 300); the same damage on iron and a standing shield ----
-INFO Sharp Arrows Lv 1: arrow damage 14.0, straw lost 14.00, iron lost 2.8000, standing shield lost 0.00, its durability 33.00
-PASS A5 Sharp Arrows Lv 1: arrows deal 14 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 14 (Revision 15.1)
-INFO Sharp Arrows Lv 2: arrow damage 18.0, straw lost 18.00, iron lost 3.6000, standing shield lost 0.00, its durability 31.00
-PASS A5 Sharp Arrows Lv 2: arrows deal 18 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 18 (Revision 15.1)
-INFO Sharp Arrows Lv 3: arrow damage 24.0, straw lost 24.00, iron lost 4.8000, standing shield lost 0.00, its durability 28.00
-PASS A5 Sharp Arrows Lv 3: arrows deal 24 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 24 (Revision 15.1)
+INFO Sharp Arrows Lv 1: arrow damage 20.0, straw lost 20.00, iron lost 4.0000, standing shield lost 0.00, its durability 30.00
+PASS A5 Sharp Arrows Lv 1: arrows deal 20 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 20 (Revision 15.1)
+INFO Sharp Arrows Lv 2: arrow damage 30.0, straw lost 30.00, iron lost 6.0000, standing shield lost 0.00, its durability 25.00
+PASS A5 Sharp Arrows Lv 2: arrows deal 30 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 30 (Revision 15.1)
+INFO Sharp Arrows Lv 3: arrow damage 40.0, straw lost 40.00, iron lost 8.0000, standing shield lost 0.00, its durability 20.00
+PASS A5 Sharp Arrows Lv 3: arrows deal 40 (straw), iron takes 0.2 of it, a standing shield 0 and its durability is chipped 0.5 x 40 (Revision 15.1)
 ---- B1 Blaze: burn damage per second per level; Burning lasts 4 s; the burning tint fades over 4 s; shield burning is not changed by Blaze ----
 PASS B0 Blaze Lv 1: lighting a plain straw scarecrow deals the straw ignition 14 at once (Revision 24: 14 / 24 / 26)
-INFO Blaze Lv 1: burn_time_left 4.0000 at the hit; burning took 12.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
-PASS B1 Blaze Lv 1: a fire hit burns for 4 s at 6 per second (12 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
-PASS B0 Blaze Lv 2: lighting a plain straw scarecrow deals the straw ignition 24 at once (Revision 24: 14 / 24 / 26)
-INFO Blaze Lv 2: burn_time_left 4.0000 at the hit; burning took 16.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
-PASS B1 Blaze Lv 2: a fire hit burns for 4 s at 8 per second (16 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
-PASS B0 Blaze Lv 3: lighting a plain straw scarecrow deals the straw ignition 26 at once (Revision 24: 14 / 24 / 26)
-INFO Blaze Lv 3: burn_time_left 4.0000 at the hit; burning took 20.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
-PASS B1 Blaze Lv 3: a fire hit burns for 4 s at 10 per second (20 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
+INFO Blaze Lv 1: burn_time_left 4.0000 at the hit; burning took 16.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
+PASS B1 Blaze Lv 1: a fire hit burns for 4 s at 8 per second (16 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
+PASS B0 Blaze Lv 2: lighting a plain straw scarecrow deals the straw ignition 22 at once (Revision 24: 14 / 24 / 26)
+INFO Blaze Lv 2: burn_time_left 4.0000 at the hit; burning took 24.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
+PASS B1 Blaze Lv 2: a fire hit burns for 4 s at 12 per second (24 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
+PASS B0 Blaze Lv 3: lighting a plain straw scarecrow deals the straw ignition 30 at once (Revision 24: 14 / 24 / 26)
+INFO Blaze Lv 3: burn_time_left 4.0000 at the hit; burning took 32.000000 in 120 ticks; half way the tint's burn_mix is 0.3250 (left 1.9833)
+PASS B1 Blaze Lv 3: a fire hit burns for 4 s at 16 per second (32 in 2 s), and the tint fades over those 4 s (half way: burn_mix 0.65 x left / 4)
 PASS B0 Blaze Lv 3: lighting the Straw Giant deals the ordinary ignition 18, not the straw 26 (Revision 24)
-INFO Blaze Lv 3: the burning Straw Giant lost 30.000000 in 60 ticks
-PASS B1 Blaze Lv 3: the Straw Giant's burning deals 3 x 10 = 30 per second (Revision 19.4)
+INFO Blaze Lv 3: the burning Straw Giant lost 48.000000 in 60 ticks
+PASS B1 Blaze Lv 3: the Straw Giant's burning deals 3 x 16 = 48 per second (Revision 19.4)
 PASS B1 with Blaze Lv 3 one fire arrow's shield still falls after 35 / 8 = 4.375 s of burning (standing at 262 ticks, down by 264; Blaze does not change shield burning, Revision 15.1)
 ---- B2 Frost: chill on straw, shield and iron, the slime's freeze, immunity still 2 s, the displays ----
 INFO Frost Lv 1: chill [4.0, 4.0, 4.0], freeze 4.0000, display chilled 1.000
@@ -114,13 +114,13 @@ INFO Wildfire Lv 3 (R 210): B lit at 28 ticks false, at 31 true; after 121: C fa
 PASS W Wildfire Lv 3: the straw scarecrow exactly 210 px away catches at the 0.5 s check, not before
 PASS W Wildfire Lv 3: never one 211 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
 ---- V High Voltage: one lightning hit (10) on each type, spawned and hit in the same frame ----
-INFO High Voltage Lv 1: straw lost 18.00, iron 22.00, slime 20.00, standing shield 0.00 (durability 35.00)
-PASS V High Voltage Lv 1: straw 10 + shock 8.0, iron 2 + 20, slime 10 + 10, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
-PASS V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + the Lv 1 shock 8, Revision 16.3)
-INFO High Voltage Lv 2: straw lost 22.00, iron 32.00, slime 25.00, standing shield 0.00 (durability 35.00)
-PASS V High Voltage Lv 2: straw 10 + shock 12.0, iron 2 + 30, slime 10 + 15, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
-INFO High Voltage Lv 3: straw lost 26.00, iron 42.00, slime 30.00, standing shield 0.00 (durability 35.00)
-PASS V High Voltage Lv 3: straw 10 + shock 16.0, iron 2 + 40, slime 10 + 20, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
+INFO High Voltage Lv 1: straw lost 16.00, iron 22.00, slime 20.00, standing shield 0.00 (durability 35.00)
+PASS V High Voltage Lv 1: straw 10 + shock 6.0, iron 2 + 20, slime 10 + 10, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
+PASS V High Voltage Lv 1: a shield scarecrow whose shield has fallen is shocked like straw (10 + the Lv 1 shock 6, Revision 16.3)
+INFO High Voltage Lv 2: straw lost 19.00, iron 27.00, slime 22.50, standing shield 0.00 (durability 35.00)
+PASS V High Voltage Lv 2: straw 10 + shock 9.0, iron 2 + 25, slime 10 + 13, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
+INFO High Voltage Lv 3: straw lost 22.00, iron 32.00, slime 25.00, standing shield 0.00 (durability 35.00)
+PASS V High Voltage Lv 3: straw 10 + shock 12.0, iron 2 + 30, slime 10 + 15, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
 ---- L Chain Lightning: irons on one line (y 300), spawned and hit in the same frame; P is struck (10 lightning) ----
 INFO Chain Lv 1 at x [300.0, 460.0, 621.0]: lost [22.0, 14.0, 0.0], conducting lightning effects +2
 PASS L Chain Lightning Lv 1: up to 2 jump(s), each to the nearest within 160 px of the last struck (inclusive), jump k dealing 20 x 0.7^k ([22.0, 14.0, 0.0]); the next one out of range or past the jump count takes nothing; one conducting effect per hit and jump
@@ -131,19 +131,22 @@ PASS L Chain Lightning Lv 3: up to 4 jump(s), each to the nearest within 240 px 
 PASS L Lv 3 with only two irons: the second takes 20 x 0.7 = 14 once and the chain never returns to the first (22 only)
 PASS L Lv 1 skips the off-screen iron (100 px, y -40), the standing shield (durability still 40) and the straw (no High Voltage), and jumps to the on-screen iron 110 px away (20 x 0.7 = 14, Revision 19.7)
 PASS L a lethal hit still chains (Revision 14.4): the third hit kills the slime and the iron still takes its jump, 20 x 0.7 = 14 (Revision 19.7)
-INFO HV 1 + Chain 1: struck straw lost 18.0, standing shield 0.0, straw 100 px away 5.6
+INFO HV 1 + Chain 1: struck straw lost 16.0, standing shield 0.0, straw 100 px away 4.2
 PASS L with High Voltage Lv 1 a shocked straw scarecrow starts a chain and it may jump to a straw scarecrow (the Lv 1 shock x 0.7 = 5.6, Revision 19.7), never to a standing shield, which is not chipped (Revision 14.6, 15.1, 16.3)
 ---- S Storm: High Voltage 2, Chain Lightning 1 then 2, then Storm (6 s); then both to 3 (4 s); irons at x 300 and 400 (wall), straw at 600, standing shield at 800, iron off screen (x 1000, y -300) ----
 PASS S Storm is not available before High Voltage 2 and Chain Lightning 2
 PASS S ... nor with Chain Lightning at 1
 PASS S Storm is available once both are at 2
-INFO Storm: timer 6.0000 s, 0 ticks after the take; first discharge 361 ticks later; lost [30.0, 30.0, 12.0, 0.0, 0.0]; off-screen iron y -180.0
-PASS S the 6 s Storm timer starts when the card is taken (6.0000 s left 0 ticks after it) and the discharge comes when it runs out
-PASS S each discharge strikes every on-screen enemy for its own conduction (iron 30 at High Voltage 2, straw's shock 12), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 30 each, not more)
-INFO Storm: second discharge 360 ticks later
-PASS S at High Voltage 2 + Chain Lightning 2 the next discharge comes 6 s later (360 ticks); the off-screen iron is untouched
-INFO Storm after both at 3: storm_period 4.00; discharge after 359 ticks, then 240 ticks
-PASS S with both at 3 the period is 4 s (storm_period() 4.00) and the discharge after the next one comes 240 ticks later
+INFO Storm: timer 7.0000 s, 0 ticks after the take; first discharge 421 ticks later; lost [25.0, 25.0, 9.0, 0.0, 0.0]; off-screen iron y -160.0
+PASS S Revision 28: Storm's period is exactly 7.0 s, and STORM_FAST_PERIOD exactly 5.5 s
+PASS S the 7.0 s Storm timer starts when the card is taken (7.0000 s left 0 ticks after it) and the discharge comes when it runs out
+PASS S each discharge strikes every on-screen enemy for its own conduction (iron 25 at High Voltage 2, straw's shock 9), a standing shield 0 and unchipped (durability 40), the off-screen iron 0, and no chain (the irons 100 px apart take 25 each, not more)
+INFO Storm: second discharge 420 ticks later
+PASS S at High Voltage 2 + Chain Lightning 2 the next discharge comes 7.0 s later (420 ticks); the off-screen iron is untouched
+PASS S Revision 28: that gap is 420 ticks (7.0 s; was 360)
+INFO Storm after both at 3: storm_period 5.50; discharge after 419 ticks, then 330 ticks
+PASS S with both at 3 the period is 5.5 s (storm_period() 5.50) and the discharge after the next one comes 330 ticks later
+PASS S Revision 28: with both at 3 the gap is 330 ticks (5.5 s; was 240)
 ---- M Melt: ice, then fire, spawned and hit in the same frame ----
 INFO Melt Lv 1: fire on chilled lost [40.0, 8.0, 0.0]
 PASS M Melt Lv 1: the reaction deals +30 (straw 10 + 30), iron 0.2 of it, a standing shield 0 (O2 unchanged) but the ice and the Melt arrow each chip it (durability 30, Revision 15.1); the chill is used up, no burning
@@ -172,18 +175,18 @@ PASS BR no Brittle: chilled straw 10, frozen slime 10 + 10, chilled iron 2 + 20,
 INFO Brittle Lv 1 (+40 %): lost [14.0, 36.0, 30.8, 0.0, 30.0, 35.0, 10.0]
 PASS BR Brittle Lv 1: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.40, a frozen slime (10 + 10) x 1.80 (twice the bonus), a chilled iron (2 + 20) x 1.40; plus a shatter of 10 x 1.40 each from Lv 2
 PASS BR Brittle Lv 1: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.40 (judged before the reaction ends the chill)
-INFO Brittle Lv 2 (+70 %): lost [34.0, 48.0, 54.4, 0.0, 30.0, 42.5, 10.0]
-PASS BR Brittle Lv 2: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.70, a frozen slime (10 + 10) x 2.40 (twice the bonus), a chilled iron (2 + 20) x 1.70; plus a shatter of 10 x 1.70 each from Lv 2
-PASS BR Brittle Lv 2: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.70 (judged before the reaction ends the chill)
-INFO Brittle Lv 3 (+100 %): lost [40.0, 60.0, 64.0, 0.0, 30.0, 50.0, 10.0]
-PASS BR Brittle Lv 3: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 2.00, a frozen slime (10 + 10) x 3.00 (twice the bonus), a chilled iron (2 + 20) x 2.00; plus a shatter of 10 x 2.00 each from Lv 2
-PASS BR Brittle Lv 3: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 2.00 (judged before the reaction ends the chill)
-INFO Brittle Lv 3: slime chilled during immunity true, lightning lost 40.0000
-PASS BR Brittle Lv 3: a slime chilled during its freeze immunity takes (10 + 10) x 2.00 (the single bonus, not the frozen double)
-INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron 28.0000; burst on a chilled straw 60.0000
-PASS BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 0.7 x 2.00; an Overload burst on a chilled straw deals 30 x 2.00
-INFO Brittle Lv 3 + Storm: plain iron lost 40.0000, chilled iron lost 80.0000
-PASS BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x 2.0 and a chilled iron that x 2.00
+INFO Brittle Lv 2 (+55 %): lost [31.0, 42.0, 49.6, 0.0, 30.0, 38.75, 10.0]
+PASS BR Brittle Lv 2: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.55, a frozen slime (10 + 10) x 2.10 (twice the bonus), a chilled iron (2 + 20) x 1.55; plus a shatter of 10 x 1.55 each from Lv 2
+PASS BR Brittle Lv 2: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.55 (judged before the reaction ends the chill)
+INFO Brittle Lv 3 (+70 %): lost [34.0, 48.0, 54.4, 0.0, 30.0, 42.5, 10.0]
+PASS BR Brittle Lv 3: the ice hit that chills is not boosted (10: the state before the hit); then a chilled straw takes 10 x 1.70, a frozen slime (10 + 10) x 2.40 (twice the bonus), a chilled iron (2 + 20) x 1.70; plus a shatter of 10 x 1.70 each from Lv 2
+PASS BR Brittle Lv 3: a chilled standing shield still takes 0 and each arrow still chips 5 (durability 30); Melt on a chilled straw is (10 + 15) x 1.70 (judged before the reaction ends the chill)
+INFO Brittle Lv 3: slime chilled during immunity true, lightning lost 34.0000
+PASS BR Brittle Lv 3: a slime chilled during its freeze immunity takes (10 + 10) x 1.70 (the single bonus, not the frozen double)
+INFO Brittle Lv 3 + Chain Lv 1 + Overload Lv 1: chained into a chilled iron 23.8000; burst on a chilled straw 51.0000
+PASS BR Brittle Lv 3: a Chain Lightning jump into a chilled iron deals 20 x 0.7 x 1.70; an Overload burst on a chilled straw deals 30 x 1.70
+INFO Brittle Lv 3 + Storm: plain iron lost 30.0000, chilled iron lost 51.0000
+PASS BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x 1.5 and a chilled iron that x 1.70
 ---- FN Frost Nova: at the wall, A struck by ice at x 400; B straw at +R, C straw at -(R+1), D burning straw at +R/2, E burning standing shield at -R/2, F slime at +R/4, G slime frozen 30 ticks earlier at -R/4, I iron at +3R/4, K straw at +1.9R (within R of B only) ----
 PASS FN no Frost Nova: an ice hit chills only the enemy it hits; nothing is drawn in World/HitFx
 INFO Frost Nova Lv 1 (R 110): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
@@ -216,8 +219,4 @@ PASS G2 Repairer Lv 3: the gate gains 4.0 HP per second; the worker is drawn
 PASS G2 Repairer: the gate stops at 100 (capped)
 ---- R restart after cards: every card level back to 0 and every rule back to its no-card value ----
 PASS R after a restart (5 cards were held): no level, burn 4 s, chill 3 s, iron 2 + 20, straw lightning 10, no worker
-RESULT test_card_effects: 122 passed, 0 failed
-WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
-   at: cleanup (core/object/object.cpp:2536)
-ERROR: 6 resources still in use at exit (run with --verbose for details).
-   at: clear (core/io/resource.cpp:822)
+RESULT test_card_effects: 125 passed, 0 failed

@@ -186,6 +186,11 @@ func _targets() -> Array:
 	return fired.map(func(a: Arrow) -> Variant: return a.homing_target)
 
 
+## Revision 31: float comparison for the 5.2 sums (0.8 is not exact in binary).
+static func _near(a: float, b: float, eps: float = 1e-6) -> bool:
+	return absf(a - b) <= eps
+
+
 func _loss(s: Scarecrow) -> float:
 	return 120.0 - s.hp if is_instance_valid(s) else 120.0
 
@@ -234,7 +239,9 @@ func _h1_mark() -> void:
 	print("INFO H1 modes %s" % str(modes))
 	_check("H1 a mark shot: all 5 arrows focus the mark at 270 deg/s", ok)
 	await _ticks(60)
-	_check("H1 all 5 hit the mark (5 x 2 = 10) and nothing else", _loss(t) == 10.0 and _loss(o1) == 0.0 and _loss(o2) == 0.0,
+	# Revision 31 (changed spec; was 5 x 2 = 10): the main arrow deals 10 x 0.2 = 2 to iron and each extra arrow 4 x 0.2 = 0.8,
+	# so all five hitting is 2 + 4 x 0.8 = 5.2 (fire: no conduction).
+	_check("H1 all 5 hit the mark (2 + 4 x 0.8 = 5.2, Revision 31) and nothing else", _near(_loss(t), 5.2) and _loss(o1) == 0.0 and _loss(o2) == 0.0,
 			"%.1f %.1f %.1f" % [_loss(t), _loss(o1), _loss(o2)])
 	await _clear_field()
 
@@ -250,7 +257,7 @@ func _h2_isolated() -> void:
 	print("INFO H2 modes %s" % str(_modes()))
 	_check("H2 one eligible enemy: all 5 arrows focus it at 270 deg/s", ok)
 	await _ticks(60)
-	_check("H2 all 5 hit it (10)", _loss(t) == 10.0, "%.1f" % _loss(t))
+	_check("H2 all 5 hit it (2 + 4 x 0.8 = 5.2, Revision 31; was 10)", _near(_loss(t), 5.2), "%.1f" % _loss(t))
 	await _clear_field()
 
 

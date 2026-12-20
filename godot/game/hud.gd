@@ -74,11 +74,7 @@ func _show_progress() -> void:
 	var fraction := clampf(game.gate_hp/Tuning.GATE_HP,0.0,1.0)
 	gate_meter.size = Vector2(495*fraction,6)
 	gate_meter.color = KeepUI.MINT if fraction > 0.5 else (KeepUI.GOLD if fraction > 0.25 else Color("ff6a6b"))
-	var lv := game.mods.blessing
-	blessing.visible = game.cards_enabled() and lv > 0
-	if blessing.visible:
-		var bonus := Tuning.BLESSING_MAGIC[lv-1] + Tuning.BLESSING_MS_EXTRA[game.card_level(&"multishot")]
-		blessing.text = "Mimi's Blessing  %d     +%d magic per volley" % [lv,int(bonus)]
+	blessing.visible = false              # Revision 31: Mimi's Blessing is removed; the label stays empty and hidden
 	xp_note.visible = game.cards_enabled()
 	if xp_note.visible:
 		var bar = $CardBar

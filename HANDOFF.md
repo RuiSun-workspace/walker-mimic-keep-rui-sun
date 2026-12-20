@@ -1,3 +1,53 @@
+# HANDOFF — A10 Revision 31 (Codex-written instruction, Rui's order; built and run by Claude), 2026-12-20
+
+Rui handed over `prompts/a10/revision-31-for-claude.md` ("按照这个指令对游戏进行修改"). Sections 1-7 are implemented; section 8's
+checks and the Endless re-measurement were run by Claude. Baseline: `b06feab` (R26-R30, committed unchanged).
+
+## Files
+
+- Game: `game/tuning.gd`, `game/run_mods.gd`, `game/archer.gd`, `game/arrow.gd`, `game/scarecrow.gd`,
+  `game/shield_scarecrow.gd`, `game/main.gd`, `game/hud.gd`, `game/run_menus.gd`, `game/boss_bar.gd`,
+  `game/card_fx_view.gd`, `game/sfx.gd` (comment), `front/enemy_card_screen.gd`. Deleted: `game/volley.gd`.
+- Tests: rewritten pins in `test_card_effects`, `test_cards`, `test_modes`, `test_bosses`, `test_homing` (old values in
+  comments; first failures in `evidence/a10-rev31/first-failures/`). Deleted `test_blessing.gd` (its subject is gone);
+  new `test_main_extra.gd` (M, X, L, A, O, B, G; 20 checks) in `scripts/run-all.sh` at 30, 60 and 144.
+- Tools: `tools/balance_r31.gd` (the brief's re-measurement, adapted from Codex's `evidence/a10-rev30/endless_probe.gd`),
+  `tools/analysis/r31_summary.py`; seeds in `evidence/a10-rev31/seeds.txt`.
+
+## How to rerun
+
+```bash
+./scripts/import.sh
+./scripts/run-all.sh ../checks.log
+source scripts/scratch-env.sh
+S=$(cygpath -w "$PWD/evidence/a10-rev31/seeds.txt")
+godot --headless --fixed-fps 60 --path godot --script res://tools/balance_r31.gd -- "$S" fire 10001 10080
+python tools/analysis/r31_summary.py evidence/a10-rev31/sim
+```
+
+## Real results (Claude, 2026-12-20)
+
+- Import: clean. Run-all: 99 rows, 0 not as expected; no SCRIPT / SHADER ERROR, "Failed loading resource" or other
+  ERROR line in any log. Real save folder unchanged (`evidence/a10-rev31/real-save-folder-{before,after}.txt`).
+- Endless, 240 starts (`evidence/a10-rev31/summary-main.txt`): median 6:47.5; B1 kill 237/240; B2 seen 234/240; B2
+  kill/seen 164/234; B3 seen 100/240; B4 seen 33/240; B4 kill 15/240. Identical to the instruction's E-set reference.
+- Encounters unchanged: right 0 / wrong 100 on 5 seeds each; Encounter 2 right elements + wrong movement 56.23 average.
+
+## What the next task may rely on
+
+- No Blessing, no Volley: `Arrow.is_main`, `elec_scale`, `area_damage`, `area_radius` are set at release and never change.
+- `Main.spawn_owed` is the only Endless spawn state besides `spawn_timer` (first group) and `rng`.
+- Boss HP has no time factor; ordinary HP is set once at spawn.
+
+## Unverified
+
+- Nobody has played R31. Readability of the new card texts on the 320 px cards was not looked at (test_presentation's
+  fit checks pass).
+- The comparison runs (Multishot first / last, the fire-lightning mix) are reported separately below once finished.
+- The 27 first hits across the three modes were not run as one probe (see brief Revision 31.12).
+
+---
+
 # A10 R30 · current working build
 
 Claude Code completed combat edits through R29 after Claude's R25 sound work. Codex exercised each iteration, accepted R29 for UI work and implemented R30. The main design and measurement references are GDD.md, TEST-REPORT.md and evidence/a10-rev30. R30 resolves the pending automated checks below, including card text fit. The export is local. Rui retains the decisions on listening, human acceptance, reflection, films, freeze, tag and submission. No publish or tag operation was performed.

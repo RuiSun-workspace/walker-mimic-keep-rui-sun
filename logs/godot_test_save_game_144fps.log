@@ -11,9 +11,9 @@ PASS G2 use_save_file() loads the injected file (encounter_1 best 50)
 FIXTURE G2 Encounter 1, gate damage off, archer disabled
 PASS G2 an Encounter 1 win saves the gate HP at state_changed(WON) as the new best (100.00 > 50)
 FIXTURE G3 Endless, rng.seed 3 after start_mode, gate damage on, archer disabled
-INFO G3 game.elapsed at state_changed(LOST) 24.33333333333323300, written as "best_time": 24.333333333333233; store 24.33333333333323300, reloaded file 24.33333333333323300
-PASS G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (24.3333 s)
-PASS G3 the same Endless run again (same seed, same 24.3333 s) is no new record: no write, file unchanged
+INFO G3 game.elapsed at state_changed(LOST) 24.29999999999990100, written as "best_time": 24.2999999999999; store 24.29999999999990100, reloaded file 24.29999999999990100
+PASS G3 an Endless loss saves game.elapsed at state_changed(LOST): the file holds its full-precision decimal, and the store equals the reloaded file (24.3000 s)
+PASS G3 the same Endless run again (same seed, same 24.3000 s) is no new record: no write, file unchanged
 FIXTURE G4 Encounter 2, gate damage on, archer disabled
 PASS G4 an Encounter 2 loss saves nothing (after 19.88 s)
 PASS G4 no warning was shown in G2-G4
@@ -24,7 +24,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] use_save_file (res://game/main.gd:138)
+       [3] use_save_file (res://game/main.gd:141)
        [4] _g5_warning_on_hud (res://tests/test_save_game.gd:260)
        [5] _run (res://tests/test_save_game.gd:50)
        [6] _g4_encounter_loss (res://tests/test_save_game.gd:249)

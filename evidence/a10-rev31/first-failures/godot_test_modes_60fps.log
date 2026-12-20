@@ -1,0 +1,136 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:220)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:220)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:221)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:221)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:222)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:222)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:223)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:223)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:224)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:224)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:225)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:225)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:226)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:233)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:233)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:234)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:234)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:235)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:235)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:238)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:238)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:238)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:239)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:239)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:240)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:240)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:241)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:241)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:242)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:242)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:243)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:243)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:244)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:244)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:245)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:248)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:248)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:249)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:249)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:250)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:250)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:251)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:251)
+SCRIPT ERROR: Parse Error: Static function "endless_spawn_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:252)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:256)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:256)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:257)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:257)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:258)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:273)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:273)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:274)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:274)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:275)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:275)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:276)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:276)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:277)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:278)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:278)
+SCRIPT ERROR: Parse Error: Static function "endless_interval_scale()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:279)
+SCRIPT ERROR: Parse Error: Static function "endless_interval()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:310)
+SCRIPT ERROR: Parse Error: Static function "endless_hp_factor()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:351)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "f" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tests/test_modes.gd:351)
+SCRIPT ERROR: Parse Error: Static function "endless_event_count()" not found in base "Tuning".
+   at: GDScript::reload (res://tests/test_modes.gd:392)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "want" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tests/test_modes.gd:392)
+ERROR: Failed to load script "res://tests/test_modes.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
