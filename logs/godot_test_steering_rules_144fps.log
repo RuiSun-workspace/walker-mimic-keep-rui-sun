@@ -67,3 +67,7 @@ PASS R4 R8 brake left: speed <= 45 px/s and velocity change <= 2.000000 px/s per
 MEASURED R4 R8 brake right: 13908 scarecrow-ticks, max speed 45.000000000 px/s, max velocity change 2.000001431 px/s per tick
 PASS R4 R8 brake right: speed <= 45 px/s and velocity change <= 2.000000 px/s per tick on every tick (+-0.001)
 RESULT test_steering_rules: 32 passed, 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

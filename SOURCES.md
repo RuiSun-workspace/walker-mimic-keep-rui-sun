@@ -68,6 +68,13 @@ repository:
 |---|---|---|
 | `godot/assets/sprites/keep/keep_wall.png`, `keep_gate_1.png`, `keep_gate_2.png`, `mimi_keep_0.png`, `mimi_keep_1.png` | `tools/blender/build_keep_art.py`, run headless in Blender 5.1.2 (portable, `F:/7270/blender-5.1.2-windows-x64`), Cycles CPU, Freestyle outline | Every mesh, material and light is built by the script from boxes, prisms, spheres and cones; nothing downloaded, traced or model-generated. Re-running the script rewrites the PNGs; the scene is saved as `blender/keep_art.blend`. Rui chose Blender and the courtyard place for Mimi; Claude Code wrote the script and checked the renders. |
 
+## Sound (Assignment 10, CHANGE-BRIEF.md Revision 25)
+
+| Files | Made by | Licence and notes |
+|---|---|---|
+| `godot/assets/audio/sfx/*.wav` (23 effects) | `tools/audio/make_sfx.py` (written by Claude): sine/square/saw oscillators, seeded noise, one-pole filters and envelopes; byte-for-byte reproducible | No third-party material; covered by LICENSE. Drafted from written descriptions: Claude cannot hear audio. Rui judges them by ear (`evidence/a10-sound/listen.html`). |
+| `godot/assets/audio/music/keep_loop.ogg` | MusicGen medium (Meta, `facebook/musicgen-medium`, Hugging Face revision `d3bd7b00761b78ad7a8a05145ee31e7832e9916c`), run locally with `tools/audio/musicgen_generate.py` (the Assignment 2 script). Prompt and seed in `tools/audio/music_jobs.json`; per-clip log `evidence/a10-sound/gen-log.jsonl`. The loop was cut to 8 bars with `tools/audio/audio_tools.py loop` (log `evidence/a10-sound/edit-log.jsonl`). Candidate b1 of 3 is provisional; Rui picks by ear. | Generated audio. The model weights are CC BY-NC 4.0; the output is used here non-commercially, for coursework only. Raw clips and the other candidates are on F: (`F:/7270/a10-sound/`), not in git. |
+
 ## Engine and fonts
 
 - Godot Engine 4.7.2, MIT licence. The HUD uses Godot's built-in default font.

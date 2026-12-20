@@ -217,3 +217,7 @@ PASS G2 Repairer: the gate stops at 100 (capped)
 ---- R restart after cards: every card level back to 0 and every rule back to its no-card value ----
 PASS R after a restart (5 cards were held): no level, burn 4 s, chill 3 s, iron 2 + 20, straw lightning 10, no worker
 RESULT test_card_effects: 122 passed, 0 failed
+WARNING: 26 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

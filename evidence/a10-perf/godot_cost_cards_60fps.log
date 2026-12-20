@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cost_cards: Godot 4.7.2-stable (official), display 'headless', physics ticks/s 60, field 40 enemies, 60 warm-up + 600 measured frames
+case none: card levels {  }
+case max: card levels { &"overload": 3, &"repairer": 3, &"chain_lightning": 3, &"quick_shot": 3, &"frost_nova": 3, &"sharp_arrows": 3, &"wildfire": 3, &"thick_gate": 3, &"high_voltage": 3, &"frost": 3, &"blaze": 3, &"multishot": 3, &"brittle": 3, &"storm": 1, &"melt": 3, &"pierce": 3, &"homing": 1 }
+
+case  frame us: mean   median      p95      max | TIME_PHYSICS ms mean | peak arrows effects hitfx enemies | kills
+none          1876.5   1845.0   2181.0    14193 |              53.9190 |           1       4     1      40 | 2
+max           3455.4   3142.0   5439.0    15903 |               4.8150 |          13     308     5      40 | 2424
+compare none -> max: frame mean +1578.9 us (x1.84), p95 +3258.0 us; budget at 60 fps is 16667 us per frame

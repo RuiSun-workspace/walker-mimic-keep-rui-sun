@@ -87,3 +87,7 @@ INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8
 PASS C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards
 PASS C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)
 RESULT test_cards: 52 passed, 0 failed
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

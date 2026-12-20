@@ -1,3 +1,30 @@
+# HANDOFF — A10 Revision 25 (sound; Claude, main session), 2026-12-20
+
+Rui's order before sleeping: sound first. CHANGE-BRIEF.md Revision 25.
+
+## Files changed
+
+- New: `tools/audio/make_sfx.py`, `tools/audio/musicgen_generate.py` and `tools/audio/audio_tools.py` (copied from
+  Assignment 2), `tools/audio/music_jobs.json`, `godot/assets/audio/sfx/*.wav` (23),
+  `godot/assets/audio/music/keep_loop.ogg` (+ .import with loop=true), `godot/game/sfx.gd`, `godot/front/app_audio.gd`,
+  `godot/tests/test_sfx.gd`, `evidence/a10-sound/` (listen.html, logs, reports).
+- Changed: `godot/game/main.tscn` (Main/Sfx), `godot/front/app.gd` (App/Audio), `scripts/run-all.sh` (test_sfx at
+  30, 60 and 144), `SOURCES.md` (Sound).
+
+## Commands and real results
+
+- `python tools/audio/make_sfx.py` → 23 files; run twice, same SHA-256 for every file.
+- MusicGen: `F:/7270/a2-gen/venv/Scripts/python.exe tools/audio/musicgen_generate.py --jobs tools/audio/music_jobs.json`
+  (HF_HOME=F:/7270/a2-gen/hf-cache, offline) → 3 clips in `F:/7270/a10-sound/gen-raw/`; loops cut with
+  `audio_tools.py loop --bars 8`.
+- `./scripts/run-all.sh evidence/a10-sound/summary.txt` → 93 rows, `not as expected: 0`; real save folder unchanged.
+
+## Unverified
+
+Nobody has listened. Rui judges every sound and the music candidate by ear (`evidence/a10-sound/listen.html`).
+
+---
+
 # HANDOFF — A10 Revision 24 (Claude, in the main session), 2026-12-20
 
 Rui's P0/P1 list plus his spoken requests (CHANGE-BRIEF.md Revision 24): slow window from 270 s, 320 px cards, a

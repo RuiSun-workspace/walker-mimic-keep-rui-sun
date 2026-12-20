@@ -54,3 +54,7 @@ PASS [death] the sampler finds nothing to read after the death frame
 PASS [retrigger] exactly two hits in this case
 PASS every sample of a live scarecrow: 0 <= burn_mix <= 0.65 and == 0.65*clamp(left/4,0,1) (1e-6)
 test_burning_tint: 49 passed, 0 failed
+WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 4 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

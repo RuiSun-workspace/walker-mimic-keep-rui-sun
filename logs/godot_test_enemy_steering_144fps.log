@@ -48,3 +48,7 @@ MEASURED mixed crowd over 12 s: 7 of 7 at the wall; closest distance between two
 PASS mixed crowd: every tick finite, |dv| <= 2.0000, each speed <= its own top, x in [28, 1252]
 PASS F3 view scales the push by STEER_SEP_WEIGHT x speed_cap(): 90.0 unchilled (A9: 2 x 45), 45.0 chilled (2 x 22.5)
 RESULT test_enemy_steering: 30 passed, 0 failed
+WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

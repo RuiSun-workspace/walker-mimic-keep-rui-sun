@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://game/card_bar.gd" id="13_cardbar"]
 [ext_resource type="Script" path="res://game/target_mark.gd" id="14_mark"]
 [ext_resource type="Script" path="res://game/boss_bar.gd" id="15_bossbar"]
+[ext_resource type="Script" path="res://game/sfx.gd" id="16_sfx"]
 
 [node name="Main" type="Node2D" unique_id=1354834422]
 script = ExtResource("1_main")
@@ -173,3 +174,6 @@ offset_right = 890.0
 offset_bottom = 170.0
 mouse_filter = 2
 script = ExtResource("15_bossbar")
+
+[node name="Sfx" type="Node" parent="."]
+script = ExtResource("16_sfx")

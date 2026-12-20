@@ -85,7 +85,7 @@ INFO bot e2_right: 5 Space presses; boss HP [340.0, 500.0, 130.0]
 INFO bot ice_build: 8 Space presses; boss HP [340.0, 500.0, 50.0]
 PASS B8 the bot (e2_right, then ice_build elements) plays 300 ticks each among the three bosses: it switches elements, the run goes on, a boss is hurt
 ---- B6 Endless with the menus: a boss kill opens an extra offer; the kill thresholds do not move ----
-INFO after the boss kill: kills 1, offer [&"chain_lightning", &"wildfire", &"frost_nova"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
+INFO after the boss kill: kills 1, offer [&"thick_gate", &"quick_shot", &"overload"], bonus true, offers_made 0, next at 5, paused true, bar "Next card: 1 of 5 kills"
 PASS B6 a boss kill (1 kill) opens an offer at once, marked as a boss offer; offers_made stays 0 and the next card is still at 5 kills
 PASS B6 during the boss offer the experience bar shows its real progress: "Next card: 1 of 5 kills"
 PASS B6 Enter takes a card from the boss offer: level 1, play resumes, thresholds unchanged
@@ -108,3 +108,7 @@ PASS B7 Brittle and the frozen x2 multiply: (10 + 20) x (1 + 2 x 0.40) x 2 = 108
 INFO Storm on Colossi: plain 80.0000, chilled 160.0000
 PASS B7 Storm strikes the Iron Colossus for 40 x 2.0 = 80, doubled while it is chilled (High Voltage first, then the chill)
 RESULT test_bosses: 52 passed, 0 failed
+WARNING: 18 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

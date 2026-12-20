@@ -1087,3 +1087,23 @@ Rui's words are in `prompts/a10/rui-playtest-notes.md`. His decisions, asked bef
 11. **Captures:** `evidence/a10-rev24/captures/` (`tools/capture_rev24.gd`; held frames). Seen by Claude: the 320 px cards (the metre text fits), the scrolling list of 18 cards, and a shatter (each chilled neighbour lost 17 = 10 x 1.7).
 12. **Addendum (2026-12-20, found by the GDD draft's cross-check):** the first Revision 24 run-all also failed the Encounter 2 who-first check. Wrong movement with the right elements lost only 24.83-25.00, below the required 30 (`evidence/a10-rev24/first-failures/godot_test_encounter_bots_60fps.log`). That run had the burn bug of item 6, under which every burn ended after one tick. After the fix the same cell loses 56.00-56.50 on every seed, with no change to the encounter or the check. The burn bug is the likely cause; it was not isolated by a separate run.
 13. **Run 9 rehearsal** (`d9e683f`, game source `4c8550e`): the Windows Desktop preset, the pack listing (206 files; no tests, tools, previews, audit or credentials), a release export with the installed 4.7.2 templates (exit 0) and a headless smoke launch of the exported build (exit 0). See `evidence/a10-run9/NOTES.md`. The export is redone on the final revision.
+
+### Revision 25 — 2026-12-20, sound (Rui: "声音的部分优先做，这个是我的命令"; built by Claude)
+
+Rui, before sleeping: "现在开始 GPT 对你就有命令权限", then "声音的部分优先做，这个是我的命令，你现在就可以开始做了". §2.7 had planned a music loop and effects "generated with the Assignment 2 MusicGen pipeline", with Rui picking every sound by ear. Until now the game had no sound at all, and the Settings volume worked on a silent bus.
+1. **Effects** (23): bow, fire_hit, ice_hit, lightning_hit, thud, clank, splash, poof, gate_hit, steam, freeze, shatter, overload, storm, card_offer, card_pick, ui_move, ui_confirm, element_switch, boss_warning, boss_appear, win and lose.
+   - They are **synthesised from code** by `tools/audio/make_sfx.py` (oscillators, seeded noise, filters, envelopes; 44.1 kHz mono). This departs from §2.7's MusicGen-for-everything plan. Reasons:
+     - MusicGen is a music model, and short transients from it were unreliable in Assignment 2.
+     - Synthesis is reproducible: two runs gave the same SHA-256 for every file.
+     - Claude, who cannot hear, can shape synthesis by description and by measurement: peak, RMS and spectral centroid in this revision's notes, and no clipping.
+   - Peaks are -16 to -7 dBFS.
+2. **Music:** a loop generated with **MusicGen medium** through the Assignment 2 script (`tools/audio/musicgen_generate.py`), as §2.7 planned. The prompt was a light heroic medieval castle-defence march at 112 bpm, with lute and pizzicato, no vocals (`tools/audio/music_jobs.json`). It used seed 5101 and three candidates. Each was cut to 8 bars with `tools/audio/audio_tools.py loop`. **Candidate b1** is in the game *provisionally*: its tempo is 113.2 bpm and its seam jump is 0.0071 against a median step of 0.0037. b0 and b2 read as 75 bpm with larger seams. It plays at -12 dB, looped, for the whole session.
+3. **Hookup** (presentation only; no rule reads it):
+   - `game/sfx.gd` (Main/Sfx) maps the game's signals to effects. Each id has a minimum gap, and there are 10 voices; when every voice is busy, the oldest is cut so a new sound is never lost. Pitch varies ±5 % from its own RNG, so the game RNG is untouched.
+   - `front/app_audio.gd` (App/Audio) plays the music, plus ui_move on a key-driven focus move and ui_confirm on Enter/Space at a button.
+   - The Settings volume (Master bus) now controls audible sound.
+4. **Test:** a new suite, `test_sfx.gd`, with 16 checks at 30, 60 and 144: every effect loads, each event asks for its sound, the gate hits are rate-limited, the voice limit holds with stealing, the game RNG is untouched, and the music loops.
+   - The first run failed 6 checks. Headless audio never finishes a sound, so the 10 voices filled and later sounds were dropped. That is the same failure a busy real field would hit, so voice stealing was added rather than changing the checks.
+   - One check of Claude's own compared the RNG across a `reset()` that reseeds it; it now reads the state just before the sound requests.
+5. **Human check owed:** Rui listens (`evidence/a10-sound/listen.html`, keep or change for each sound and for the music candidate). Every sound is a first draft by description until he does.
+6. **Checks:** the import is clean. Run-all gives 93 rows (90 + `test_sfx` at three rates), 0 not as expected, with the music in place: S11 "music file true, playing true". The real save folder is unchanged.

@@ -135,3 +135,7 @@ PASS an ice arrow that kills a burning scarecrow emits burning_ended then died, 
 PASS its embers end detached under World/Effects with Embers and Smoke not emitting (A6 B4)
 PASS a burn tick that kills emits died once and no burning_ended (the burn had time left); embers off, detached
 RESULT test_enemy_table: 121 passed, 0 failed
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

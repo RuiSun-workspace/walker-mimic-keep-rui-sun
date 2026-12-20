@@ -179,7 +179,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] use_save_file (res://front/app.gd:50)
+       [3] use_save_file (res://front/app.gd:54)
        [4] _title_records_and_warning (res://tests/test_front_door.gd:530)
        [5] _run (res://tests/test_front_door.gd:64)
        [6] _settings_from_title (res://tests/test_front_door.gd:498)

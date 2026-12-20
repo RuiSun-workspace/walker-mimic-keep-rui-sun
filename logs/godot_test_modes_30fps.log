@@ -31,9 +31,9 @@ PASS after the loss, elapsed (the time survived) stays 100.8667 s
 PASS Endless loss banner gives the time survived
 PASS R restarts Endless
 FIXTURE Endless count: rng.seed 3 after start_mode, archer disabled, gate damage off, every enemy hit for 1000 (no element) each tick, to 462 s
-INFO Endless count, seed 3: 226 events, 559 enemies in 462 s; events by count { 1: 88, 2: 59, 3: 79 }; not counted: { "bosses": 3, "summoned": 2 }
+INFO Endless count, seed 3: 226 events, 559 enemies in 462 s; events by count { 1: 88, 2: 59, 3: 79 }; not counted: { "bosses": 3, "summoned": 0 }
 PASS Endless (Revision 17.3, 21): every spawn event brings endless_event_count(t, n) members (slimes in whole packs); events with 1, 2 and 3 members all happened
-INFO Endless HP growth: 564 enemies checked (3 bosses), largest factor 3.5672
+INFO Endless HP growth: 562 enemies checked (3 bosses), largest factor 3.5672
 PASS Endless (Revision 19.12): every enemy, bosses and summons included, entered with hp == max_hp() == base x endless_hp_factor(t at its spawn) (x 1.6^(n-1) for the n-th boss); factors above 1 seen
 INFO Endless, chase + fire only bot (gate damage on): seed 1: LOST at 131.75 s, kills 34; seed 2: LOST at 124.22 s, kills 31; seed 3: LOST at 122.92 s, kills 32
 PASS start_mode(PROTOTYPE) returns to the prototype wave

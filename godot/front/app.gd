@@ -31,6 +31,10 @@ var game: Game:
 
 
 func _ready() -> void:
+	# A10 Revision 25: the music loop and the menu sounds (presentation only).
+	var audio := preload("res://front/app_audio.gd").new()
+	audio.name = "Audio"
+	add_child(audio)
 	title.mode_chosen.connect(func(m: Game.Mode, from: Control) -> void: enemy_card.open(m, from))
 	title.settings_chosen.connect(func(from: Control) -> void: settings.open(from))
 	title.quit_chosen.connect(func() -> void: get_tree().quit())

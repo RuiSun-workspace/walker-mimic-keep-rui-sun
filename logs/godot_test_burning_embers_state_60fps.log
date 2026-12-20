@@ -76,3 +76,7 @@ PASS sc10 setup: R restarts the run
 INFO sc10 World/Effects had 1 children at R, empty 26 frames after R
 PASS A5: after R, World/Effects is empty within 72 frames (1.20 s)
 test_burning_embers_state: 54 passed, 0 failed
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -35,3 +35,7 @@ PASS L8 with no click, aim_target() is nearest_target() on every tick (keyboard-
 INFO L9 a draw was in progress at the click: false; shield at (313.0377, 163.4332) (durability 0.0), iron at (713.0377, 360.3355) (hp 118.0 at +60 ticks, 118.0 at +180); 5 arrows after it, worst aim 0.0000 deg off the shield
 PASS L9 Encounter 2: the iron is the nearest, yet with the left shield marked every new draw is aimed at the shield (led, Revision 24) and the iron takes nothing more
 RESULT test_target_lock: 19 passed, 0 failed
+WARNING: 14 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

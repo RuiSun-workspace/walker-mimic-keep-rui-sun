@@ -97,3 +97,7 @@ PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, ca
 PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
 PASS P9 no new run-7 script (nor hud.gd) calls draw_string (10 files read)
 RESULT test_presentation: 30 passed, 0 failed
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
