@@ -1612,6 +1612,17 @@ is quoted from `prompts/a10/rui-playtest-notes.md`.*
   `evidence/a10-final-clone/`.
 - **Rui:** your full session and the exported build in your own words; the inspect-and-revise cycle you would cite.
 
+## What Rui is proudest of, and what he learned (his words, 2026-12-20)
+
+Rui: "前面的部分可以，我认为我最得意的部分是，经过了这三十多次的调整，最终这个无尽模式的三个卡牌流派终于到达了一个较为平衡的一个版本。因为我是十分喜欢玩这种肉鸽类的游戏的，之前我一直觉得，这个数值设计可能是一个非常简单的事情，而吧、很多游戏策划做不好这件事情。但是我经历了多次的调整，最终还是终于平衡好了这些卡牌的强度。尽管这个游戏的卡牌比较少，而且有些卡其实做的也没那么好。但是我最终完成了平衡调整的任务。"
+
+(Claude's translation: what he is proudest of is that after more than thirty rounds of tuning the three card builds of
+Endless finally reached a fairly balanced version. He loves roguelike games and had always thought numeric design was
+simple, even though many designers do it badly; it took many rounds, but he balanced the cards' strength in the end,
+though the game has few cards and some are not that well made.) The record behind it: the tuning rounds in TUNING.md
+and brief Revisions 15-31; the last measurement, by route, in `evidence/a10-rev31/summary-main.txt` (median survival fire
+7:28.7, ice 6:16.1, lightning 7:06.7; Multishot dependence still 29 points).
+
 ## The five Supervisory Capacities (Rui's choices and his words, 2026-12-20)
 
 Rui chose the moments and wrote the reasons; the Chinese is his, quoted as written (`prompts/a10/rui-playtest-notes.md`);
