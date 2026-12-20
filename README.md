@@ -7,14 +7,79 @@ This repository is the game for CSYE 7270 from Assignment 5 on. It follows the A
 game design document (*Mimic Keep GDD v0.1*). It replaces walker-lamplight-rui-sun, the game of
 Assignments 2–3: this is the course's one allowed change of game, recorded in FRICTIONAL.md.
 
-## Current build · A10 R30
+## Assignment 10 — final build (tag `a10`)
 
-Endless is the gold main mode. The initial focus is Encounter 1 for practice. Move with A/D or the arrow keys. The archer fires automatically. Space changes element. Left-click to concentrate fire on a target, right-click to return to automatic targeting. Homing spreads side arrows when several enemies are available and no mark is set. Esc/P pauses. Page Up/Down reviews your cards. Pick an upgrade with A/D or Left/Right and Enter/Space once the fly-in and brief guard finish. R retries after defeat. Defend the gate for 90 seconds in the two practice encounters.
+**State claimed: export-ready on this machine (Windows Desktop x64).** The evidence: the committed
+`godot/export_presets.cfg` (one preset, "Windows Desktop"; it excludes `tests/*, tools/*, previews/*, audit/*` and
+holds no credentials), the inspected pack listing (306 files, nothing that should not ship), a release export built
+with the 4.7.2 templates and launched headless and windowed, its SHA-256, and Rui's own play of the exported build
+([evidence/a10-final-export/NOTES.md](evidence/a10-final-export/NOTES.md)). Not shown: that it runs on another machine.
 
-- Godot 4.7.2 Forward+, Windows x64. From a fresh checkout, run `./scripts/import.sh` before starting or testing. The Windows package contains MimicKeep.exe and its adjacent MimicKeep.pck. See [checksums](evidence/a10-rev30/windows-sha256.txt).
-- [Current tests, time modes and export evidence](TEST-REPORT.md) · [complete test manifest](scripts/run-all.sh) · [pitch ledger in Appendix C and current design](GDD.md) · [tuning](TUNING.md) · [performance](PERFORMANCE.md) · [credits and AI disclosure](SOURCES.md) · [license](LICENSE).
-- [Title](evidence/a10-rev30/title.png) · [combat](evidence/a10-rev30/boss.png) · [card comparison](evidence/a10-rev30/cards.png). These staged captures are from the running project.
-- The Windows export has passed local startup checks. Human play and persistence checks remain open. No A10 walkthrough or GDD film URL is available yet. Earlier assignment notes below describe their own revisions.
+- **Game source:** commit `d356dd0`, frozen for the export and the films; later commits change documents only.
+- **Engine and renderer:** Godot 4.7.2.stable.official.ed1daf0bf, **Forward+** on Windows 11 (no renderer switch;
+  the target is a desktop export).
+- **Modes:** Endless (the main mode: element cards from XP and boss kills, a boss every 2:30), Encounter 1 "the fast
+  enemy" and Encounter 2 "who first" (90 s each). The two teaching levels were never built and are hidden.
+- **Game-AI element (Assignment 9):** CrowdSteering (seek, hybrid separation and a bounded steering force, decided in
+  one pass, then moved) drives every enemy in real play, bosses and summons included; F3 shows its debug view. The
+  audit of a case the A9 tests missed: [evidence/a10-audit/](evidence/a10-audit/).
+- **Persistence:** `user://save.json` (version 1): each encounter's clear and best gate HP, the Endless best time and
+  the volume, under rules written before the code (CHANGE-BRIEF.md §7; "Save file" below).
+- **Pitch ledger** (every Assignment 8 "will exist" item; GDD.md Appendix C): **5 delivered, 6 changed, 0 dropped**.
+  Delivered: ice and lightning, the upgrade cards, the title and end screens, Endless, the fixed damage-table tests.
+  Changed (each with its FRICTIONAL / brief entry): the two reactions, the extra enemy types, the extended balance
+  simulation, the tuning log, the downloadable Windows export, and the A8 "out of scope" save system (built after all).
+- **Design and records:** [GDD.md](GDD.md) (status labels; the pitch ledger is Appendix C) ·
+  [TEST-REPORT.md](TEST-REPORT.md) · [PERFORMANCE.md](PERFORMANCE.md) · [TUNING.md](TUNING.md) ·
+  [FRICTIONAL.md](FRICTIONAL.md) · [SOURCES.md](SOURCES.md) (every tool and asset, the AI disclosure) ·
+  [CHANGE-BRIEF.md](CHANGE-BRIEF.md) (the brief and Revisions 1-33) · [HANDOFF.md](HANDOFF.md) · [LICENSE](LICENSE).
+- **Films** (Brutalist, walker modifier): godot-walkthrough — *link, file name and SHA-256 to come*;
+  godot-gdd — *link, file name and SHA-256 to come*. Media live on Northeastern OneDrive, not in this repository.
+
+### Run (final build)
+
+```bash
+./scripts/import.sh            # from a fresh clone: imports godot/, teach/solution and teach/starter
+godot --path godot             # or open godot/project.godot in Godot 4.7.2 and press F5
+```
+
+The exported game is `MimicKeep.exe` with `MimicKeep.pck` beside it (not committed; built by the export command in
+TEST-REPORT.md). The first import of a fresh clone may print font errors once; the second import is clean.
+
+### Controls (final build)
+
+| Key | Action |
+|---|---|
+| Up / Down, Enter / Space, Esc | title and menus (focus is set when each screen opens) |
+| A / D, Left / Right | move the archer along the wall |
+| (none) | the archer fires on their own at the nearest enemy in the 120° upward cone, leading a moving target |
+| Left click | mark an enemy: the archer shoots it while it is in the cone |
+| Right click | clear the mark |
+| Space | switch the arrow element: fire → lightning → ice |
+| A / D or Left / Right, then Enter / Space | choose one of three cards (Endless) |
+| Esc / P | pause menu (Resume, Restart, Settings, Quit to title); Page Up / Page Down scroll the card list |
+| R / Enter | play again after a win or a loss |
+| F3 | the steering debug view (Assignment 9) |
+
+### Tests (final build)
+
+```bash
+./scripts/run-all.sh ../checks.log        # every check: 99 rows
+./scripts/run-one.sh test_cards.gd 60 600 # one suite at one frame rate (timeout in s)
+```
+
+`scripts/run-all.sh` lists every suite with its frame rates and timeout. **Time mode:** every game test runs
+headless at a pinned `--fixed-fps` (frame-counted): 30, 60 and 144 for the suites whose rules depend on time, 60 for
+the rest; `test_sfx` also opts into real playback on the Dummy audio driver. There are no wall-clock tests. The last
+twelve rows are Assignment 9's teaching package: each check must pass on `teach/solution` and fail on an assertion on
+`teach/starter` (its smoke check passes on both). All wrappers point `user://` at `../scratch-home`, so no test touches
+the player's real save. The Endless balance measurement is a tool, not a test:
+
+```bash
+source scripts/scratch-env.sh
+godot --headless --fixed-fps 60 --path godot --script res://tools/balance_r31.gd -- "$(cygpath -w "$PWD/evidence/a10-rev31/seeds.txt")" fire 10001 10080
+python tools/analysis/r31_summary.py evidence/a10-rev31/sim
+```
 
 ## Starting point
 
@@ -27,9 +92,10 @@ events, pinned frame rate) follows the earlier walker projects.
 - Godot **4.7.2** stable (`4.7.2.stable.official.ed1daf0bf`)
 - Renderer: **Forward+**, Godot's default. The editor leaves `rendering/renderer/rendering_method`
   out of `godot/project.godot` because it equals the default; `config/features` lists "Forward Plus".
-- Viewport 1280×720, stretch mode `canvas_items`; 2D textures use nearest filtering
+- Viewport 1280×720, stretch mode `canvas_items`; the default 2D texture filter is nearest (the Revision 31 art turns on
+  linear filtering with mipmaps for its own sprites)
 
-## Run
+## Run (details, preview scenes)
 
 Open `godot/project.godot` in Godot 4.7.2 and press F5, or:
 
@@ -78,7 +144,7 @@ godot --path godot res://previews/play_encounter_2.tscn   # "who first": shield,
 godot --path godot res://previews/play_endless.tscn       # Endless: all four types, ramping, until the gate falls
 ```
 
-## Controls
+## Controls (the Assignment 5-7 prototype)
 
 | Key | Action |
 |---|---|
@@ -92,6 +158,9 @@ There is no vsync debug key: Assignment 6 priced the effects with the Visual Pro
 and made no FPS comparison (TEST-REPORT.md A6.7).
 
 ## The prototype's rules
+
+*Historical (Assignment 5 and A10 run 2). The final numbers are in GDD.md and `godot/game/tuning.gd`; for example the
+wooden shield now has 40 durability that every arrow chips and fire burns (Revision 15.1).*
 
 One wave of Straw Scarecrows for 90 s. Every number lives in `godot/game/tuning.gd`, marked as
 from the GDD or chosen for this prototype.
@@ -115,7 +184,7 @@ from the GDD or chosen for this prototype.
     extend the freeze; for 2 s after it thaws, ice only chills it.
 - Survive 90 s to win; lose when the gate reaches 0.
 
-## Tests
+## Tests (the earlier assignments' suites, one by one)
 
 ```bash
 godot --headless --path godot --import
@@ -220,8 +289,10 @@ One downloaded texture set: Poly Haven's **Wood Planks** (1K PNG, CC0) in
 `godot/assets/textures/wood_planks/`, for the shield material. Its credits, md5s and the role of
 each file are in `ATTRIBUTION.md` next to it. The material uses the OpenGL normal map
 (`_nor_gl`); `_nor_dx` is kept only to calibrate `godot/tests/normal_map_check.gd`.
-Nothing is AI-generated. Everything else is written by code in this repository; the
-sprite credits are in `godot/assets/sprites/ATTRIBUTION.md`:
+Until Assignment 10 nothing was AI-generated. Assignment 10 added a MusicGen music loop and, at Revision 31, art
+modelled and rendered in Blender by OpenAI Codex under Rui's direction (`art-source/r31-ui/`); both are credited in
+SOURCES.md. The earlier sprites are written by code in this repository; their credits are in
+`godot/assets/sprites/ATTRIBUTION.md`:
 
 ```bash
 godot --headless --path godot --script res://tools/make_sprites.gd      # sprites, walk sheet, archer rig parts
@@ -385,6 +456,24 @@ Checks: `check_ex1_seek`, `check_ex2_separation`, `check_ex3_steer`, `check_ex4_
 - The cost figures are CPU only.
 
 ## Known limitations
+
+Assignment 10 (final build):
+
+- One playtester (Rui). No new player has tried the two encounters, so whether a newcomer changes tactics and can
+  explain why (the A8 comment) is not yet shown.
+- Endless balance comes from a simulated player (StrongBot, every 12 ticks), not from people. In that simulation the
+  Multishot-first route beats Multishot-last by 29 points on second-boss kills (above the 20-point aim), and the
+  fire-only route never killed a fourth boss (0/80); fire with lightning early did (21/48). Left as measured.
+- Encounter 2's iron moved back only 5 px (y 285): any farther and the wrong movement stops costing gate HP, which
+  would remove the who-first situation the encounters exist to show.
+- Windowed launches with the Dummy audio driver print an exit-time "resources still in use" error in about half the
+  runs (the music's Ogg playback still held at quit); not seen with the real audio driver or during play.
+- The A9 steering budget is missed in the final build: 10.87-11.16 µs per enemy per frame at 41 dense enemies against
+  the 10 µs budget (7.0-7.8 at `a9`); see PERFORMANCE.md.
+- The export ran only on this machine. No screen reader was tried.
+- The two teaching levels were never built (hidden on the title screen).
+- The Revision 31 art was modelled and rendered by OpenAI Codex (Blender) under Rui's direction; earlier art was
+  drawn by code (Claude Code) or rendered by Claude's Blender script (Revision 12).
 
 Assignment 7:
 

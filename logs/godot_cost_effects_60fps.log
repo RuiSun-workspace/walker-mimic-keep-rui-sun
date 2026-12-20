@@ -4,23 +4,20 @@ cost_effects: Godot 4.7.2-stable (official), display 'headless', adapter '', --f
 warmup 60 frames, 5 runs x 100 frames per case
 
 case   frame us: mean      sd   median     min      max | run means sd | TIME_PROCESS ms mean | TIME_PHYSICS ms mean | particles alloc (min-max), emitting nodes | bursts live | scarecrows alive
-empty               6.0     2.0      6.0       4       42 |          0.3 |               0.0550 |              12.5190 |     0-0    ,  0-0  | - | -
-off               410.6    39.2    399.0     326      716 |          4.5 |               0.0550 |              12.5190 |     0-0    ,  0-0  | - | 10/10
-A                 437.0    40.8    424.0     333      726 |          3.6 |               0.0550 |              12.5190 |    44-66   ,  2-6  | 2-3 | 10/10
-B                 469.9    35.8    461.0     352      732 |          4.5 |               0.0550 |              12.5190 |   260-260  , 20-20 | - | 10/10
-R7                502.2    56.0    488.0     366      779 |          8.4 |              17.2037 |               1.7295 |    48-96   ,  2-5  | 2-3 | 10/10
-run means us empty  6.4, 6.0, 5.8, 5.7, 6.1
-run means us off    406.7, 406.3, 409.3, 415.2, 415.6
-run means us A      442.9, 437.7, 436.2, 434.7, 433.8
-run means us B      467.9, 473.6, 470.1, 463.4, 474.3
-run means us R7     508.1, 494.6, 511.7, 492.5, 504.2
+empty               5.9     2.3      6.0       4       42 |          0.4 |               0.0300 |               1.2680 |     0-0    ,  0-0  | - | -
+off               801.0    40.1    794.0     680     1050 |         11.2 |              15.5617 |               1.1151 |     0-0    ,  0-0  | - | 10/10
+A                 822.3    47.2    808.0     689     1147 |          3.5 |             107.8890 |               0.2060 |    44-66   ,  2-6  | 2-3 | 10/10
+B                 860.4    43.8    851.0     720     1150 |          6.2 |             100.2940 |               0.2539 |   260-260  , 20-20 | - | 10/10
+R7                889.0    61.5    874.0     747     1419 |         10.5 |              89.1820 |               0.3240 |    48-96   ,  2-5  | 2-3 | 10/10
+run means us empty  6.7, 5.7, 5.7, 5.6, 5.6
+run means us off    814.5, 810.6, 790.0, 790.7, 799.3
+run means us A      823.0, 819.4, 820.3, 820.5, 828.1
+run means us B      862.2, 867.7, 863.8, 852.2, 856.1
+run means us R7     874.9, 893.9, 901.8, 892.0, 882.2
 
-compare empty -> off   frame mean diff   +404.6 us (noise 2 x run sd = 9.0 us): DIFFERENT
-compare off   -> A     frame mean diff    +26.4 us (noise 2 x run sd = 9.0 us): DIFFERENT
-compare off   -> B     frame mean diff    +59.3 us (noise 2 x run sd = 9.0 us): DIFFERENT
-compare A     -> B     frame mean diff    +32.9 us (noise 2 x run sd = 8.9 us): DIFFERENT
-compare off   -> R7    frame mean diff    +91.6 us (noise 2 x run sd = 16.7 us): DIFFERENT
-compare A     -> R7    frame mean diff    +65.2 us (noise 2 x run sd = 16.7 us): DIFFERENT
-compare empty -> off   TIME_PROCESS identical (0.0550 ms): this monitor does not separate the cases
-compare off   -> A     TIME_PROCESS identical (0.0550 ms): this monitor does not separate the cases
-compare off   -> B     TIME_PROCESS identical (0.0550 ms): this monitor does not separate the cases
+compare empty -> off   frame mean diff   +795.1 us (noise 2 x run sd = 22.5 us): DIFFERENT
+compare off   -> A     frame mean diff    +21.2 us (noise 2 x run sd = 22.5 us): SAME within noise: the script may be measuring itself
+compare off   -> B     frame mean diff    +59.4 us (noise 2 x run sd = 22.5 us): DIFFERENT
+compare A     -> B     frame mean diff    +38.1 us (noise 2 x run sd = 12.4 us): DIFFERENT
+compare off   -> R7    frame mean diff    +88.0 us (noise 2 x run sd = 22.5 us): DIFFERENT
+compare A     -> R7    frame mean diff    +66.7 us (noise 2 x run sd = 21.0 us): DIFFERENT

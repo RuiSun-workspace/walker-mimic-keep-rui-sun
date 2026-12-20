@@ -1,21 +1,29 @@
-# Assignment 10 · From Brief to Export · local worksheet
+# SUBMISSION — CSYE 7270 Assignment 10
 
-Prepared by Codex. Complete the pending human checks before using this for submission. The previous Assignment 9 record below is historical.
+Facts filled in by Claude Code on 2026-12-20; the fields marked *Rui* are his to write. The Assignment 9 record below is
+historical.
 
-| Item | Current evidence |
-|---|---|
-| Student and game | Rui Sun · Mimic Keep · [walker-mimic-keep-rui-sun](https://github.com/RuiSun-workspace/walker-mimic-keep-rui-sun) |
-| Final a10 SHA and demonstrated film revision | Pending. This working build is based on f79da8f plus the R26–30 files. |
-| Engine and target | Godot 4.7.2 on Windows 11, Forward+ throughout. Windows Desktop x64 release templates installed. |
-| Assignment 9 | CrowdSteering combines seek and separation with bounded steering and a shared decision phase before motion. F3 reveals the debug view. |
-| Saved data | Version 1 JSON keeps the best cleared gate HP, best Endless time and volume. Missing data uses defaults. Invalid data is backed up when possible. A newer schema disables writing. |
-| Readiness | Local source rehearsal and Windows startup checks in [TEST-REPORT.md](TEST-REPORT.md). Human exported play, a restart check, access verification and a clean clone of the final tag are pending. |
-| Local package | Mimic-Keep-R30-Windows-x64.zip · SHA-256 `16a2c19edeab4b1b7b7c7d4346b62527d8e359ae9a10693419db4e10c24b0b4c` |
-| Pitch comparison | [GDD Appendix C](GDD.md) records 5 delivered, 5 changed and 0 dropped commitments. The out-of-scope save-system entry changed separately. |
-| License | MIT for Rui's contributions, third-party terms in SOURCES.md. |
-| Walkthrough and GDD films | Filenames, URLs and SHA-256 pending. |
-| Personal summary and five capacities | Rui to supply from his own experience. See SOURCES.md for the labour breakdown. |
-| Limits | See [TUNING.md](TUNING.md) and [PERFORMANCE.md](PERFORMANCE.md). Backend tests cannot establish human balance or perceived quality. |
+```text
+Assignment: Assignment 10 - Final Project: From Brief to Export
+Student: Rui Sun
+Project name: Mimic Keep
+GitHub repository URL: https://github.com/RuiSun-workspace/walker-mimic-keep-rui-sun
+Tag a10 commit SHA: (the final submitted commit; put it in the Canvas note, not in this file)
+Game-source revision shown in both films: d356dd0
+Godot version, renderer, and operating system: Godot 4.7.2.stable.official.ed1daf0bf, Forward+, Windows 11
+Renderer changed for export (yes/no; if yes, from what): no
+Game-AI or systems element (from Assignment 9, or changed and why), in one sentence: the Assignment 9 steering behaviours (seek, hybrid separation and a bounded steering force, decided in one pass, then moved) drive every enemy type in real play, bosses and summons included.
+Persisted data and save rules (one line): user://save.json version 1 (encounter clears and best gate HP, Endless best time, volume); version read first, a newer file never overwritten, the whole file validated before live state changes, warn and stay playable, temporary file then rename.
+State claimed (source-ready or export-ready) and its evidence: export-ready on this machine: committed export_presets.cfg, inspected pack listing, release export with 4.7.2 templates, SHA-256, headless and windowed launches, Rui's play of the exported build (evidence/a10-final-export/NOTES.md; TEST-REPORT.md).
+Export target; templates installed (yes/no): Windows Desktop x64; yes
+Export package filename and SHA-256 (if built): MimicKeep.exe d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562; MimicKeep.pck 3d859a7b9645a692fa063ec979e4bd4f66bb7aa3a1ee09664356355b3c551bf4 (zip and link: Rui)
+Pitch ledger (delivered / changed / dropped counts): 5 delivered / 6 changed / 0 dropped (GDD.md Appendix C; the teaching levels stay proposed, F-38)
+License for my contributions: MIT (LICENSE), third-party terms in SOURCES.md
+Walkthrough film URL, filename, SHA-256: (Rui)
+GDD film URL, filename, SHA-256: (Rui)
+Summary of my work: (Rui)
+Known limitations: README.md "Known limitations" (Assignment 10): one playtester; Endless balance from a simulated player (Multishot dependence 29 points, fire-only route no fourth-boss kill); Encounter 2 eased by 5 px only; exit-time audio message on the Dummy driver; A9 steering budget missed (about 11 µs per enemy at 41 dense, budget 10); export run only on this machine; no screen reader tried; teaching levels not built.
+```
 
 ---
 

@@ -1541,3 +1541,81 @@ the A5–A7 convention: `youtube/claude-liam-walker-mimic-keep-a9-gamedev/` and 
 SHA-256 is still `5de0e084…ecac`. The assignment itself sets no naming rule; the convention comes from the
 Brutalist toolkit's examples. `film/reel_beat_sheet.json` and the gate logs keep the old slug, because they are
 the records of the build as it ran.
+
+# Assignment 10 — Final project
+
+*The entries below are facts recorded by Claude Code (what was tried, what happened, what was checked), each traceable
+to a commit or an evidence folder. Rui's own experience, what he learned, and the five Supervisory Capacities in more
+detail than the film are his to write; the places for them are marked **Rui**. Nothing here is Rui's voice unless it
+is quoted from `prompts/a10/rui-playtest-notes.md`.*
+
+## 2026-12-16 to 12-17 — The brief (`f54e58a`), the questionnaire, runs 1-6
+
+- Rui answered Claude's questionnaire for the brief (elements on Space, four enemies, the two encounters the A8 comment
+  asked for, save rules, export target); his answers and later decisions are in the brief's Revisions 1-13.
+- Runs 1-6 were `claude -p` agent sessions, each planned first, approved by Rui, then gated by Claude (diff, import,
+  every test, real-save snapshot) and committed. The audit of the enemies in real play (`evidence/a10-audit/`) found
+  F1 (ice shots wasted on frozen slimes); Rui chose to keep the nearest-target rule (Revision 3).
+- **Rui:** what you expected, what surprised you.
+
+## 2026-12-17 to 12-19 — Cards, bosses, and five tuning rounds driven by play
+
+- Run 8 (cards, `c7f3961`), 8b (`a629d07`), 8c (`4f2d98f`), 8d (`b326c63`); Revisions 18-24 (`0b30bbc` … `4c8550e`).
+- Each round started from Rui's playtest in his words (e.g. "我连第二张卡都没有选到", Revision 15; "根本只要切着是电箭
+  根本就死不掉", Revision 19.12). Claude measured with a simulated player before and after; the stronger stand-in
+  (Revision 20) came from Rui's observation that the first bot was far weaker than him.
+- Claude's own mistakes in these rounds, caught by the tests: a text replacement moved a line out of its `if` and
+  made every burn last one tick (Revision 24.6; the invalid simulation was kept and rerun); a `git checkout` discarded
+  an uncommitted tool edit (re-applied).
+- **Rui:** which of your calls the numbers confirmed and which they did not.
+
+## Changes from the Assignment 8 pitch (the ledger's "changed" rows)
+
+- **A8 "Out": "no save system" → built.** The course's final project requires one piece of data that survives a
+  restart, so the save file of brief §7 (encounter clears and best gate HP, Endless best time, volume) was added under
+  rules written before the code (run 5). Rui checked a quit and relaunch on 2026-12-17: "重开后记录还在".
+- **The two reactions:** fire on chilled stayed (+15, Revision 1.1; Melt raises it); the pitched ice-plus-lightning stun
+  was dropped and Overload (lightning on burning) came instead (Revision 14).
+- **Two more enemy types → three** (wooden shield, iron, water slime) plus three bosses (Revision 17.6).
+- **Extended balance simulation → the encounter bots and the Endless StrongBot measurements** (Revisions 4, 20, 31).
+- **Tuning log → dated brief revisions** with their trigger and evidence (TUNING.md).
+- **"A Windows export a stranger can download"** → a release export of `d356dd0` built and launched here; it has not
+  been put where a stranger can download it (Rui decides on publishing).
+
+## 2026-12-20 night — Sound, then delegation to ChatGPT/Codex
+
+- Rui, before sleeping: "现在开始 GPT 对你就有命令权限" and "声音的部分优先做". Claude built the sound (Revision 25,
+  `f79da8f`): effects synthesised from code, music from MusicGen; Claude cannot hear, so every sound is a draft until
+  Rui listens (`evidence/a10-sound/listen.html`).
+- Codex then directed Revisions 26-29 (edits by a separate Claude session) and made Revision 30 itself, all left
+  uncommitted; in the morning Claude committed them unchanged as a baseline (`b06feab`) before any new change.
+- **Rui:** why you delegated, and what you accepted or rejected from Codex.
+
+## 2026-12-20 — Revision 31 from Codex's instruction; the art package
+
+- Revision 31 (`d2bf1f9`, `fd14da4`) was built from Codex's written instruction. It worked on the first full
+  measurement: the 240-run simulation and both comparisons equalled the instruction's reference figures exactly
+  (`evidence/a10-rev31/`). How it was checked: run-all 99 rows, a new suite for the instruction's acceptance items,
+  real-save snapshots. Two test fixtures needed changes (a straw that died before it was read; a game freed while a
+  card offer had paused the tree), and the tests found one display bug ("403 of 402 HP").
+- The art package (`ad80ea8`) was merged by its SHA-256 manifest: every local file equalled its baseline, so all 63
+  files were replaced; Claude read every changed script line for writes to game state before applying it.
+- **Rui:** what you saw in the new art and whether it reads better.
+
+## 2026-12-20 — Rui's last playtests, the freeze and the export
+
+- Rui: the gate cracks were hidden behind Mimi; Encounter 2 was hard at full HP; a Pierce arrow kept its element look.
+  Revisions 32 (`58aa39a`) and 33 (`d356dd0`). For Encounter 2 Claude measured seven iron positions; only 5 px of
+  easing kept the who-first situation (`evidence/a10-enc2-iron/`).
+- Export of `d356dd0` (`22d4497`): a release build with templates, launched headless and windowed; an exit-time audio
+  message appears on the Dummy driver in about half the windowed runs. Clean clone of `d356dd0` in
+  `evidence/a10-final-clone/`.
+- **Rui:** your full session and the exported build in your own words; the inspect-and-revise cycle you would cite.
+
+## The five Supervisory Capacities — **Rui**
+
+PA, PF, TO, IJ and EI, each with one concrete moment cited by tag or commit (the film names them; this file gives
+more detail). Candidate moments from the record, for Rui to accept, replace or reject: PA — the pierce arrow that kept
+its element look (Revision 33); PF — the save rules written before the code (brief §7); TO — runs 1-8d planned, approved
+and gated one at a time, and the night's hand-off to Codex; IJ — keeping Encounter 2's who-first situation over making
+it easier (Revision 32); EI — holding the A8 comment's two encounters as the game's test through 33 revisions.

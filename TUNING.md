@@ -1,3 +1,18 @@
+# A10 R31-R33 · the final tuning (game source `d356dd0`)
+
+- **R31** (Codex's written instruction, built and measured by Claude): Mimi's Blessing removed; main and extra arrows;
+  new card values; thresholds 62 / 76 / 92 …; ordinary HP set once at spawn; natural spawns paid per enemy; boss HP
+  1.15 + 1.10k + 0.18k². 240 simulated starts: median 6:47.5; second boss killed 164/234 after being met; fourth
+  boss killed 15/240. By route: fire 7:28.7 median and 0/80 fourth kills, ice 6:16.1 and 9/80, lightning 7:06.7 and
+  6/80. Multishot first vs last: 44/59 vs 25/55 second-boss kills (29 points); fire with lightning early: 21/48
+  fourth kills vs 0/48. Every figure equals the instruction's reference (`evidence/a10-rev31/`). No number was tuned
+  after the measurement, as the instruction asked.
+- **R32** (Rui's play): Encounter 2's iron starts at y 285 (was 290), the farthest back that keeps the who-first check
+  (wrong movement 56 → 45 gate HP lost; 16 at 280; 0 from 270; `evidence/a10-enc2-iron/`).
+- **R33:** presentation only (a Pierce arrow drawn plain after its first hit).
+
+---
+
 # A10 R26–30 · delegated iteration log
 
 The first 144 R24 runs saw no third boss, with 64 second kills in 133 encounters. Codex proposed changes, reviewed Claude Code's plans and tested implementations under Rui's delegation. See [pre-edit instructions](prompts/a10/revisions-26-29.md), [changes](HANDOFF.md) and [data](evidence/a10-rev30/balance.txt).

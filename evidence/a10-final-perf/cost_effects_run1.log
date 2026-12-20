@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cost_effects: Godot 4.7.2-stable (official), display 'headless', adapter '', --fixed-fps physics ticks/s 60
+warmup 60 frames, 5 runs x 100 frames per case
+
+case   frame us: mean      sd   median     min      max | run means sd | TIME_PROCESS ms mean | TIME_PHYSICS ms mean | particles alloc (min-max), emitting nodes | bursts live | scarecrows alive
+empty               5.9     2.1      6.0       4       46 |          0.3 |               0.0410 |               3.2280 |     0-0    ,  0-0  | - | -
+off               811.7    59.3    798.0     690     1350 |          9.9 |              24.1956 |               2.5727 |     0-0    ,  0-0  | - | 10/10
+A                 821.7    49.1    807.0     698     1204 |          5.5 |             110.8420 |               0.2220 |    44-66   ,  2-6  | 2-3 | 10/10
+B                 848.2    38.1    840.0     714     1150 |          1.4 |             101.3771 |               0.2253 |   260-260  , 20-20 | - | 10/10
+R7                887.1    62.1    872.0     731     1186 |          9.7 |              90.5310 |               0.2290 |    48-96   ,  2-5  | 2-3 | 10/10
+run means us empty  6.4, 5.9, 5.7, 5.9, 5.7
+run means us off    828.6, 811.5, 809.3, 804.0, 805.0
+run means us A      829.1, 825.2, 820.6, 818.2, 815.3
+run means us B      849.2, 846.8, 849.3, 846.7, 849.2
+run means us R7     889.9, 902.2, 884.4, 876.4, 882.9
+
+compare empty -> off   frame mean diff   +805.7 us (noise 2 x run sd = 19.8 us): DIFFERENT
+compare off   -> A     frame mean diff    +10.0 us (noise 2 x run sd = 19.8 us): SAME within noise: the script may be measuring itself
+compare off   -> B     frame mean diff    +36.6 us (noise 2 x run sd = 19.8 us): DIFFERENT
+compare A     -> B     frame mean diff    +26.6 us (noise 2 x run sd = 11.0 us): DIFFERENT
+compare off   -> R7    frame mean diff    +75.5 us (noise 2 x run sd = 19.8 us): DIFFERENT
+compare A     -> R7    frame mean diff    +65.5 us (noise 2 x run sd = 19.4 us): DIFFERENT

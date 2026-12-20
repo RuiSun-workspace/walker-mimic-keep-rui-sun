@@ -1,3 +1,51 @@
+# Assignment 10 — final test report (game source `d356dd0`)
+
+Run by Claude Code on 20 December 2026 · Windows 11 Home (10.0.26300) · Godot **4.7.2.stable.official.ed1daf0bf** ·
+**Forward+** (Vulkan 1.4.303, NVIDIA RTX 3070 Laptop GPU). Every command runs from the repository root in Git Bash
+through the wrappers in `scripts/` (they point `user://` at `../scratch-home`). Human checks are Rui's; where his own
+words are not yet recorded the row says so. Later revisions of this file change documents only.
+
+| Check | Evidence | Result |
+|---|---|---|
+| Clean clone | `git clone` of the repository, checkout `d356dd0`, into `../a10-check-1730`: `./scripts/import.sh`, `git status --short`, `timeout 120 godot --headless --path godot --quit-after 120`, `./scripts/run-all.sh` ([evidence/a10-final-clone/](evidence/a10-final-clone/)) | `godot --version` 4.7.2.stable.official.ed1daf0bf; import exit 0 with no ERROR line; `git status --short` empty after the import (every `.uid` is committed); main-scene run exit 0, no ERROR; run-all 99 rows, 0 not as expected, no `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or other `ERROR:` line in any log of the clone |
+| Teaching package | the last 12 rows of the same clone run-all (`GODOT_PROJECT=teach/solution` and `teach/starter`) | `teach/solution`: all six checks pass; `teach/starter`: the five exercise checks fail on assertions (exit 1, no script error) and `smoke_scenes` passes, as designed |
+| Renderer | Forward+ throughout; no renderer switch (desktop export) | The earlier look checks stand (A5 controlled values, A6 on-screen verdicts). The Revision 31 art replaced the sprites the A5 burning tint and the A6 particles sit on: Rui's look at them on the new art is *not recorded yet* |
+| Game-AI element | `test_steering_rules`, `test_pins_a9` (30/60/144), `test_steering_scenarios`, `test_steering_game` (60), `test_enemy_steering`, `test_chill_steering` (30/60/144) in run-all; the audit [evidence/a10-audit/AUDIT.md](evidence/a10-audit/AUDIT.md) (real spawning, arrows and elements for minutes, every type, 30/60/144) | all pass (run-all below). Audit: no enemy over its own top speed (+0.0000 px/s), velocity limit held, a frozen slime moved 0.000 px, a mid-fight restart leaves nothing; finding F1 (6.3 % of ice shots went to an already frozen slime while another ran) kept by Rui's decision (CHANGE-BRIEF Revision 3) |
+| HUMAN CHECK: play against it | Rui's own play since run 2 | his "try to break it" account is *not recorded yet* |
+| Persistence | `test_save_file` (60) and `test_save_game` (30/60/144): round trip, missing, corrupt, newer-version and unwritable files, version read first, temporary file then rename; the real save folder unchanged (`test_save_game`, and before/after snapshots of `%APPDATA%\Godot\app_userdata\Mimic Keep` around every A10 round, e.g. [evidence/a10-rev33/](evidence/a10-rev33/)) | all pass; the real folder was changed only by Rui's own play. HUMAN CHECK (quit, relaunch, confirm): Rui, 2026-12-17, "重开后记录还在" (`prompts/a10/rui-playtest-notes.md`) |
+| The whole game | one full session, launch to end, every earlier layer seen | Rui's account is *not recorded yet* |
+| Menu | `test_front_door` (30/60/144): start, play, pause and quit by keyboard alone, focus on open, every control's accessible name printed | pass. Rui, 2026-12-17, keyboard path: "都顺利、看得清". No screen reader was tried |
+| Export | [evidence/a10-final-export/NOTES.md](evidence/a10-final-export/NOTES.md): `--export-pack` (306 files; nothing from tests/, tools/, previews/, audit/; no credentials, .blend, .mp4 or .log), `--export-release` with the 4.7.2 templates, SHA-256 (`MimicKeep.exe` d34d36f3…0562, `MimicKeep.pck` 3d859a7b…51bf4), headless and windowed launches | exit 0 throughout. 2 of 4 windowed launches on the Dummy audio driver print an exit-time "resources still in use" error (the music's Ogg playback); none with the real driver. Rui played the exported build; his notes are *not recorded yet*. Served: a local Windows executable, no server |
+| Frame budget | [PERFORMANCE.md](PERFORMANCE.md): the A6 particle cost script and the A9 steering cost script on the final build | see PERFORMANCE.md |
+| Pitch ledger | [GDD.md](GDD.md), Appendix C | see GDD.md |
+| Human playtest | Rui's sessions, in his words in `prompts/a10/rui-playtest-notes.md` (every round since run 1) | one playtester; no other player has tried it |
+
+**Run-all on the final source** (working copy, [evidence/a10-rev33/run-all.txt](evidence/a10-rev33/run-all.txt)): 99 rows,
+0 not as expected; no `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or other `ERROR:` line in any log.
+
+**The two encounters** (`test_encounter_bots`, 5 seeds each, 30/60/144): right play loses 0 gate HP and wrong play 100
+in both; in Encounter 2 the right elements with the wrong movement lose 44.50-45.00 (who goes first matters).
+
+**Endless** (simulated, not a playtest; `tools/balance_r31.gd`, 240 starts, [evidence/a10-rev31/summary-main.txt](evidence/a10-rev31/summary-main.txt)):
+median survival 6:47.5; first boss killed 237/240; second met 234/240 and killed 164/234; third met 100/240; fourth met
+33/240 and killed 15/240.
+
+**Inspect-and-revise cycles driven by an observation** (each in CHANGE-BRIEF.md):
+- Revision 32: Rui found Encounter 2 hard at full HP. Claude measured the iron's start at 290, 285, 280, 270, 260, 240
+  and 220 (`evidence/a10-enc2-iron/`): wrong movement cost 56, 45, 16, then 0 gate HP, so 285 is the farthest back
+  that keeps the who-first situation.
+- Revision 33: Rui saw a Pierce arrow keep its element look after its element was spent; the look now drops (captures
+  in `evidence/a10-rev33/captures/`).
+- Revision 31: the boss-bar test showed "403 of 402 HP" (350 × 1.15 is 402.4999… in floating point); the max now uses
+  ceili.
+- Revision 22: first-ignition damage broke the Encounter 2 who-first check (6 < 30); the iron's start moved to 290.
+
+**What these checks do not show:** that the game is fun or fair for players other than Rui; that a new player changes
+tactics in the encounters (no new-player test was run); that the export runs on another machine; anything about a
+screen reader; the balance for people (the Endless numbers come from a simulated player).
+
+---
+
 # A10 rehearsal on 20 December 2026 · R30
 
 Prepared by Codex on Windows with Godot 4.7.2 Forward+. This is an isolated working-tree rehearsal based on f79da8f. It is not a clone of the final course tag. Current results and harnesses are in [evidence/a10-rev30](evidence/a10-rev30).

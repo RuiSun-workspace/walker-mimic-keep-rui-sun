@@ -1,3 +1,19 @@
+# HANDOFF — A10 freeze, export and documents (game source `d356dd0`), 2026-12-20
+
+- **Frozen game source:** `d356dd0`. Every later commit changes documents and evidence only; check with
+  `git diff --stat d356dd0 HEAD -- godot/ scripts/ teach/` (it must list nothing).
+- **Export:** `22d4497`, `evidence/a10-final-export/NOTES.md` (release build with templates, SHA-256, launches).
+- **Clean clone of `d356dd0`:** `evidence/a10-final-clone/` (import, `git status --short`, main-scene run, run-all).
+- **Documents updated with facts:** README (final-build section, controls, tests, limitations), TEST-REPORT (A10
+  table), SOURCES (tools, assets, labour), SUBMISSION (fields), FRICTIONAL (A10 entries), GDD (status labels, ledger),
+  PERFORMANCE (final measurement).
+- **Rui's to do:** his own words in TEST-REPORT (full session, exported build, play against the AI, the new art over
+  the A5/A6 layers), FRICTIONAL (experience, the five capacities), SOURCES (stage reached), SUBMISSION (summary, films,
+  zip); the two films; the tag `a10` on the final commit, the push, the source ZIP, Canvas.
+- **To rerun everything:** `./scripts/import.sh`, then `./scripts/run-all.sh ../checks.log` (99 rows).
+
+---
+
 # HANDOFF — A10 Revision 33 (Rui: a piercing arrow drops its element look), 2026-12-20
 
 - `game/arrow.gd` (`element_spent`, `_spend_element()`) and `game/arrow_look.gd` (`shows_element()`): after a Pierce

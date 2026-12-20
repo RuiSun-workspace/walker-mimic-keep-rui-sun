@@ -1,3 +1,42 @@
+# Assignment 10 — tools, assets and who did what (final build, game source `d356dd0`)
+
+## Tools
+
+| Tool | Version | Used for |
+|---|---|---|
+| Godot Engine | 4.7.2.stable.official.ed1daf0bf (Forward+) | the game, every test, the export (Windows Desktop x64 templates 4.7.2.stable) |
+| Claude Code (Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`), desktop app and `claude -p` agent runs | the brief's questionnaires and drafts, the agent runs 1-8d, Revisions 9-25 and 31-33 (code, tests, tools), the gates (imports, run-all, real-save snapshots), the simulations, the documents' factual parts |
+| OpenAI Codex / ChatGPT (OpenAI) | as used by Rui on 20 December 2026 | while Rui slept and with his delegation: the design and acceptance of Revisions 26-29 (edits by a Claude session), Revision 30 (interface and the R30 export rehearsal), the Revision 31 instruction (`prompts/a10/revision-31-for-claude.md`), the Revision 31 art package (Blender models, renders, HUD and card drawing; `art-source/r31-ui/`), and external Endless reviews (`evidence/a10-rev21/`, `Mimic-Keep-R31-Review` notes) |
+| Blender | 5.1.2 | Revision 12 keep art (Claude's `tools/blender/build_keep_art.py`); Revision 31 art (Codex's scenes and builders in `art-source/r31-ui/`) |
+| MusicGen medium (Meta, `facebook/musicgen-medium`, weights CC BY-NC 4.0) | through the Assignment 2 script | the music loop `godot/assets/audio/music/keep_loop.ogg` (non-commercial course use) |
+| Python | 3.14 (system, numpy, Pillow) and 3.11 (the MusicGen venv) | the 23 synthesised sound effects (`tools/audio/make_sfx.py`), MusicGen, the seed list and the analysis scripts (`tools/analysis/`), capture contact sheets |
+| ffmpeg | 9.0.1 essentials | trimming and encoding the music loop |
+| Git / GitHub | — | version control; nothing was pushed during A10 before the final tag |
+
+## Assets added in Assignment 10
+
+- **Sound:** 23 effects synthesised from code (Revision 25); one MusicGen music loop. Rui's listening verdicts:
+  `evidence/a10-sound/listen.html` (*not recorded yet*).
+- **Art:** Revision 12 keep art (Claude, Blender script); Revision 31 archer, enemies, bosses, wall and gate, Mimi,
+  element dial, meadow, HUD trim and card frames (OpenAI Codex under Rui's direction; no external models, textures,
+  image-generation services or extra fonts, per Codex's statement in `godot/art/README.md`).
+- **Fonts:** Fredoka (SIL OFL 1.1), chosen by Rui (Revision 10).
+- Earlier assets (Poly Haven Wood Planks CC0, code-drawn sprites) are listed below.
+
+## Who did what (labour separation)
+
+- **Rui Sun:** the game and its design since Assignment 4; every design decision in the brief and its revisions
+  (recorded in his words in `prompts/a10/rui-playtest-notes.md` and the questionnaires); every playtest; the delegation
+  to ChatGPT/Codex on the night of 20 December; the choice to adopt Codex's Revision 31 instruction and art; the films;
+  the tag and the submission.
+- **Claude Code:** see the table; it wrote no human verdict and no FRICTIONAL experience.
+- **OpenAI Codex / ChatGPT:** see the table.
+- **Playtesters:** Rui only (no other player).
+- **Stage reached in the syllabus's labour-separation scale, and the five Supervisory Capacities (PA, PF, TO, IJ, EI):**
+  *Rui to write in his own words* (FRICTIONAL.md holds the detailed moments).
+
+---
+
 # A10 supplement for revisions 26–30, 20 December 2026
 
 Rui Sun supplied the game, identified excessive difficulty and dependency on Multishot, rejected stronger hits behind a pierced target, specified later boss goals, asked about Homing and delegated iterative changes and tests. Claude completed the separate sound pass first. Codex (OpenAI) directed the balance experiments, selected values, operated Godot and the local Claude Code CLI, reviewed results, implemented the UI, wrote the test harness and assembled this evidence. Claude Code (Anthropic) planned, implemented and revised gameplay and its regression tests under that direction. Review [instructions](prompts/a10/revisions-26-29.md) and [handoff](HANDOFF.md). The title scene uses original procedural shapes by Codex based on the project's existing Mimi design, with the Fredoka font. No additional external assets. Godot 4.7.2, Git for Windows, PowerShell and Python were used for local verification and packaging.
@@ -58,8 +97,9 @@ These rows override the general "Code" table below for the files they name.
 
 ## Art and meshes written by code
 
-No purchased or AI-generated assets. Every other image and mesh is written by code in this
-repository:
+No purchased assets. Until Assignment 10 nothing here was AI-generated; Assignment 10 added the MusicGen music loop
+and the Revision 31 Blender art by OpenAI Codex (both credited at the top of this file). The images and meshes below
+are written by code in this repository:
 
 | Asset | Made by |
 |---|---|

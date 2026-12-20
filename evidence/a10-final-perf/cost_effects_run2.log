@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cost_effects: Godot 4.7.2-stable (official), display 'headless', adapter '', --fixed-fps physics ticks/s 60
+warmup 60 frames, 5 runs x 100 frames per case
+
+case   frame us: mean      sd   median     min      max | run means sd | TIME_PROCESS ms mean | TIME_PHYSICS ms mean | particles alloc (min-max), emitting nodes | bursts live | scarecrows alive
+empty               6.3    10.6      6.0       4      239 |          1.2 |               0.0490 |              14.9350 |     0-0    ,  0-0  | - | -
+off               798.3    40.4    789.0     678     1061 |          4.5 |              20.6409 |              12.2157 |     0-0    ,  0-0  | - | 10/10
+A                 821.1    62.7    805.0     697     1564 |          3.0 |             110.7580 |               0.3150 |    44-66   ,  2-6  | 2-3 | 10/10
+B                 862.3    49.8    853.0     734     1135 |         12.4 |             100.9282 |               0.3101 |   260-260  , 20-20 | - | 10/10
+R7                903.9    76.9    885.0     737     1332 |         12.4 |              88.9140 |               0.3040 |    48-96   ,  2-5  | 2-3 | 10/10
+run means us empty  8.4, 6.0, 5.7, 5.6, 5.7
+run means us off    805.7, 798.1, 795.8, 794.0, 797.8
+run means us A      821.8, 818.8, 824.7, 817.3, 823.0
+run means us B      872.8, 874.0, 862.2, 859.2, 843.3
+run means us R7     882.0, 909.2, 908.1, 907.0, 913.2
+
+compare empty -> off   frame mean diff   +792.0 us (noise 2 x run sd = 8.9 us): DIFFERENT
+compare off   -> A     frame mean diff    +22.8 us (noise 2 x run sd = 8.9 us): DIFFERENT
+compare off   -> B     frame mean diff    +64.0 us (noise 2 x run sd = 24.8 us): DIFFERENT
+compare A     -> B     frame mean diff    +41.2 us (noise 2 x run sd = 24.8 us): DIFFERENT
+compare off   -> R7    frame mean diff   +105.6 us (noise 2 x run sd = 24.9 us): DIFFERENT
+compare A     -> R7    frame mean diff    +82.8 us (noise 2 x run sd = 24.9 us): DIFFERENT
