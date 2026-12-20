@@ -43,7 +43,9 @@ python tools/analysis/r31_summary.py evidence/a10-rev31/sim
 
 - Nobody has played R31. Readability of the new card texts on the 320 px cards was not looked at (test_presentation's
   fit checks pass).
-- The comparison runs (Multishot first / last, the fire-lightning mix) are reported separately below once finished.
+- Comparisons (report only, `evidence/a10-rev31/summary-compare.txt`): Multishot first 44/59 vs last 25/55 second-boss
+  kills after meeting it (gap 29.12 points); fire with lightning early 21/48 fourth-boss kills vs 0/48. Both equal the
+  instruction's figures. Per-extra-arrow jump hits were not recorded (only each run's total chain hits).
 - The 27 first hits across the three modes were not run as one probe (see brief Revision 31.12).
 
 ---

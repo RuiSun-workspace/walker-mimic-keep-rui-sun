@@ -1,0 +1,11 @@
+Comparison 1: Multishot first vs last, env 10001-10020 per route (B2 kills / B2 encounters)
+  msfirst_fire       runs 20  B2 kill/seen 16/20
+  msfirst_ice        runs 20  B2 kill/seen 15/20
+  msfirst_lightning  runs 20  B2 kill/seen 13/19
+  mslast_fire        runs 20  B2 kill/seen 9/18
+  mslast_ice         runs 20  B2 kill/seen 8/20
+  mslast_lightning   runs 20  B2 kill/seen 8/17
+  ALL msfirst 44/59 (74.58%) vs mslast 25/55 (45.45%): gap 29.12 points
+Comparison 2: fire-lightning mix, env 10001-10048 (B4 kills / starts)
+  fire (original order) 0/48; firemix 21/48
+  median survival: fire 445.0 s, firemix 481.3 s
