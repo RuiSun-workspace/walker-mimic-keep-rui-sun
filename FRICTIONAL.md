@@ -1582,7 +1582,7 @@ is quoted from `prompts/a10/rui-playtest-notes.md`.*
 - **"A Windows export a stranger can download"** → a release export of `d356dd0` built and launched here; it has not
   been put where a stranger can download it (Rui decides on publishing).
 
-## 2026-12-20 night — Sound, then delegation to ChatGPT/Codex
+## 2026-12-20, early hours (the night of 19-20 December) — Sound, then delegation to ChatGPT/Codex
 
 - Rui, before sleeping: "现在开始 GPT 对你就有命令权限" and "声音的部分优先做". Claude built the sound (Revision 25,
   `f79da8f`): effects synthesised from code, music from MusicGen; Claude cannot hear, so every sound is a draft until
@@ -1657,7 +1657,7 @@ gap between right and wrong play.)
 (In runs 1 to 8, Claude planned each run first, he approved it, then it was built, gated and committed, and every run
 ended with a HANDOFF.)
 
-**2. The night's hand-over to ChatGPT/Codex** (Revisions 26-30 `b06feab`; Revision 31 `d2bf1f9`). Rui: "然后在呃昨天晚上，呃由于游戏平衡一直没有调好，呃，但是我需要睡觉，于是我就将指挥权交给了 ChatGPT Codex，呃，并且将最终需要平衡的目标。告知了 GPT，让 GPT 对calude。进行指挥，进行游戏数值的调整。"
+**2. The hand-over to ChatGPT/Codex in the early hours of 20 December (the night of 19-20 December)** (Revisions 26-30 `b06feab`; Revision 31 `d2bf1f9`). Rui: "然后在呃昨天晚上，呃由于游戏平衡一直没有调好，呃，但是我需要睡觉，于是我就将指挥权交给了 ChatGPT Codex，呃，并且将最终需要平衡的目标。告知了 GPT，让 GPT 对calude。进行指挥，进行游戏数值的调整。"
 (The balance was still not right and he had to sleep, so he handed command to ChatGPT/Codex with the balance targets
 and had it direct Claude's tuning.)
 

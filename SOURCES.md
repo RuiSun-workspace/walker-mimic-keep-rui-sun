@@ -6,7 +6,7 @@
 |---|---|---|
 | Godot Engine | 4.7.2.stable.official.ed1daf0bf (Forward+) | the game, every test, the export (Windows Desktop x64 templates 4.7.2.stable) |
 | Claude Code (Anthropic) | Claude Opus 5.5 (`claude-opus-5-5`), desktop app and `claude -p` agent runs | the brief's questionnaires and drafts, the agent runs 1-8d, Revisions 9-25 and 31-33 (code, tests, tools), the gates (imports, run-all, real-save snapshots), the simulations, the documents' factual parts |
-| OpenAI Codex / ChatGPT (OpenAI) | as used by Rui on 20 December 2026 | while Rui slept and with his delegation: the design and acceptance of Revisions 26-29 (edits by a Claude session), Revision 30 (interface and the R30 export rehearsal), the Revision 31 instruction (`prompts/a10/revision-31-for-claude.md`), the Revision 31 art package (Blender models, renders, HUD and card drawing; `art-source/r31-ui/`), and external Endless reviews (`evidence/a10-rev21/`, `Mimic-Keep-R31-Review` notes) |
+| OpenAI Codex / ChatGPT (OpenAI) | as used by Rui in the early hours of 20 December 2026 (the night of 19-20 December) and that day | while Rui slept and with his delegation: the design and acceptance of Revisions 26-29 (edits by a Claude session), Revision 30 (interface and the R30 export rehearsal), the Revision 31 instruction (`prompts/a10/revision-31-for-claude.md`), the Revision 31 art package (Blender models, renders, HUD and card drawing; `art-source/r31-ui/`), and external Endless reviews (`evidence/a10-rev21/`, `Mimic-Keep-R31-Review` notes) |
 | Blender | 5.1.2 | Revision 12 keep art (Claude's `tools/blender/build_keep_art.py`); Revision 31 art (Codex's scenes and builders in `art-source/r31-ui/`) |
 | MusicGen medium (Meta, `facebook/musicgen-medium`, weights CC BY-NC 4.0) | through the Assignment 2 script | the music loop `godot/assets/audio/music/keep_loop.ogg` (non-commercial course use) |
 | Python | 3.14 (system, numpy, Pillow) and 3.11 (the MusicGen venv) | the 23 synthesised sound effects (`tools/audio/make_sfx.py`), MusicGen, the seed list and the analysis scripts (`tools/analysis/`), capture contact sheets |
@@ -27,7 +27,7 @@
 
 - **Rui Sun:** the game and its design since Assignment 4; every design decision in the brief and its revisions
   (recorded in his words in `prompts/a10/rui-playtest-notes.md` and the questionnaires); every playtest; the delegation
-  to ChatGPT/Codex on the night of 20 December; the choice to adopt Codex's Revision 31 instruction and art; the films;
+  to ChatGPT/Codex in the early hours of 20 December (the night of 19-20 December); the choice to adopt Codex's Revision 31 instruction and art; the films;
   the tag and the submission.
 - **Claude Code:** see the table; it wrote no human verdict and no FRICTIONAL experience.
 - **OpenAI Codex / ChatGPT:** see the table.
@@ -36,7 +36,7 @@
   PA — the six-minute simulation against his seventeen-minute run (Revision 19.12 `1295b8f`, Revision 20 `3109791`),
   and the pierce arrow that still looked elemental (`d356dd0`); PF — the A8 comment turned into four enemies, three
   elements and two encounters with a testable right-versus-wrong standard (`f54e58a`, Revision 4); TO — runs 1-8 planned,
-  approved, built, gated, with a HANDOFF each (`439a670` … `b326c63`), and the night's hand-over to ChatGPT/Codex with the
+  approved, built, gated, with a HANDOFF each (`439a670` … `b326c63`), and the hand-over to ChatGPT/Codex in the early hours of 20 December with the
   balance targets (`b06feab`, `d2bf1f9`); IJ — Encounter 2 must reward only the right element and order (Revisions 21, 22,
   32); EI — every Endless change re-checked against the two encounters.
 - **Stage reached in the syllabus's labour-separation scale:** *Rui to state* (the scale's text was not in the course
