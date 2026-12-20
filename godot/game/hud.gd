@@ -19,6 +19,8 @@ const NOTICE_TIME := 10.0
 var _notice_store: SaveStore = null
 var _notice_seen := 0
 var _notice_left := 0.0
+## Revision 23: "Boss in N s" in the last Tuning.BOSS_WARNING seconds before each Endless boss (made in _ready).
+var boss_warning: Label
 
 
 func _ready() -> void:
@@ -27,6 +29,18 @@ func _ready() -> void:
 	if "accessibility_name" in save_notice:
 		save_notice.set("accessibility_name", "Save file notice")
 	save_notice.text = ""
+	boss_warning = Label.new()
+	boss_warning.name = "BossWarning"
+	boss_warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_warning.position = Vector2(390, 176)
+	boss_warning.size = Vector2(500, 32)
+	boss_warning.add_theme_font_size_override("font_size", 24)
+	boss_warning.add_theme_color_override("font_color", Color(1.0, 0.55, 0.3))
+	boss_warning.add_theme_color_override("font_outline_color", Color("2b2b2b"))
+	boss_warning.add_theme_constant_override("outline_size", 6)
+	boss_warning.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_warning.visible = false
+	add_child(boss_warning)
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh_banner())
 	_refresh_banner()
 
@@ -46,6 +60,11 @@ func set_paused(p: bool) -> void:
 
 func _process(delta: float) -> void:
 	_update_save_notice(delta)
+	var left := game.boss_warning_left()
+	boss_warning.visible = left > 0.0
+	if boss_warning.visible:
+		boss_warning.text = "Boss in %d s" % ceili(left)
+		boss_warning.set("accessibility_name", boss_warning.text)
 	var line := "Gate %d / %d     Time %s / %s     Kills %d" % [
 		ceili(game.gate_hp), int(Tuning.GATE_HP), _clock(game.elapsed), _clock(Tuning.SURVIVE_TIME), game.kills]
 	# A10 run 4 (minimal; run 6 brings the designed HUD): PROTOTYPE keeps today's line unchanged; the

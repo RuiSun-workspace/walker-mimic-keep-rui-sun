@@ -43,6 +43,9 @@ var card_guard_left := 0.0
 ## A10 run 8b: seconds of the cards' fly-in still left; the guard starts when it reaches 0.
 var card_fly_left := 0.0
 @onready var cards_row: Control = $Cards/Row
+## Revision 23: the cards taken so far, beside the pause menu (Endless), and the run summary under the end buttons.
+var owned_label: Label
+var summary_label: Label
 
 
 func _ready() -> void:
@@ -72,6 +75,9 @@ func _ready() -> void:
 	title_btn.pressed.connect(func() -> void: game.quit_to_title())
 	for i in card_buttons.size():
 		card_buttons[i].pressed.connect(_on_card_pressed.bind(i))
+	owned_label = _info_label("OwnedCards", Vector2(820, 200), Vector2(420, 400))
+	summary_label = _info_label("RunSummary", Vector2(340, 500), Vector2(600, 30))
+	summary_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	game.state_changed.connect(func(_s: Game.State) -> void: _refresh())
 	game.card_offered.connect(_on_card_offered)
 	hud.paused_changed.connect(func(_p: bool) -> void: _refresh())
@@ -86,6 +92,53 @@ func _refresh() -> void:
 	_show(pause_box, playing and get_tree().paused and not offer, resume_btn)
 	_show(end_box, not playing, retry_btn)
 	_show(cards_box, playing and offer, card_buttons[0])
+	owned_label.visible = pause_box.visible and game.cards_enabled()
+	if owned_label.visible:
+		owned_label.text = owned_text(game)
+		MenuUtil.name_it(owned_label, owned_label.text)
+	summary_label.visible = end_box.visible
+	if summary_label.visible:
+		summary_label.text = summary_text(game)
+		MenuUtil.name_it(summary_label, summary_label.text)
+
+
+func _info_label(n: String, at: Vector2, sz: Vector2) -> Label:
+	var l := Label.new()
+	l.name = n
+	l.position = at
+	l.size = sz
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", Color(1, 1, 1))
+	l.add_theme_color_override("font_outline_color", Color("2b2b2b"))
+	l.add_theme_constant_override("outline_size", 5)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.visible = false
+	add_child(l)
+	return l
+
+
+## Revision 23: "Cards taken" and one line per card with its level and current effect.
+static func owned_text(g: Game) -> String:
+	var lines: Array[String] = ["Cards taken (%d)" % g.cards_taken.size()]
+	for id: StringName in Tuning.CARDS:
+		var lv := g.card_level(id)
+		if lv > 0:
+			lines.append("%s Lv %d: %s" % [Tuning.CARDS[id]["name"], lv, card_text(id, lv)])
+	if lines.size() == 1:
+		lines.append("none yet")
+	return "\n".join(lines)
+
+
+## Revision 23: the run's numbers for the end screen.
+static func summary_text(g: Game) -> String:
+	var m := int(g.elapsed) / 60
+	var sec := int(g.elapsed) % 60
+	var parts: Array[String] = ["Survived %d:%02d" % [m, sec], "Kills %d" % g.kills]
+	if g.cards_enabled():
+		parts.append("Cards %d" % g.cards_taken.size())
+		parts.append("Bosses killed %d" % g.bosses_killed)
+	return "     ".join(parts)
 
 
 func _show(box: Control, want: bool, first: Control) -> void:
@@ -122,7 +175,8 @@ func _on_card_offered() -> void:
 		var line := card_text(id, lv)
 		(b.get_node("Icon") as Control).set("card_id", id)
 		(b.get_node("Name") as Label).text = title
-		(b.get_node("Text") as Label).text = line
+		# Revision 23: an upgrade also shows what the card does now (the accessible names keep the new line only).
+		(b.get_node("Text") as Label).text = line if lv == 1 else "%s\nNow: %s" % [line, card_text(id, lv - 1)]
 		MenuUtil.name_it(b, "%s, level %d: %s" % [Tuning.CARDS[id]["name"], lv, line])
 		MenuUtil.name_it(b.get_node("Icon") as Control, "%s icon" % Tuning.CARDS[id]["name"])
 		MenuUtil.name_it(b.get_node("Name") as Label, "%s, level %d" % [Tuning.CARDS[id]["name"], lv])

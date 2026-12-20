@@ -55,6 +55,10 @@ func _ready() -> void:
 	for b: Button in [level_1, level_2]:
 		b.disabled = true
 		b.focus_mode = Control.FOCUS_NONE
+	# Revision 23 (Rui's tuning plan): the teaching levels are not built for this submission, so their rows are hidden
+	# (still present, disabled and unfocusable).
+	$Root/Menu/Level1Row.visible = false
+	$Root/Menu/Level2Row.visible = false
 	MenuUtil.chain([encounter_1, encounter_2, endless, settings_btn, quit_btn], true)
 	encounter_1.pressed.connect(func() -> void: mode_chosen.emit(Game.Mode.ENCOUNTER_1, encounter_1))
 	encounter_2.pressed.connect(func() -> void: mode_chosen.emit(Game.Mode.ENCOUNTER_2, encounter_2))

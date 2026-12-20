@@ -193,8 +193,9 @@ func _title() -> void:
 	_check("T1 the title is open and Encounter 1 has focus (grab_focus on open)",
 			app.screen() == &"title" and _focus() == "Encounter1", "%s / %s" % [app.screen(), _focus()])
 	_check("T1 every control on the title has an accessibility_name", _names("title", t.root))
-	_check("T1 Level 1 and Level 2 are shown disabled and cannot take focus (coming soon until run 7)",
-			t.level_1.visible and t.level_2.visible and t.level_1.disabled and t.level_2.disabled
+	# Revision 23 (changed spec): the teaching levels are not built, so their rows are hidden (was "shown disabled").
+	_check("T1 Level 1 and Level 2 are hidden (not built), disabled and cannot take focus",
+			not t.level_1.is_visible_in_tree() and not t.level_2.is_visible_in_tree() and t.level_1.disabled and t.level_2.disabled
 			and t.level_1.focus_mode == Control.FOCUS_NONE and t.level_2.focus_mode == Control.FOCUS_NONE)
 	var down = await _order(KEY_DOWN, 5)
 	print("FOCUS title: Encounter1, Down x5 -> %s" % str(down))

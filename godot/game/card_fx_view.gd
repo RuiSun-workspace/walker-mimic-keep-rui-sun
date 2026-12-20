@@ -21,6 +21,9 @@ var flash_left := 0.0                 # s of Storm flash still showing (tests ma
 const BOLT_LIFE := 0.35
 const ARC_LIFE := 0.3
 var _bolts: Array = []                # [from, to, age, life] in this node's coordinates
+## Revision 23: gold "+2 XP" pops over iron and shield kills: [position, xp, age].
+var _xp_pops: Array = []
+const XP_POP_LIFE := 0.8
 
 
 func _ready() -> void:
@@ -47,6 +50,11 @@ func _on_storm() -> void:
 		i += 1
 
 
+## Revision 23: a "+N XP" pop at a kill worth more than 1 card XP (Main, through the "chain_fx" group).
+func add_xp_pop(at: Vector2, xp: int) -> void:
+	_xp_pops.append([to_local(at), xp, 0.0])
+
+
 ## Revision 19.11: one Chain Lightning jump, global positions (Scarecrow._chain(), through the "chain_fx" group).
 func add_arc(from: Vector2, to: Vector2) -> void:
 	_bolts.append([to_local(from), to_local(to), 0.0, ARC_LIFE])
@@ -58,6 +66,9 @@ func _process(delta: float) -> void:
 	for b: Array in _bolts:
 		b[2] += delta
 	_bolts = _bolts.filter(func(b: Array) -> bool: return b[2] < b[3])
+	for xp: Array in _xp_pops:
+		xp[2] += delta
+	_xp_pops = _xp_pops.filter(func(xp: Array) -> bool: return xp[2] < XP_POP_LIFE)
 	queue_redraw()
 
 
@@ -74,6 +85,13 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Tuning.VIEW), Color(0.85, 0.92, 1.0, a), true)
 	for i in _bolts.size():
 		_draw_bolt(_bolts[i], float(i))
+	var font := ThemeDB.fallback_font
+	for xp: Array in _xp_pops:
+		var k: float = xp[2] / XP_POP_LIFE
+		var at: Vector2 = xp[0] + Vector2(-22, -30.0 - 30.0 * k)
+		var txt := "+%d XP" % int(xp[1])
+		draw_string_outline(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 5, Color(0.17, 0.17, 0.17, 1.0 - k))
+		draw_string(font, at, txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.84, 0.3, 1.0 - k))
 	if _game != null:
 		for p: Array in _game.pending_irons:
 			_draw_iron_warning(to_local(p[1]), float(p[0]) - _game.elapsed)

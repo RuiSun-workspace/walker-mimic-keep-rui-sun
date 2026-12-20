@@ -39,7 +39,7 @@ PASS A6 Multishot Lv 1: both parallel arrows of one volley hit the standing shie
 PASS P1 Pierce: an ice arrow chills only the first enemy; the one it passes through takes its 10 physical and is not chilled
 PASS P2 Pierce: a lightning arrow conducts only into the first iron (2 + 20); the iron it passes through takes 0.2 x 10 = 2 and no conduction
 PASS P3 Pierce: a fire arrow ignites only the first enemy; a chilled enemy it passes through takes 10 (no Melt), stays chilled and does not burn
-PASS P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour 60 px away is not chilled either
+PASS P4 Pierce: Frost Nova starts only from the first enemy: the pass-through enemy is not chilled and its neighbour 80 px away is not chilled either
 ---- A3 Homing: a water slime at (900, 200), fire arrows; then the target dies after the release ----
 INFO Homing: slime HP without 50.0, with 40.0
 PASS A3 a straight arrow misses the running slime (HP 50); with Homing it turns and hits it (HP 40)
@@ -99,16 +99,16 @@ INFO F3 walking straw: speed 45.0000 before, velocity (0.0, 0.0) on the tick aft
 PASS F3 Frost Lv 3: a frozen walking enemy's velocity is 0 on the next decision (the Revision 2.1 exception) and it does not move while frozen
 PASS F3 Frost Lv 3 + Brittle Lv 1: a frozen straw scarecrow takes Brittle's frozen bonus, 10 x (1 + 2 x 0.4) = 18
 ---- W Wildfire: at the wall; A lit at x 200, B at +R, C at -(R+1), iron at +R/2, standing shield at -R/2, chilled straw at +R/4 ----
-INFO Wildfire Lv 1 (R 100): B lit at 58 ticks false, at 61 true; after 121: C false iron false shield false/false chilled false
-PASS W Wildfire Lv 1: the straw scarecrow exactly 100 px away catches at the 1 s check, not before
-PASS W Wildfire Lv 1: never one 101 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
+INFO Wildfire Lv 1 (R 130): B lit at 28 ticks false, at 31 true; after 121: C false iron false shield false/false chilled false
+PASS W Wildfire Lv 1: the straw scarecrow exactly 130 px away catches at the 0.5 s check, not before
+PASS W Wildfire Lv 1: never one 131 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
 PASS W Wildfire Lv 1: a shield scarecrow whose shield has fallen catches like straw (Revision 14.6)
-INFO Wildfire Lv 2 (R 140): B lit at 58 ticks false, at 61 true; after 121: C false iron false shield false/false chilled false
-PASS W Wildfire Lv 2: the straw scarecrow exactly 140 px away catches at the 1 s check, not before
-PASS W Wildfire Lv 2: never one 141 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
-INFO Wildfire Lv 3 (R 180): B lit at 58 ticks false, at 61 true; after 121: C false iron false shield false/false chilled false
-PASS W Wildfire Lv 3: the straw scarecrow exactly 180 px away catches at the 1 s check, not before
-PASS W Wildfire Lv 3: never one 181 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
+INFO Wildfire Lv 2 (R 170): B lit at 28 ticks false, at 31 true; after 121: C false iron false shield false/false chilled false
+PASS W Wildfire Lv 2: the straw scarecrow exactly 170 px away catches at the 0.5 s check, not before
+PASS W Wildfire Lv 2: never one 171 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
+INFO Wildfire Lv 3 (R 210): B lit at 28 ticks false, at 31 true; after 121: C false iron false shield false/false chilled false
+PASS W Wildfire Lv 3: the straw scarecrow exactly 210 px away catches at the 0.5 s check, not before
+PASS W Wildfire Lv 3: never one 211 px away, never iron, a standing shield or a chilled scarecrow (121 ticks)
 ---- V High Voltage: one lightning hit (10) on each type, spawned and hit in the same frame ----
 INFO High Voltage Lv 1: straw lost 18.00, iron 22.00, slime 20.00, standing shield 0.00 (durability 35.00)
 PASS V High Voltage Lv 1: straw 10 + shock 8.0, iron 2 + 20, slime 10 + 10, a standing shield 0 (it blocks the shock); the arrow chips it to 35, the shock does not (Revision 15.1)
@@ -182,16 +182,16 @@ INFO Brittle Lv 3 + Storm: plain iron lost 40.0000, chilled iron lost 80.0000
 PASS BR Brittle Lv 3: a Storm discharge deals a plain iron 20 x 2.0 and a chilled iron that x 2.00
 ---- FN Frost Nova: at the wall, A struck by ice at x 400; B straw at +R, C straw at -(R+1), D burning straw at +R/2, E burning standing shield at -R/2, F slime at +R/4, G slime frozen 30 ticks earlier at -R/4, I iron at +3R/4, K straw at +1.9R (within R of B only) ----
 PASS FN no Frost Nova: an ice hit chills only the enemy it hits; nothing is drawn in World/HitFx
-INFO Frost Nova Lv 1 (R 90): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 1: the straw exactly 90 px away is chilled, the one 91 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 1 (R 110): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 1: the straw exactly 110 px away is chilled, the one 111 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 1: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 1: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
-INFO Frost Nova Lv 2 (R 130): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 2: the straw exactly 130 px away is chilled, the one 131 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 2 (R 150): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 2: the straw exactly 150 px away is chilled, the one 151 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 2: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 2: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
-INFO Frost Nova Lv 3 (R 170): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
-PASS FN Frost Nova Lv 3: the straw exactly 170 px away is chilled, the one 171 px away is not; the iron is chilled; the slime freezes
+INFO Frost Nova Lv 3 (R 190): B chilled true, C false, D burning false chilled true, E shield burning false chilled true durability 35.000 -> 35.000, F frozen true, G freeze 2.5167 -> 2.5167, iron chilled true, K false, HitFx +1
+PASS FN Frost Nova Lv 3: the straw exactly 190 px away is chilled, the one 191 px away is not; the iron is chilled; the slime freezes
 PASS FN Frost Nova Lv 3: a burning straw is put out and chilled; a burning standing shield is put out and chilled, its durability unchanged; a frozen slime keeps its remaining freeze
 PASS FN Frost Nova Lv 3: no neighbour loses HP; it does not chain (K, within R of B but not of A, stays unchilled); one ring is drawn in World/HitFx
 PASS FN Frost Nova: fire and lightning hits make no nova; a lethal ice hit still makes one (its neighbour 20 px away is chilled)

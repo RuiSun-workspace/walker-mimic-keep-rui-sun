@@ -1010,3 +1010,28 @@ Rui (`5992dde`, normal launch): "我认为目前这版难度有点高了。在�
    | every card | 619.4 s (612.0) | all |
    Fire is now 18 s behind lightning (was 46). 6 of the 7 lightning runs meet the second boss. Rui decides after playing.
 8. **Checks:** the import is clean. Run-all gives 90 rows, 0 not as expected; the real save folder is unchanged. The only count change against Revision 21: `test_archer_state_machine` 114 → 100 passed (0 failed). Its checks run once per shot, and the scarecrows now die after fewer shots.
+
+### Revision 23 — 2026-12-20, Rui's tuning plan (built by Claude in this session)
+
+Source: a plan Rui pasted, kept verbatim in `evidence/a10-rev23/tuning-plan-from-rui.md` (Rui: "按照这些进行下一轮调整"). Built:
+1. **Spawn curve:** the Endless spawn interval of ordinary spawn events is multiplied by the largest factor that applies now, never a product (`Tuning.endless_interval_scale`). The factors: x2.0 in [135, 150) s, x1.5 while the first boss lives (Revision 22), and x1.3 in [285, 315) s. Bosses, summons and the slime pack's own x3 wait are unchanged, and nothing is made up afterwards.
+2. **6th card threshold 50** (was 56; `CARD_THRESHOLD_OVERRIDES`). 72, 90, 110, 132 are unchanged. Card XP stays as in Revision 22.
+3. **Wildfire:** checks every 0.5 s (was 1 s), over 130 / 170 / 210 px (was 100 / 140 / 180). A spread still deals no ignition damage. Rui's plan suggested testing the interval and the range one at a time; for lack of time, both were changed together.
+4. **Frost Nova:** 110 / 150 / 190 px (was 90 / 130 / 170). Rui's plan also suggested first checking whether the ice bot re-applies ice too often. That check was not done.
+5. **Storm guarantee:** the first threshold offer after Storm becomes available shows Storm in one slot (the last, if the draw lacked it). It happens once per run; it adds no extra offer and makes no rng call, and the player may pass it over.
+6. **UI:**
+   - "Boss in N s" in the last 15 s before each boss (HUD, `Game.boss_warning_left()`).
+   - The pause menu lists the cards taken, with each card's level and current effect (Endless).
+   - An upgrade card also shows "Now: <current effect>". The accessible names keep the new line only.
+   - The end screen shows "Survived m:ss · Kills · Cards · Bosses killed" (`Game.bosses_killed`).
+   - A gold "+2 XP" pop appears over iron and shield kills.
+   - The unbuilt Level 1 / Level 2 rows are hidden on the title screen.
+7. **Not built** (Rui's plan marked these optional, backup or "if still needed"): Frost Shatter; the stricter "basic output" guarantee; the slime-pack cap at 4:45-5:15; a Storm requirement hint; the "last 15 s damage sources" death screen; any boss change.
+8. **Changed specs** (first failures in `evidence/a10-rev23/first-failures/`):
+   - `test_cards`: C9 thresholds, with 50 as the 6th. The C3 prediction now mirrors the output guarantee and the Storm slot, in `Game._offer_cards()` order.
+   - `test_card_effects`: W reads at the 0.5 s check (was 1 s).
+   - `test_front_door`: T1 now checks that the level rows are hidden (was "shown disabled"). The old check still passed after the change only because the buttons themselves stayed visible inside hidden rows.
+   - New checks in `test_cards`: R22 `guarantee_output`, R23 `endless_interval_scale` and the thresholds, R22 card XP (iron 2, shield 2, straw 1). The first R22 card-XP run failed because the fixture hit a standing shield once; it is hit until dead now.
+9. **Balance** (7 seeds, `evidence/a10-rev23/balance.txt`; Revision 22 in brackets): lightning 321.6 s (310.3), fire 296.9 (292.4), ice 295.5 (303.0), random 261.5 (226.0), every card 642.5 (619.4). Median cards: 12 / 11 / 10 / 9. Ice dropped slightly, as Rui's plan warned a larger Frost Nova might. One bot run took Storm (none before).
+10. **Captures:** `evidence/a10-rev23/captures/` (`tools/capture_rev23.gd`; scripted, held frames). Seen by Claude: the title without the level rows, the boss warning, "+2 XP", the upgrade card with "Now:", the pause card list, and the end summary. The first end capture showed the summary over the Title button; it was moved below before the commit.
+11. **Checks:** the import is clean. Run-all gives 90 rows, 0 not as expected; the only count change is `test_cards` 47 → 51 (the new checks). The real save folder is unchanged.

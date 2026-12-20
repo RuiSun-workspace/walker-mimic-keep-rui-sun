@@ -92,7 +92,7 @@ FIT ok   /root/App/Main/HUD/Status size 22: needs 433.0 px, has 884.0 px
 FIT ok   /root/App/Main/HUD/CardBar/Badge size 18: needs 17.0 px, has 30.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 640.0 px, has 800.0 px
 FIT ok   /root/App/Main/HUD/Banner size 40: needs 432.0 px, has 800.0 px
-INFO 52 Labels and Buttons read
+INFO 55 Labels and Buttons read
 PASS P7 every Label and Button (title, enemy card, Settings, HUD, pause, end, card row) uses Fredoka: weight 600 for [&"GameTitle", &"Heading", &"SettingsTitle", &"CardTitle", &"Banner"], 500 for the rest
 PASS P8 every judged text fits its box on one line (widths printed as FIT lines)
 PASS P9 no new run-7 script (nor hud.gd) calls draw_string (10 files read)

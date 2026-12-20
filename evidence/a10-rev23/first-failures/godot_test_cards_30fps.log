@@ -1,0 +1,82 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS C0 main.tscn on its own (menus_enabled false) has no RunMenus (Revision 7.1)
+---- C9 thresholds and the pool table ----
+INFO card_threshold(0..8) = [5, 12, 20, 30, 42, 50, 72, 90, 110]
+FAIL C9 offers at 5, 12, 20, 30, 42 kills, then each gap 2 more: 56, 72, 90, 110 (Revision 16.2)  [5, 12, 20, 30, 42, 50, 72, 90, 110]
+INFO max levels { &"pierce": 3, &"multishot": 3, &"homing": 1, &"quick_shot": 3, &"sharp_arrows": 3, &"blaze": 3, &"wildfire": 3, &"frost": 3, &"brittle": 3, &"frost_nova": 3, &"high_voltage": 3, &"chain_lightning": 3, &"storm": 1, &"melt": 3, &"overload": 3, &"repairer": 3, &"thick_gate": 3 }
+PASS C9 the pool is Revision 14.3 + 14.5 + 17.2: 17 cards, Homing and Storm one level, the rest three (Brittle and Frost Nova included); only Storm has a requirement (High Voltage 2, Chain Lightning 2)
+PASS C9 card_icon.gd draws an icon for every card in the pool
+PASS C10 every card's line names its level's value (Pierce count, Quick Shot interval, Blaze per second, Frost s, Brittle %, Frost Nova px, High Voltage shock and factor, Chain jumps and px, ...)
+PASS C9 draw_cards: the same seed gives the same three distinct cards; with two available it returns those two; with none, none
+PASS C0 with menus_enabled, Main adds RunMenus; nothing is open
+FIXTURE archer at x 640, never moves; spawning off; kill fodder at x 20 (outside the cone); a kill = 4 lightning hits
+INFO pool [&"pierce", &"multishot", &"homing", &"quick_shot", &"sharp_arrows", &"blaze", &"wildfire", &"frost", &"brittle", &"frost_nova", &"high_voltage", &"chain_lightning", &"storm", &"melt", &"overload", &"repairer", &"thick_gate"], offer of 3, input guard 0.50 s
+---- C1 Endless, card seed 1: a scarecrow at the wall (x 20) for 360 ticks, 4 kills, then the 5th ----
+A11Y bar at the start: "Next card: 0 of 5 kills", badge "0"
+PASS C1 Endless (run the title started): the experience bar is shown, empty, named "Next card: 0 of 5 kills", badge 0, Mimi closed (Revision 15.2, 16.2)
+PASS C1 4 kills: no offer, not paused
+INFO HUD status at 4 kills: "Endless     Gate 71 / 100     Survived 0:06     Kills 4"; bar "Next card: 4 of 5 kills" fill 0.800
+PASS C1 at 4 kills the experience bar shows 4 of 5 (fill 0.8, named "Next card: 4 of 5 kills") and the status line no longer has "Next card" (Revision 15.2, 16.2)
+INFO offer 1: [&"frost_nova", &"sharp_arrows", &"frost"], predicted [&"frost_nova", &"sharp_arrows", &"frost"]
+PASS C1 the 10th kill offers three distinct available cards, the draw of card_rng seed 1, and pauses
+PASS C1 Storm (needs High Voltage 2 and Chain Lightning 2, Revision 21) is not available at the start; the 16 others are
+PASS C1 the draw did not touch the spawn rng (rng.state unchanged)
+PASS C1 the card screen opens with Card0 focused; the pause banner is not shown over it
+A11Y cards Card0 "Frost Nova, level 1: Ice hits chill enemies within 110 px" | name "Frost Nova  Lv 1" | text "Ice hits chill enemies within 110 px" | icon "Frost Nova icon" card_id frost_nova
+A11Y cards Card1 "Sharp Arrows, level 1: Arrows deal 14" | name "Sharp Arrows  Lv 1" | text "Arrows deal 14" | icon "Sharp Arrows icon" card_id sharp_arrows
+A11Y cards Card2 "Frost, level 1: Chill and freeze last 4 s" | name "Frost  Lv 1" | text "Chill and freeze last 4 s" | icon "Frost icon" card_id frost
+A11Y cards CardTitle "Choose a card"
+PASS C1 every card shows "<Name>  Lv 1" and level 1's line (no "(stand-in)"), its icon is that card's, and the card and icon carry an accessibility_name
+INFO 0.0667 s after the screen opened: fly-in left 0.5667 s, guard 0.0000 s, row scale 0.2839, Mimi open true, bar "Next card: 5 of 5 kills"
+PASS C1 the offer opens Mimi (open lid) and the bar shows full (5 of 5) while the cards are offered (Revision 15.2, 15.4, 16.2)
+PASS C1 the cards are flying out (row smaller than full size, fly-in time left) and the guard has not started yet (0)
+PASS C1 during the 0.6 s fly-in: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 15.2)
+INFO fly-in over about 0.6667 s after the screen opened (frame 0.0333 s); guard then 0.5000 s; row scale 1.0000
+PASS C1 the fly-in lasts 0.6 s (0.6667 s measured, +- 2 frames) and ends with the cards at full size; the guard stayed 0 during it
+PASS C1 the 0.5 s guard starts when the fly-in ends (0.5000 s left, within one frame of 0.5) (Revision 15.2)
+INFO keys pressed with 0.5000 s of the guard left
+PASS C1 within the 0.5 s guard: Space x5, D, Enter, P, Esc take no card, move nothing, switch nothing (Revision 7.3)
+INFO guard over after a further 0.4667 s of process time
+PASS C1 while the cards are open the run is frozen (elapsed and gate unchanged over 30 ticks)
+PASS C1 after the guard, P and Esc still neither pause-toggle nor close the cards
+FOCUS cards: Card0, D Right Right A Left Left Up Down -> ["Card1", "Card2", "Card0", "Card2", "Card1", "Card0", "Card0", "Card0"]
+PASS C1 A/D and Left/Right move along the row and wrap; Up/Down stay
+INFO took frost_nova with Space
+PASS C1 Space after the guard takes the focused card (Card0): its level goes 0 -> 1, offer closed, play resumes
+PASS C1 that Space did not also switch the element (still fire), nothing is focused, and the next card is at 12 kills (§10.5 #1, Revision 16.2)
+A11Y bar after the take: "Next card: 0 of 7 kills", badge "1"
+PASS C1 after the take Mimi closes, the bar empties toward the next threshold (0 of 7) and the badge shows 1 card taken (Revision 15.2, 16.2)
+PASS C1 the next Space, in play, switches the element (lightning): the archer was listening
+---- C2 kills to 12; Right, Right, Enter ----
+PASS C2 the 12th kill (the second threshold, Revision 16.2) offers the predicted draw
+PASS C2 Card2 shows its next level ("Lv 2"); Enter on Card2 takes it: level +1, element unchanged (lightning)
+---- C3 every later offer, Enter on Card0 each time, until no card is left ----
+PASS C3 with two cards left only two are shown and the row wraps over them
+PASS C4 with one card left only that card is shown ([&"repairer"])
+INFO 45 further offers; kills 2352; Storm first offered at 380 kills; taken 47 levels of 47; levels { &"frost_nova": 3, &"blaze": 3, &"chain_lightning": 3, &"homing": 1, &"sharp_arrows": 3, &"quick_shot": 3, &"high_voltage": 3, &"pierce": 3, &"thick_gate": 3, &"frost": 3, &"melt": 3, &"wildfire": 3, &"multishot": 3, &"overload": 3, &"brittle": 3, &"storm": 1, &"repairer": 3 }
+FAIL C3 each offer came at the next threshold and was the seeded draw of the available cards (3, or fewer when fewer were left)  
+PASS C3 each taken card rose exactly one level and play resumed; a card at its maximum was never offered
+PASS C3 Storm was available and offered only once High Voltage and Chain Lightning were both at level 2 or more (Revision 21; was 3), and it was offered
+PASS C3 every card reached its maximum level (47 takes in all)
+PASS C3 the fewer-than-three cases were seen (two left, one left)
+PASS C3 no draw touched the spawn rng (rng.state unchanged over every offer and take)
+---- C5 kills to the next threshold with every card at its maximum ----
+PASS C5 nothing is left: the next threshold offers nothing and the run does not pause
+---- C6 P, Down, Enter (Restart) ----
+PASS C6 Restart from the pause menu clears the card state (no level, none taken, next card at 5, factor 1.0, Storm timer 0, kills 0)
+PASS C6 after Restart the bar starts again from 0 of 5, the badge shows 0, Mimi is closed (Revision 15.2, 16.2)
+---- C7 Encounter 1 and Encounter 2 with menus on: 12 kills each ----
+PASS C7 Encounter 1: 12 kills offer no card and never pause (§2.6)
+PASS C7 Encounter 1: no experience bar is shown and Mimi never opens (Revision 15.2)
+PASS C7 Encounter 2: 12 kills offer no card and never pause (§2.6)
+PASS C7 Encounter 2: no experience bar is shown and Mimi never opens (Revision 15.2)
+---- C8 Endless, spawn rng seed 7, 60 s: menus off (no cards), menus on with card seeds 1 and 2 ----
+FIXTURE card seeds 1 and 2 (first offers start with different cards)
+INFO spawn run menus=false card seed 1: 16 spawns, 16 kills, cards taken []
+INFO spawn run menus=true card seed 1: 16 spawns, 16 kills, cards taken [&"frost_nova", &"sharp_arrows"]
+INFO spawn run menus=true card seed 2: 16 spawns, 16 kills, cards taken [&"high_voltage", &"melt"]
+INFO first spawns (no cards): ["0 scarecrow 880.2012 1.0000", "1 scarecrow 837.8662 5.0000", "2 scarecrow 936.5927 8.9667", "3 scarecrow 287.9043 12.8833"]
+PASS C8 cards were offered and taken in the menus-on runs, and the two card seeds took different cards
+PASS C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)
+RESULT test_cards: 45 passed, 2 failed

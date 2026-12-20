@@ -34,3 +34,4 @@ stay in `my-observations.txt`.
 | 2026-12-19 | (export question) | export templates: "下载 (Recommended)" | Claude downloads the 4.7.2 templates (about 1.3 GB) for a real Windows export |
 | 2026-12-19 | `3109791` (external Endless review, Endless-review.md) | "根据这个文件的建议进行下一步修改"; Encounter 2: "改，加入场预告 (Recommended)"; Storm: "高压 2 级 + 连锁 2 级解锁 (Recommended)"; 270-300 s: "改成交替 1、2 只" | Revision 21 |
 | 2026-12-19 | Revision 21, `5992dde` (normal launch) | "我认为目前这版难度有点高了。在前期这个强化选不好的情况下连第一个boss都打不过去。不同强化卡之间的强度差异有点明显， 还有一个问题就是在拿到电强化之后电箭就能对稻草人造成额外的立即八点伤害。而火只有每秒四点。而且电还有连锁伤害。所以这样就是在电箭拿到强化之后，火箭作为对普通稻草人的最优解的情况就会受损，以下是我希望首先要测试的改动 火箭增加首次点燃伤害 [table: burn/s 4,6,8,10; first ignition 6,14,16,18; 4 s; full arrow 32,48,58,68] 前三次选卡增加输出卡保底，第一只 Boss 出场时降低普通怪刷新压力，然后还有就是，呃，可以把铁怪和呃木盾稻草人的击杀经验设置为二，让前期获得更多的强化卡。" | Revision 22 |
+| 2026-12-20 | `f6ff971` (Rui pasted a tuning plan; kept verbatim in evidence/a10-rev23/tuning-plan-from-rui.md) | "按照这些进行下一轮调整" | Revision 23 |

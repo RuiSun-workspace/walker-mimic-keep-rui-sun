@@ -24,7 +24,7 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [0] _warn (res://game/save_store.gd:223)
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
-       [3] use_save_file (res://game/main.gd:134)
+       [3] use_save_file (res://game/main.gd:138)
        [4] _g5_warning_on_hud (res://tests/test_save_game.gd:260)
        [5] _run (res://tests/test_save_game.gd:50)
        [6] _g4_encounter_loss (res://tests/test_save_game.gd:249)

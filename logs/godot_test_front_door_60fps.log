@@ -33,7 +33,7 @@ A11Y title control Button Quit "Quit the game"
 A11Y title control Label Hint "Controls"
 A11Y title control Label SaveWarning "Save file notice"
 PASS T1 every control on the title has an accessibility_name
-PASS T1 Level 1 and Level 2 are shown disabled and cannot take focus (coming soon until run 7)
+PASS T1 Level 1 and Level 2 are hidden (not built), disabled and cannot take focus
 FOCUS title: Encounter1, Down x5 -> ["Encounter2", "Endless", "Settings", "Quit", "Encounter1"]
 PASS T1 Down walks Encounter 2, Endless, Settings, Quit and wraps to Encounter 1 (Levels skipped)
 FOCUS title: Encounter1, Up x2 -> ["Quit", "Settings"]
@@ -180,9 +180,9 @@ WARNING: Save: The save file was damaged and has been kept as save.json.bad. Sta
        [1] _corrupt (res://game/save_store.gd:206)
        [2] load_file (res://game/save_store.gd:128)
        [3] use_save_file (res://front/app.gd:50)
-       [4] _title_records_and_warning (res://tests/test_front_door.gd:529)
+       [4] _title_records_and_warning (res://tests/test_front_door.gd:530)
        [5] _run (res://tests/test_front_door.gd:64)
-       [6] _settings_from_title (res://tests/test_front_door.gd:497)
+       [6] _settings_from_title (res://tests/test_front_door.gd:498)
        [7] _order (res://tests/test_front_door.gd:124)
        [8] _press (res://tests/test_front_door.gd:100)
        [9] _frames (res://tests/test_front_door.gd:105)

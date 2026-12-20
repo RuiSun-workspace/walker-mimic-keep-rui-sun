@@ -141,12 +141,14 @@ const ENDLESS_WEIGHT := {&"scarecrow": 4.0, &"shield": 2.0, &"iron": 1.0, &"slim
 # Numbers are the first build's (Revision 14.3, 14.5); Rui tunes them after playing.
 const CARD_THRESHOLDS: Array[int] = [5, 12, 20, 30, 42]   # Revision 13.1; then each gap CARD_GAP_STEP more
 const CARD_GAP_STEP := 2
+## Revision 23: the 6th threshold (index 5) is 50 (was 56); the rule above is unchanged, so 72, 90, ... follow.
+const CARD_THRESHOLD_OVERRIDES := {5: 50}
 const CARD_OFFER_SIZE := 3             # §2.6: three cards, choose one
 const CARD_INPUT_GUARD := 0.5          # s; input on a newly opened card screen is ignored (Revision 7.3)
 const CARD_FLY_TIME := 0.6             # s; the cards fly out of Mimi's mouth to their row; the guard starts after (Revision 15.2)
 const CARD_FLY_START_SCALE := 0.15     # presentation: the cards' size as they leave the mouth (Revision 15.2, "growing from small")
 const HV_SHOCK := 8.0                  # High Voltage's shock on scarecrows at factor 1 (Revision 14.3, 14.6)
-const WILDFIRE_CHECK := 1.0            # s between Wildfire's spread checks (Revision 14.3)
+const WILDFIRE_CHECK := 0.5            # s between Wildfire's spread checks (Revision 23; was 1.0, Revision 14.3)
 const HOMING_TURN_DEG := 270.0         # deg/s, Homing's largest turn (Revision 14.6)
 const MULTISHOT_GAP := 12.0            # px between Multishot Lv 1's two parallel arrows (Revision 14.6)
 const MULTISHOT_FAN_DEG := 8.0         # deg between neighbouring arrows of a fan (Revision 14.6)
@@ -181,16 +183,18 @@ const CARDS := {
 	# Revision 22 (Rui): Blaze also raises the first-ignition damage (IGNITE_DAMAGE 6 without the card).
 	&"blaze": {"name": "Blaze", "max": 3, "requires": {}, "values": [6.0, 8.0, 10.0], "ignite": [14.0, 16.0, 18.0],
 		"text": ["Burning deals 6 per second for 4 s; igniting deals 14", "Burning deals 8 per second for 4 s; igniting deals 16", "Burning deals 10 per second for 4 s; igniting deals 18"]},
-	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [100.0, 140.0, 180.0],
-		"text": ["Burning scarecrows light others within 100 px", "Burning scarecrows light others within 140 px", "Burning scarecrows light others within 180 px"]},
+	# Revision 23: 130 / 170 / 210 px (was 100 / 140 / 180), spread checks every 0.5 s (was 1 s).
+	&"wildfire": {"name": "Wildfire", "max": 3, "requires": {}, "values": [130.0, 170.0, 210.0],
+		"text": ["Burning scarecrows light others within 130 px", "Burning scarecrows light others within 170 px", "Burning scarecrows light others within 210 px"]},
 	&"frost": {"name": "Frost", "max": 3, "requires": {}, "values": [4.0, 5.0, 5.0],
 		"text": ["Chill and freeze last 4 s", "Chill and freeze last 5 s", "Chill and freeze last 5 s; ice freezes chilled enemies 1.5 s"]},
 	# Revision 17.2 (first numbers): Brittle = extra damage share a chilled enemy takes (x2 when frozen);
 	# Frost Nova = the radius (px) an ice hit chills (and freezes slimes) around the struck enemy.
 	&"brittle": {"name": "Brittle", "max": 3, "requires": {}, "values": [0.4, 0.7, 1.0],
 		"text": ["Chilled enemies take 40 % more damage", "Chilled enemies take 70 % more damage", "Chilled enemies take 100 % more damage"]},
-	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [90.0, 130.0, 170.0],
-		"text": ["Ice hits chill enemies within 90 px", "Ice hits chill enemies within 130 px", "Ice hits chill enemies within 170 px"]},
+	# Revision 23: 110 / 150 / 190 px (was 90 / 130 / 170).
+	&"frost_nova": {"name": "Frost Nova", "max": 3, "requires": {}, "values": [110.0, 150.0, 190.0],
+		"text": ["Ice hits chill enemies within 110 px", "Ice hits chill enemies within 150 px", "Ice hits chill enemies within 190 px"]},
 	&"high_voltage": {"name": "High Voltage", "max": 3, "requires": {}, "values": [1.0, 1.5, 2.0],
 		"text": ["Lightning shocks scarecrows for 8", "Shock 12, conduction x1.5", "Shock 16, conduction x2"]},
 	&"chain_lightning": {"name": "Chain Lightning", "max": 3, "requires": {}, "values": [2, 3, 4],
@@ -215,6 +219,8 @@ const CARDS := {
 ## Revision 13.1: the kill count of the i-th offer (0-based): 10, 25, 45, 70, 100, then each gap
 ## CARD_GAP_STEP more than the last (135, 175, 220, 270 ...).
 static func card_threshold(i: int) -> int:
+	if CARD_THRESHOLD_OVERRIDES.has(i):
+		return CARD_THRESHOLD_OVERRIDES[i]
 	var n := CARD_THRESHOLDS.size()
 	if i < n:
 		return CARD_THRESHOLDS[i]
@@ -329,6 +335,21 @@ const OUTPUT_CARDS: Array[StringName] = [&"pierce", &"multishot", &"quick_shot",
 	&"wildfire", &"high_voltage", &"chain_lightning", &"melt", &"overload", &"brittle", &"frost_nova", &"storm"]
 const FIRST_BOSS_INTERVAL_SCALE := 1.5
 const ENEMY_XP := {&"iron": 2, &"shield": 2}
+# Revision 23 (Rui's tuning plan): the Endless spawn interval of ordinary spawn events is multiplied by the largest
+# factor that applies now (factors never stack): 2.0 in [135, 150) s, 1.5 while the first boss lives, 1.3 in
+# [285, 315) s; otherwise 1. Bosses, their summons and the slime pack's own x PACK_TIMER_SCALE are untouched, and
+# nothing is made up afterwards.
+const ENDLESS_SLOW_WINDOWS := [[135.0, 150.0, 2.0], [285.0, 315.0, 1.3]]
+## Revision 23: a boss warning is shown this many seconds before each boss.
+const BOSS_WARNING := 15.0
+
+
+static func endless_interval_scale(t: float, first_boss_alive: bool) -> float:
+	var f := FIRST_BOSS_INTERVAL_SCALE if first_boss_alive else 1.0
+	for w: Array in ENDLESS_SLOW_WINDOWS:
+		if t >= float(w[0]) and t < float(w[1]):
+			f = maxf(f, float(w[2]))
+	return f
 
 
 static func endless_event_count(t: float, n: int) -> int:

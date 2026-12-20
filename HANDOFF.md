@@ -1,3 +1,28 @@
+# HANDOFF — A10 Revision 23 (Claude, in the main session), 2026-12-20
+
+Rui's tuning plan (`evidence/a10-rev23/tuning-plan-from-rui.md`; CHANGE-BRIEF.md Revision 23): the spawn slow-down
+windows, the 6th threshold 50, Wildfire 0.5 s / 130-170-210 px, Frost Nova 110-150-190 px, the Storm slot, and the UI
+items (boss warning, pause card list, "Now:" on upgrades, end summary, "+2 XP", hidden level rows).
+
+## Files changed
+
+- Game: `tuning.gd`, `main.gd`, `hud.gd`, `card_fx_view.gd`, `run_menus.gd`, `front/title_screen.gd`.
+- Tests: `test_cards` (C9, C3 prediction, new R22/R23 checks), `test_card_effects` (W timing), `test_front_door` (T1).
+- Tools: `tools/capture_rev23.gd` (new).
+
+## Commands and real results
+
+- `./scripts/import.sh evidence/a10-rev23/import.log` → no ERROR or WARNING lines.
+- `./scripts/run-all.sh evidence/a10-rev23/summary.txt` → 90 rows, `not as expected: 0`.
+- Balance: `evidence/a10-rev23/balance.txt` (lightning 321.6 s, fire 296.9, ice 295.5, random 261.5, every card 642.5).
+- Real save folder: before = after (`evidence/a10-rev23/`).
+
+## Unverified
+
+Not played by a human. The plan's growth-pace targets (e.g. 6 cards by 2:30) were not measured card by card.
+
+---
+
 # HANDOFF — A10 Revision 22 (Claude, in the main session), 2026-12-20
 
 Rui's four changes after playing Revision 21 (CHANGE-BRIEF.md Revision 22): first-ignition damage, the output-card

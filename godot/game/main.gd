@@ -58,6 +58,10 @@ var kills := 0
 ## thresholds compare this, not kills (the HUD still counts kills).
 var card_xp := 0
 var _first_boss: Scarecrow = null
+## Revision 23: Storm has been shown in a threshold offer since it became available (once per run).
+var storm_guaranteed := false
+## Revision 23: bosses killed this run (the end screen shows it).
+var bosses_killed := 0
 var spawn_timer := 0.0
 var next_spawn_index := 0          # A9: the spawn order steering breaks ties by; zeroed in reset()
 var spawn_events := 0              # A9: spawn events since the start of the run (R9 packs); zeroed in reset()
@@ -215,6 +219,12 @@ func _offer_cards(bonus: bool = false) -> void:
 	card_offer = draw_cards(avail, card_rng, Tuning.CARD_OFFER_SIZE)
 	if not bonus and offers_made <= Tuning.FIRST_OFFERS_WITH_OUTPUT:
 		card_offer = guarantee_output(card_offer, avail, card_rng)
+	# Revision 23: the first threshold offer after Storm becomes available shows Storm in one slot (the last, if
+	# the draw lacks it); the player may still pass it over. Once per run; no extra offer and no rng call.
+	if not bonus and not storm_guaranteed and avail.has(&"storm"):
+		storm_guaranteed = true
+		if not card_offer.has(&"storm"):
+			card_offer[card_offer.size() - 1] = &"storm"
 	card_offered.emit()
 
 
@@ -296,6 +306,8 @@ func reset() -> void:
 	storm_left = 0.0
 	bosses_spawned = 0                 # A10 run 8c: the boss schedule starts again (boss_rng is not reseeded)
 	_first_boss = null
+	storm_guaranteed = false
+	bosses_killed = 0
 	last_boss = &""
 	pending_boss_offers = 0
 	offer_is_bonus = false
@@ -352,7 +364,9 @@ func _spawn(at: Vector2, type: StringName, hp_scale: float, summoned: bool) -> S
 	var xp: int = int(Tuning.ENEMY_XP.get(s.enemy_type(), 1))
 	s.died.connect(func() -> void:
 		kills += 1
-		card_xp += xp)
+		card_xp += xp
+		if xp > 1 and cards_enabled():                # Revision 23: a gold "+2 XP" over the kill (presentation)
+			get_tree().call_group(&"chain_fx", &"add_xp_pop", s.global_position, xp))
 	s.attacking_gate.connect(_on_attacking_gate)
 	if s.is_boss():                    # A10 run 8c: a boss asks for summons; its death brings an extra offer
 		s.summon_requested.connect(_on_summon_requested.bind(s))
@@ -372,6 +386,15 @@ func spawn_boss(kind: StringName, at: Vector2) -> Scarecrow:
 	return b
 
 
+## Revision 23: seconds until the next boss while it is at most Tuning.BOSS_WARNING away (Endless, spawning on,
+## playing); -1 otherwise. Read-only (the HUD warning).
+func boss_warning_left() -> float:
+	if mode != Mode.ENDLESS or not spawning_enabled or state != State.PLAYING:
+		return -1.0
+	var left := Tuning.BOSS_EVERY * (bosses_spawned + 1) - elapsed
+	return left if left > 0.0 and left <= Tuning.BOSS_WARNING else -1.0
+
+
 ## Revision 22: the run's first boss is alive (read-only).
 func first_boss_alive() -> bool:
 	return is_instance_valid(_first_boss) and not _first_boss.is_dead() and not _first_boss.is_queued_for_deletion()
@@ -379,6 +402,8 @@ func first_boss_alive() -> bool:
 
 ## A boss kill opens an extra card offer at once, where cards are offered (Revision 17.6).
 func _on_boss_died() -> void:
+	if state == State.PLAYING:
+		bosses_killed += 1
 	if cards_enabled() and state == State.PLAYING:
 		pending_boss_offers += 1
 
@@ -572,9 +597,8 @@ func _endless_tick(delta: float) -> void:
 	if spawn_timer > 0.0:
 		return
 	spawn_events += 1
-	var interval := Tuning.endless_interval(elapsed)
-	if first_boss_alive():
-		interval *= Tuning.FIRST_BOSS_INTERVAL_SCALE      # Revision 22
+	# Revision 22, 23: x the largest slow-down factor that applies now (never stacked).
+	var interval := Tuning.endless_interval(elapsed) * Tuning.endless_interval_scale(elapsed, first_boss_alive())
 	var pack := false
 	for k in Tuning.endless_event_count(elapsed, spawn_events):    # Revision 21: alternates 1, 2 in 270-300 s
 		var type := _endless_type()

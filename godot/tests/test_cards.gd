@@ -30,7 +30,7 @@ extends SceneTree
 const MAIN := preload("res://game/main.tscn")
 const OUTSIDE_CONE := Vector2(20, 500)
 const CARD_SEED := 1
-const THRESHOLDS_BRIEF := [5, 12, 20, 30, 42, 56, 72, 90, 110]    # Revision 16.2 (was 13.1: 10, 25, 45, ...), typed from the brief
+const THRESHOLDS_BRIEF := [5, 12, 20, 30, 42, 50, 72, 90, 110]    # Revision 23 (changed spec: the 6th is 50, was 56; Revision 16.2), typed from the brief
 const SPAWN_SEED := 7
 const SPAWN_SECONDS := 60.0
 
@@ -55,6 +55,7 @@ func _run() -> void:
 	await process_frame
 
 	_static_rules()
+	_rev22_23_static()
 
 	game = MAIN.instantiate() as Game
 	game.menus_enabled = true
@@ -71,6 +72,7 @@ func _run() -> void:
 	await _to_the_end()
 	await _restart_clears()
 	await _no_cards_in_encounters()
+	await _rev22_23_rules()
 
 	paused = false
 	game.queue_free()
@@ -191,7 +193,15 @@ func _cards_shown() -> Array:
 
 ## The offer the game should make now, from the predictor seeded like card_rng (Revision 14.2).
 func _predict() -> Array[StringName]:
-	return Game.draw_cards(game.available_cards(), pred, Tuning.CARD_OFFER_SIZE)
+	# Revision 22, 23 (changed spec): the offer is the draw, then the output guarantee for the first 3 threshold offers,
+	# then Storm in the last slot the first time it is available (Game._offer_cards()); this mirrors that order.
+	var avail := game.available_cards()
+	var draw := Game.draw_cards(avail, pred, Tuning.CARD_OFFER_SIZE)
+	if game.offers_made + 1 <= Tuning.FIRST_OFFERS_WITH_OUTPUT:
+		draw = Game.guarantee_output(draw, avail, pred)
+	if not game.storm_guaranteed and avail.has(&"storm") and not draw.has(&"storm"):
+		draw[draw.size() - 1] = &"storm"
+	return draw
 
 
 ## A10 run 8d: the substrings level `lv` (0-based) of card `id` must show, from its value(s) in Tuning.CARDS.
@@ -256,7 +266,7 @@ func _static_rules() -> void:
 	for i in THRESHOLDS_BRIEF.size():
 		got.append(Tuning.card_threshold(i))
 	print("INFO card_threshold(0..8) = %s" % str(got))
-	_check("C9 offers at 5, 12, 20, 30, 42 kills, then each gap 2 more: 56, 72, 90, 110 (Revision 16.2)",
+	_check("C9 offers at 5, 12, 20, 30, 42, 50 (Revision 23), then 72, 90, 110 (the Revision 16.2 rule from 42)",
 			got == THRESHOLDS_BRIEF, str(got))
 	var maxes := {}
 	for id: StringName in Tuning.CARDS:
@@ -654,3 +664,45 @@ func _spawns_unchanged() -> void:
 			not (b[1] as Array).is_empty() and not (c[1] as Array).is_empty() and b[1] != c[1], "%s / %s" % [b[1], c[1]])
 	_check("C8 the Endless spawn sequence (index, type, x, elapsed) is identical with no cards and with either card seed (Revision 14.2)",
 			(a[0] as Array).size() > 10 and a[0] == b[0] and a[0] == c[0], "%d / %d / %d spawns" % [(a[0] as Array).size(), (b[0] as Array).size(), (c[0] as Array).size()])
+
+
+## Revision 22, 23 (new checks): the output guarantee, the slow-down factors and the 6th threshold, read directly.
+func _rev22_23_static() -> void:
+	var r := RandomNumberGenerator.new()
+	r.seed = 5
+	var avail: Array[StringName] = [&"homing", &"frost", &"repairer", &"thick_gate", &"multishot", &"blaze"]
+	var weak: Array[StringName] = [&"homing", &"frost", &"repairer"]
+	var st := r.state
+	var fixed := Game.guarantee_output(weak, avail, r)
+	var ok_offer: Array[StringName] = [&"homing", &"multishot", &"frost"]
+	var st2 := r.state
+	var same := Game.guarantee_output(ok_offer, avail, r)
+	print("INFO guarantee_output: %s -> %s; %s -> %s" % [str(weak), str(fixed), str(ok_offer), str(same)])
+	_check("R22 guarantee_output: an offer with no output card gets one in its last slot (the first two kept); an offer that has one is unchanged and draws no rng",
+			fixed[0] == &"homing" and fixed[1] == &"frost" and Tuning.OUTPUT_CARDS.has(fixed[2]) and st != r.state
+			and same == ok_offer and r.state == st2)
+	_check("R23 endless_interval_scale: 1 before 135 s; 2.0 in 135-150 s; 1.5 while the first boss lives; 1.3 in 285-315 s; the largest only, never stacked",
+			Tuning.endless_interval_scale(100.0, false) == 1.0 and Tuning.endless_interval_scale(140.0, false) == 2.0
+			and Tuning.endless_interval_scale(140.0, true) == 2.0 and Tuning.endless_interval_scale(200.0, true) == 1.5
+			and Tuning.endless_interval_scale(290.0, false) == 1.3 and Tuning.endless_interval_scale(290.0, true) == 1.5
+			and Tuning.endless_interval_scale(315.0, false) == 1.0 and Tuning.endless_interval_scale(150.0, false) == 1.0)
+	_check("R23 the 6th card threshold is 50 and the 7th is still 72", Tuning.card_threshold(5) == 50 and Tuning.card_threshold(6) == 72)
+
+
+## Revision 22 (new check): an iron and a shield scarecrow kill give 2 card XP each, a straw scarecrow 1; kills count 1 each.
+func _rev22_23_rules() -> void:
+	game.start_mode(Game.Mode.ENDLESS)
+	game.spawning_enabled = false
+	await _frames(2)
+	var k0 := game.kills
+	var x0 := game.card_xp
+	for t: StringName in [&"iron", &"shield", &"scarecrow"]:
+		var e := game.spawn_scarecrow(Vector2(20, 300), t)
+		var n := 0
+		while is_instance_valid(e) and not e.is_dead() and n < 20:    # a standing shield takes chips first (8 hits)
+			e.hit(100000.0, &"none")
+			n += 1
+		await _frames(1)
+	print("INFO card XP: kills %d -> %d, card_xp %d -> %d" % [k0, game.kills, x0, game.card_xp])
+	_check("R22 iron and shield kills give 2 card XP, straw 1 (card_xp +5); kills +3", game.kills - k0 == 3 and game.card_xp - x0 == 5)
+

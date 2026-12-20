@@ -673,14 +673,17 @@ func _wildfire() -> void:
 		var d := _at(200 + r / 4.0)
 		d.hit(10.0, &"ice")
 		a.hit(10.0, &"fire")
-		await _ticks(58)
+		# Revision 23 (changed spec): the first check comes WILDFIRE_CHECK (0.5 s, was 1 s) after ignition; read 2 ticks
+		# before it and 1 tick after it (was ticks 58 and 61).
+		var ck := roundi(Tuning.WILDFIRE_CHECK * 60.0)
+		await _ticks(ck - 2)
 		var early := b.is_burning()
 		await _ticks(3)
 		var on_time := b.is_burning()
-		await _ticks(60)
-		print("INFO Wildfire Lv %d (R %.0f): B lit at 58 ticks %s, at 61 %s; after 121: C %s iron %s shield %s/%s chilled %s" % [
-			lv, r, early, on_time, c.is_burning(), ir.is_burning(), sh.is_shield_burning(), sh.is_burning(), d.is_burning()])
-		_check("W Wildfire Lv %d: the straw scarecrow exactly %.0f px away catches at the 1 s check, not before" % [lv, r], not early and on_time)
+		await _ticks(121 - ck - 1)
+		print("INFO Wildfire Lv %d (R %.0f): B lit at %d ticks %s, at %d %s; after 121: C %s iron %s shield %s/%s chilled %s" % [
+			lv, r, ck - 2, early, ck + 1, on_time, c.is_burning(), ir.is_burning(), sh.is_shield_burning(), sh.is_burning(), d.is_burning()])
+		_check("W Wildfire Lv %d: the straw scarecrow exactly %.0f px away catches at the %.1f s check, not before" % [lv, r, Tuning.WILDFIRE_CHECK], not early and on_time)
 		_check("W Wildfire Lv %d: never one %.0f px away, never iron, a standing shield or a chilled scarecrow (121 ticks)" % [lv, r + 1.0],
 				not c.is_burning() and not ir.is_burning() and not sh.is_burning() and not sh.is_shield_burning() and not d.is_burning())
 		if lv == 1:
