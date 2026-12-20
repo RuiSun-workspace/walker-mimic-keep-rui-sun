@@ -44,7 +44,7 @@ func _on_overloaded(at: Vector2, radius: float) -> void:
 		return
 	var fx := HIT_FX.new() as Node2D
 	fx.set("kind", 2)                  # HitFx Kind.OVERLOAD
-	fx.set("life", 0.4)
+	fx.set("life", 0.55)                # Revision 19.11: the fireball look (was 0.4)
 	fx.set("radius", radius)
 	box.add_child(fx)
 	fx.global_position = at

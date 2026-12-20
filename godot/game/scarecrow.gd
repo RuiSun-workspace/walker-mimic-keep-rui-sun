@@ -402,6 +402,8 @@ func _chain() -> void:
 		if best == null:
 			return
 		visited.append(best)
+		# A10 Revision 19.11 (presentation only): World/CardFx draws an arc from the enemy struck last to this one.
+		get_tree().call_group(&"chain_fx", &"add_arc", from, best.global_position)
 		from = best.global_position
 		best.conduct_hit(factor)
 

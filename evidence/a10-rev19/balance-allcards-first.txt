@@ -1,0 +1,12 @@
+Endless balance, Godot 4.7.2-stable (official), cap 1500 s, card thresholds [5, 12, 20, 30, 42, 56, 72, 90, 110, 132]
+RUN allcards  seed 1: LOST at  626.6 s, kills 1493, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 5 s, iron_colossus@300, killed iron_colossus in 8 s, slime_mother@450, killed slime_mother in 7 s, iron_colossus@600
+RUN allcards  seed 2: LOST at  635.4 s, kills 1522, cards 47, bosses 4 | 
+    bosses: iron_colossus@150, killed iron_colossus in 8 s, straw_giant@300, killed straw_giant in 7 s, iron_colossus@450, killed iron_colossus in 10 s, straw_giant@600
+RUN allcards  seed 3: LOST at  638.3 s, kills 1514, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 6 s, slime_mother@300, killed slime_mother in 3 s, straw_giant@450, killed straw_giant in 15 s, iron_colossus@600
+RUN allcards  seed 4: LOST at  634.5 s, kills 1494, cards 47, bosses 4 | 
+    bosses: straw_giant@150, killed straw_giant in 5 s, iron_colossus@300, killed iron_colossus in 8 s, slime_mother@450, killed slime_mother in 5 s, iron_colossus@600
+RUN allcards  seed 5: LOST at  587.2 s, kills 1253, cards 47, bosses 3 | 
+    bosses: slime_mother@150, killed slime_mother in 2 s, straw_giant@300, killed straw_giant in 7 s, iron_colossus@450, killed iron_colossus in 9 s
+SUM allcards  median time 634.5 s (min 587.2, max 638.3), median cards 47

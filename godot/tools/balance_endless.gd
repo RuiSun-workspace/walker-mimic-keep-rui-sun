@@ -1,5 +1,5 @@
 extends SceneTree
-## A10 Revision 16 (Claude): Endless balance measurement. Not a test and not a human: a printed fixture.
+## A10 Revision 16 (Claude): Endless balance measurement. Revision 19.12: the StrongBot stand-in below. Not a test and not a human: a printed fixture.
 ## Plays Endless with gate damage on, cards on (menus_enabled set after _ready, so no card screen and no
 ## pause: the bot takes a card the tick it is offered), the encounter bot "e2_right" for movement and
 ## elements (tests/encounter_bot.gd), and one of three card-pick policies. Prints, per run: how long the
@@ -21,11 +21,40 @@ const PICKS := {
 	&"ice": [&"frost_nova", &"melt", &"brittle", &"multishot", &"quick_shot", &"frost", &"pierce", &"sharp_arrows",
 		&"repairer", &"thick_gate", &"high_voltage", &"chain_lightning", &"blaze", &"wildfire", &"overload", &"homing", &"storm"],
 	&"random": [],
+	# Revision 19.12 (Claude): every card at its top level from the first tick (what Rui had when he could not
+	# lose); elements e2_right. Measures the late game only, not the card flow.
+	&"allcards": [],
 }
 ## The element policy of tests/encounter_bot.gd each card policy plays with (movement is always e2_right).
-const ELEMENT_POLICY := {&"lightning": &"e2_right", &"fire": &"e2_right", &"ice": &"ice_build", &"random": &"e2_right"}
+const ELEMENT_POLICY := {&"lightning": &"e2_right", &"fire": &"e2_right", &"ice": &"ice_build", &"random": &"e2_right",
+	&"allcards": &"e2_right"}
 
 var pick_rng := RandomNumberGenerator.new()
+
+
+## A10 Revision 19.12 (Claude): the stronger stand-in, after Rui lasted 17 min where the old bot lasted 6. It
+## walks under (and, through the base class's _mark(), left-clicks) the ordinary enemy nearest the wall when one
+## is within THREAT_PX of it; else the boss on screen; else e2_right's target. Elements are e2_right's (or
+## ice_build's), chosen for the enemy the archer will shoot. Since run 8d every bot marks its move target, so the
+## Revision 18 boss-marking loop that used to live in _run() is gone.
+class StrongBot extends "res://tests/encounter_bot.gd":
+	const THREAT_PX := 150.0
+
+	func _move_target() -> Scarecrow:
+		var all := _enemies()
+		var threat: Scarecrow = null
+		var boss: Scarecrow = null
+		for s in all:
+			if s.is_boss():
+				if s.position.y >= 0.0:
+					boss = s
+			elif s.position.y >= Tuning.SCARECROW_STOP_Y - THREAT_PX and (threat == null or s.position.y > threat.position.y):
+				threat = s
+		if threat:
+			return threat
+		if boss:
+			return boss
+		return super._move_target()
 
 
 func _initialize() -> void:
@@ -33,7 +62,7 @@ func _initialize() -> void:
 
 
 func _pick(policy: StringName, offer: Array) -> StringName:
-	if policy == &"random":
+	if policy == &"random" or policy == &"allcards":
 		return offer[pick_rng.randi_range(0, offer.size() - 1)]
 	for id in PICKS[policy]:
 		if offer.has(id):
@@ -49,7 +78,7 @@ func _run() -> void:
 		str(range(10).map(func(i: int) -> int: return Tuning.card_threshold(i)))])
 	var only := StringName(args[2]) if args.size() > 2 else &""
 	var trace_from := float(args[3]) if args.size() > 3 else INF    # print a line a second from this time
-	for policy: StringName in [&"lightning", &"fire", &"ice", &"random"]:
+	for policy: StringName in [&"lightning", &"fire", &"ice", &"random", &"allcards"]:
 		if only != &"" and policy != only:
 			continue
 		var times: Array[float] = []
@@ -65,13 +94,16 @@ func _run() -> void:
 			g.card_rng.seed = seed
 			g.boss_rng.seed = seed            # run 8c: the boss draw is seeded too, so a run repeats exactly
 			pick_rng.seed = seed
-			var bot = Bot.new(g, self, &"e2_right", ELEMENT_POLICY[policy])
+			if policy == &"allcards":
+				for id: StringName in Tuning.CARDS:
+					for lv in (Tuning.CARDS[id]["values"] as Array).size():
+						g.card_offer.assign([id])
+						g.take_card(id)
+			var bot = StrongBot.new(g, self, &"e2_right", ELEMENT_POLICY[policy])
 			var got: Array[String] = []
 			var boss_log: Array[String] = []
 			var seen := {}
 			while g.state == Game.State.PLAYING and g.elapsed < cap:
-				# Revision 18 (Claude): a player marks a boss with the mouse; the bot does the same, so the
-				# archer shoots the boss whenever it is in the cone (aim_target()), else the nearest enemy.
 				for e in get_nodes_in_group("enemies"):
 					var b := e as Scarecrow
 					if b == null or not b.is_boss() or seen.has(b.get_instance_id()):
@@ -81,23 +113,6 @@ func _run() -> void:
 					var t0 := g.elapsed
 					boss_log.append("%s@%.0f" % [kind, t0])
 					b.died.connect(func() -> void: boss_log.append("killed %s in %.0f s" % [kind, g.elapsed - t0]))
-				# ...but, like a player, lets go of the boss while an ordinary enemy is close to the wall.
-				var threat := false
-				var boss: Scarecrow = null
-				for e in get_nodes_in_group("enemies"):
-					var b := e as Scarecrow
-					if b == null or b.is_dead():
-						continue
-					if b.is_boss():
-						if b.position.y > 0.0:
-							boss = b
-					elif b.position.y >= Tuning.SCARECROW_STOP_Y - 150.0:
-						threat = true
-				if threat or boss == null:
-					if g.archer.has_live_mark():
-						g.archer.clear_mark()
-				elif g.archer.marked_target != boss:
-					g.archer._set_mark(boss)
 				if not g.card_offer.is_empty():
 					var id := _pick(policy, g.card_offer)
 					g.take_card(id)

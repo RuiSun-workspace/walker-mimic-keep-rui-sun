@@ -3,7 +3,10 @@ extends Node2D
 ## add to the field, reading Main's card levels and signals only; writes nothing but its own drawing.
 ##   Repairer - a small worker on the wall walk beside the gate (x WORKER_X), drawn while the card's level
 ##              is above 0, swinging a hammer at a brick (faster at higher levels).
-##   Storm    - a pale flash over the whole screen for FLASH_TIME s on each discharge.
+##   Storm    - a pale flash over the whole screen for FLASH_TIME s on each discharge, and (Revision 19.11) a
+##              lightning bolt from the sky onto every enemy on screen that Storm hurts at that moment, for BOLT_LIFE s.
+##   Chain    - (Revision 19.11) an arc from the enemy struck last to the next one, for each jump: Scarecrow._chain()
+##              calls add_arc() through the "chain_fx" group (presentation only; no rule reads it).
 ## Timed in _process, so it freezes while paused and after the run ends (World disabled), like the effects.
 
 const WORKER_X := 700.0
@@ -14,17 +17,46 @@ const OUTLINE := Color("2b2b2b")
 var _game: Game
 var _t := 0.0
 var flash_left := 0.0                 # s of Storm flash still showing (tests may read it)
+const BOLT_LIFE := 0.35
+const ARC_LIFE := 0.3
+var _bolts: Array = []                # [from, to, age, life] in this node's coordinates
 
 
 func _ready() -> void:
 	_game = owner as Game
 	if _game != null:
-		_game.storm_discharged.connect(func() -> void: flash_left = FLASH_TIME)
+		_game.storm_discharged.connect(_on_storm)
+	add_to_group(&"chain_fx")
+
+
+func _on_storm() -> void:
+	flash_left = FLASH_TIME
+	var i := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		var s := e as Scarecrow
+		if s == null or s.is_dead() or s.is_queued_for_deletion():
+			continue
+		var p := s.global_position
+		if p.x < 0.0 or p.x > Tuning.VIEW.x or p.y < 0.0 or p.y > Tuning.VIEW.y:
+			continue
+		if s.conduction_bonus(&"lightning") <= 0.0:    # Storm does nothing to it (no conduction, no shock): no bolt
+			continue
+		var to := to_local(p)
+		_bolts.append([to + Vector2((_hash(i + 1.0) - 0.5) * 120.0, -to.y - 20.0), to, 0.0, BOLT_LIFE])
+		i += 1
+
+
+## Revision 19.11: one Chain Lightning jump, global positions (Scarecrow._chain(), through the "chain_fx" group).
+func add_arc(from: Vector2, to: Vector2) -> void:
+	_bolts.append([to_local(from), to_local(to), 0.0, ARC_LIFE])
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	flash_left = maxf(flash_left - delta, 0.0)
+	for b: Array in _bolts:
+		b[2] += delta
+	_bolts = _bolts.filter(func(b: Array) -> bool: return b[2] < b[3])
 	queue_redraw()
 
 
@@ -39,6 +71,42 @@ func _draw() -> void:
 	if flash_left > 0.0:
 		var a := 0.35 * flash_left / FLASH_TIME
 		draw_rect(Rect2(Vector2.ZERO, Tuning.VIEW), Color(0.85, 0.92, 1.0, a), true)
+	for i in _bolts.size():
+		_draw_bolt(_bolts[i], float(i))
+
+
+static func _hash(i: float) -> float:
+	return fposmod(sin(i * 12.9898) * 43758.5453, 1.0)
+
+
+func _bolt_points(a: Vector2, b: Vector2, segs: int, jag: float, seed: float) -> PackedVector2Array:
+	var pts := PackedVector2Array([a])
+	var n := (b - a).orthogonal().normalized()
+	for i in range(1, segs):
+		var f := float(i) / segs
+		var off := (_hash(seed + i * 3.1) - 0.5) * 2.0 * jag * sin(PI * f)
+		pts.append(a.lerp(b, f) + n * off)
+	pts.append(b)
+	return pts
+
+
+## A jagged glowing bolt from b[0] to b[1], re-shaped every 0.05 s, with an impact flash at the end.
+func _draw_bolt(b: Array, idx: float) -> void:
+	var from: Vector2 = b[0]
+	var to: Vector2 = b[1]
+	var t: float = b[2]
+	var a := 1.0 - t / float(b[3])
+	var length := from.distance_to(to)
+	var segs := clampi(int(length / 22.0), 3, 18)
+	var step := floorf(t / 0.05)
+	var pts := _bolt_points(from, to, segs, minf(24.0, length * 0.15), step * 17.0 + idx * 7.0)
+	draw_polyline(pts, Color(0.45, 0.7, 1.0, 0.35 * a), 12.0, true)
+	draw_polyline(pts, Color(0.7, 0.88, 1.0, 0.7 * a), 5.0, true)
+	draw_polyline(pts, Color(1, 1, 1, a), 2.0, true)
+	if t < 0.15:
+		var f := t / 0.15
+		draw_circle(to, lerpf(8.0, 18.0, f), Color(1, 1, 0.85, 0.85 * (1.0 - f)))
+		draw_arc(to, lerpf(8.0, 28.0, f), 0.0, TAU, 28, Color(0.7, 0.9, 1.0, 1.0 - f), 2.5, true)
 
 
 func _draw_worker(level: int) -> void:
