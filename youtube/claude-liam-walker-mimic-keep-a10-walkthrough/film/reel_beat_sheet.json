@@ -1,0 +1,645 @@
+{
+  "metadata": {
+    "title": "Mimic Keep: The Finished Game",
+    "slug": "claude-liam-walker-mimic-keep-a10-walkthrough",
+    "kind": "godot-walkthrough",
+    "author": "Rui Sun",
+    "audience": "CSYE 7270 reviewers",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "voice_note": "Local Kokoro voice (AI narration, 'Liam, in for Bear'). Drafted by Claude; Rui gave Claude full authority over the narration on 2026-12-20 (\"给你全部权限，我看成片\").",
+    "palette": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "crop",
+    "captions": false,
+    "game": {
+      "repo": "walker-mimic-keep-rui-sun",
+      "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+      "renderer": "Forward+",
+      "game_source": "d356dd0"
+    },
+    "captures": "F:/7270/a10-captures/<take>, Movie Maker 1280x720 @30 fps, scripted input (build/capture_a10_film.gd in an isolated copy of d356dd0, capture-only user data)",
+    "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted input events, not hand play. REAL STILL = text and numbers from the repository. CONSTRUCTED = an explanatory drawing or a reconstructed prompt.",
+    "structure": "walker: B00 Claude prompt (reconstructed) -> B01 what was built -> B02-B10 real play: front door, core loop, completion, Encounter 2, Endless, game AI, boss, failure and retry, persistence -> B11 Verdict -> B12 Your Turn -> B13 close -> B14 regular outro",
+    "note": "A10 godot-walkthrough film (walker) for walker-mimic-keep-rui-sun, built by Claude with Rui full authority over the narration (2026-12-20). Local tools only; no paid service.",
+    "build": {
+      "at": "2026-12-20T20:03:03",
+      "cut": "master",
+      "filled": 15,
+      "of": 15,
+      "slates": [],
+      "skin_warnings": [
+        "B00: palette=claude but the cold open is 'un-annotated' — COLD OPEN LAW wants ClaudeComposerAsk"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "OPEN",
+      "narration_text": "Here is the kind of request this game grew from. Please use Walker to convert my game design document about Mimic Keep, a castle defence game where fire, lightning and ice arrows each beat a different enemy, into a playable Godot project. That prompt is a reconstruction, not a transcript.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.8,
+      "image_file": "assets/b00.png",
+      "shot": {
+        "type": "STILL",
+        "label": "CONSTRUCTED · an illustrative reconstruction of the request, not a transcript",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B00.mp3",
+      "actual_duration_s": 15.87,
+      "render_duration_s": 15.9,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B00.png",
+        "filled_by": "still",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B01",
+      "act": "SUMMARY",
+      "narration_text": "What exists now is a finished Godot four point seven game: a title screen, two ninety second encounters, an Endless mode with cards and bosses, a save file, and a Windows export. Every capture in this film is the real game at its frozen revision, driven by scripted input rather than a human hand, and labelled that way.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 21.7,
+      "image_file": "assets/b01.png",
+      "shot": {
+        "type": "STILL",
+        "label": "REAL STILL · README.md, final build",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B01.mp3",
+      "actual_duration_s": 18.45,
+      "render_duration_s": 18.466666666666665,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B01.png",
+        "filled_by": "still",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B02",
+      "act": "FRONT DOOR",
+      "narration_text": "The title. Everything works from the keyboard. Focus lands on the first button, up and down choose, and Enter confirms. Before each mode, a card lists each enemy's facts, not the tactics. This is encounter one, the fast enemy.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 14.8,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B02.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take front 0:00.0–0:13.2",
+        "capture_window": {
+          "take": "front",
+          "frames": [
+            0,
+            395
+          ],
+          "start_s": 0.0,
+          "end_s": 13.1667,
+          "media_sha256": "ccd0b25e3fe683ab79fc0d41cb2d03bbfcafa342513870164fc5d0a0ef305e32"
+        }
+      },
+      "audio_file": "mix/B02.wav",
+      "actual_duration_s": 13.1667,
+      "render_duration_s": 13.2,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B02.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B03",
+      "act": "CORE LOOP",
+      "narration_text": "The archer walks the wall and fires on their own, leading moving targets. A left click marks an enemy to focus on. Space cycles fire, lightning and ice. Water slimes run fast, in packs of three. An ice arrow freezes one for three seconds, and a frozen slime cannot hurt the gate. Lightning then conducts through it for ten more.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22.4,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B03.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take front 0:34.5–0:52.7",
+        "capture_window": {
+          "take": "front",
+          "frames": [
+            1035,
+            1580
+          ],
+          "start_s": 34.5,
+          "end_s": 52.6667,
+          "media_sha256": "e30c45c861e2b5f71c85e9676b2f042ffc29629df0a95318337c77d1328f0ead"
+        }
+      },
+      "audio_file": "mix/B03.wav",
+      "actual_duration_s": 18.1667,
+      "render_duration_s": 18.2,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B03.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B04",
+      "act": "COMPLETION",
+      "narration_text": "Ninety seconds held, and the gate untouched: a win. The end screen offers Retry or Title, and the title now shows the record: encounter one cleared, with its best gate health.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.9,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B04.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take front 1:33.1–1:43.8",
+        "capture_window": {
+          "take": "front",
+          "frames": [
+            2792,
+            3113
+          ],
+          "start_s": 93.0667,
+          "end_s": 103.7667,
+          "media_sha256": "9379075cdff731600a9fa264f6a37e0ed166b82f14a34e9e3fb5cceaba64dff0"
+        }
+      },
+      "audio_file": "mix/B04.wav",
+      "actual_duration_s": 10.7,
+      "render_duration_s": 10.7,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B04.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B05",
+      "act": "ENCOUNTER TWO",
+      "narration_text": "Encounter two, who first. Two wooden shields and an iron enemy. Fire burns a shield down. The iron appears after a warning, and only lightning really hurts it. Leave the iron too long and it reaches the wall. The right element, in the right order, keeps the gate whole.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.4,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B05.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take enc2 0:31.8–0:46.6",
+        "capture_window": {
+          "take": "enc2",
+          "frames": [
+            955,
+            1399
+          ],
+          "start_s": 31.8333,
+          "end_s": 46.6333,
+          "media_sha256": "01625db20aad2064d12bff0b628e2276e60b7fdee6419f1a52de1fd7f7f043cc"
+        }
+      },
+      "audio_file": "mix/B05.wav",
+      "actual_duration_s": 14.8,
+      "render_duration_s": 14.8,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B05.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B06",
+      "act": "ENDLESS",
+      "narration_text": "Endless is the main mode. Each kill fills the bar along the bottom, and when it is full, Mimi offers three cards, chosen with the keyboard. Escape pauses the run: resume, restart, settings or quit.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13.3,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B06.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take endless 1:09.3–1:21.4",
+        "capture_window": {
+          "take": "endless",
+          "frames": [
+            2080,
+            2441
+          ],
+          "start_s": 69.3333,
+          "end_s": 81.3667,
+          "media_sha256": "26a822e6fe5893bd4c77cf15246ac8b2e3e40ebd10a49a8d63eca851d3d50464"
+        }
+      },
+      "audio_file": "mix/B06.wav",
+      "actual_duration_s": 12.0333,
+      "render_duration_s": 12.033333333333333,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B06.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B07",
+      "act": "GAME AI",
+      "narration_text": "F3 shows the game A I at work: the crowd steering from assignment nine. Each enemy seeks the wall and pushes away from close neighbours, and its change of velocity is capped every tick, so a pack fans out instead of stacking. It drives every enemy type here, bosses included.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.8,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · a weak player (fire only), F3 steering view · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B07.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take crowd 2:06.3–2:21.9",
+        "capture_window": {
+          "take": "crowd",
+          "frames": [
+            3790,
+            4258
+          ],
+          "start_s": 126.3333,
+          "end_s": 141.9333,
+          "media_sha256": "4d81bb4d7d59b29749c263b32c5b908f99e24c331a69d9fa923842e17ed281ac"
+        }
+      },
+      "audio_file": "mix/B07.wav",
+      "actual_duration_s": 15.6,
+      "render_duration_s": 15.6,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.829,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B07.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B08",
+      "act": "BOSS",
+      "narration_text": "Every two and a half minutes, a boss arrives. The Straw Giant, the Iron Colossus and the Slime Mother each summon their own kind, and each has a weakness one element exploits. The bar at the top names the boss and tracks its health.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.6,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, F3 view on · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B08.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take endless 2:51.3–3:04.6",
+        "capture_window": {
+          "take": "endless",
+          "frames": [
+            5140,
+            5537
+          ],
+          "start_s": 171.3333,
+          "end_s": 184.5667,
+          "media_sha256": "12b050b07046fcc4a2422a24406d1eaa4aea652c45a86a6ce9f898c9aac2b9dd"
+        }
+      },
+      "audio_file": "mix/B08.wav",
+      "actual_duration_s": 13.2333,
+      "render_duration_s": 13.233333333333333,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.673,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B08.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B09",
+      "act": "FAILURE",
+      "narration_text": "And a failure, on purpose: fire only, chasing whatever is lowest. Fire cannot freeze the slimes, so they reach the wall, and the gate falls. Retry restarts the encounter at once.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 11.9,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0",
+        "source": "screen",
+        "clip_file": "media/B09.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take fail 0:54.7–1:05.6",
+        "capture_window": {
+          "take": "fail",
+          "frames": [
+            1640,
+            1967
+          ],
+          "start_s": 54.6667,
+          "end_s": 65.5667,
+          "media_sha256": "36785effccc6c20f25b68c761a2aabf54e041d77451a4ff812bc8e842e63b74d"
+        }
+      },
+      "audio_file": "mix/B09.wav",
+      "actual_duration_s": 10.9,
+      "render_duration_s": 10.9,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.698,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B09.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B10",
+      "act": "PERSISTENCE",
+      "narration_text": "Then the game is closed, and a new process starts. The title reads the save file and still shows encounter one cleared. The record survives a restart. Behind it: the version is read first, a newer file is never overwritten, and each save is a temporary file renamed into place.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.8,
+      "shot": {
+        "type": "CAPTURE",
+        "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0 · a new process",
+        "source": "screen",
+        "clip_file": "media/B10.mp4",
+        "label_sub": "scripted input (capture_a10_film.gd) · Movie Maker 1280×720, 3× · take relaunch 0:00.0–0:15.6",
+        "capture_window": {
+          "take": "relaunch",
+          "frames": [
+            0,
+            468
+          ],
+          "start_s": 0.0,
+          "end_s": 15.6,
+          "media_sha256": "017f38828a1231514bc0a2526c0b8e4bbc728b75fffb631d8e62c1d77ae059ff"
+        }
+      },
+      "audio_file": "mix/B10.wav",
+      "actual_duration_s": 15.6,
+      "render_duration_s": 15.6,
+      "qc": {
+        "full_bleed": true,
+        "full_bleed_reason": "Engine capture scaled to 3840x2160 fills the frame by design.",
+        "contrast_regions": [
+          {
+            "label": "burned-in shot label",
+            "box": [
+              0.062,
+              0.841,
+              0.821,
+              0.931
+            ]
+          }
+        ],
+        "contrast_reason": "Engine footage of a green meadow and the game's own HUD by design; the text a viewer must read is the burned-in label, so contrast is measured there."
+      },
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B10.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B11",
+      "act": "VERDICT",
+      "narration_text": "Verdict. Observed working: the front door, the element rules, both encounters, cards, a boss, the steering crowd, failure and retry, and a record that survives a restart. Measured, not judged: steering now costs about eleven microseconds per enemy in a dense crowd, over its ten microsecond budget, and the balance numbers come from a simulated player. Untested: whether anyone but Rui finds it fun.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 23.9,
+      "image_file": "assets/b11.png",
+      "shot": {
+        "type": "STILL",
+        "label": "REAL STILL · TEST-REPORT.md and PERFORMANCE.md",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B11.mp3",
+      "actual_duration_s": 20.67,
+      "render_duration_s": 20.7,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B11.png",
+        "filled_by": "still",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B12",
+      "act": "YOUR TURN",
+      "narration_text": "Your turn. Ask Walker for one change you can check by playing. For example: when a frozen slime is nearer, have the archer prefer the slime that is still running, and say what a playtest should show. Then play it, and decide.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 15.9,
+      "image_file": "assets/b12.png",
+      "shot": {
+        "type": "STILL",
+        "label": "CONSTRUCTED · a suggested prompt",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B12.mp3",
+      "actual_duration_s": 11.84,
+      "render_duration_s": 11.866666666666667,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B12.png",
+        "filled_by": "still",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B13",
+      "act": "CLOSE",
+      "narration_text": "Rui designed the game and played every build. Claude Code built it and recorded these captures. Codex made the new art. The voice you hear is synthetic. I'm Liam, in for Bear.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 12.2,
+      "image_file": "assets/b13.png",
+      "shot": {
+        "type": "STILL",
+        "label": "Narration: AI voice (Kokoro am_onyx)",
+        "motion": "hold"
+      },
+      "audio_file": "mp3/beat-B13.mp3",
+      "actual_duration_s": 9.88,
+      "render_duration_s": 9.9,
+      "build": {
+        "status": "STILL",
+        "src": "media\\B13.png",
+        "filled_by": "still",
+        "at": "2026-12-20T20:03:03"
+      }
+    },
+    {
+      "beat_id": "B14",
+      "act": "OUTRO",
+      "narration_text": "",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 9.360979,
+      "shot": {
+        "type": "GRAPHIC",
+        "source": "remotion",
+        "motion": "reveal",
+        "label": "regular outro",
+        "remotion": {
+          "pattern": "ClaudeTitleOutro",
+          "props": {
+            "title": "Mimic Keep: The Finished Game",
+            "slug": "claude-liam-walker-mimic-keep-a10-walkthrough",
+            "durationSeconds": 9.360979
+          },
+          "rendered": {
+            "out": "media/B14.mp4",
+            "at": "2026-12-21T00:39:40.700440+00:00"
+          }
+        }
+      },
+      "audio_file": "mix/B14-jingle.wav",
+      "actual_duration_s": 9.360979,
+      "jingle": {
+        "source": "brutalist.art logos/bear-brown/bear-brown-3.mp3 (stock @NikBearBrown jingle, unchanged except gain)",
+        "pick": "sha256(slug) mod 6 + 1 = 3",
+        "gain_db": -8
+      },
+      "render_duration_s": 9.366666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B14.mp4",
+        "filled_by": "remotion:ClaudeTitleOutro",
+        "at": "2026-12-20T20:03:03"
+      }
+    }
+  ]
+}

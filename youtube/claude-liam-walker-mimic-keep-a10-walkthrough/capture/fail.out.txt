@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+     0 take fail, title
+    80 enemy card
+  1833 end state 2 gate 0.0 at 54.88 s
+  1924 retry
+--------------------------------------------------------------------------------
+Done recording movie at path: F:/7270/a10-captures/fail/f.png
+2285 frames at 30 FPS (movie length: 00:01:16:05), recorded in 00:12:23 (10% of real-time speed).
+CPU render time: 1.12 seconds (average: 0.49 ms/frame)
+GPU render time: 2.70 seconds (average: 1.18 ms/frame)
+Encoding time: 692.87 seconds (average: 303.22 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

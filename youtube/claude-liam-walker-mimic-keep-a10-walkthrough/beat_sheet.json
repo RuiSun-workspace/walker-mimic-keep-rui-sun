@@ -1,0 +1,172 @@
+{
+ "metadata": {
+  "title": "Mimic Keep: The Finished Game",
+  "slug": "claude-liam-walker-mimic-keep-a10-walkthrough",
+  "author": "Rui Sun",
+  "audience": "CSYE 7270 reviewers",
+  "voice": "am_onyx",
+  "engine": "kokoro",
+  "voice_note": "Local Kokoro voice (AI narration, 'Liam, in for Bear'). Drafted by Claude; Rui gave Claude full authority over the narration on 2026-12-20 (\"给你全部权限，我看成片\").",
+  "structure": "walker: B00 Claude prompt (reconstructed) -> B01 what was built -> B02-B10 real play: front door, core loop, completion, Encounter 2, Endless, game AI, boss, failure and retry, persistence -> B11 Verdict -> B12 Your Turn -> B13 close -> B14 regular outro",
+  "game": {
+   "repo": "walker-mimic-keep-rui-sun",
+   "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+   "renderer": "Forward+",
+   "game_source": "d356dd0"
+  },
+  "captures": "F:/7270/a10-captures/<take>, Movie Maker 1280x720 @30 fps, scripted input (build/capture_a10_film.gd in an isolated copy of d356dd0, capture-only user data)",
+  "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted input events, not hand play. REAL STILL = text and numbers from the repository. CONSTRUCTED = an explanatory drawing or a reconstructed prompt."
+ },
+ "beats": [
+  {
+   "beat_id": "B00",
+   "act": "OPEN",
+   "narration_text": "Here is the kind of request this game grew from. Please use Walker to convert my game design document about Mimic Keep, a castle defence game where fire, lightning and ice arrows each beat a different enemy, into a playable Godot project. That prompt is a reconstruction, not a transcript.",
+   "shot": {
+    "type": "STILL",
+    "label": "CONSTRUCTED · an illustrative reconstruction of the request, not a transcript"
+   },
+   "estimated_duration_s": 18.8
+  },
+  {
+   "beat_id": "B01",
+   "act": "SUMMARY",
+   "narration_text": "What exists now is a finished Godot four point seven game: a title screen, two ninety second encounters, an Endless mode with cards and bosses, a save file, and a Windows export. Every capture in this film is the real game at its frozen revision, driven by scripted input rather than a human hand, and labelled that way.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · README.md, final build"
+   },
+   "estimated_duration_s": 21.7
+  },
+  {
+   "beat_id": "B02",
+   "act": "FRONT DOOR",
+   "narration_text": "The title. Everything works from the keyboard. Focus lands on the first button, up and down choose, and Enter confirms. Before each mode, a card lists each enemy's facts, not the tactics. This is encounter one, the fast enemy.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 14.8
+  },
+  {
+   "beat_id": "B03",
+   "act": "CORE LOOP",
+   "narration_text": "The archer walks the wall and fires on their own, leading moving targets. A left click marks an enemy to focus on. Space cycles fire, lightning and ice. Water slimes run fast, in packs of three. An ice arrow freezes one for three seconds, and a frozen slime cannot hurt the gate. Lightning then conducts through it for ten more.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 22.4
+  },
+  {
+   "beat_id": "B04",
+   "act": "COMPLETION",
+   "narration_text": "Ninety seconds held, and the gate untouched: a win. The end screen offers Retry or Title, and the title now shows the record: encounter one cleared, with its best gate health.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 11.9
+  },
+  {
+   "beat_id": "B05",
+   "act": "ENCOUNTER TWO",
+   "narration_text": "Encounter two, who first. Two wooden shields and an iron enemy. Fire burns a shield down. The iron appears after a warning, and only lightning really hurts it. Leave the iron too long and it reaches the wall. The right element, in the right order, keeps the gate whole.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 18.4
+  },
+  {
+   "beat_id": "B06",
+   "act": "ENDLESS",
+   "narration_text": "Endless is the main mode. Each kill fills the bar along the bottom, and when it is full, Mimi offers three cards, chosen with the keyboard. Escape pauses the run: resume, restart, settings or quit.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 13.3
+  },
+  {
+   "beat_id": "B07",
+   "act": "GAME AI",
+   "narration_text": "F3 shows the game A I at work: the crowd steering from assignment nine. Each enemy seeks the wall and pushes away from close neighbours, and its change of velocity is capped every tick, so a pack fans out instead of stacking. It drives every enemy type here, bosses included.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · a weak player (fire only), F3 steering view · game source d356dd0"
+   },
+   "estimated_duration_s": 18.8
+  },
+  {
+   "beat_id": "B08",
+   "act": "BOSS",
+   "narration_text": "Every two and a half minutes, a boss arrives. The Straw Giant, the Iron Colossus and the Slime Mother each summon their own kind, and each has a weakness one element exploits. The bar at the top names the boss and tracks its health.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, F3 view on · game source d356dd0"
+   },
+   "estimated_duration_s": 16.6
+  },
+  {
+   "beat_id": "B09",
+   "act": "FAILURE",
+   "narration_text": "And a failure, on purpose: fire only, chasing whatever is lowest. Fire cannot freeze the slimes, so they reach the wall, and the gate falls. Retry restarts the encounter at once.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 11.9
+  },
+  {
+   "beat_id": "B10",
+   "act": "PERSISTENCE",
+   "narration_text": "Then the game is closed, and a new process starts. The title reads the save file and still shows encounter one cleared. The record survives a restart. Behind it: the version is read first, a newer file is never overwritten, and each save is a temporary file renamed into place.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0 · a new process"
+   },
+   "estimated_duration_s": 18.8
+  },
+  {
+   "beat_id": "B11",
+   "act": "VERDICT",
+   "narration_text": "Verdict. Observed working: the front door, the element rules, both encounters, cards, a boss, the steering crowd, failure and retry, and a record that survives a restart. Measured, not judged: steering now costs about eleven microseconds per enemy in a dense crowd, over its ten microsecond budget, and the balance numbers come from a simulated player. Untested: whether anyone but Rui finds it fun.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · TEST-REPORT.md and PERFORMANCE.md"
+   },
+   "estimated_duration_s": 23.9
+  },
+  {
+   "beat_id": "B12",
+   "act": "YOUR TURN",
+   "narration_text": "Your turn. Ask Walker for one change you can check by playing. For example: when a frozen slime is nearer, have the archer prefer the slime that is still running, and say what a playtest should show. Then play it, and decide.",
+   "shot": {
+    "type": "STILL",
+    "label": "CONSTRUCTED · a suggested prompt"
+   },
+   "estimated_duration_s": 15.9
+  },
+  {
+   "beat_id": "B13",
+   "act": "CLOSE",
+   "narration_text": "Rui designed the game and played every build. Claude Code built it and recorded these captures. Codex made the new art. The voice you hear is synthetic. I'm Liam, in for Bear.",
+   "shot": {
+    "type": "STILL",
+    "label": "Narration: AI voice (Kokoro am_onyx)"
+   },
+   "estimated_duration_s": 12.2
+  },
+  {
+   "beat_id": "B14",
+   "act": "OUTRO",
+   "narration_text": "",
+   "shot": {
+    "type": "GRAPHIC",
+    "label": "regular outro"
+   },
+   "estimated_duration_s": 12.0
+  }
+ ]
+}

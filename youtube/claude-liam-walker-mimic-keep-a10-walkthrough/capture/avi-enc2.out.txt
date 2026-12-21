@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+     0 take enc2, title
+    91 enemy card
+  2898 end state 1 gate 100.0
+--------------------------------------------------------------------------------
+Done recording movie at path: F:/7270/a10-captures/avi-enc2/take.avi
+2988 frames at 30 FPS (movie length: 00:01:39:18), recorded in 00:01:06 (150% of real-time speed).
+CPU render time: 1.00 seconds (average: 0.33 ms/frame)
+GPU render time: 0.39 seconds (average: 0.13 ms/frame)
+Encoding time: 33.28 seconds (average: 11.14 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

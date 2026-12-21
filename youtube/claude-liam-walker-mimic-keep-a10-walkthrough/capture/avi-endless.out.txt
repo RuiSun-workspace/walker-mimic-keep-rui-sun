@@ -1,0 +1,31 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+Vulkan 1.4.303 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 3070 Laptop GPU
+
+Movie Maker mode enabled, recording movie in 1280×720 @ 30 FPS...
+     0 take endless, title
+   102 enemy card
+   854 card multishot
+  1681 card quick_shot
+  2192 card chain_lightning
+  2203 pause
+  2282 resume
+  3053 card multishot
+  3540 F3 on
+  3780 F3 off
+  3782 F3 off
+  3883 card chain_lightning
+  4662 card quick_shot
+  5600 card high_voltage
+  5733 card overload
+  6511 stop at 190.0 s, gate 100.0, cards 8, bosses 1
+--------------------------------------------------------------------------------
+Done recording movie at path: F:/7270/a10-captures/avi-endless/take.avi
+6512 frames at 30 FPS (movie length: 00:03:37:02), recorded in 00:02:28 (146% of real-time speed).
+CPU render time: 2.54 seconds (average: 0.39 ms/frame)
+GPU render time: 3.08 seconds (average: 0.47 ms/frame)
+Encoding time: 69.52 seconds (average: 10.68 ms/frame)
+--------------------------------------------------------------------------------
+WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 3 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

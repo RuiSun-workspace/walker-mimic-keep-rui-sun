@@ -1,0 +1,16 @@
+     0 take endless, title
+   102 enemy card
+   854 card multishot
+  1681 card quick_shot
+  2192 card chain_lightning
+  2203 pause
+  2282 resume
+  3053 card multishot
+  3540 F3 on
+  3780 F3 off
+  3782 F3 off
+  3883 card chain_lightning
+  4662 card quick_shot
+  5600 card high_voltage
+  5733 card overload
+  6511 stop at 190.0 s, gate 100.0, cards 8, bosses 1

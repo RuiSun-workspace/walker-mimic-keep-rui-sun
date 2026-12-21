@@ -1,0 +1,162 @@
+{
+ "metadata": {
+  "title": "Mimic Keep: Why It Is Specified That Way",
+  "slug": "claude-liam-walker-mimic-keep-a10-gdd",
+  "author": "Rui Sun",
+  "audience": "CSYE 7270 reviewers",
+  "voice": "am_onyx",
+  "engine": "kokoro",
+  "voice_note": "Local Kokoro voice (AI narration, 'Liam, in for Bear'). Drafted by Claude; Rui gave Claude full authority over the narration on 2026-12-20 (\"给你全部权限，我看成片\").",
+  "structure": "walker: B00 Claude prompt (reconstructed) -> B01 what was built -> B02-B09 the GDD with game evidence -> B10 Verdict (five capacities) -> B11 Your Turn -> B12 close -> B13 regular outro",
+  "game": {
+   "repo": "walker-mimic-keep-rui-sun",
+   "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+   "renderer": "Forward+",
+   "game_source": "d356dd0"
+  },
+  "captures": "F:/7270/a10-captures/<take>, Movie Maker 1280x720 @30 fps, scripted input (youtube/claude-liam-walker-mimic-keep-a10-walkthrough/build/capture_a10_film.gd in an isolated copy of d356dd0)",
+  "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted input events, not hand play. REAL STILL = text and numbers from the repository. CONSTRUCTED = an explanatory drawing or a reconstructed prompt."
+ },
+ "beats": [
+  {
+   "beat_id": "B00",
+   "act": "OPEN",
+   "narration_text": "Here is the kind of request this project grew from. Please use Walker to convert my game design document about Mimic Keep, a castle defence game where fire, lightning and ice arrows each beat a different enemy, into a playable Godot project. That prompt is a reconstruction, not a transcript. The real design work happened in thirty three dated revisions.",
+   "shot": {
+    "type": "STILL",
+    "label": "CONSTRUCTED · an illustrative reconstruction of the request, not a transcript"
+   },
+   "estimated_duration_s": 22.4
+  },
+  {
+   "beat_id": "B01",
+   "act": "SUMMARY",
+   "narration_text": "What was built: one Godot four point seven game. Two ninety second encounters, an Endless mode with seventeen cards and three bosses, a save file, a keyboard front door, and a Windows export. What was not built: the two teaching levels, which the design deferred and the title screen hides. So this film goes back to the design document, to show why each rule is there and what proves it.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · README.md, final build"
+   },
+   "estimated_duration_s": 26.1
+  },
+  {
+   "beat_id": "B02",
+   "act": "STATUS",
+   "narration_text": "Every feature in the design document carries one status. Of forty eight features, twenty seven are tested, fourteen are implemented, and seven are still proposed. Tested means a check reads the rule. Implemented means the code exists, but no check reads it. And sixteen of the design's goals stay human decision pending, because no test can say whether a game is fun, fair or readable.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · GDD.md §14 and §5, status column"
+   },
+   "estimated_duration_s": 24.2
+  },
+  {
+   "beat_id": "B03",
+   "act": "PILLAR",
+   "narration_text": "The core pillar: each element has its own range of advantage. Fire ignites straw, sixteen damage on the first hit, then four a second. Iron armour cuts an arrow to two, but lightning conducts twenty more. Ice freezes the fast water slime for three seconds. A wooden shield takes chip damage from every arrow, and fire burns it down faster. Three elements times four enemies, each cell pinned by the damage table test.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · godot/game/tuning.gd and test_enemy_table.gd"
+   },
+   "estimated_duration_s": 27.1
+  },
+  {
+   "beat_id": "B04",
+   "act": "ENCOUNTER",
+   "narration_text": "The instructor's review of the pitch said the game was too simple. The answer is two encounters, each a testable claim. This is encounter two. The iron appears in the field after a short warning. The right elements in the right order lose no gate health. The right elements while chasing the shields lose about forty five. The wrong elements lose all one hundred. Five seeds, three frame rates.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+   },
+   "estimated_duration_s": 25.7
+  },
+  {
+   "beat_id": "B05",
+   "act": "ENDLESS",
+   "narration_text": "Endless is the main mode. Revision thirty one, written by Codex under Rui's delegation and built by Claude, removed a boss reward and split each volley into one main arrow and weaker extra arrows. A simulated player ran two hundred and forty starts: a median of six minutes forty eight, the first boss killed almost every time, the fourth in six percent. That is a bot, not a person. Rui's verdict, as the one human player: the three card builds finally reached a fairly balanced version. Still open: taking Multishot first beats taking it last by twenty nine points.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · evidence/a10-rev31/summary-main.txt (a simulated player, not people)"
+   },
+   "estimated_duration_s": 36.6
+  },
+  {
+   "beat_id": "B06",
+   "act": "LEDGER",
+   "narration_text": "The pitch made ten promises, and ruled one thing out. Five promises were delivered: ice and lightning, level up cards, title and end screens, Endless, and the damage table test. Five changed: the reactions, the enemy count, the balance simulation, the tuning log, and an export a stranger could download, which exists but was never published. And the save system the pitch ruled out was built, because the course required it. Nothing was dropped.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · GDD.md Appendix C, the pitch ledger"
+   },
+   "estimated_duration_s": 27.5
+  },
+  {
+   "beat_id": "B07",
+   "act": "TECHNIQUE",
+   "narration_text": "The game A I from assignment nine is crowd steering: seek, separation, and a limited steering force, decided for the whole crowd in one pass, then applied. In the finished game it moves every enemy, bosses and summons included. The F3 view draws each velocity and push. The audit ran real spawning for minutes: no enemy ever beat its own top speed. One honest miss: at forty one crowded enemies, steering now costs about eleven microseconds each per frame, over its ten microsecond budget.",
+   "shot": {
+    "type": "CAPTURE",
+    "label": "SCRIPTED-INPUT CAPTURE · a weak player (fire only), F3 steering view · game source d356dd0"
+   },
+   "estimated_duration_s": 31.1
+  },
+  {
+   "beat_id": "B08",
+   "act": "SAVE",
+   "narration_text": "The save rules were written before any save code. Read the version first. Never overwrite a newer file. Check the whole file before touching live state. Warn, and stay playable, on any failure. Write a temporary file, then rename it over the old one. Tests cover the round trip, and missing, corrupt, newer and unwritable files. And no test touches the player's real save: every round checked that folder before and after.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · CHANGE-BRIEF.md §7, written before the code"
+   },
+   "estimated_duration_s": 26.8
+  },
+  {
+   "beat_id": "B09",
+   "act": "EXPORT",
+   "narration_text": "The target is Windows desktop on Forward Plus, so no renderer switch was needed. The preset excludes tests and tools. The pack lists three hundred and six files, and nothing that should not ship. The release built with export templates and launched, and Rui played it: almost no difference from the editor. So the claim is export ready, on this machine. It does not show that the build runs anywhere else.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · evidence/a10-final-export/NOTES.md"
+   },
+   "estimated_duration_s": 26.4
+  },
+  {
+   "beat_id": "B10",
+   "act": "VERDICT",
+   "narration_text": "Verdict, in five capacities. Plausibility auditing: the simulation said six minutes, but Rui could not die in seventeen, so the test player and the numbers were rebuilt. Problem formulation: four enemies against three elements, with a right versus wrong standard, defined before any agent run. Tool orchestration: runs one to eight, each planned, approved, gated, and handed off. Interpretive judgment: encounter two must reward only the right element and order. Executive integration: after every Endless change, both encounters were checked again.",
+   "shot": {
+    "type": "STILL",
+    "label": "REAL STILL · FRICTIONAL.md, the five capacities (Rui's choices)"
+   },
+   "estimated_duration_s": 30.1
+  },
+  {
+   "beat_id": "B11",
+   "act": "YOUR TURN",
+   "narration_text": "Your turn. Pick one design hypothesis and give it a test a person can fail. For example, ask Walker to revise encounter two so that a new player, told only the enemy facts, changes tactics on the second try, and to say how one tryout would show it. That is the test this project has not run yet.",
+   "shot": {
+    "type": "STILL",
+    "label": "CONSTRUCTED · a suggested prompt"
+   },
+   "estimated_duration_s": 21.7
+  },
+  {
+   "beat_id": "B12",
+   "act": "CLOSE",
+   "narration_text": "Rui designed the game, made every design call, and played every build. Claude Code wrote the code, the tests and the simulations. Codex directed the final balance pass and made the new art. The voice you hear is synthetic. I'm Liam, in for Bear.",
+   "shot": {
+    "type": "STILL",
+    "label": "Narration: AI voice (Kokoro am_onyx)"
+   },
+   "estimated_duration_s": 16.6
+  },
+  {
+   "beat_id": "B13",
+   "act": "OUTRO",
+   "narration_text": "",
+   "shot": {
+    "type": "GRAPHIC",
+    "label": "regular outro"
+   },
+   "estimated_duration_s": 12.0
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+[art] compiled B00  STILL    18.9s  ← B00.png
+[art] compiled B01  STILL    19.6s  ← B01.png
+[art] compiled B02  STILL    19.9s  ← B02.png
+[art] compiled B03  STILL    21.7s  ← B03.png
+[art] compiled B04  VIDEO    19.5s  ← B04.mp4
+[art] compiled B05  STILL    31.7s  ← B05.png
+[art] compiled B06  STILL    22.1s  ← B06.png
+[art] compiled B07  VIDEO    29.3s  ← B07.mp4
+[art] compiled B08  STILL    21.5s  ← B08.png
+[art] compiled B09  STILL    19.6s  ← B09.png
+[art] compiled B10  STILL    30.9s  ← B10.png
+[art] compiled B11  STILL    16.4s  ← B11.png
+[art] compiled B12  STILL    13.8s  ← B12.png
+[art] compiled B13  VIDEO     9.4s  ← B13.mp4
+[art] motion histogram: hold:11  capture:2  reveal:1
+[art] SKIN LINT: B00: palette=claude but the cold open is 'un-annotated' — COLD OPEN LAW wants ClaudeComposerAsk
+[art] build stamp → beat_sheet.json (14/14 filled)
+[art] wrote F:\7270\reels\claude-liam-walker-mimic-keep-a10-gdd\exports\landscape\claude-liam-walker-mimic-keep-a10-gdd.mp4  (294.2s, audio: per-beat timeline (source audio preserved), drawtext: yes)
+[art] slots: 14/14 filled — B00:STILL B01:STILL B02:STILL B03:STILL B04:VIDEO B05:STILL B06:STILL B07:VIDEO B08:STILL B09:STILL B10:STILL B11:STILL B12:STILL B13:VIDEO
