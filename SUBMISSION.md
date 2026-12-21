@@ -16,7 +16,7 @@ Game-AI or systems element (from Assignment 9, or changed and why), in one sente
 Persisted data and save rules (one line): user://save.json version 1 (encounter clears and best gate HP, Endless best time, volume); version read first, a newer file never overwritten, the whole file validated before live state changes, warn and stay playable, temporary file then rename.
 State claimed (source-ready or export-ready) and its evidence: export-ready on this machine: committed export_presets.cfg, inspected pack listing, release export with 4.7.2 templates, SHA-256, headless and windowed launches, Rui's play of the exported build (evidence/a10-final-export/NOTES.md; TEST-REPORT.md).
 Export target; templates installed (yes/no): Windows Desktop x64; yes
-Export package filename and SHA-256 (if built): MimicKeep.exe d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562; MimicKeep.pck 3d859a7b9645a692fa063ec979e4bd4f66bb7aa3a1ee09664356355b3c551bf4 (zip and link: Rui)
+Export package filename and SHA-256 (if built): MimicKeep.exe d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562; MimicKeep.pck 3d859a7b9645a692fa063ec979e4bd4f66bb7aa3a1ee09664356355b3c551bf4; both in Mimic-Keep-Windows-d356dd0.zip (49.8 MB) 7f56ef004471bf52c0c784de0ba347c4ed37f48d47729dabc0a1f73d67a21acc (link: Rui)
 Pitch ledger (delivered / changed / dropped counts): 5 delivered / 6 changed / 0 dropped (GDD.md Appendix C; the teaching levels stay proposed, F-38)
 License for my contributions: MIT (LICENSE), third-party terms in SOURCES.md
 Walkthrough film URL, filename, SHA-256: (Rui)
