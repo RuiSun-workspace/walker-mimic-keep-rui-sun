@@ -37,10 +37,10 @@ their own Windows computer and cleared both encounters; that machine's details w
 - **Films** (Brutalist, walker modifier; both show game source `d356dd0`; AI narration; every capture labelled — the walkthrough is
   Rui's own hand play except one scripted F3 steering view, the GDD film uses scripted-input captures):
   - godot-walkthrough, *Mimic Keep: The Finished Game* (3:33, 4K): `claude-liam-walker-mimic-keep-a10-walkthrough.mp4`,
-    SHA-256 `32a0c72dd1dd563f788b19955bd410f96ff9e211196a114d23bac6ca403791d8` — link: https://northeastern-my.sharepoint.com/:v:/g/personal/sun_r3_northeastern_edu/IQAVe_sVFc4wS4dVtp6u1gaMAZ1LvGnoyDdG1eNq68FXXlc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Yd1f0x.
+    SHA-256 `32a0c72dd1dd563f788b19955bd410f96ff9e211196a114d23bac6ca403791d8` — link: https://northeastern-my.sharepoint.com/:v:/g/personal/sun_r3_northeastern_edu/IQAQxRj6rF_XT6ihWe_wlNS7Af8bDXGFoBYokZtpXGY2rUw?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Bm7ENK.
     Source: `youtube/claude-liam-walker-mimic-keep-a10-walkthrough/`.
   - godot-gdd, *Mimic Keep: Why It Is Specified That Way* (4:54, 4K): `claude-liam-walker-mimic-keep-a10-gdd.mp4`,
-    SHA-256 `29941e8b3e636fb1782f0cec206a145b382fc3234c32e32c24e3d594ec5da168` — link: https://northeastern-my.sharepoint.com/:v:/g/personal/sun_r3_northeastern_edu/IQAQxRj6rF_XT6ihWe_wlNS7Af8bDXGFoBYokZtpXGY2rUw?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Bm7ENK.
+    SHA-256 `29941e8b3e636fb1782f0cec206a145b382fc3234c32e32c24e3d594ec5da168` — link: https://northeastern-my.sharepoint.com/:v:/g/personal/sun_r3_northeastern_edu/IQAVe_sVFc4wS4dVtp6u1gaMAZ1LvGnoyDdG1eNq68FXXlc?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=Yd1f0x.
     Source: `youtube/claude-liam-walker-mimic-keep-a10-gdd/`.
   - The MP4s live on Northeastern OneDrive, not in this repository.
 
