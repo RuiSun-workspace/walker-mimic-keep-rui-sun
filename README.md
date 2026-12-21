@@ -36,6 +36,15 @@ with the 4.7.2 templates and launched headless and windowed, its SHA-256, and Ru
 - **Films** (Brutalist, walker modifier): godot-walkthrough — *link, file name and SHA-256 to come*;
   godot-gdd — *link, file name and SHA-256 to come*. Media live on Northeastern OneDrive, not in this repository.
 
+### Style guide
+
+GDScript follows the official Godot **GDScript style guide** (Godot 4 documentation,
+https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html) for indentation (tabs),
+naming (snake_case variables and functions, PascalCase class names, CONSTANT_CASE constants) and the order of members.
+Two measured deviations: about 3,340 of the 28,971 GDScript lines are longer than the guide's 100-character
+recommendation (most are long doc comments and test-pin tables), and 23 files, mostly the Revision 30-31 interface and
+art scripts written by Codex, leave out the space after commas.
+
 ### Run (final build)
 
 ```bash
