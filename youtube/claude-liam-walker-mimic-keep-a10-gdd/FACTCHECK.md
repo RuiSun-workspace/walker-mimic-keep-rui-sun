@@ -18,3 +18,10 @@ on 2026-12-20.
 | B10 | the five capacities and their moments (Rui's choices) | FRICTIONAL.md, SOURCES.md (commits 1295b8f, 3109791, f54e58a, 439a670…b326c63; Revisions 21, 22, 32) | checked |
 | B11 | the suggested prompt; no new-player tryout yet | TEST-REPORT.md (one playtester) | stated |
 | B12 | who did what | SOURCES.md, labour-separation disclosure | checked |
+
+**Note added after the render (2026-12-20, documents only; the film was not re-rendered).** After this film was
+built, a friend of Rui's played both encounters on the shared export (TEST-REPORT "A10 new-player tryout", relayed by
+Rui). B11's last line, "That is the test this project has not run yet", refers to the structured test it describes (a
+new player told only the enemy facts, changing tactics on the second try, with a planned way to show it). The
+friend's play was informal: no record of the briefing, a second try or gate HP. So that test is still not run, and
+the line stands. B05's "the one human player" refers to Endless, which the friend did not report on.

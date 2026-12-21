@@ -13,7 +13,8 @@ Assignments 2–3: this is the course's one allowed change of game, recorded in 
 `godot/export_presets.cfg` (one preset, "Windows Desktop"; it excludes `tests/*, tools/*, previews/*, audit/*` and
 holds no credentials), the inspected pack listing (306 files, nothing that should not ship), a release export built
 with the 4.7.2 templates and launched headless and windowed, its SHA-256, and Rui's own play of the exported build
-([evidence/a10-final-export/NOTES.md](evidence/a10-final-export/NOTES.md)). Not shown: that it runs on another machine.
+([evidence/a10-final-export/NOTES.md](evidence/a10-final-export/NOTES.md)). Rui reports that a friend ran the shared zip on
+their own Windows computer and cleared both encounters; that machine's details were not recorded.
 
 - **Game source:** commit `d356dd0`, frozen for the export and the films; later commits change documents only.
 - **Engine and renderer:** Godot 4.7.2.stable.official.ed1daf0bf, **Forward+** on Windows 11 (no renderer switch;
@@ -475,8 +476,10 @@ Checks: `check_ex1_seek`, `check_ex2_separation`, `check_ex3_steer`, `check_ex4_
 
 Assignment 10 (final build):
 
-- One playtester (Rui). No new player has tried the two encounters, so whether a newcomer changes tactics and can
-  explain why (the A8 comment) is not yet shown.
+- Two players: Rui, and one new player (a friend of Rui's, words relayed by Rui; TEST-REPORT "A10 new-player
+  tryout"). The friend changed tactics in both encounters, said why, and cleared both. In Encounter 2 they found the
+  designed order (fire on the shields, then lightning on the iron). In Encounter 1 they used lightning on the slimes,
+  not the ice freeze the encounter was built around: nothing forces the freeze. One participant; gate HP not reported.
 - Endless balance comes from a simulated player (StrongBot, every 12 ticks), not from people. In that simulation the
   Multishot-first route beats Multishot-last by 29 points on second-boss kills (above the 20-point aim), and the
   fire-only route never killed a fourth boss (0/80); fire with lightning early did (21/48). Left as measured.

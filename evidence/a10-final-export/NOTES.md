@@ -11,4 +11,6 @@ export templates 4.7.2.stable installed (`%APPDATA%\Godot\export_templates\4.7.2
 | Windowed launch | `build/final-windows/MimicKeep.exe --audio-driver Dummy --position -4000,-4000 --quit-after 180` (scratch APPDATA), 4 runs | exit 0 every time; 2 of 4 runs print at exit "4 ObjectDB instances were leaked" and "ERROR: 2 resources still in use at exit": `--verbose` names the music loop's Ogg playback (`keep_loop.ogg`) still held by the Dummy mixer at quit. One run with the real audio driver printed no ERROR. Timing-dependent shutdown message, not seen during play. |
 
 Not shown by these: that the build runs on another machine, and a person playing the exported build (Rui's check).
+Later, 2026-12-20: Rui played the exported build, and reported that a friend ran the shared zip on their own Windows
+computer and cleared both encounters (that machine's details were not recorded; TEST-REPORT "A10 new-player tryout").
 Keep `MimicKeep.exe` and `MimicKeep.pck` together; the package to share is `build/Mimic-Keep-Windows-d356dd0.zip` (both files in a `MimicKeep/` folder, 49.8 MB, SHA-256 in [windows-sha256.txt](windows-sha256.txt)). The build folder is ignored by git.

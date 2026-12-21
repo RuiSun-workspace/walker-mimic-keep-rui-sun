@@ -11,6 +11,9 @@
   the A5/A6 layers), FRICTIONAL (experience, the five capacities), SOURCES (stage reached), SUBMISSION (summary, films,
   zip); the two films; the tag `a10` on the final commit, the push, the source ZIP, Canvas.
 - **To rerun everything:** `./scripts/import.sh`, then `./scripts/run-all.sh ../checks.log` (99 rows).
+- **New-player tryout** (documents only, 2026-12-20): a friend of Rui's ran the shared zip on their own computer and
+  cleared both encounters; Encounter 2 in the designed order, Encounter 1 with lightning instead of the ice freeze.
+  TEST-REPORT "A10 new-player tryout".
 
 ---
 

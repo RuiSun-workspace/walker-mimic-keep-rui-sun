@@ -18,7 +18,7 @@ words are not yet recorded the row says so. Later revisions of this file change 
 | Export | [evidence/a10-final-export/NOTES.md](evidence/a10-final-export/NOTES.md): `--export-pack` (306 files; nothing from tests/, tools/, previews/, audit/; no credentials, .blend, .mp4 or .log), `--export-release` with the 4.7.2 templates, SHA-256 (`MimicKeep.exe` d34d36f3…0562, `MimicKeep.pck` 3d859a7b…51bf4), headless and windowed launches | exit 0 throughout. 2 of 4 windowed launches on the Dummy audio driver print an exit-time "resources still in use" error (the music's Ogg playback); none with the real driver. Rui played the exported build: "导出版的游玩体验和原版游戏几乎没有区别" (translation: almost no difference from the original). Served: a local Windows executable, no server |
 | Frame budget | [PERFORMANCE.md](PERFORMANCE.md): the A6 particle cost script and the A9 steering cost script on the final build | see PERFORMANCE.md |
 | Pitch ledger | [GDD.md](GDD.md), Appendix C | see GDD.md |
-| Human playtest | Rui's sessions, in his words in `prompts/a10/rui-playtest-notes.md` (every round since run 1) | one playtester; no other player has tried it |
+| Human playtest | Rui's sessions, in his words in `prompts/a10/rui-playtest-notes.md` (every round since run 1) | Rui, plus one new player (a friend of Rui's, relayed by Rui, 2026-12-20: both encounters cleared; see "A10 new-player tryout") |
 
 **Run-all on the final source** (working copy, [evidence/a10-rev33/run-all.txt](evidence/a10-rev33/run-all.txt)): 99 rows,
 0 not as expected; no `SCRIPT ERROR`, `SHADER ERROR`, `Failed loading resource` or other `ERROR:` line in any log.
@@ -40,8 +40,9 @@ median survival 6:47.5; first boss killed 237/240; second met 234/240 and killed
   ceili.
 - Revision 22: first-ignition damage broke the Encounter 2 who-first check (6 < 30); the iron's start moved to 290.
 
-**What these checks do not show:** that the game is fun or fair for players other than Rui; that a new player changes
-tactics in the encounters (no new-player test was run); that the export runs on another machine; anything about a
+**What these checks do not show:** that the game is fun or fair for players other than Rui and one friend; more than one
+new player's tactics in the encounters (one tryout, relayed, below); the other machine's details (the export ran there
+by Rui's report only); anything about a
 screen reader; the balance for people (the Endless numbers come from a simulated player).
 
 ---
@@ -49,6 +50,46 @@ screen reader; the balance for people (the Endless numbers come from a simulated
 # A10 rehearsal on 20 December 2026 · R30
 
 Prepared by Codex on Windows with Godot 4.7.2 Forward+. This is an isolated working-tree rehearsal based on f79da8f. It is not a clone of the final course tag. Current results and harnesses are in [evidence/a10-rev30](evidence/a10-rev30).
+
+## A10 new-player tryout (HUMAN CHECK, one participant, relayed by Rui, 2026-12-20)
+
+| | |
+|---|---|
+| Who | a friend of Rui's who had not played Mimic Keep; quoted anonymously with Rui's OK ("可以匿名引用") |
+| Build | the shared Windows export `build/Mimic-Keep-Windows-d356dd0.zip` (game source `d356dd0`), run on the friend's own computer (Rui: "我发的 zip，在他自己电脑上"); that machine's details were not recorded |
+| What | Encounter 1 and Encounter 2 |
+| Result | both cleared (Rui: "两关都通关了"); gate HP was not reported |
+| How recorded | Rui relayed the friend's words in Chinese; the translation is Claude's |
+
+The friend's words, as Rui relayed them:
+
+> "第一关我一开始让角色自动攻击，后来发现史莱姆跑得太快了，所以我会优先使用雷箭打史莱姆，再处理稻草人。"
+> (Encounter 1: "At first I let the character auto-attack. Then I found the slimes ran too fast, so I put
+> lightning arrows on the slimes first and dealt with the scarecrows after.")
+
+> "第二关我发现铁人很难打，所以先用火箭点燃两边的木盾稻草人，再使用电箭攻击铁人。"
+> (Encounter 2: "I found the iron one hard to beat, so I first used fire arrows to light the shield scarecrows on
+> both sides, then used lightning arrows on the iron one.")
+
+> "整体感觉第一关比较考验反应速度，第二关同时考验攻击顺序，策略还有反应速度。"
+> ("Overall, the first level mostly tests reaction speed; the second tests attack order, strategy and reaction
+> speed together.")
+
+**Against the designed plans** (CHANGE-BRIEF.md §5 table; the bot policies in `godot/tests/encounter_bot.gd`):
+
+- **Encounter 2 matches the designed right plan.** The brief's right plan is "fire each wooden shield once, then go
+  to the iron with lightning". The friend found that order without being told, and said why (the iron is hard to beat).
+- **Encounter 1 does not match it.** The designed plan freezes each slime with ice (`e1_right`: an unfrozen slime gets
+  ice, a frozen one lightning, everything else fire). The friend changed tactics for the slimes and said why (too
+  fast), but used lightning, not ice, and still cleared. A slime has 50 HP and a lightning arrow deals 10 physical
+  plus 10 conduction, so three arrows kill one; nothing forced the freeze. This agrees with Rui's own note of
+  2026-12-19 that with Chain Lightning he did not need ice for the slimes. The game was frozen at `d356dd0`, so
+  nothing was changed.
+
+**What this shows:** one new player changed tactics in both encounters and explained why (the instructor's A8
+request, GDD G-03), and the export ran on a second computer by Rui's report. **What it does not show:** more than one
+player; gate HP, time or mistakes (not reported); whether the friend read the enemy fact cards; Endless; the other
+machine's hardware or Windows version.
 
 ## Scope and reproduction
 

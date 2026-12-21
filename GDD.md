@@ -150,9 +150,9 @@ the cleared flag and the best gate HP left are saved.
 
 | ID | Goal | Linked mechanics | Status and evidence |
 |---|---|---|---|
-| G-01 | A new player is playing within seconds without reading (A8 pitch §4: "double-click the exe, press Enter … move with A/D") | M-01, M-02, M-21 | human decision pending: Rui played the exported build of `d356dd0`, but no verdict is recorded; no stranger has launched the export (Appendix C) |
+| G-01 | A new player is playing within seconds without reading (A8 pitch §4: "double-click the exe, press Enter … move with A/D") | M-01, M-02, M-21 | human decision pending: Rui played the exported build of `d356dd0`, but no verdict is recorded; no stranger has launched the export (Appendix C). A friend of Rui's ran the shared zip on their own computer and played both encounters (relayed by Rui, 2026-12-20); whether they started without reading was not reported |
 | G-02 | The player can tell what each enemy is made of and which element it needs (P1) | M-05–M-11, F-02 | human decision pending. Rui, 2026-12-17 (run 1): ice putting fire out and the slow-down are easy to see, "能看出来冰灭火，减速也能看清" |
-| G-03 | In two situations, different choices work, and a new player changes tactics and can explain why (instructor, brief §1) | M-13, M-14 | human decision pending: the brief §9 new-player test has not been run (Revision 21.9). The bot claims are M-13 and M-14 (tested, TS-18) |
+| G-03 | In two situations, different choices work, and a new player changes tactics and can explain why (instructor, brief §1) | M-13, M-14 | human decision pending: one new player (a friend of Rui's, relayed, 2026-12-20) changed tactics in both and said why. Encounter 2: fire on both shields, then lightning on the iron (the designed order), because the iron is hard to beat. Encounter 1: lightning on the slimes first, because they run fast; the ice freeze was not used. Both cleared; gate HP not reported (TEST-REPORT "A10 new-player tryout"). The bot claims are M-13 and M-14 (tested, TS-18) |
 | G-04 | A sensible build gets 8–10 cards and a run of at least 5–6 min (Rui, 2026-12-19: "至少应该能拿到八到十张卡 … 至少在五到六分钟一把") | M-15, M-16, M-17, M-18 | human decision pending for the final build (Revision 31 numbers). Bot only: §8.3 |
 | G-05 | No single build or card makes the choice meaningless (A8 pitch §7) | M-18 | human decision pending. Rui, 2026-12-19 (Revision 16 build): numbers acceptable but the three arrows unbalanced, "三种箭平衡其实不是很好". Revision 31 bot comparisons (Multishot order, fire with lightning early): §8.3 |
 | G-06 | Menus work by keyboard alone and read clearly | M-21 | human decision pending for the Revision 30–31 restyle, which has no recorded verdict. Rui, 2026-12-17 (run 6 menus): the keyboard path and screens went smoothly and were readable, "都顺利、看得清" |
@@ -973,7 +973,8 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
     instances were leaked" and "ERROR: 2 resources still in use at exit": the music loop's Ogg playback is still
     held by the Dummy mixer at quit. One run with the real audio driver printed no ERROR. The NOTES call it a
     timing-dependent shutdown message, not seen during play.
-  - Not shown: that the build runs on another machine. Rui played the exported build: almost no difference from the original.
+  - Rui played the exported build: almost no difference from the original. Rui reports a friend ran the shared zip on their own
+    computer and cleared both encounters; that machine's details were not recorded.
   The run 9 rehearsal at `4c8550e` (`evidence/a10-run9/NOTES.md`) is superseded. `build/` is git-ignored.
 - **Clean-clone check** (`evidence/a10-final-clone/`): a fresh clone of `d356dd0` imports with no ERROR line,
   `git status --short` is empty after the import, the main scene runs 120 frames (exit 0), and run-all gives 99 rows,
@@ -989,9 +990,9 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
 | R-02 | Bot results mislead about human difficulty | Revision 19: Rui far outlasted the bot; Revision 20: bot weaker than Rui | bots used only to compare tunings (§8.3) |
 | R-03 | The fire route never kills the fourth boss in the bot runs | Revision 31: fire 0/80 fourth-boss kills (ice 9/80, lightning 6/80); fire with lightning taken early 21/48 | report only, no tuning (Revision 31 instruction); open (Q-15) |
 | R-04 | Multishot order may decide runs | Revision 31 comparison: taken first 44/59 vs last 25/55 second-boss kills after meeting it (29.12-point gap, above the 20-point reference) | extra arrows cut to 4 and 25 % in Revision 31 (F-46); the gap remains, report only |
-| R-05 | The instructor asked for a new-player test of both encounters; it has not happened | brief §9; Revision 21.9 | open (Q-02) |
+| R-05 | The instructor asked for a new-player test of both encounters; one participant has played them (relayed by Rui, 2026-12-20) and skipped Encounter 1's freeze | brief §9; Revision 21.9; TEST-REPORT "A10 new-player tryout" | open: one tryout (Q-02) |
 | R-06 | No person has listened to the sound: every effect is a first draft by description, and the music candidate is provisional | §13; HANDOFF Revision 25 "Unverified" | open (Q-05) |
-| R-07 | The export has not run on another machine, and no stranger has downloaded it; 2 of 4 windowed launches with the Dummy audio driver print an ERROR line at exit | `evidence/a10-final-export/NOTES.md` | open (Q-12); the exit message is timing-dependent and was not seen with the real audio driver |
+| R-07 | The export has run on one other machine by Rui's report only (a friend's computer, details not recorded), and no stranger has downloaded it from a public link; 2 of 4 windowed launches with the Dummy audio driver print an ERROR line at exit | `evidence/a10-final-export/NOTES.md` | open (Q-12); the exit message is timing-dependent and was not seen with the real audio driver |
 | R-08 | Deadline 2026-12-20 23:59 | Rui 2026-12-19; the build is frozen at `d356dd0` for export (Revision 33, Rui: "然后就准备导出吧") | scope decisions are Rui's |
 | R-09 | Documentation drift | two stale strings inside the frozen game source: the `test_card_effects` B0 label still quotes 14 / 24 / 26 while it checks 14 / 22 / 30, and a `tuning.gd` comment on shield chips says "6/7/8 with Sharp Arrows". Left unchanged so the submitted commit does not change the source shown in the films (`d356dd0`); the checks themselves are right | SOURCES.md's stale sentence and TUNING.md's missing R31 pointer were fixed in the documents |
 | R-10 | Details with no direct check (M-02.1, M-07.1, M-15.3, M-18.1, F-06, F-07, F-09, F-12, F-18, F-19, F-21, F-22, F-23, F-31, the F-47 ring) | this document | add direct checks |
@@ -1006,11 +1007,11 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
 | ID | Question | Owner |
 |---|---|---|
 | Q-01 | Is the final build (Revision 31 numbers) balanced for a person (G-04, G-05)? Rui's final session: past the second boss, then too many enemies piled up at the wall after he killed it and he lost (his words in `prompts/a10/rui-playtest-notes.md`). One player; still open for others. | Rui |
-| Q-02 | Who plays both encounters as a new player (brief §9), and when? Rui's own prediction (§13 T7) is not yet written in the brief. | Rui |
+| Q-02 | Who plays both encounters as a new player (brief §9), and when? Rui's own prediction (§13 T7) is not yet written in the brief. In part answered: a friend of Rui's played both on 2026-12-20 (TEST-REPORT "A10 new-player tryout"). | Rui |
 | Q-03 | Why Fredoka (§13 T5; `godot/assets/fonts/ATTRIBUTION.md` "to be written by Rui")? | Rui |
 | Q-04 | Teaching Levels 1–2: README now records that they were never built (hidden on the title). Keep their save slots or drop them later? | Rui |
 | Q-05 | Sound: keep or change each effect and the music candidate b1 (`evidence/a10-sound/listen.html`)? | Rui |
-| Q-06 | Do Encounter 1 at 5 s and Encounter 2 with the warned iron at y 285 play right for a person? Rui, final build: "在前置关卡2中我使用的正确的策略，但是切换箭的属性稍微慢了一些，所以导致最后扣了一点血" (right strategy in Encounter 2; switching elements a little slowly cost a little gate HP). A new player has not tried them. | Rui |
+| Q-06 | Do Encounter 1 at 5 s and Encounter 2 with the warned iron at y 285 play right for a person? Rui, final build: "在前置关卡2中我使用的正确的策略，但是切换箭的属性稍微慢了一些，所以导致最后扣了一点血" (right strategy in Encounter 2; switching elements a little slowly cost a little gate HP). One new player cleared both (relayed by Rui; gate HP not reported) and used lightning, not ice, on Encounter 1's slimes. | Rui |
 | Q-07 | Are Codex's Revision 31 art and interface, Revision 33's plain pierced arrow, the Revision 20 reaction looks and the Revision 21–24 UI items acceptable? Do the A5–A7 layers still read on the new sprites? | Rui |
 | Q-08 | Mimi's card moment (Revision 16.6, redrawn in Revision 31 UI): change it or leave it? | Rui |
 | Q-09 | Any of the Revision 23 backup items (F-40–F-44)? | Rui |
@@ -1041,7 +1042,7 @@ story. From the A8 pitch "Out": multiplayer; a second level (the teaching levels
 | Art | Inkscape/Krita sprite sheets | code-drawn effects, icons and shield; script-built Blender renders (Claude's Revision 12 keep, then Codex's Revision 31 art and interface); Fredoka | Revisions 9, 11, 12, 20, 31 UI |
 | Audio | full plan | 23 synthesised effects and one MusicGen music loop (provisional) | Revision 25 (Rui: "声音的部分优先做，这个是我的命令") |
 | Architecture | ReactionSystem autoload, `.tres` data, collision layers, pools | `tuning.gd` constants; rules in enemy scripts; distance hits | as built from the A5 prototype onward |
-| Testing | reaction-table tests, save round trip, 3+ playtesters per milestone | 99-row run-all incl. the full damage table and save rules; one human player (Rui) | brief §4; §9 new-player test still owed |
+| Testing | reaction-table tests, save round trip, 3+ playtesters per milestone | 99-row run-all incl. the full damage table and save rules; two human players (Rui; one new player, relayed) | brief §4; §9 new-player test: one participant |
 
 ---
 
@@ -1152,7 +1153,7 @@ extended balance simulation; a tuning log; a Windows export that a stranger can 
 | The pinned damage-table test | **delivered** | `test_enemy_table.gd` (3 elements × 4 enemies, pairs, the shield before and after it falls) and `test_elements.gd`. TS-14, TS-11 |
 | The extended balance simulation | **changed** | The pitch promised extending `balance_sim.gd` to report time-to-kill per element and enemy and win rate per build. Built instead: the encounter strategy comparison as a pass/fail suite (TS-18, brief §5) and new Endless tools that report survival time, boss reach and kills and cards per pick order. They are `tools/balance_endless.gd` (to Revision 24), Codex's probes for Revisions 26–30 (`evidence/a10-rev30/`) and `tools/balance_r31.gd` (240 starts, §8.3). No time-to-kill table exists. |
 | A tuning log | **changed** | Each tuning change is a dated brief revision with its trigger (Rui's words, a bot run or Codex's instruction) and evidence files (`evidence/a10-e1-retune/`, `a10-rev16/` … `a10-rev24/balance*.txt`, `a10-rev30/`, `a10-rev31/`). The brief §14 prediction "TUNING.md, A10 section" is met only in part: TUNING.md now opens with an A10 section for Revisions 26–30 ("A10 R26–30 · delegated iteration log", by Codex). The other tuning revisions (for example 5, 9 and 16–24, and 31) are logged in the brief, not in TUNING.md. |
-| A Windows export that a stranger can download and run | **changed** | A release export of the final game source `d356dd0` exists. The release export exited 0 with SHA-256 recorded, the headless launch and four windowed launches exited 0, and 2 of the 4 printed a timing-dependent audio message at exit (`evidence/a10-final-export/NOTES.md`). Rui played the exported build; no verdict is recorded. It has not run on another machine, and no stranger has downloaded it; distribution is not done and needs Rui's authorization. |
+| A Windows export that a stranger can download and run | **changed** | A release export of the final game source `d356dd0` exists. The release export exited 0 with SHA-256 recorded, the headless launch and four windowed launches exited 0, and 2 of the 4 printed a timing-dependent audio message at exit (`evidence/a10-final-export/NOTES.md`). Rui played the exported build: almost no difference from the original. Rui reports a friend ran the shared zip on their own computer and cleared both encounters (machine details not recorded). No stranger has downloaded it from a public link. |
 | A8 "Out": "no save system" | **changed** | the course required persistence; the save file of brief §7 (M-20). The brief says the change is recorded in FRICTIONAL.md. FRICTIONAL.md, Assignment 10, "Changes from the Assignment 8 pitch", records it with Rui's relaunch check. |
 
 The other A8 "Out" items held: no permanent unlocks between runs, no multiplayer. In place of A8's "one level",

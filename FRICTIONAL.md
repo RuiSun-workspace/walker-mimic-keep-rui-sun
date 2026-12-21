@@ -1691,3 +1691,15 @@ run-all since Revision 4, and the who-first check that forced the iron's positio
   (`youtube/claude-liam-walker-mimic-keep-a10-walkthrough/FACTCHECK.md`). One line was changed after a closer look: "Rui marks the
   iron" became "Rui switches to lightning for the iron", because the ring in the frame might be the auto-aim target, not his
   mark. Gate V: 0 blocker, 0 major; -24.5 LUFS. New SHA-256 `32a0c72d…91d8`; the scripted cut (`7b485b9b…e444`) is superseded.
+
+### 2026-12-20 evening — A new player's tryout (record written by Claude; the friend's words relayed by Rui)
+
+- **What happened.** A friend of Rui's ran the shared Windows zip on their own computer and cleared both encounters.
+  Their words, as Rui relayed them, are in TEST-REPORT "A10 new-player tryout".
+- **What it showed.** In Encounter 2 the friend found the designed order unprompted: fire on both shields, then
+  lightning on the iron. In Encounter 1 they changed tactics for the fast slimes, but chose lightning, not the ice
+  freeze the encounter was built to teach, and still cleared. The bots never showed this: the "right" bot is told to
+  use ice, and no bot policy tried lightning on slimes as its plan. Rui had seen the same thing on 2026-12-19 with
+  Chain Lightning.
+- **What was done.** Nothing in the game: the source was frozen at `d356dd0`. The finding is recorded as a limitation
+  (README) and in GDD G-03, R-05 and Q-02.
