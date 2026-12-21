@@ -1,19 +1,69 @@
 {
- "game": "walker-mimic-keep-rui-sun", "game_source": "d356dd0", "engine": "Godot 4.7.2.stable.official.ed1daf0bf", "renderer": "Forward+",
- "capture_method": "Movie Maker 1280x720 @30 fps (AVI MJPEG q0.95 for front/enc2/endless/relaunch/crowd, PNG for fail), scripted input via build/capture_a10_film.gd in an isolated copy of d356dd0 with capture-only user data; scaled 3x nearest to 3840x2160",
+ "game": "walker-mimic-keep-rui-sun",
+ "game_source": "d356dd0",
+ "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+ "renderer": "Forward+",
+ "capture_method": "Movie Maker 1280x720 @30 fps AVI MJPEG q0.95. Hand play by Rui (takes hand1, hand2) in an isolated copy of d356dd0 with a capture-only real-time pacing autoload and capture-only user data; one scripted take (crowd, build/capture_a10_film.gd) for the F3 view; scaled 3x nearest to 3840x2160",
  "complete_walkthrough_claim": false,
  "features": [
-  {"feature": "title screen, keyboard focus, enemy fact card", "beat": "B02", "shown": true},
-  {"feature": "auto-aim with lead, mouse mark, Space element switch", "beat": "B03", "shown": true},
-  {"feature": "slime freeze and conduction", "beat": "B03", "shown": true},
-  {"feature": "Encounter 1 win and the saved record on the title", "beat": "B04", "shown": true},
-  {"feature": "Encounter 2: shields, the warned iron, who first", "beat": "B05", "shown": true},
-  {"feature": "Endless: XP bar, card offer by keyboard, pause menu", "beat": "B06", "shown": true},
-  {"feature": "steering crowd with the F3 debug view", "beat": "B07", "shown": true},
-  {"feature": "a boss (Iron Colossus) with its bar and weakness note", "beat": "B08", "shown": true},
-  {"feature": "failure (gate falls) and Retry", "beat": "B09", "shown": true},
-  {"feature": "the record survives a restart (a new process)", "beat": "B10", "shown": true}
+  {
+   "feature": "title screen, keyboard focus, enemy fact card",
+   "beat": "B02",
+   "shown": true
+  },
+  {
+   "feature": "auto-aim with lead, Space element switch, a slime frozen",
+   "beat": "B03",
+   "shown": true
+  },
+  {
+   "feature": "a mistake: slimes reach the wall, gate 100 -> 79",
+   "beat": "B03",
+   "shown": true
+  },
+  {
+   "feature": "Encounter 1 cleared and the saved record on the title",
+   "beat": "B04",
+   "shown": true
+  },
+  {
+   "feature": "Encounter 2: shields, the warned iron, a late switch, cleared at 64",
+   "beat": "B05",
+   "shown": true
+  },
+  {
+   "feature": "Endless: XP bar, card offer by keyboard",
+   "beat": "B06",
+   "shown": true
+  },
+  {
+   "feature": "steering crowd with the F3 debug view (scripted)",
+   "beat": "B07",
+   "shown": true
+  },
+  {
+   "feature": "bosses: the Slime Mother frozen for double damage (Iron Colossus named)",
+   "beat": "B08",
+   "shown": true
+  },
+  {
+   "feature": "failure: the gate falls at 5:35; back to the title with the best time",
+   "beat": "B09",
+   "shown": true
+  },
+  {
+   "feature": "records survive a restart (a new process)",
+   "beat": "B10",
+   "shown": true
+  }
  ],
- "not_shown": ["Settings (volume)", "the Straw Giant and the Slime Mother", "most cards' effects", "Storm", "the Endless end summary", "hand play by a person"],
+ "not_shown": [
+  "Settings (volume)",
+  "the pause menu",
+  "the Straw Giant",
+  "most cards' effects",
+  "Storm",
+  "Retry from the end screen"
+ ],
  "note": "Not a complete walkthrough: the features above are shown; the not_shown list is covered by tests (TEST-REPORT.md), not by this film."
 }

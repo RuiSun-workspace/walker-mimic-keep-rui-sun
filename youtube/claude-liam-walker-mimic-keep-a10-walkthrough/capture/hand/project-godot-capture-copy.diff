@@ -1,0 +1,9 @@
+73a74,81
+> 
+> [editor]
+> 
+> movie_writer/mjpeg_quality=0.95
+> 
+> [autoload]
+> 
+> RealtimePace="*res://tools/realtime_pace.gd"

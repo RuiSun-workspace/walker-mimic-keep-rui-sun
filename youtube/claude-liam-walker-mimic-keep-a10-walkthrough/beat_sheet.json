@@ -7,15 +7,15 @@
   "voice": "am_onyx",
   "engine": "kokoro",
   "voice_note": "Local Kokoro voice (AI narration, 'Liam, in for Bear'). Drafted by Claude; Rui gave Claude full authority over the narration on 2026-12-20 (\"给你全部权限，我看成片\").",
-  "structure": "walker: B00 Claude prompt (reconstructed) -> B01 what was built -> B02-B10 real play: front door, core loop, completion, Encounter 2, Endless, game AI, boss, failure and retry, persistence -> B11 Verdict -> B12 Your Turn -> B13 close -> B14 regular outro",
+  "structure": "walker: B00 Claude prompt (reconstructed) -> B01 what was built -> B02-B10 Rui's hand play (B07 scripted F3 view): front door, core loop, completion, Encounter 2, Endless, game AI, boss, failure and retry, persistence -> B11 Verdict -> B12 Your Turn -> B13 close -> B14 regular outro",
   "game": {
    "repo": "walker-mimic-keep-rui-sun",
    "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
    "renderer": "Forward+",
    "game_source": "d356dd0"
   },
-  "captures": "F:/7270/a10-captures/<take>, Movie Maker 1280x720 @30 fps, scripted input (build/capture_a10_film.gd in an isolated copy of d356dd0, capture-only user data)",
-  "label_rule": "Every beat burns one label. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted input events, not hand play. REAL STILL = text and numbers from the repository. CONSTRUCTED = an explanatory drawing or a reconstructed prompt."
+  "captures": "Hand play: F:/7270/a10-captures/hand/take1.avi (launch to Endless failure, 20648 frames) and take2.avi (relaunch, 270 frames), Rui playing by hand in an isolated copy of d356dd0 (git archive) with Movie Maker 1280x720 @30 fps MJPEG and a capture-only autoload (tools/realtime_pace.gd) that holds each frame to real time so the game plays at normal speed; capture-only user data. Scripted: F:/7270/a10-captures/avi-crowd/take.avi (build/capture_a10_film.gd), used for the F3 steering view only.",
+  "label_rule": "Every beat burns one label. HAND PLAY (Rui) = the real game played by Rui with keyboard and mouse, recorded by Movie Maker. SCRIPTED-INPUT CAPTURE = the real game recorded with scripted input events, not hand play. REAL STILL = text and numbers from the repository. CONSTRUCTED = an explanatory drawing or a reconstructed prompt."
  },
  "beats": [
   {
@@ -31,112 +31,112 @@
   {
    "beat_id": "B01",
    "act": "SUMMARY",
-   "narration_text": "What exists now is a finished Godot four point seven game: a title screen, two ninety second encounters, an Endless mode with cards and bosses, a save file, and a Windows export. Every capture in this film is the real game at its frozen revision, driven by scripted input rather than a human hand, and labelled that way.",
+   "narration_text": "What exists now is a finished Godot four point seven game: a title screen, two ninety second encounters, an Endless mode with cards and bosses, a save file, and a Windows export. Most of what follows is Rui's own play, from launch, at the frozen revision. One steering view is scripted input, and it is labelled that way.",
    "shot": {
     "type": "STILL",
     "label": "REAL STILL · README.md, final build"
    },
-   "estimated_duration_s": 21.7
+   "estimated_duration_s": 20.4
   },
   {
    "beat_id": "B02",
    "act": "FRONT DOOR",
-   "narration_text": "The title. Everything works from the keyboard. Focus lands on the first button, up and down choose, and Enter confirms. Before each mode, a card lists each enemy's facts, not the tactics. This is encounter one, the fast enemy.",
+   "narration_text": "Rui's own run, from launch. Everything works from the keyboard: focus lands on the first button, up and down choose, and Enter confirms. Before each mode, a card lists each enemy's facts, not the tactics. Encounter one: the fast enemy.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 14.8
+   "estimated_duration_s": 14.2
   },
   {
    "beat_id": "B03",
    "act": "CORE LOOP",
-   "narration_text": "The archer walks the wall and fires on their own, leading moving targets. A left click marks an enemy to focus on. Space cycles fire, lightning and ice. Water slimes run fast, in packs of three. An ice arrow freezes one for three seconds, and a frozen slime cannot hurt the gate. Lightning then conducts through it for ten more.",
+   "narration_text": "The archer walks the wall and fires on their own, leading moving targets. A left click marks a target, and Space cycles fire, lightning and ice. Water slimes run fast, in threes, and an ice arrow freezes one so it cannot hurt the gate. Here Rui freezes one of a pack, but the rest reach the wall, and the gate drops from a hundred to seventy-nine.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 22.4
+   "estimated_duration_s": 23.2
   },
   {
    "beat_id": "B04",
    "act": "COMPLETION",
-   "narration_text": "Ninety seconds held, and the gate untouched: a win. The end screen offers Retry or Title, and the title now shows the record: encounter one cleared, with its best gate health.",
+   "narration_text": "He still holds the ninety seconds: encounter one cleared, with seventy-nine of a hundred left. The end screen offers Retry or Title, and the title now shows the record.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 11.9
+   "estimated_duration_s": 10.4
   },
   {
    "beat_id": "B05",
    "act": "ENCOUNTER TWO",
-   "narration_text": "Encounter two, who first. Two wooden shields and an iron enemy. Fire burns a shield down. The iron appears after a warning, and only lightning really hurts it. Leave the iron too long and it reaches the wall. The right element, in the right order, keeps the gate whole.",
+   "narration_text": "Encounter two, who first: two wooden shields and an iron enemy. Fire burns a shield, and only lightning really hurts the iron, which appears after a warning. Rui switches to lightning for the iron, but a little late, and the shields reach the wall. He clears it with sixty-four left.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 18.4
+   "estimated_duration_s": 18.0
   },
   {
    "beat_id": "B06",
    "act": "ENDLESS",
-   "narration_text": "Endless is the main mode. Each kill fills the bar along the bottom, and when it is full, Mimi offers three cards, chosen with the keyboard. Escape pauses the run: resume, restart, settings or quit.",
+   "narration_text": "Endless is the main mode. Each kill fills the bar along the bottom, and when it is full, Mimi offers three cards, chosen with the keyboard. Each boss killed grants one more.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 13.3
+   "estimated_duration_s": 11.4
   },
   {
    "beat_id": "B07",
    "act": "GAME AI",
-   "narration_text": "F3 shows the game A I at work: the crowd steering from assignment nine. Each enemy seeks the wall and pushes away from close neighbours, and its change of velocity is capped every tick, so a pack fans out instead of stacking. It drives every enemy type here, bosses included.",
+   "narration_text": "One scripted capture turns on the F3 view, to show the game A I at work: the crowd steering from assignment nine. Each enemy seeks the wall and pushes away from close neighbours, and its change of velocity is capped every tick, so a pack fans out instead of stacking.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · a weak player (fire only), F3 steering view · game source d356dd0"
+    "label": "SCRIPTED-INPUT CAPTURE · not hand play · a weak player (fire only), F3 steering view · game source d356dd0"
    },
-   "estimated_duration_s": 18.8
+   "estimated_duration_s": 17.6
   },
   {
    "beat_id": "B08",
    "act": "BOSS",
-   "narration_text": "Every two and a half minutes, a boss arrives. The Straw Giant, the Iron Colossus and the Slime Mother each summon their own kind, and each has a weakness one element exploits. The bar at the top names the boss and tracks its health.",
+   "narration_text": "Every two and a half minutes a boss arrives, and each summons its own kind. Rui beat the Iron Colossus with lightning at two thirty. At five minutes comes the Slime Mother: ice freezes her briefly, and a frozen boss takes double damage. The crowd around her steers by the same rules.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, F3 view on · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 16.6
+   "estimated_duration_s": 18.3
   },
   {
    "beat_id": "B09",
    "act": "FAILURE",
-   "narration_text": "And a failure, on purpose: fire only, chasing whatever is lowest. Fire cannot freeze the slimes, so they reach the wall, and the gate falls. Retry restarts the encounter at once.",
+   "narration_text": "But she reached the wall before she died, and the gate fell from a hundred to twelve. With four left, the crowd at the wall finishes it: the gate falls at five minutes thirty-five, after a hundred and forty-eight kills, fifteen cards and two bosses. Rui goes back to the title, which now shows his best Endless time.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0"
    },
-   "estimated_duration_s": 11.9
+   "estimated_duration_s": 20.4
   },
   {
    "beat_id": "B10",
    "act": "PERSISTENCE",
-   "narration_text": "Then the game is closed, and a new process starts. The title reads the save file and still shows encounter one cleared. The record survives a restart. Behind it: the version is read first, a newer file is never overwritten, and each save is a temporary file renamed into place.",
+   "narration_text": "Then the game is closed and started again. The new process still shows both encounters cleared, and the Endless best: five thirty-five.",
    "shot": {
     "type": "CAPTURE",
-    "label": "SCRIPTED-INPUT CAPTURE · real game, not hand play · game source d356dd0 · a new process"
+    "label": "HAND PLAY (Rui) · real game, not scripted · game source d356dd0 · a new process"
    },
-   "estimated_duration_s": 18.8
+   "estimated_duration_s": 8.0
   },
   {
    "beat_id": "B11",
    "act": "VERDICT",
-   "narration_text": "Verdict. Observed working: the front door, the element rules, both encounters, cards, a boss, the steering crowd, failure and retry, and a record that survives a restart. Measured, not judged: steering now costs about eleven microseconds per enemy in a dense crowd, over its ten microsecond budget, and the balance numbers come from a simulated player. Untested: whether anyone but Rui finds it fun.",
+   "narration_text": "Verdict. Observed working, in Rui's own play: the front door, both encounters cleared with real mistakes, cards, two bosses, a failure at five thirty-five, and records that survive a restart. Shown by script: the steering view. Measured, not judged: steering costs about eleven microseconds per enemy in a dense crowd, over its ten microsecond budget, and the balance numbers come from a simulated player. Untested: whether anyone but Rui finds it fun.",
    "shot": {
     "type": "STILL",
     "label": "REAL STILL · TEST-REPORT.md and PERFORMANCE.md"
    },
-   "estimated_duration_s": 23.9
+   "estimated_duration_s": 25.2
   },
   {
    "beat_id": "B12",
@@ -151,12 +151,12 @@
   {
    "beat_id": "B13",
    "act": "CLOSE",
-   "narration_text": "Rui designed the game and played every build. Claude Code built it and recorded these captures. Codex made the new art. The voice you hear is synthetic. I'm Liam, in for Bear.",
+   "narration_text": "Rui designed the game, played every build, and played the run you just watched. Claude Code built it and cut this film. Codex made the new art. The voice you hear is synthetic. I'm Liam, in for Bear.",
    "shot": {
     "type": "STILL",
     "label": "Narration: AI voice (Kokoro am_onyx)"
    },
-   "estimated_duration_s": 12.2
+   "estimated_duration_s": 13.5
   },
   {
    "beat_id": "B14",

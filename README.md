@@ -33,9 +33,10 @@ with the 4.7.2 templates and launched headless and windowed, its SHA-256, and Ru
   [TEST-REPORT.md](TEST-REPORT.md) · [PERFORMANCE.md](PERFORMANCE.md) · [TUNING.md](TUNING.md) ·
   [FRICTIONAL.md](FRICTIONAL.md) · [SOURCES.md](SOURCES.md) (every tool and asset, the AI disclosure) ·
   [CHANGE-BRIEF.md](CHANGE-BRIEF.md) (the brief and Revisions 1-33) · [HANDOFF.md](HANDOFF.md) · [LICENSE](LICENSE).
-- **Films** (Brutalist, walker modifier; both show game source `d356dd0`; AI narration, scripted-input captures, labelled):
-  - godot-walkthrough, *Mimic Keep: The Finished Game* (3:30, 4K): `claude-liam-walker-mimic-keep-a10-walkthrough.mp4`,
-    SHA-256 `7b485b9b2d3398c60423a4c79eedda9fe5da57bac6db850f3b3b7b92cee3e444` — link: WALKTHROUGH_URL.
+- **Films** (Brutalist, walker modifier; both show game source `d356dd0`; AI narration; every capture labelled — the walkthrough is
+  Rui's own hand play except one scripted F3 steering view, the GDD film uses scripted-input captures):
+  - godot-walkthrough, *Mimic Keep: The Finished Game* (3:33, 4K): `claude-liam-walker-mimic-keep-a10-walkthrough.mp4`,
+    SHA-256 `32a0c72dd1dd563f788b19955bd410f96ff9e211196a114d23bac6ca403791d8` — link: WALKTHROUGH_URL.
     Source: `youtube/claude-liam-walker-mimic-keep-a10-walkthrough/`.
   - godot-gdd, *Mimic Keep: Why It Is Specified That Way* (4:54, 4K): `claude-liam-walker-mimic-keep-a10-gdd.mp4`,
     SHA-256 `29941e8b3e636fb1782f0cec206a145b382fc3234c32e32c24e3d594ec5da168` — link: GDD_URL.

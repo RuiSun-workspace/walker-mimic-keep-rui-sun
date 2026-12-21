@@ -1,1 +1,2 @@
-7b485b9b2d3398c60423a4c79eedda9fe5da57bac6db850f3b3b7b92cee3e444 claude-liam-walker-mimic-keep-a10-walkthrough.mp4
+32a0c72dd1dd563f788b19955bd410f96ff9e211196a114d23bac6ca403791d8 claude-liam-walker-mimic-keep-a10-walkthrough.mp4 (hand-play cut, 212.7 s, 3840x2160 30 fps, -24.5 LUFS, Gate V 0 blocker / 0 major)
+# superseded: 7b485b9b2d3398c60423a4c79eedda9fe5da57bac6db850f3b3b7b92cee3e444 (the first, all-scripted cut, 210.47 s)

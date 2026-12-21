@@ -1675,3 +1675,19 @@ what the encounter exists for.)
 (After the two encounters were designed he changed Endless many times, and after every change to the base numbers or
 the features he re-verified that the two encounters still did their job.) Evidence: `test_encounter_bots` in every
 run-all since Revision 4, and the who-first check that forced the iron's position in Revisions 21, 22 and 32.
+
+## 2026-12-20 evening — The A10 walkthrough, re-cut from Rui's hand play (record written by Claude)
+
+- **What happened.** Claude first cut the walkthrough from scripted-input takes, because Rui was out at dinner. When he came back he
+  chose to record his own play ("我来录手玩版"). Movie Maker records at a fixed step, so the first hand-play attempt ran at about
+  150 % of real time, too fast to play, and a desktop screen grab (gdigrab) showed only grey for the Vulkan window. Claude added a
+  capture-only autoload (`realtime_pace.gd`, in the isolated capture copy, never in `godot/`) that holds each frame to 1/30 s of
+  wall time. Rui then played from launch to an Endless loss (11:28) and relaunched the game (9 s).
+- **Rui's mistakes kept.** Rui asked: "录完了，你看一下，我的前两关都有失误，应该没什么影响吧". Claude kept them: slimes reach the wall in
+  Encounter 1 (gate 100 → 79, still cleared), a late switch in Encounter 2 (cleared at 64), and the Slime Mother reaching the wall
+  before the gate fell at 5:35. The narration says so. One beat (B07, the F3 steering view) stays scripted, because Rui did not
+  turn F3 on, and it is labelled SCRIPTED-INPUT CAPTURE.
+- **Checked.** Frames were located on contact sheets of the takes and each claim was tied to a frame range
+  (`youtube/claude-liam-walker-mimic-keep-a10-walkthrough/FACTCHECK.md`). One line was changed after a closer look: "Rui marks the
+  iron" became "Rui switches to lightning for the iron", because the ring in the frame might be the auto-aim target, not his
+  mark. Gate V: 0 blocker, 0 major; -24.5 LUFS. New SHA-256 `32a0c72d…91d8`; the scripted cut (`7b485b9b…e444`) is superseded.

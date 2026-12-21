@@ -1,0 +1,19 @@
+extends Node
+## Capture copy only (F:/7270/capture-build-a10, never the submitted game): Movie Maker runs as fast as it can, so a
+## person cannot play in it. This node holds each frame until wall-clock time reaches frame / 30 s, so the game runs at
+## real time while Movie Maker writes every frame. It reads and writes nothing of the game.
+var _start_us := 0
+var _frames := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_start_us = Time.get_ticks_usec()
+
+
+func _process(_delta: float) -> void:
+	_frames += 1
+	var target := _start_us + int(_frames * 1000000.0 / 30.0)
+	var now := Time.get_ticks_usec()
+	if target > now:
+		OS.delay_usec(target - now)

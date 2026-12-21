@@ -8,4 +8,9 @@
 3. Reels: `F:/7270/film-env/Scripts/python.exe <film>/build/build_reel.py`; narration with
    `python3 runtime/scripts/generate_audio_kokoro.py <reel>` (local Kokoro am_onyx); `build_reel.py` again; `make_stills.py`;
    `cut_clips.py <film>`; outro: `runtime/scripts/remotion_scenes.py <reel> --only <B13|B14> --force` (PowerShell).
+2b. Hand play (Rui, 2026-12-20 evening): the capture copy also gets `res://tools/realtime_pace.gd` as an autoload `RealtimePace`
+   (capture copy only; text in `capture/hand/realtime_pace.gd.txt`, diff in `capture/hand/project-godot-capture-copy.diff`), which
+   holds each frame to 1/30 s of wall time so Movie Maker's fixed-step recording plays at normal speed for a human. Rui played
+   `capture/hand/record_hand.ps1` (take1.avi, 20648 frames) and `record_relaunch.ps1` (take2.avi, 270 frames) with capture-only
+   user data `F:/7270/a10-captures/appdata-hand`; his real save was not touched. Frames were located with contact sheets.
 4. Compile: `./art final <reel> --height 2160 --fps 30 --out <reel>/exports/landscape` (toolkit F:/7270/brutalist.art @ 29ba0e8).
